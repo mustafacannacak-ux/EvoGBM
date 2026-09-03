@@ -1,128 +1,125 @@
-# BÖLÜM 3: YÖNTEM VE MATEMATİKSEL MODEL
+# CHAPTER 3: METHODOLOGY AND MATHEMATICAL FORMULATION
 
-## 3.1. Genel Mimari Bakış
-EvoBoost, gradyan güçlendirmeli karar ağaçları (GBDT) ile genetik algoritmaların (GA) kuramsal birleşimine dayanan hibrit bir ensemble modelidir. Algoritmanın çalışma prensibi; açgözlü (greedy) CART bölünmesi yerine, her iterasyonda kayıp fonksiyonunun artık gradyanlarını en çok düşüren karar ağacını genetik popülasyon aramasıyla bulmaya dayanır.
+## 3.1. Architectural Overview
+EvoBoost is a hybrid ensemble framework founded on the theoretical synthesis of Gradient Boosted Decision Trees (GBDT) and Genetic Algorithms (GA). Instead of employing greedy, top-down recursive binary splitting (CART), EvoBoost identifies at each boosting iteration the decision tree chromosome that maximizes the reduction of the loss function's pseudo-residuals through population-based evolutionary search.
 
-Aşağıdaki akış şeması, $M$ adet sıralı ağacın inşa sürecini özetlemektedir:
+The following flowchart outlines the construction of an ensemble of $M$ sequential trees:
 
 ```
-Veri (X, y)
+Input Data (X, y)
     │
     ▼
-[Temel Tahmin F_0 Hesabı] ──► (Log-Odds veya Ortalama)
+[Base Prediction F_0] ──► (Log-Odds for Classification / Target Mean for Regression)
     │
     ▼
-DÖNGÜ m = 1'den M'ye kadar:
+FOR EACH BOOSTING ITERATION m = 1 to M:
     │
-    ├──► 1. 1. ve 2. Mertebe Gradyan Hesabı:
+    ├──► 1. Compute 1st and 2nd Order Loss Derivatives:
     │       g_i = ∂L/∂F(x_i),  h_i = ∂²L/∂F(x_i)²
     │
-    ├──► 2. Aday Ağaç Popülasyonu Başlatma (SoA Matrisleri)
+    ├──► 2. Initialize Tree Population in Structure of Arrays (SoA) Layout
     │
-    ├──► 3. EVRİM DÖNGÜSÜ (G Nesil):
-    │       ├── Yaprak Ağırlıklarının Analitik Çözümü:
+    ├──► 3. EVOLUTIONARY GENERATIONS LOOP (G Generations):
+    │       ├── Closed-Form Newton-Raphson Leaf Weight Optimization:
     │       │     w_j* = - ∑ g_i / (∑ h_i + λ)
-    │       ├── Kazanç (Fitness) Hesabı:
+    │       ├── Fitness (Gain) Evaluation:
     │       │     Gain = 0.5 * ∑ [ (∑ g_i)² / (∑ h_i + λ) ] - γ * T
-    │       ├── Elitizm ve Seçilim (En iyi %10 korunur)
-    │       ├── Çaprazlama (Crossover)
-    │       └── Mutasyon (Eşik, Düğüm Bölme, NaN yönü)
+    │       ├── Selection & Elitism (Top 10% preserved unchanged)
+    │       ├── Structure-Preserving Crossover
+    │       └── Genetic Mutations (Thresholds, Oblique Weights, Dynamic Node Splits, NaNs)
     │
-    ├──► 4. En İyi Ağacın (h_m) Seçilmesi
+    ├──► 4. Select Winning Tree Chromosome (h_m)
     │
-    └──► 5. Model Güncellemesi:
+    └──► 5. Additive Ensemble Update:
             F_m(x) = F_{m-1}(x) + η * h_m(x)
 ```
 
-## 3.2. Matematiksel Formülasyon
+## 3.2. Mathematical Formulation
 
-### 3.2.1. Amaç Fonksiyonu ve 2. Mertebe Taylor Açılımı
-$m$. boosting adımında minimize edilmek istenen düzenlileştirilmiş amaç fonksiyonu:
+### 3.2.1. Objective Function and 2nd-Order Taylor Expansion
+At boosting step $m$, the regularized objective function to be minimized is:
 $$\mathcal{L}^{(m)} = \sum_{i=1}^n L\left(y_i, F_{m-1}(x_i) + h_m(x_i)\right) + \Omega(h_m)$$
 
-Burada $\Omega(h_m)$, ağaç karmaşıklığını cezalandıran düzenlileştirme terimidir:
+where $\Omega(h_m)$ penalizes tree structural complexity:
 $$\Omega(h_m) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^T w_j^2$$
-* $T$: Ağaçtaki yaprak sayısı ($L_0$ cezası).
-* $w_j$: $j$. yaprağın tahmin ağırlığı ($L_2$ cezası).
-* $\gamma, \lambda$: Düzenlileştirme hiperparametreleri.
+* $T$: Total number of active leaves ($L_0$ penalty).
+* $w_j$: Continuous prediction output of leaf $j$ ($L_2$ penalty).
+* $\gamma, \lambda$: Regularization hyperparameters.
 
-Kayıp fonksiyonuna $F_{m-1}(x_i)$ etrafında 2. mertebe Taylor açılımı uygulandığında:
+Applying a second-order Taylor expansion to the loss function around the current prediction $F_{m-1}(x_i)$:
 $$\tilde{\mathcal{L}}^{(m)} \approx \sum_{i=1}^n \left[ g_i h_m(x_i) + \frac{1}{2} h_i h_m^2(x_i) \right] + \gamma T + \frac{1}{2}\lambda \sum_{j=1}^T w_j^2$$
 
-Burada $g_i$ ve $h_i$ sırasıyla 1. mertebe (Gradient) ve 2. mertebe (Hessian) türevlerdir:
+where $g_i$ and $h_i$ denote the first-order (gradient) and second-order (Hessian) derivatives:
 $$g_i = \left[ \frac{\partial L(y_i, F(x_i))}{\partial F(x_i)} \right]_{F=F_{m-1}}, \quad h_i = \left[ \frac{\partial^2 L(y_i, F(x_i))}{\partial F(x_i)^2} \right]_{F=F_{m-1}}$$
 
-### 3.2.2. Analitik Yaprak Ağırlığı Çözümü
-$j$. yaprağa düşen örneklem indeks kümesi $I_j = \{i \mid q(x_i) = j\}$ olarak tanımlansın. Amaç fonksiyonu yaprak bazında yeniden yazılabilir:
+### 3.2.2. Closed-Form Analytic Leaf Optimization
+Let $I_j = \{i \mid q(x_i) = j\}$ denote the subset of data samples routed to leaf $j$. Grouping the objective summation over the disjoint leaf partitions yields:
 $$\tilde{\mathcal{L}}^{(m)} = \sum_{j=1}^T \left[ \left(\sum_{i \in I_j} g_i\right) w_j + \frac{1}{2} \left(\sum_{i \in I_j} h_i + \lambda\right) w_j^2 \right] + \gamma T$$
 
-Bu ifade $w_j$'ye göre dışbükey (convex) bir ikinci derece polinomdur. Türevi sıfıra eşitlenerek en uygun yaprak ağırlığı kapalı formda bulunur:
+This formulation is strictly convex with respect to each independent leaf weight $w_j$. Setting the partial derivative to zero yields the unique optimal leaf weight in closed form:
 $$\frac{\partial \tilde{\mathcal{L}}}{\partial w_j} = \left(\sum_{i \in I_j} g_i\right) + \left(\sum_{i \in I_j} h_i + \lambda\right) w_j = 0$$
 
 $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$
 
-Elde edilen $w_j^*$ değeri amaç fonksiyonunda yerine yazıldığında, ağacın sağladığı maksimum kayıp azalması (Gain / Fitness) elde edilir:
+Substituting $w_j^*$ back into the objective yields the regularized gain (fitness) of tree $h_m$:
 $$\text{Fitness}(h_m) = \frac{1}{2} \sum_{j=1}^T \frac{\left(\sum_{i \in I_j} g_i\right)^2}{\sum_{i \in I_j} h_i + \lambda} - \gamma T$$
 
-## 3.3. Genetik Kodlama ve Operatörler
+## 3.3. Chromosome Representation and Genetic Operators
 
-### 3.3.1. Structure of Arrays (SoA) Kromozom Temsili
-Geleneksel genetik programlama nesne tabanlı ağaç düğümleri (pointer/tree nodes) kullanır. Bu yaklaşım CPU önbelleğinde parçalanmaya (cache miss) ve GPU'da iş parçacığı sapmasına (warp divergence) neden olur.
+### 3.3.1. Structure of Arrays (SoA) Matrix Chromosome Layout
+Traditional genetic programming represents decision trees as recursively linked pointer nodes. In modern parallel computing environments, this pointer-chasing paradigm induces severe CPU cache invalidation and massive GPU warp divergence.
 
-EvoBoost'ta $P$ adet ağaç içeren popülasyon, paralel belleğe dost SoA matrisleri ile temsil edilir:
-* `feature_matrix` $[P \times N_{\text{nodes}}]$: Düğümde test edilen özellik indeksi (yapraklar için $-1$).
-* `threshold_matrix` $[P \times N_{\text{nodes}}]$: Bölünme eşik değerleri ($s \in \mathbb{R}$).
-* `left_child_matrix`, `right_child_matrix` $[P \times N_{\text{nodes}}]$: Çocuk düğüm indeksleri.
-* `leaf_weight_matrix` $[P \times N_{\text{nodes}}]$: Analitik yaprak çıktıları ($w^*$).
-* `nan_direction_matrix` $[P \times N_{\text{nodes}}]$: Eksik verinin gideceği yön ($0$: sol, $1$: sağ).
-* `smoothing_matrix` $[P \times N_{\text{nodes}}]$: Kategorik hedef kodlama düzeltme katsayısı ($\alpha$).
+EvoBoost represents an entire population of $P$ trees as contiguous Structure of Arrays (SoA) memory blocks:
+* `feature_matrix` $[P \times N_{\text{nodes}}]$: Primary feature indices for decision nodes ($-1$ for leaves).
+* `threshold_matrix` $[P \times N_{\text{nodes}}]$: Continuous split thresholds ($s \in \mathbb{R}$).
+* `left_child_matrix`, `right_child_matrix` $[P \times N_{\text{nodes}}]$: Topological child indices.
+* `leaf_weight_matrix` $[P \times N_{\text{nodes}}]$: Analytically solved leaf weights ($w^*$).
+* `nan_direction_matrix` $[P \times N_{\text{nodes}}]$: Default routing direction for missing values ($0$: left, $1$: right).
+* `smoothing_matrix` $[P \times N_{\text{nodes}}]$: Node-level adaptive target encoding prior smoothing parameter ($\alpha$).
 
-### 3.3.2. Genetik Operatörler
-1. **Elitist Seçilim:** Popülasyon uygunluk puanına göre sıralanır; en iyi $\%10$'luk elit kesim mutasyona uğramadan doğrudan bir sonraki nesle kopyalanır.
-2. **Culling ve Çaprazlama:** En başarısız $\%50$'lik kesim silinir. Yerlerine elit bireyler ile ortalama bireyler arasında rastgele seçilen bir bölünme noktasından (`split_point`) alt-ağaç takası yapılarak yeni çocuklar üretilir.
-3. **Gauss Eşik Mutasyonu:** Bölünme eşiklerine $s' = s + \mathcal{N}(0, \sigma^2)$ gürültüsü eklenerek karar sınırları hassaslaştırılır.
-4. **Yapısal Düğüm Bölme Mutasyonu (Node Split):** Aktif yapraklardan biri rastgele seçilerek iki yeni yaprağa bölünür ve karar düğümüne dönüştürülür. Bu sayede ağaç yapısı dinamik olarak büyür.
+### 3.3.2. Genetic Operators
+1. **Elitist Selection:** Population individuals are ranked by their regularized gain; the top 10% elite trees are transferred unchanged to the subsequent generation.
+2. **Culling and Sub-Ensemble Crossover:** The lowest-performing 50% of the population is culled. Offspring are synthesized by swapping sub-tree slices between elite parents and surviving individuals.
+3. **Gaussian Threshold Mutation:** Split thresholds are perturbed by zero-mean Gaussian noise: $s' = s + \mathcal{N}(0, \sigma^2)$.
+4. **Dynamic Node Split Mutation:** An active leaf node is stochastically selected and converted into an internal decision node with two new child leaves, dynamically expanding tree depth.
 
 ---
 
-## 3.4. Eğik (Oblique) Karar Ağacı Genişletmesi
+## 3.4. Oblique Decision Tree Formulation
 
-### 3.4.1. Klasik Eksen Kısıtının Matematiksel Aşılması
-Klasik karar ağaçlarında (CART, XGBoost) karar kuralı $x_j \ge \theta$ şeklinde tek boyutludur. Bu durum, veri uzayında yalnızca eksenlere dik hiper-düzlemler tanımlayabilir. İki veya daha fazla değişkenin doğrusal bileşimiyle ayrışabilen sınıflarda, klasik modeller merdiven basamağı (staircase) şeklinde çok sayıda düğüm üretmek zorundadır.
+### 3.4.1. Beyond Axis-Parallel Partitions
+Standard CART and GBDT formulations evaluate univariate predicates of the form $x_j \ge \theta$. This restricts partition boundaries to orthogonal hyperplanes. In domains characterized by correlated features, axis-aligned trees are forced to approximate smooth linear boundaries with deep staircase topologies.
 
-EvoBoost, seyrek eğik (sparse oblique / bivariate) karar kuralını benimser:
+EvoBoost formulates a sparse bivariate oblique split rule:
 $$\mathbf{w}^T \mathbf{x} = w_1 \cdot x_{f_1} + w_2 \cdot x_{f_2} \ge \theta$$
 
-Burada:
-* $f_1, f_2 \in \{0, 1, \dots, d-1\}$: Düğümde seçilen birinci ve ikinci özellik indeksleri ($f_2 = -1$ olduğunda model klasik eksene paralel ağaca indirgenir).
-* $w_1, w_2 \in \mathbb{R}$: Doğrusal kombinasyon katsayıları ($\|\mathbf{w}\|_2 = 1$ olarak normalize edilir).
-* $\theta \in \mathbb{R}$: Bölünme eşik değeri.
+where:
+* $f_1, f_2 \in \{0, 1, \dots, d-1\}$: Chosen feature indices (if $f_2 = -1$, the node simplifies to an orthogonal univariate cut).
+* $w_1, w_2 \in \mathbb{R}$: Hyperplane orientation weights (normalized such that $\|\mathbf{w}\|_2 = 1$).
+* $\theta \in \mathbb{R}$: Split threshold.
 
-### 3.4.2. Oblique Arama Uzayının Genetik Evrimi
-En uygun $(f_1, f_2, w_1, w_2, \theta)$ beşlisini bulmak sürekli ve ayrık değişkenlerin bir arada bulunduğu NP-Hard bir arama problemidir. EvoBoost'ta bu süreç iki özel genetik operatörle çözülür:
-1. **Açı Mutasyonu (Weight Mutation):** Ağırlık vektörüne $\mathbf{w}' = \mathbf{w} + \mathcal{N}(0, \sigma^2)$ gürültüsü eklenir ve vektör birim çember üzerinde tutularak karar doğrusunun eğimi döndürülür.
-2. **Oblique Toggle Mutasyonu:** Düğümlere stokastik olarak ikinci bir özellik eklenir veya çıkarılır. Bu sayede model hangi düğümlerde eğik, hangi düğümlerde standart bölünme yapması gerektiğini serbestçe keşfeder.
+### 3.4.2. Evolutionary Search in Oblique Continuous Space
+Optimizing the tuple $(f_1, f_2, w_1, w_2, \theta)$ across high-dimensional feature spaces is a non-differentiable NP-hard problem. EvoBoost navigates this landscape via two specialized operators:
+1. **Weight Gaussian Mutation:** Perturbs the weight vector $\mathbf{w}' = \mathbf{w} + \mathcal{N}(0, \sigma^2)$ and normalizes it onto the unit circle, smoothly rotating the separating hyperplane.
+2. **Oblique Toggle Mutation:** Stochastically introduces or removes a second feature at decision nodes, allowing the evolutionary process to autonomously balance model sparsity with oblique expressive capacity.
 
 ---
 
-## 3.5. DART (Dropouts meet Multiple Additive Trees) Entegrasyonu
+## 3.5. DART (Dropouts meet Multiple Additive Trees) Integration
 
-### 3.5.1. Klasik GBDT'de Aşırı Uzmanlaşma (Over-Specialization) Problemi
-Geleneksel gradyan güçlendirmede $F_m(x) = F_{m-1}(x) + \eta h_m(x)$ ardışık toplamı kullanılır. Bu mimaride, eğitimin ilk adımlarında üretilen ağaçlar genel örüntüyü hızla öğrenerek model tahmininin ezici çoğunluğunu belirler. İlerleyen adımlarda eklenen ağaçlar ise yalnızca ilk ağaçların yarattığı küçük artık hatalara (residual noise) odaklanır. Bu durum:
-1. Sonraki ağaçların topluluk içerisindeki etkisinin marjinalleşmesine,
-2. Modelin eğitim verisindeki gürültüyü ezberleyerek (overfitting) genelleme yeteneğini kaybetmesine yol açar.
+### 3.5.1. Over-Specialization in Standard GBDT
+Standard gradient boosting builds trees additively: $F_m(x) = F_{m-1}(x) + \eta h_m(x)$. In this regime, early trees capture the predominant statistical signal, determining the bulk of the predictions. Subsequent trees focus almost entirely on fine residual noise, resulting in:
+1. Marginalized contributions from late-stage trees.
+2. Heightened vulnerability to overfitting on training noise.
 
-### 3.5.2. Evrimsel DART Mekanizması
-EvoBoost, derin öğrenmedeki Dropout felsefesini karar ağaçlarına taşıyan DART (Rashmi & Gilad-Bachrach, 2016) algoritmasını evrimsel süreçle birleştirir. $m$. boosting adımında:
-
-1. **Rastgele Ağaç Düşürme (Dropout):** Mevcut $m-1$ ağaçtan $k$ tanesi $\mathcal{D} \subset \{0, \dots, m-1\}$ alt-kümesi olarak rastgele seçilir ve geçici olarak maskelenir.
-2. **Alt-Topluluk Üzerinde Gradyan Hesabı:** 1. ve 2. mertebe gradyanlar tüm model yerine yalnızca maskelenmemiş ağaçların tahmini üzerinden hesaplanır:
+### 3.5.2. Evolutionary DART Mechanism
+EvoBoost incorporates the DART regularization framework (Rashmi & Gilad-Bachrach, 2016). At boosting iteration $m$:
+1. **Stochastic Tree Dropout:** A random subset $\mathcal{D} \subset \{0, \dots, m-1\}$ of size $k$ is temporarily dropped from the current ensemble.
+2. **Sub-Ensemble Residual Calculation:** Gradients and Hessians are calculated against the predictions of the retained sub-ensemble:
    $$\hat{F}_{\setminus \mathcal{D}}(x) = F_0 + \eta \sum_{j \notin \mathcal{D}} a_j \cdot h_j(x)$$
-   Yeni Oblique ağaç $h_m(x)$, eksik bırakılmış bu alt-modelin yarattığı büyük hatayı telafi etmek üzere Genetik Algoritma ile evrilir.
-3. **Normalizasyon ve Küçültme (Shrinkage):** Model çıktısının büyüklüğünün kontrolsüz artışını engellemek için ağırlık katsayıları güncellenir:
+   The new oblique tree $h_m(x)$ is evolved to counteract this amplified structural error.
+3. **Weight Normalization and Shrinkage:** To preserve ensemble scale, tree weights are normalized:
    $$a_m = \frac{1}{k + 1}$$
    $$\forall j \in \mathcal{D}, \quad a_j \leftarrow a_j \times \frac{k}{k + 1}$$
 
-Bu mekanizma sayesinde her ağaç bağımsız olarak anlamlı bir bilgi taşır; aşırı uzmanlaşma engellenir ve test verisindeki AUC skoru yükselir.
-
-
+This mechanism prevents individual trees from dominating the ensemble, ensuring balanced contributions and elevating out-of-sample generalization.

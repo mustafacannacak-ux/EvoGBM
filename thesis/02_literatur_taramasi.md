@@ -1,59 +1,58 @@
-# BÖLÜM 2: LİTERATÜR TARAMASI
+# CHAPTER 2: LITERATURE REVIEW AND RELATED WORK
 
-## 2.1. Karar Ağaçları ve Açgözlü İndüksiyon (Decision Trees & Greedy Induction)
-Karar ağaçları, açıklanabilirlikleri ve doğrusal olmayan ilişkileri modelleme yetenekleri nedeniyle makine öğrenmesinin temel algoritmalarından biridir (Breiman vd., 1984). Klasik karar ağacı algoritmaları (CART, ID3, C4.5), ağaç yapısını yukarıdan aşağıya (top-down) özyinelemeli ikili bölme (recursive binary splitting) yöntemiyle oluşturur.
+## 2.1. Decision Trees and Greedy Induction
+Decision trees are foundational pillars of machine learning owing to their intrinsic interpretability and capacity to capture non-linear relationships (Breiman et al., 1984). Traditional decision tree induction paradigms—such as CART, ID3, and C4.5—construct tree topologies via top-down recursive binary splitting.
 
-Matematiksel olarak her düğümde, veriyi iki alt kümeye ayıran en uygun özellik $j$ ve eşik değeri $s$ aranır:
-$$\arg\max_{j, s} \left[ L(\text{Kök}) - (L(\text{Sol}(j, s)) + L(\text{Sağ}(j, s))) \right]$$
+At each internal node, the algorithm seeks an optimal feature index $j$ and split threshold $s$ that bifurcates the local sample set into two subsets:
+$$\arg\max_{j, s} \left[ L(\text{Parent}) - \left(L(\text{Left}(j, s)) + L(\text{Right}(j, s))\right) \right]$$
 
-Bu arama stratejisi **açgözlüdür (greedy)**. O anki düğüm için en iyi görünen ayrım yapılır, ancak bu ayrımın ilerleyen adımlarda global maliyet fonksiyonu üzerindeki etkisi değerlendirilemez. Bu nedenle standart karar ağaçları yerel minimumlara takılmaya son derece yatkındır.
+This induction strategy is strictly **greedy**. It optimizes solely the immediate objective gain of the local node, completely oblivious to downstream global implications. Consequently, standard decision trees are notoriously susceptible to becoming trapped in suboptimal **local minima** and exhibit high variance.
 
-## 2.2. Gradyan Güçlendirmeli Karar Ağaçları (Gradient Boosted Decision Trees - GBDT)
-Ensemble (topluluk) öğrenmesi, birden çok zayıf öğreniciyi (weak learner) birleştirerek daha güçlü ve dayanıklı bir tahminci elde etme felsefesine dayanır. Freund ve Schapire (1997) tarafından önerilen AdaBoost, yanlış sınıflandırılan örneklerin ağırlıklarını artıran adaptif bir yeniden ağırlıklandırma mekanizması sunmuştur.
+## 2.2. Gradient Boosted Decision Trees (GBDT)
+Ensemble learning leverages the combined predictive power of multiple weak learners to construct an accurate and robust global predictor. AdaBoost, introduced by Freund and Schapire (1997), pioneered adaptive sample reweighting to progressively focus on previously misclassified observations.
 
-Friedman (2001), boosting konseptini fonksiyonel gradyan inişi (gradient descent in function space) olarak formüle ederek Gradient Boosting Machine (GBM) algoritmasını geliştirmiştir. $m$. adımdaki model tahmini:
+Friedman (2001) revolutionized ensemble methodology by framing boosting as numerical optimization in function space (Functional Gradient Descent), giving rise to the Gradient Boosting Machine (GBM). At boosting step $m$, the ensemble prediction is updated additively:
 $$F_m(x) = F_{m-1}(x) + \eta h_m(x)$$
-şeklindedir. Burada $h_m(x)$, mevcut modelin kaybının negatif gradyanlarına uydurulan zayıf karar ağacıdır; $\eta$ ise öğrenme oranıdır (learning rate).
+where $h_m(x)$ is a weak decision tree fit to the negative pseudo-gradients of the loss function, and $\eta \in (0, 1]$ represents the shrinkage learning rate.
 
-Chen ve Guestrin (2016) tarafından geliştirilen **XGBoost**, kayıp fonksiyonunun ikinci mertebe Taylor açılımını kullanarak optimizasyon sürecine Hessian ($h_i$) terimlerini eklemiş ve yaprak ağırlıklarını analitik olarak optimize eden düzenlileştirilmiş (regularized) bir nesnel fonksiyon tanımlamıştır. Bunu takiben Ke vd. (2017) **LightGBM** ile histogram tabanlı hızlı bölünme ve GOSS (Gradient-based One-Side Sampling) mekanizmalarını; Prokhorenkova vd. (2018) ise **CatBoost** ile hedef sızıntısını önleyen sıralı hedef kodlama (Ordered Target Encoding) yaklaşımlarını literatüre kazandırmıştır.
+Chen and Guestrin (2016) introduced **XGBoost**, incorporating 2nd-order Taylor expansions with exact Hessian ($h_i$) tracking and formulating an analytically regularized objective function. Subsequently, Ke et al. (2017) presented **LightGBM**, featuring histogram-based discrete feature binning and Gradient-based One-Side Sampling (GOSS). Prokhorenkova et al. (2018) developed **CatBoost**, introducing permutation-driven Ordered Target Statistics to suppress target leakage and prediction shift.
 
-## 2.3. Genetik Algoritmalar ve Evrimsel Karar Ağaçları (Evolutionary Decision Trees)
-Genetik Algoritmalar (GA), doğal seçilim ve evrim mekanizmalarından esinlenen stokastik küresel optimizasyon yöntemleridir (Holland, 1992). Barros vd. (2012) tarafından yapılan kapsamlı literatür taramasında, karar ağacı indüksiyonunda genetik programlamanın açgözlü algoritmalara kıyasla daha küçük ve daha yüksek doğruluklu ağaçlar üretebildiği gösterilmiştir.
+## 2.3. Genetic Algorithms and Evolutionary Decision Trees
+Genetic Algorithms (GA) are population-based stochastic optimization algorithms modeled on neo-Darwinian natural selection (Holland, 1992). In their comprehensive survey, Barros et al. (2012) demonstrated that evolutionary algorithms for decision tree induction can generate more compact trees with competitive or superior generalization relative to greedy heuristics.
 
-Evrimsel karar ağacı yaklaşımlarında ağaçlar genetik birer kromozom olarak kodlanır:
-* **Seçilim (Selection):** Başarımı (fitness) yüksek ağaçların sonraki nesillere aktarılması.
-* **Çaprazlama (Crossover):** İki başarılı ağacın alt dallarının veya bölünme kurallarının takas edilmesi.
-* **Mutasyon (Mutation):** Bölünme eşiklerinin rastgele kaydırılması, özellik indekslerinin değiştirilmesi veya yeni dalların eklenmesi.
+In evolutionary decision tree paradigms, candidate trees are encoded as chromosomes subjected to:
+* **Selection:** Preferential reproduction of high-fitness individuals.
+* **Crossover:** Exchanging subtrees, branches, or decision hyperplanes between parent trees.
+* **Mutation:** Perturbing split thresholds, altering feature assignments, or toggling tree topology.
 
-Ancak literatürdeki mevcut evrimsel karar ağacı çalışmalarının iki temel kısıtı bulunmaktadır:
-1. **Yüksek Hesaplama Zamanı:** Bütün bir popülasyonun her nesilde tüm veri kümesi üzerinde değerlendirilmesi CPU tabanlı sistemlerde saatler sürebilmektedir.
-2. **Tekil Ağaç Odaklılık:** Çalışmaların ezici çoğunluğu tek bir nihai karar ağacı evrimleştirmeye odaklanmıştır; bu ağaçların ardışık bir gradyan güçlendirme (GBDT) mimarisi içerisinde zayıf öğrenici olarak kullanılması literatürde çok az incelenmiştir.
+However, existing literature on evolutionary decision trees has suffered from two major limitations:
+1. **Computational Bottleneck:** Evaluating an entire population across full datasets over dozens of generations on standard CPUs often demands hours or days.
+2. **Single-Tree Focus:** Prior investigations have focused almost exclusively on evolving a single monolithic tree; employing evolutionary trees sequentially as weak base learners within a 2nd-order GBDT framework has remained unexplored.
 
-## 2.4. Literatürdeki Boşluk ve EvoBoost'un Yaklaşımı
-Mevcut literatür incelendiğinde;
-* GBDT algoritmaları son derece hızlı ve başarılıdır ancak hala açgözlü bölünme stratejisine bağımlıdır.
-* Evrimsel karar ağaçları küresel arama kabiliyetine sahiptir ancak hesaplama açısından yavaştır ve boosting entegrasyonu zayıftır.
+## 2.4. Identified Research Gap and the EvoBoost Paradigm
+A critical synthesis of the state-of-the-art reveals:
+* GBDT algorithms are computationally swift and highly accurate, yet structurally constrained by greedy, axis-parallel splitting heuristics.
+* Evolutionary decision tree frameworks offer global exploratory power, yet remain computationally sluggish and disconnected from modern Newton-Raphson boosting dynamics.
 
-**EvoBoost**, modern GPU mimarisinin (CUDA) devasa paralelleştirme gücünü kullanarak evrimsel aramanın hesaplama engelini aşmakta ve her boosting adımında artık hatalara global ölçekte en iyi oturan zayıf karar ağacını genetik olarak üretmektedir.
+**EvoBoost** resolves this dichotomy. By exploiting the massively parallel capabilities of modern GPUs (CUDA) through a specialized Structure of Arrays (SoA) layout, EvoBoost removes the computational bottleneck of evolutionary search, synthesizing optimal weak decision trees globally at each boosting step.
 
 ---
 
-## 2.5. Eğik (Oblique) Karar Ağaçları Literatürü ve Histogram Tabanlı GBDT Kısıtları
+## 2.5. Oblique Decision Trees and Histogram-Based GBDT Bottlenecks
 
-### 2.5.1. Tarihsel Gelişim: Breiman'dan Nature SPORF'a
-Ağaç tabanlı modellerde eksenlere paralel bölünmelerin yetersizliği ilk olarak Breiman vd. (1984) tarafından dile getirilmiş ve CART-LC (Linear Combinations) önerilmiştir. Ancak arama uzayının sonsuz eğim kombinasyonları içermesi (NP-Hard karmaşıklık) nedeniyle, erken dönem tepe tırmanma (hill-climbing) algoritmaları yerel minimumlara takılmış ve pratik kullanımda yaygınlaşamamıştır.
+### 2.5.1. Historical Trajectory: From Breiman to SPORF
+The limitation of axis-parallel (orthogonal) splits in modeling correlated feature spaces was acknowledged by Breiman et al. (1984) with the proposal of CART with Linear Combinations (CART-LC). However, because searching the continuous space of hyperplanes is NP-hard, early deterministic hill-climbing heuristics frequently stagnated in local minima.
 
-Murthy vd. (1994) tarafından geliştirilen OC1 (Oblique Classifier 1), rastgele yön sarsıntılarıyla eğik hiper-düzlemleri optimize etmeye çalışmıştır. Cantú-Paz ve Kamath (2003), Genetik Algoritmaların sürekli ağırlık uzayında ($w \in \mathbb{R}^d$) mutasyon ve çaprazlama yoluyla en uygun eğik düzlemi bulmada klasik gradyan inişinden çok daha başarılı olduğunu göstermiştir. 
+Murthy et al. (1994) introduced OC1 (Oblique Classifier 1), combining deterministic perturbation with randomized jumps. Cantú-Paz and Kamath (2003) demonstrated that Genetic Algorithms navigating the continuous weight space ($w \in \mathbb{R}^d$) via crossover and Gaussian mutation explore oblique search landscapes with substantially greater efficacy than standard gradient ascent.
 
-Topluluk (ensemble) düzeyinde ise Menze vd. (2011) ve yakın tarihte Tomita vd. (2020) tarafından *Nature Machine Intelligence* dergisinde yayınlanan SPORF (Sparse Projection Oblique Randomer Forests), rastgele eğik projeksiyonların Random Forest başarımını dramatik şekilde artırdığını kanıtlamıştır.
+At the ensemble level, Menze et al. (2011) and more recently Tomita et al. (2020) in *Nature Machine Intelligence* with SPORF (Sparse Projection Oblique Randomer Forests) confirmed that introducing random oblique projections into Random Forests markedly improves predictive accuracy.
 
-### 2.5.2. XGBoost ve LightGBM Neden Oblique Bölünme Yapamaz?
-Modern GBDT kütüphanelerinin (XGBoost, LightGBM, CatBoost) yüksek hızının arkasındaki temel mekanizma **1 Boyutlu Histogram** yöntemidir. Özellik değerleri eğitim başında sayısal aralıklara (bins) bölünür ve her düğümde sadece bu önceden hesaplanmış tek boyutlu diziler taranır.
+### 2.5.2. Why Cannot XGBoost and LightGBM Evolve Oblique Splits?
+The computational velocity of modern GBDTs (XGBoost, LightGBM, CatBoost) fundamentally relies on **1D pre-binned histograms**. Feature distributions are discretized into fixed bins before training, allowing constant-time split evaluations across single dimensions.
 
-Bir düğüme $w_1 x_1 + w_2 x_2 \ge \theta$ şeklinde doğrusal bir kombinasyon eklendiğinde:
-1. İki sürekli değişkenin sonsuz sayıdaki açı ($\arctan(w_2/w_1)$) kombinasyonu önceden hesaplanmış 1D histogramları işlevsiz hale getirir.
-2. Açgözlü arama algoritmaları bu 2 boyutlu sürekli uzayda yön türevi alamadığı için kilitlenir.
-3. Bu nedenle XGBoost ve LightGBM mimari gereği eksene paralel (univariate) bölünmelerle sınırlandırılmıştır.
+When an oblique linear combination ($w_1 x_1 + w_2 x_2 \ge \theta$) is introduced:
+1. The infinite spectrum of angles ($\arctan(w_2/w_1)$) completely invalidates static 1D histograms.
+2. Greedy induction heuristics cannot compute directional derivatives across non-differentiable split boundaries.
+3. Consequently, XGBoost and LightGBM remain architecturally restricted to univariate, axis-aligned cuts.
 
-EvoBoost, popülasyon tabanlı stokastik evrim mekanizması ve Structure of Arrays (SoA) GPU paralelliği sayesinde bu arama darboğazını aşmakta; literatürde ilk kez **Oblique Karar Ağacı İndüksiyonunu, analitik 2. mertebe Taylor açılımlı Gradient Boosting çatısı altında** birleştirmektedir.
-
+EvoBoost circumvents this architectural barrier through population-based evolutionary search and GPU SoA parallelism, delivering the **first framework in literature to unify Oblique Decision Tree Induction with 2nd-order Taylor Newton-Raphson Gradient Boosting**.

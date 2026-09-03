@@ -1,58 +1,51 @@
-# Literatür İnceleme Notları ve Analiz Matrisi
-**Proje:** EvoBoost (Genetik Algoritma Destekli Gradyan Güçlendirme)  
-**Tarih:** 2026  
+# Literature Review Notes and Comparative Matrix
+**Project:** EvoBoost (Evolutionary Gradient Boosted Decision Trees)  
+**Date:** 2026  
 
 ---
 
-## 1. Temel Makalelerin İncelenmesi
+## 1. Analysis of Foundational Papers
 
 ### 1.1. Friedman (2001) - Greedy Function Approximation: A Gradient Boosting Machine
-* **Ana Fikir:** Boosting algoritmasını fonksiyon uzayında gradyan inişi (gradient descent) olarak formüle etmiştir. Her iterasyonda yeni bir zayıf öğrenici (karar ağacı), mevcut modelin negatif gradyanlarına (artık hatalara) fit edilir.
-* **Kısıtlar & Açıklar:** Friedman'ın yaklaşımı açgözlü (greedy) bölünme kullanır. Her düğümde sadece o anki bölünme kriterini (örneğin MSE azalması) maksimize eden tek bir özellik ve eşik seçilir. Bu durum yerel minimumlara (local optima) takılmaya müsaittir; değişkenler arası karmaşık veya çapraz etkileşimler gözden kaçabilir.
-* **EvoBoost'un Konumu:** EvoBoost, Friedman'ın matematiksel omurgasını ($F_m(x) = F_{m-1}(x) + \eta h_m(x)$) korur; ancak $h_m(x)$ zayıf öğrenicisini açgözlü CART ile değil, global arama yapan Genetik Algoritma ile inşa eder.
+* **Core Principle:** Formulated boosting as numerical optimization (gradient descent) in function space. At each boosting iteration, a new weak learner (decision tree) is fit to the negative pseudo-gradients of the loss function.
+* **Limitations:** Friedman's methodology relies on top-down greedy recursive binary splitting. At each internal node, the algorithm optimizes solely the immediate objective gain of a single attribute and threshold, remaining vulnerable to local optima and unable to anticipate downstream feature interactions.
+* **EvoBoost Positioning:** EvoBoost preserves Friedman's theoretical functional gradient framework ($F_m(x) = F_{m-1}(x) + \eta h_m(x)$), but replaces greedy CART tree induction with population-based evolutionary search.
 
 ---
 
 ### 1.2. Chen & Guestrin (2016) - XGBoost: A Scalable Tree Boosting System
-* **Ana Fikir:** 2. mertebe Taylor açılımı (Gradient $g_i$ ve Hessian $h_i$) kullanarak yaprak ağırlıklarını analitik olarak optimize eden regularized loss yapısı ($L_0$ ve $L_2$ cezaları). Seyrek veri işleme ve paralelleştirme.
-* **Analitik Yaprak Ağırlığı Formülü:**
+* **Core Principle:** Introduced 2nd-order Taylor series approximations (Gradient $g_i$ and Hessian $h_i$) to analytically derive optimal leaf weights ($w^*$) under $L_0$ and $L_2$ regularization.
+* **Closed-Form Leaf Weight Equation:**
   $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$
-* **Kısıtlar & Açıklar:** XGBoost ne kadar hızlı ve optimize olsa da hala eksene paralel (axis-aligned) açgözlü ağaç büyütme mantığına dayanır. Aşırı parametre hassasiyeti vardır ve non-convex çok modlu yüzeylerde optimum altı ağaçlar üretebilir.
-* **EvoBoost'un Entegrasyonu:** EvoBoost, XGBoost'un bu dahiyane analitik yaprak ağırlığı formülünü doğrudan benimser. Böylece Genetik Algoritma yaprak ağırlıklarını rastgele aramakla zaman kaybetmez; GA sadece ağacın bölünme yapısını (feature ve threshold) optimize eder, yaprak değerleri analitik olarak doğrudan türetilir.
+* **Limitations:** Despite hardware optimizations, XGBoost remains strictly constrained to axis-aligned greedy splits, exhibiting high parameter sensitivity on correlated feature geometries.
+* **EvoBoost Integration:** EvoBoost directly adopts this closed-form leaf weight solution. Consequently, the Genetic Algorithm does not waste generations searching continuous leaf values; GA optimizes discrete topology and continuous split hyperplanes, while leaf outputs are solved analytically.
 
 ---
 
-### 1.3. Barros vd. (2012) - A Survey of Genetic Programming for Decision Tree Induction
-* **Ana Fikir:** Karar ağaçlarının evrimsel algoritmalar ve genetik programlama ile inşa edilmesine dair en kapsamlı literatür derlemesidir.
-* **Bulgular:**
-  * Bireysel karar ağaçlarını genetik yöntemlerle üretmek, CART ve C4.5'e kıyasla daha dengeli ve genelleme yeteneği yüksek ağaçlar üretir.
-  * En büyük iki darboğaz: **Aşırı hesaplama maliyeti ( computational time )** ve **karmaşık ağaç yapıları (bloat)**.
-* **EvoBoost'un Çözümü:**
-  * Hesaplama maliyeti darboğazı: **Numba CUDA** ile GPU'da matris tabanlı (SoA - Structure of Arrays) paralel değerlendirme yapılarak çözülür.
-  * Bloat problemi: Ağaç derinliğini ve yaprak sayısını kısıtlayan $L_0$ karmaşıklık cezası ile kontrol altında tutulur.
+### 1.3. Barros et al. (2012) - A Survey of Genetic Programming for Decision Tree Induction
+* **Core Principle:** Comprehensive state-of-the-art survey regarding evolutionary algorithms and genetic programming for decision tree induction.
+* **Findings:**
+  * Evolving decision trees via genetic operators yields more compact structures with superior generalization compared to CART and C4.5.
+  * Major historical bottlenecks: **Prohibitive computational runtime** and **structural tree bloat**.
+* **EvoBoost Resolution:**
+  * Runtime bottleneck: Resolved via **Numba CUDA** 2D-grid execution over a contiguous Structure of Arrays (SoA) layout.
+  * Tree bloat: Controlled via an $L_0$ leaf complexity penalty ($\gamma T$) and fixed memory topology limits.
 
 ---
 
-### 1.4. Del Jesus vd. (2004) - Evolutionary Boosting Algorithm for Learning Classification Rules
-* **Ana Fikir:** AdaBoost çatısı altında her adımda kural tabanlı zayıf hipotezleri genetik algoritma ile üretmiştir.
-* **Kısıtlar:** Gradyan tabanlı sürekli kayıp fonksiyonlarını ve modern karar ağaçlarını desteklemez; bulanık (fuzzy) kurallar üzerinde sınırlı kalmıştır.
-* **EvoBoost'un Farkı:** EvoBoost modern GBDT formatında, diferansiyellenebilir tüm kayıp fonksiyonlarında çalışabilen genel amaçlı bir makine öğrenmesi kütüphanesidir.
+### 1.4. Murthy et al. (1994) - System for Induction of Oblique Decision Trees (OC1)
+* **Core Principle:** Highlighted the severe limitations of axis-parallel splits ($x_i < c$) and established the necessity of oblique linear hyperplanes ($w_1 x_1 + w_2 x_2 < c$).
+* **Significance:** Separates diagonal boundaries with a single hyperplane, eliminating deep staircase approximations.
+* **Connection to EvoBoost:** Genetic algorithms provide a natural stochastic search mechanism to explore continuous weight vectors ($w \in \mathbb{R}^d$) without requiring differentiable split boundaries.
 
 ---
 
-### 1.5. Murthy vd. (1994) - System for Induction of Oblique Decision Trees
-* **Ana Fikir:** Karar ağaçlarında eksene paralel ($x_i < c$) splitler yerine doğrusal kombinasyonlu eğik ($w_1 x_1 + w_2 x_2 < c$) splitlerin gerekliliğini ortaya koymuştur.
-* **Önemi:** Standart CART'ın basamak basamak yüzlerce düğümle yakaladığı doğrusal olmayan sınırları, tek bir eğik bölünme ile kusursuzca ayırabilir.
-* **EvoBoost ile Bağı:** Genetik algoritma, bu $w$ ağırlıklarını sürekli uzayda mutasyonla optimize etmek için doğal bir araçtır.
+## 2. Comparative Matrix
 
----
-
-## 2. Karşılaştırma Matrisi
-
-| Algoritma | Arama Stratejisi | Bölünme Tipi | Yaprak Optimizasyonu | GPU Hızlandırma |
+| Algorithm | Search Strategy | Split Geometry | Leaf Optimization | Hardware Acceleration |
 | :--- | :--- | :--- | :--- | :--- |
-| **CART / C4.5** | Açgözlü (Greedy) | Eksene Paralel | Örneklem Ortalaması / Mod | Yok (CPU) |
-| **XGBoost** | Açgözlü (Histogram / Exact) | Eksene Paralel | 2. Mertebe Analitik ($w^*$) | CUDA (Histogram) |
-| **LightGBM** | Açgözlü (GOSS + EFB) | Eksene Paralel | 2. Mertebe Analitik ($w^*$) | OpenCL / CUDA |
-| **Standart GP-Tree**| Evrimsel (Global Arama) | Eksene Paralel / Eğik | Evrimsel / Heuristic | Genelde Yok (Yavaş) |
-| **EvoBoost (Bu Çalışma)**| **Evrimsel (GA) + Sıralı Boosting** | **Eksene Paralel & Eğik** | **2. Mertebe Analitik ($w^*$)** | **Numba CUDA (SoA Batched)** |
+| **CART / C4.5** | Greedy Recursive | Axis-Aligned | Sample Mean / Majority Class | None (CPU) |
+| **XGBoost** | Greedy (Exact / Hist) | Axis-Aligned | 2nd-Order Analytic ($w^*$) | CUDA (Histogram) |
+| **LightGBM** | Greedy (GOSS + EFB) | Axis-Aligned | 2nd-Order Analytic ($w^*$) | OpenCL / CUDA |
+| **Standard GP-Tree**| Evolutionary (Global Search) | Axis-Aligned / Oblique | Evolutionary / Heuristic | Rarely (Slow) |
+| **EvoBoost (This Work)**| **Evolutionary (GA) + Sequential Boosting** | **Axis-Aligned & Oblique** | **2nd-Order Analytic ($w^*$)** | **Numba CUDA (SoA Batched)** |
