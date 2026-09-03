@@ -123,3 +123,58 @@ EvoBoost incorporates the DART regularization framework (Rashmi & Gilad-Bachrach
    $$\forall j \in \mathcal{D}, \quad a_j \leftarrow a_j \times \frac{k}{k + 1}$$
 
 This mechanism prevents individual trees from dominating the ensemble, ensuring balanced contributions and elevating out-of-sample generalization.
+
+---
+
+## 3.6. Multi-Class Classification via Vectorized Softmax Cross-Entropy
+
+For datasets comprising $K \ge 3$ discrete classes, EvoBoost formulates a multi-channel boosting architecture maintaining $K$ independent logit margins: $\mathbf{F}(x) = [F_0(x), F_1(x), \dots, F_{K-1}(x)]^T \in \mathbb{R}^K$.
+
+### 3.6.1. Probability Calibration and Loss Formulation
+Calibrated class probabilities are obtained via a numerically stabilized Softmax link:
+$$p_{i, k} = \frac{\exp\left(F_{i, k} - \max_{c} F_{i, c}\right)}{\sum_{c=0}^{K-1} \exp\left(F_{i, c} - \max_{c} F_{i, c}\right)}$$
+
+The multi-class cross-entropy loss across $N$ observations is:
+$$\mathcal{L} = -\frac{1}{N} \sum_{i=1}^N \sum_{k=0}^{K-1} \mathbb{I}(y_i = k) \ln(p_{i, k})$$
+
+### 3.6.2. Channel-Wise Gradient and Hessian Decomposition
+The first- and second-order derivatives with respect to margin $F_{i, k}$ decompose cleanly:
+$$g_{i, k} = \frac{\partial \mathcal{L}}{\partial F_{i, k}} = p_{i, k} - \mathbb{I}(y_i = k)$$
+$$h_{i, k} = \frac{\partial^2 \mathcal{L}}{\partial F_{i, k}^2} = p_{i, k}(1 - p_{i, k})$$
+
+At each boosting iteration $m$, the population evolver executes $K$ distinct evolutionary cycles, producing $K$ candidate oblique trees $\{h_{m, 0}, \dots, h_{m, K-1}\}$, each independently minimizing residual error along its respective class channel.
+
+---
+
+## 3.7. Gradient-Based One-Side Sampling (GOSS)
+
+To accelerate evolutionary fitness evaluation over large-scale datasets while preserving mathematical unbiasedness, EvoBoost implements Gradient-Based One-Side Sampling (GOSS; Ke et al., 2017).
+
+### 3.7.1. Theoretical Rationale
+Observations with large absolute gradients $|g_i|$ represent under-fitted instances contributing substantially to information gain. Conversely, observations with small gradients are already well-trained. Uniform subsampling degrades training signal, whereas purely greedy gradient selection distorts the empirical data distribution.
+
+### 3.7.2. GOSS Algorithm in Genetic Evolution
+1. Given gradients $\{g_1, \dots, g_N\}$, instances are sorted in descending order of gradient magnitude $|g_i|$.
+2. An elite subset $A$ comprising the top $a \times 100\%$ instances is retained.
+3. From the remaining $(1 - a) \times 100\%$ instances, a random subset $B$ of size $b \times 100\%$ is stochastically sampled.
+4. To restore distribution balance during leaf statistic accumulation, instances in subset $B$ receive the weight multiplier $\frac{1 - a}{b}$:
+   $$G_j = \sum_{i \in I_j \cap A} g_i + \sum_{i \in I_j \cap B} \frac{1 - a}{b} g_i$$
+   $$H_j = \sum_{i \in I_j \cap A} h_i + \sum_{i \in I_j \cap B} \frac{1 - a}{b} h_i$$
+
+This preserves unbiased variance while reducing sample traversal volume by $(1 - a - b) \times 100\%$.
+
+---
+
+## 3.8. Standalone Zero-Dependency C-Code Compilation Architecture
+
+To support ultra-low-latency edge scoring, high-frequency inference, and bare-metal embedded execution, EvoBoost features a direct ANSI C99 transpiler (`to_c_code`).
+
+The transpiler parses the trained ensemble topology, inlining:
+1. Feature normalization coefficients (Z-score mean and scale vectors).
+2. Oblique hyperplane dot-products: $\text{val} = w_1 x_{f_1} + w_2 x_{f_2}$.
+3. Missing value NaN branch routing.
+4. Hard-coded leaf return weights.
+5. Calibrated activation link functions (Sigmoid for binary, Softmax for multiclass).
+
+The resulting `.c` code compiles with zero external dependencies via any standards-compliant C compiler (`gcc -O3 -shared -o model.so model.c`), delivering sub-microsecond inference.
+

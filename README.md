@@ -50,10 +50,11 @@ Evaluated across 6 public benchmark datasets under identical hardware conditions
 | **Rotated Diagonal** | Classification | 92.80% | 93.07% | 92.80% | 92.80% | **94.93%** 🏆 |
 | **Wisconsin Breast Cancer** | Classification | 93.71% | 95.10% | 95.80% | 95.80% | **96.50%** 🏆 (AUC: 0.997) |
 | **Titanic Survival** | Classification | 83.23% | 82.93% | 83.23% | 82.62% | **84.15%** 🏆 |
+| **Wine Recognition (3-Class)**| Multi-Class | 95.56% | 97.78% | 100.00% | 95.56% | **100.00%** 🏆 (F1: 1.000) |
+| **Optical Digits (10-Class)** | Multi-Class | 66.44% | 92.00% | 95.11% | 91.78% | **89.78%** (F1: 0.898) |
 | **Synthetic Non-Linear XOR** | Classification | 88.33% | 91.00% | 91.00% | 91.00% | **90.67%** 🤝 |
 | **German Credit (Risk)** | Classification | 76.00% | 76.80% | 75.20% | 75.20% | **71.20%** |
 | **California Housing** | Regression | $R^2$: 0.573 | $R^2$: 0.728 | $R^2$: 0.736 | $R^2$: 0.672 | **$R^2$: 0.700** 🚀 |
-
 
 ---
 
@@ -61,6 +62,7 @@ Evaluated across 6 public benchmark datasets under identical hardware conditions
 
 EvoBoost is fully compliant with the **Scikit-Learn Estimator API**:
 
+### 1. Tabular Data with Native Categoricals and Oblique Splits
 ```python
 import pandas as pd
 from models import EvoBoostClassifier
@@ -73,25 +75,38 @@ df = pd.DataFrame({
 })
 y = [0, 1, 0, 1, 1, 1]
 
-# Initialize estimator
 clf = EvoBoostClassifier(
-    n_estimators=40,            # Number of boosting trees
+    n_estimators=30,            # Number of boosting trees
     learning_rate=0.15,         # Shrinkage learning rate
     booster="dart",             # "gbtree" or "dart" (tree dropout)
     oblique=True,               # Evolve tilted linear hyperplanes
-    ordered_boosting=True,      # CatBoost-style prediction shift prevention
-    subsample=0.8,              # Stochastic row subsampling
+    goss=True,                  # Gradient-Based One-Side Sampling
     random_state=42
 )
-
-# Fit and predict
 clf.fit(df, y)
 probs = clf.predict_proba(df)
-preds = clf.predict(df)
-
-# Inspect feature importances
-print("Feature Importances:", clf.feature_importances_)
 ```
+
+### 2. Multi-Class Classification (Softmax Cross-Entropy)
+```python
+from sklearn.datasets import load_wine
+from models import EvoBoostClassifier
+
+wine = load_wine()
+clf = EvoBoostClassifier(n_estimators=25, oblique=True, random_state=42)
+clf.fit(wine.data, wine.target)
+print("Multi-Class Probabilities:", clf.predict_proba(wine.data[:3]))
+```
+
+### 3. Standalone Zero-Dependency C-Code Export (Microsecond Inference)
+```python
+# Transpile fitted ensemble into pure ANSI C99 code
+clf.to_c_code("model.c", function_name="evoboost_predict")
+
+# Compile with GCC:
+# gcc -O3 -shared -o model.so model.c
+```
+
 
 ---
 

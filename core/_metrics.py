@@ -5,6 +5,13 @@ EvoBoost Objective Functions and Newton-Raphson Leaf Solver Module
 Provides first and second-order loss derivatives (Gradients - g, Hessians - h),
 regularized gain evaluations, and analytic leaf weight optimization supporting
 both axis-aligned and oblique decision trees.
+
+Supported Objectives:
+---------------------
+1. SquaredErrorLoss: Continuous Regression (Mean Squared Error).
+2. BinaryCrossEntropyLoss: Binary Classification (Log-Loss with Sigmoid).
+3. SoftmaxCrossEntropyLoss: Multi-Class Classification (Softmax with Cross-Entropy).
+4. CustomObjectiveLoss: Pluggable user-defined custom objectives.
 """
 
 import numpy as np
@@ -36,7 +43,7 @@ class BaseLoss(ABC):
 
     @abstractmethod
     def transform_raw(self, y_raw: np.ndarray) -> np.ndarray:
-        """Transforms raw margin values into calibrated predictions (e.g., sigmoid)."""
+        """Transforms raw margin values into calibrated predictions (e.g., sigmoid/softmax)."""
         pass
 
 
@@ -61,7 +68,7 @@ class SquaredErrorLoss(BaseLoss):
 
 
 # =====================================================================
-# 3. BINARY CROSS-ENTROPY LOSS (LOG-LOSS FOR CLASSIFICATION)
+# 3. BINARY CROSS-ENTROPY LOSS (LOG-LOSS FOR BINARY CLASSIFICATION)
 # =====================================================================
 class BinaryCrossEntropyLoss(BaseLoss):
     """
@@ -91,7 +98,77 @@ class BinaryCrossEntropyLoss(BaseLoss):
 
 
 # =====================================================================
-# 4. ANALYTIC NEWTON-RAPHSON LEAF SOLVER (OBLIQUE & AXIS-ALIGNED)
+# 4. MULTI-CLASS SOFTMAX CROSS-ENTROPY LOSS (K >= 3 CLASSES)
+# =====================================================================
+class SoftmaxCrossEntropyLoss(BaseLoss):
+    """
+    Multi-Class Cross-Entropy Loss with numerically stable Softmax link:
+    p_{i, k} = exp(F_{i, k} - max_c F_{i, c}) / sum_c exp(F_{i, c} - max_c F_{i, c})
+    L = - (1/N) * sum_i log(p_{i, y_i})
+    g_{i, k} = p_{i, k} - I(y_i == k)
+    h_{i, k} = max(2 * p_{i, k} * (1 - p_{i, k}), 1e-4)
+    """
+    def __init__(self, n_classes: int):
+        self.n_classes = n_classes
+
+    def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
+        p = self.transform_raw(y_raw)
+        eps = 1e-7
+        p_clipped = np.clip(p, eps, 1.0 - eps)
+        n_samples = len(y_true)
+        idx = np.arange(n_samples)
+        y_int = y_true.astype(np.int64)
+        true_probs = p_clipped[idx, y_int]
+        return float(-np.mean(np.log(true_probs)))
+
+    def gradient(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
+        p = self.transform_raw(y_raw)
+        n_samples = len(y_true)
+        y_one_hot = np.zeros((n_samples, self.n_classes), dtype=np.float32)
+        y_int = y_true.astype(np.int64)
+        y_one_hot[np.arange(n_samples), y_int] = 1.0
+        return (p - y_one_hot).astype(np.float32)
+
+    def hessian(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
+        p = self.transform_raw(y_raw)
+        h = 2.0 * p * (1.0 - p)
+        return np.clip(h, 1e-4, 2.0).astype(np.float32)
+
+    def transform_raw(self, y_raw: np.ndarray) -> np.ndarray:
+        y_shifted = y_raw - np.max(y_raw, axis=1, keepdims=True)
+        exp_vals = np.exp(y_shifted)
+        sum_exp = np.sum(exp_vals, axis=1, keepdims=True)
+        return (exp_vals / (sum_exp + 1e-12)).astype(np.float32)
+
+
+# =====================================================================
+# 5. CUSTOM OBJECTIVE LOSS WRAPPER (PLUGGABLE USER OBJECTIVES)
+# =====================================================================
+class CustomObjectiveLoss(BaseLoss):
+    """
+    Wraps an arbitrary user-defined callable:
+    objective(y_true, y_pred) -> (grad, hess)
+    """
+    def __init__(self, custom_fn):
+        self.custom_fn = custom_fn
+
+    def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
+        return float(0.5 * np.mean((y_true - y_raw) ** 2))
+
+    def gradient(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
+        grad, _ = self.custom_fn(y_true, y_raw)
+        return np.asarray(grad, dtype=np.float32)
+
+    def hessian(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
+        _, hess = self.custom_fn(y_true, y_raw)
+        return np.asarray(hess, dtype=np.float32)
+
+    def transform_raw(self, y_raw: np.ndarray) -> np.ndarray:
+        return y_raw
+
+
+# =====================================================================
+# 6. ANALYTIC NEWTON-RAPHSON LEAF SOLVER (OBLIQUE & AXIS-ALIGNED)
 # =====================================================================
 @njit(fastmath=True)
 def optimize_tree_leaves_jit(
@@ -99,12 +176,13 @@ def optimize_tree_leaves_jit(
     leaf_weight_row, nan_dir_row, target_sums, counts,
     smoothing_row, prior, cat_features,
     gradients, hessians, lambda_reg, gamma,
-    feature_row_2=None, weight_row_1=None, weight_row_2=None
+    feature_row_2=None, weight_row_1=None, weight_row_2=None,
+    sample_weights=None
 ):
     """
     Evaluates sample traversal through a given tree structure (Oblique or Axis-Aligned),
-    accumulates gradient statistics at active leaves, analytically solves optimal
-    leaf weights w* = -G / (H + lambda) via 2nd-order Taylor expansion,
+    accumulates gradient statistics at active leaves (optionally weighted by sample_weights for GOSS),
+    analytically solves optimal leaf weights w* = -G / (H + lambda) via 2nd-order Taylor expansion,
     and returns regularized tree fitness.
     """
     max_nodes = len(feature_row)
@@ -176,8 +254,13 @@ def optimize_tree_leaves_jit(
             step += 1
 
         if 0 <= node_idx < max_nodes:
-            G[node_idx] += gradients[i]
-            H[node_idx] += hessians[i]
+            if sample_weights is not None:
+                sw = sample_weights[i]
+                G[node_idx] += gradients[i] * sw
+                H[node_idx] += hessians[i] * sw
+            else:
+                G[node_idx] += gradients[i]
+                H[node_idx] += hessians[i]
             sample_count[node_idx] += 1
 
     total_gain = 0.0
@@ -197,7 +280,7 @@ def optimize_tree_leaves_jit(
 
 
 # =====================================================================
-# 5. BACKWARD COMPATIBILITY EVALUATOR
+# 7. BACKWARD COMPATIBILITY EVALUATOR
 # =====================================================================
 class BaseFitnessEvaluator(ABC):
     @abstractmethod

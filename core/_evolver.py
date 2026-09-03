@@ -57,11 +57,13 @@ class PopulationEvolver:
         self, X: np.ndarray, target_sums: np.ndarray, counts: np.ndarray,
         prior: float, cat_features: np.ndarray,
         gradients: np.ndarray, hessians: np.ndarray,
-        gamma: float, lambda_reg: float
+        gamma: float, lambda_reg: float,
+        sample_weights: Optional[np.ndarray] = None
     ) -> np.ndarray:
         """
         Analytically optimizes leaf weights for all trees in the population
-        using first- and second-order loss gradients. Accounts for oblique matrices if present.
+        using first- and second-order loss gradients. Accounts for oblique matrices if present
+        and applies sample weights (e.g. GOSS) during accumulation.
         """
         fitness_scores = np.zeros(self.n_estimators, dtype=np.float32)
 
@@ -93,11 +95,13 @@ class PopulationEvolver:
                 np.float32(gamma),
                 feature_row_2=f2_row,
                 weight_row_1=w1_row,
-                weight_row_2=w2_row
+                weight_row_2=w2_row,
+                sample_weights=sample_weights
             )
             fitness_scores[tree_idx] = score
 
         return fitness_scores
+
 
     def evolve_generation(self, fitness_scores: np.ndarray):
         """
