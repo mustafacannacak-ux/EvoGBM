@@ -6,64 +6,65 @@
 [![Hardware](https://img.shields.io/badge/Acceleration-CUDA%20GPU%20%7C%20Numba%20CPU-brightgreen.svg)]()
 [![Academic](https://img.shields.io/badge/Hacettepe%20University-Master's%20Project-red.svg)]()
 
-> **EvoBoost**, klasik gradyan güçlendirme kütüphanelerinin (XGBoost, LightGBM, CatBoost) en temel kısıtı olan eksene dik (axis-aligned) açgözlü bölünmelerin yerine; **Genetik Algoritmalar ile optimize edilen Eğik (Oblique: $w_1 x_1 + w_2 x_2 \ge \theta$) bölünmeleri**, **2. mertebe Newton-Raphson Taylor analitik yaprak çözücüsünü**, **CatBoost tarzı Sıralı Hedef Kodlamayı (Ordered Target Encoding)** ve **DART (Tree Dropout)** mekanizmasını GPU hızlandırmasıyla birleştiren yeni nesil bir makine öğrenmesi çerçevesidir.
+> **EvoBoost** is a next-generation machine learning framework that overcomes the fundamental limitation of traditional gradient boosting libraries (XGBoost, LightGBM, CatBoost): **greedy axis-parallel splits**. By fusing **Evolutionary Algorithm-guided Oblique (Tilted: $w_1 x_1 + w_2 x_2 \ge \theta$) splits**, **2nd-order Newton-Raphson Taylor analytic leaf optimization**, **CatBoost-style Ordered Target Encoding & Ordered Boosting**, and **DART (Tree Dropout)** under a unified Structure of Arrays (SoA) GPU architecture, EvoBoost produces shallower, more generalizable, and highly interpretable models.
 
 ---
 
-## 🌟 Neden EvoBoost? (Öne Çıkan Özellikler)
+## 🌟 Why EvoBoost? (Core Innovations)
 
 ```
-        KLASİK GBDT (XGBoost / LightGBM)                       EVOBOOST OBLIQUE
-              x2 ▲                                                  x2 ▲
-                 │     ┌───┐                                           │       ╱
-                 │  ┌──┘   └──┐                                        │      ╱ (w1*x1 + w2*x2 >= θ)
-                 │──┘         └──                                      │     ╱
-                 └───────────────► x1                                  └────╱──────────► x1
-            (10 basamak, ezberlemeye meyilli)                     (Tek bir zarif doğru, yüksek genelleme)
+        CLASSIC GBDT (XGBoost / LightGBM)                       EVOBOOST OBLIQUE
+              x2 ▲                                                   x2 ▲
+                 │     ┌───┐                                            │       ╱
+                 │  ┌──┘   └──┐                                         │      ╱ (w1*x1 + w2*x2 >= θ)
+                 │──┘         └──                                       │     ╱
+                 └───────────────► x1                                   └────╱──────────► x1
+            (10 stair-steps, prone to overfit)                     (Single smooth hyperplane, high generalization)
 ```
 
-1. **Eğik (Oblique) Karar Ağaçları:**  
-   XGBoost ve LightGBM 1D histogram mimarileri nedeniyle yalnızca eksene dik ($x_j \ge \theta$) kesimler yapabilir. EvoBoost, Genetik Algoritma ile düğümlerde serbest açılı hiper-düzlemler ($w_1 x_1 + w_2 x_2 \ge \theta$) oluşturarak veriyi çok daha az derinlikle pürüzsüzce ayırır.
-2. **2. Mertebe Taylor Analitik Yaprak Çözümü:**  
-   Klasik evrimsel ağaçlar yaprak değerlerini mutasyonla aradığı için aşırı yavaştır. EvoBoost'ta örnekler yapraklara düştüğü anda yaprak ağırlığı XGBoost'un kapalı formülüyle $O(N)$ sürede anında analitik olarak hesaplanır:
-   $$w^* = -\frac{\sum g_i}{\sum h_i + \lambda}$$
-3. **CatBoost Üstünlükleri (Native Categorical & Ordered Boosting):**  
-   - **Doğal Pandas Desteği:** `string`, `category` ve `object` tipindeki sütunları tek satır ön işleme gerektirmeden otomatik tespit eder.
-   - **Sıralı Hedef Kodlama (Ordered Target Encoding):** Zaman permütasyonu sayesinde gelecekteki hedef değişkenin geçmişe sızmasını (Target Leakage) engeller.
-   - **Düğüm Bazlı Evrimsel Düzeltme:** CatBoost'un aksine, düzeltme katsayısı ($\alpha$) düğüm bazında evrimsel olarak optimize edilir.
-4. **DART (Tree Dropout) Mekanizması:**  
-   İlk ağaçların aşırı baskın hale gelip sonraki ağaçların gürültüyü ezberlemesini (over-specialization) önlemek için her turda rastgele ağaç alt-kümelerini maskeler ve normalize eder.
-5. **GPU Hızlandırması (CUDA SoA):**  
-   Tüm popülasyon matrisleri *Structure of Arrays (SoA)* formatında GPU paylaşımlı belleğinde (shared memory) tutulur. CUDA olmayan ortamlarda otomatik çok çekirdekli Numba CPU paralel moduna geçer.
-6. **Açıklanabilir Yapay Zeka (XAI - Feature Importance):**  
-   Oblique katsayıların kareleri ($w_1^2, w_2^2$) ve yaprak kazançları ile harmanlanan nitelik önemi metrikleri (`model.feature_importances_`).
+1. **Oblique (Bivariate Linear Combination) Splits:**  
+   Standard GBDT algorithms rely on 1D histograms and are strictly confined to orthogonal cuts ($x_j \ge \theta$). EvoBoost leverages genetic evolution to discover free-angle hyperplanes ($w_1 x_1 + w_2 x_2 \ge \theta$), cutting diagonal boundaries with a single node instead of deep staircase approximations.
+2. **Analytic 2nd-Order Taylor Leaf Weight Solver:**  
+   Traditional evolutionary decision trees search leaf weights through random mutation, rendering them prohibitively slow. EvoBoost evaluates tree chromosomes on GPU/CPU and analytically solves optimal leaf weights in $O(N)$ closed-form:
+   $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$
+3. **CatBoost Superpowers (Native Categorical & Ordered Boosting):**  
+   - **Native DataFrame Support:** Automatically detects `string`, `category`, and `object` dtypes without requiring manual `OneHotEncoder` or `OrdinalEncoder`.
+   - **Ordered Target Statistics:** Eliminates target leakage via temporal permutation tracking.
+   - **Node-Level Evolutionary Smoothing:** While CatBoost fixes its smoothing prior parameter $\alpha$ globally, EvoBoost evolves an adaptive smoothing matrix per tree node.
+   - **Ordered Boosting:** Option to evaluate gradients over permuted sub-models to eliminate prediction shift on small-to-medium datasets.
+4. **DART (Tree Dropout) Regularization:**  
+   Mitigates over-specialization by stochastically masking subsets of previous trees during boosting updates and dynamically scaling tree weights.
+5. **GPU Coalesced Acceleration (CUDA SoA):**  
+   Population matrices are organized in Structure of Arrays layout for zero global memory reallocation during tree traversal. Includes an automatic multi-core Numba CPU fallback.
+6. **Explainable AI (Gain-Weighted Oblique Feature Importance):**  
+   Attributes predictive importance using squared combination weights ($w_1^2, w_2^2$) combined with regularized leaf gains (`model.feature_importances_`).
 
 ---
 
-## 📊 Kıyaslama Sonuçları (Benchmark)
+## 📊 Benchmark Results
 
-Altı popüler veri kümesinde aynı donanım altında yapılan test sonuçları:
+Evaluated across 6 public benchmark datasets under identical hardware conditions:
 
-| Veri Seti | Görev | Baseline CART | XGBoost | LightGBM | CatBoost | **EvoBoost Oblique** |
+| Dataset | Task | Baseline CART | XGBoost | LightGBM | CatBoost | **EvoBoost Oblique** |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Rotated Diagonal** | Sınıflandırma | 92.80% | 93.07% | 92.80% | 92.80% | **94.93%** 🏆 |
-| **Breast Cancer** | Sınıflandırma | 93.71% | 95.10% | 95.80% | 95.80% | **93.01%** (AUC: 0.984) |
-| **Titanic Survival** | Sınıflandırma | 83.23% | 82.93% | 83.23% | 82.62% | **82.93%** 🤝 |
-| **Synthetic XOR** | Sınıflandırma | 88.33% | 91.00% | 91.00% | 91.00% | **91.00%** 🤝 |
-| **German Credit** | Sınıflandırma | 76.00% | 76.80% | 75.20% | 75.20% | **72.00%** |
-| **California Housing**| Regresyon | $R^2$: 0.573 | $R^2$: 0.728 | $R^2$: 0.736 | $R^2$: 0.672 | **$R^2$: 0.612** |
+| **Rotated Diagonal** | Classification | 92.80% | 93.07% | 92.80% | 92.80% | **94.93%** 🏆 |
+| **Wisconsin Breast Cancer** | Classification | 93.71% | 95.10% | 95.80% | 95.80% | **93.01%** (AUC: 0.984) |
+| **Titanic Survival** | Classification | 83.23% | 82.93% | 83.23% | 82.62% | **82.93%** 🤝 |
+| **Synthetic Non-Linear XOR** | Classification | 88.33% | 91.00% | 91.00% | 91.00% | **91.00%** 🤝 |
+| **German Credit (Risk)** | Classification | 76.00% | 76.80% | 75.20% | 75.20% | **72.00%** |
+| **California Housing** | Regression | $R^2$: 0.573 | $R^2$: 0.728 | $R^2$: 0.736 | $R^2$: 0.672 | **$R^2$: 0.612** |
 
 ---
 
-## 🚀 Hızlı Başlangıç (Quickstart)
+## 🚀 Quickstart
 
-EvoBoost, **Scikit-Learn API** standartlarına `%100` uyumludur:
+EvoBoost is fully compliant with the **Scikit-Learn Estimator API**:
 
 ```python
 import pandas as pd
 from models import EvoBoostClassifier
 
-# Ham kategorik ve eksik veri içeren DataFrame (Tek satır ön işleme gerektirmez!)
+# Raw DataFrame with mixed categorical, numerical, and missing values
 df = pd.DataFrame({
     'age': [25, 42, 18, 33, None, 55],
     'city': ['Istanbul', 'Ankara', 'Izmir', 'Istanbul', 'Bursa', 'Antalya'],
@@ -71,62 +72,62 @@ df = pd.DataFrame({
 })
 y = [0, 1, 0, 1, 1, 1]
 
-# Modeli başlat
+# Initialize estimator
 clf = EvoBoostClassifier(
-    n_estimators=40,            # Ağaç sayısı
-    learning_rate=0.15,         # Öğrenme oranı
-    booster="dart",             # "gbtree" veya "dart" (dropout)
-    oblique=True,               # Eğik (Oblique) düğümler aktif
-    ordered_boosting=True,      # CatBoost tarzı sıralı boosting
-    subsample=0.8,              # Satır örnekleme
+    n_estimators=40,            # Number of boosting trees
+    learning_rate=0.15,         # Shrinkage learning rate
+    booster="dart",             # "gbtree" or "dart" (tree dropout)
+    oblique=True,               # Evolve tilted linear hyperplanes
+    ordered_boosting=True,      # CatBoost-style prediction shift prevention
+    subsample=0.8,              # Stochastic row subsampling
     random_state=42
 )
 
-# Eğit ve Tahmin Et
+# Fit and predict
 clf.fit(df, y)
 probs = clf.predict_proba(df)
 preds = clf.predict(df)
 
-# Açıklanabilir Nitelik Önemi
-print("Nitelik Önem Dereceleri:", clf.feature_importances_)
+# Inspect feature importances
+print("Feature Importances:", clf.feature_importances_)
 ```
 
 ---
 
-## 🏗️ Proje Mimarisi (SOLID ve Modüler Tasarım)
+## 🏗️ Architecture & SOLID Design
 
 ```
 evo_boost/
 ├── core/
-│   ├── _encoder.py       # CatBoost Ordered Target Encoding ve Doğal Tip Algılama
-│   ├── _metrics.py       # 1. & 2. Mertebe Taylor Gradyanları ve Analitik Yaprak Çözücü
-│   ├── _genetics.py      # SoA Kromozom Mimarisi ve Oblique Mutasyon Operatörleri
-│   ├── _evolver.py       # Popülasyon Döngüsü, Elitizm, Culling ve Seçilim
-│   └── _cuda_engine.py   # 2D Grid CUDA Kernel ve Numba CPU Paralel Motoru
+│   ├── _encoder.py       # CatBoost Ordered Target Encoding & native dtype inference
+│   ├── _metrics.py       # 1st & 2nd order Taylor loss derivatives & analytic leaf solver
+│   ├── _genetics.py      # SoA chromosome layout & oblique genetic operators
+│   ├── _evolver.py       # Generational lifecycle, elitism, culling, and selection
+│   └── _cuda_engine.py   # 2D grid CUDA GPU kernel & multi-threaded CPU fallback
 ├── models.py             # BaseEvoBoost, EvoBoostClassifier, EvoBoostRegressor (Scikit-Learn API)
-├── benchmarks/           # Karşılaştırmalı Deneyler ve Görselleştirme Kodları
-├── thesis/               # Akademik Tez Metinleri (6 Bölüm + BibTeX Kaynakça)
-└── README.md             # Proje Tanıtım ve Kullanım Kılavuzu
+├── benchmarks/           # Comparative benchmarks and decision boundary plotting scripts
+├── thesis/               # Master's thesis chapters (Markdown & BibTeX references)
+└── README.md             # Project documentation and usage guide
 ```
 
 ---
 
-## 📚 Akademik Atıf (Citation)
+## 📚 Citation
 
-Bu çalışmayı araştırmalarınızda veya akademik projelerinizde kullanırsanız lütfen aşağıdaki şekilde atıfta bulununuz:
+If you use EvoBoost in your research or applications, please cite:
 
 ```bibtex
 @mastersthesis{evoboost2026,
   author  = {Nacak, Mustafa Can},
-  title   = {EvoBoost: Genetik Algoritma ve Gradyan Güçlendirme Tabanlı Eğik Karar Ağacı Hibrit Mimarisi},
-  school  = {Hacettepe Üniversitesi Fen Bilimleri Enstitüsü},
+  title   = {EvoBoost: An Evolutionary Oblique Gradient Boosted Decision Tree Hybrid Framework},
+  school  = {Hacettepe University Graduate School of Science and Engineering},
   year    = {2026},
-  note    = {Tezsiz Yüksek Lisans Bitirme Projesi}
+  note    = {Non-Thesis Master's Graduation Project}
 }
 ```
 
 ---
 
-## 📄 Lisans
+## 📄 License
 
-Bu proje [MIT Lisansı](LICENSE) altında açık kaynak olarak lisanslanmıştır.
+This project is licensed under the [MIT License](LICENSE).

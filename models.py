@@ -1,40 +1,40 @@
 """
-EvoBoost: Evrimsel Gradyan Güçlendirme Karar Ağaçları Kütüphanesi
-================================================================
+EvoBoost: Evolutionary Gradient Boosted Decision Trees
+======================================================
 
-SOLID ve Nesne Yönelimli Programlama (OOP) Mimarisi:
----------------------------------------------------
-1. Single Responsibility Principle (SRP - Tek Sorumluluk İlkesi):
-   - `BaseEvoBoost`: Popülasyon yönetimi, evrimsel döngü koordinasyonu, donanım köprüsü
-     ve Scikit-Learn uyumlu tahmin arayüzünü tek merkezde yönetir.
-   - `EvoBoostClassifier`: Yalnızca ikili sınıflandırma kayıp fonksiyonunu (Binary Cross-Entropy),
-     sınıf etiketlerini ve olasılık hesaplamalarını (predict_proba) özelleştirir.
-   - `EvoBoostRegressor`: Yalnızca sürekli regresyon kaybını (Squared Error) ve sayısal tahminleri özelleştirir.
+SOLID and Object-Oriented Programming (OOP) Architecture:
+---------------------------------------------------------
+1. Single Responsibility Principle (SRP):
+   - `BaseEvoBoost`: Manages population lifecycle, evolutionary coordination,
+     hardware abstraction, and Scikit-Learn estimator contract.
+   - `EvoBoostClassifier`: Specializes binary cross-entropy loss, class labels,
+     and probability calibration (`predict_proba`).
+   - `EvoBoostRegressor`: Specializes continuous squared error loss and numeric predictions.
 
-2. Open/Closed Principle (OCP - Açık/Kapalı İlkesi):
-   - Yeni kayıp fonksiyonları (örn: Multiclass, Poisson, Cox Survival) veya yeni genetik operatörler
-     temel sınıflara dokunulmadan kolayca alt sınıflar türetilerek eklenebilir.
+2. Open/Closed Principle (OCP):
+   - New objective functions (e.g., Multiclass, Poisson, Survival) or genetic operators
+     can be seamlessly added by subclassing without modifying base implementations.
 
-3. Liskov Substitution Principle (LSP - Liskov Yerine Geçme İlkesi):
-   - `EvoBoostClassifier` ve `EvoBoostRegressor`, Scikit-Learn `BaseEstimator` sözleşmesini tam olarak karşılar.
-     Standart bir `XGBClassifier` veya `LGBMClassifier` nesnesinin yerine doğrudan (drop-in) kullanılabilir.
+3. Liskov Substitution Principle (LSP):
+   - Both `EvoBoostClassifier` and `EvoBoostRegressor` fully conform to Scikit-Learn's
+     `BaseEstimator` API and can be used as direct drop-in replacements for `XGBClassifier` or `LGBMClassifier`.
 
-4. Interface Segregation Principle (ISP - Arayüz Ayrımı):
-   - Sınıflandırıcılar `ClassifierMixin`, regresörler `RegressorMixin` arayüzlerini uygular.
-     Gereksiz metod bağımlılıkları yoktur.
+4. Interface Segregation Principle (ISP):
+   - Classifiers implement `ClassifierMixin`, regressors implement `RegressorMixin`.
+     No bloated or unused interface dependencies.
 
-5. Dependency Inversion Principle (DIP - Bağımlılıkların Tersine Çevrilmesi):
-   - Çekirdek model katmanı; somut CPU/CUDA implementasyonlarına doğrudan bağımlı olmak yerine,
-     soyut `BaseLoss`, `GeneticOperator` ve `EvoCudaEngine` arayüzlerine bağımlıdır.
+5. Dependency Inversion Principle (DIP):
+   - Core model layer depends on high-level abstractions (`BaseLoss`, `GeneticOperator`,
+     `EvoCudaEngine`), rather than tightly coupled concrete hardware implementations.
 
-CatBoost Üstünlükleri Entegrasyonu:
------------------------------------
-- Doğal Kategorik Veri Desteği (Native Categorical Support): Pandas DataFrame'deki metin sütunlarını otomatik tanır.
-- Sıralı Hedef Kodlama (Ordered Target Encoding): Zaman permütasyonu ile hedef sızıntısını (leakage) engeller.
-- Sıralı Güçlendirme (Ordered Boosting): Permütasyon tabanlı gradyan hesabı ile tahmin kaymasını (prediction shift) sıfırlar.
-- Evrimsel Düzeltme (Evolutionary Smoothing): Düğüm bazında uyarlamalı alfa katsayısı evrilir.
-- DART Ağaç Düşürme (Tree Dropout): Aşırı uzmanlaşmayı (over-specialization) engeller.
-- Eğik Bölünmeler (Oblique Splits): Düğümlerde serbest açılı w1*x1 + w2*x2 >= theta kombinasyonları oluşturur.
+Integrated CatBoost Capabilities:
+---------------------------------
+- Native Categorical Support: Automatic detection and handling of pandas DataFrame string/categorical columns.
+- Ordered Target Encoding: Permutation-based online statistics preventing target leakage.
+- Ordered Boosting: Permutation-based gradient estimation eliminating prediction shift.
+- Node-Level Evolutionary Smoothing: Adaptive smoothing alpha evolved per node.
+- DART (Tree Dropout): Mitigates over-specialization by masking and scaling tree subsets.
+- Oblique Splits: Evolving arbitrary linear hyperplanes (w1*x1 + w2*x2 >= theta).
 """
 
 from abc import ABC, abstractmethod
@@ -45,7 +45,7 @@ from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
 from sklearn.utils.validation import check_is_fitted
 from sklearn.utils.multiclass import unique_labels
 
-# Çekirdek matematik, genetik ve donanım motorları
+# Core mathematical, genetic, and execution engines
 from core._metrics import (
     BaseLoss,
     SquaredErrorLoss,
@@ -66,36 +66,36 @@ from core._cuda_engine import EvoCudaEngine
 
 
 # =====================================================================
-# 1. SOYUT TEMEL MODEL SINIFI (BASE ESTIMATOR - OOP & SOLID)
+# 1. ABSTRACT BASE MODEL (BASE ESTIMATOR - OOP & SOLID)
 # =====================================================================
 class BaseEvoBoost(BaseEstimator, ABC):
     """
-    Tüm EvoBoost modellerinin (Sınıflandırma ve Regresyon) ortak davranışlarını,
-    popülasyon yönetimini, donanım soyutlamasını ve boosting döngüsünü içeren temel sınıf.
+    Abstract base class encapsulating common behavior, population lifecycle,
+    hardware acceleration, and gradient boosting routines for EvoBoost estimators.
     """
 
     def __init__(
         self,
         n_estimators: int = 30,
         learning_rate: float = 0.15,
-        booster: str = "gbtree",             # "gbtree" (standart) veya "dart" (dropout boosting)
-        rate_drop: float = 0.1,              # DART modunda ağaç düşürme oranı
-        skip_drop: float = 0.5,              # DART modunda dropout adımını atlama olasılığı
-        ordered_boosting: bool = False,      # CatBoost tarzı tahmin kaymasını önleyen sıralı boosting
-        population_size: int = 60,           # Her boosting turundaki genetik popülasyon büyüklüğü
-        generations: int = 15,               # Ağaç başına koşturulacak evrimsel nesil sayısı
-        max_nodes: int = 15,                 # Ağaç başına maksimum düğüm kapasitesi
-        oblique: bool = True,                # Eğik (Oblique: w1*x1 + w2*x2 >= theta) bölünmeler aktif mi?
-        subsample: float = 1.0,              # Stokastik satır örnekleme oranı (Friedman GBDT)
-        colsample_bytree: float = 1.0,       # Ağaç başına özellik alt-kümesi örnekleme oranı
-        elitism_ratio: float = 0.1,          # En başarılı ağaçların doğrudan sonraki nesle aktarılma oranı
-        mutation_rate: float = 0.08,         # Genetik mutasyon taban olasılığı
-        gamma: float = 0.05,                 # Ağaç karmaşıklık cezası (L0 regularization - yaprak sayısı)
-        lambda_reg: float = 1.0,             # L2 yaprak ağırlık düzenlileştirme katsayısı
-        cat_features: Optional[List[Union[int, str]]] = None, # Doğal kategorik özellik listesi
-        use_cuda: bool = True,               # CUDA GPU varsa kullan, yoksa CPU paralel fallback yap
-        random_state: Optional[int] = None,  # Tekrarlanabilirlik tohumu
-        verbose: bool = False                # Eğitim adımlarını ekrana yazdırma bayrağı
+        booster: str = "gbtree",             # "gbtree" (standard) or "dart" (dropout boosting)
+        rate_drop: float = 0.1,              # DART tree dropout rate
+        skip_drop: float = 0.5,              # DART probability of skipping dropout step
+        ordered_boosting: bool = False,      # CatBoost-style ordered gradient estimation
+        population_size: int = 60,           # Genetic population size per boosting round
+        generations: int = 15,               # Number of evolutionary generations per tree
+        max_nodes: int = 15,                 # Maximum node capacity per tree
+        oblique: bool = True,                # Enable oblique (w1*x1 + w2*x2 >= theta) splits
+        subsample: float = 1.0,              # Row subsampling ratio (Stochastic Gradient Boosting)
+        colsample_bytree: float = 1.0,       # Feature subsampling ratio per tree
+        elitism_ratio: float = 0.1,          # Ratio of top elite individuals preserved without mutation
+        mutation_rate: float = 0.08,         # Base genetic mutation probability
+        gamma: float = 0.05,                 # Tree complexity penalty (L0 regularization on leaf count)
+        lambda_reg: float = 1.0,             # L2 leaf weight regularization parameter
+        cat_features: Optional[List[Union[int, str]]] = None, # Native categorical feature identifiers
+        use_cuda: bool = True,               # Enable CUDA GPU acceleration with automatic CPU fallback
+        random_state: Optional[int] = None,  # Seed for reproducibility
+        verbose: bool = False                # Verbosity flag for training progress
     ):
         self.n_estimators = n_estimators
         self.learning_rate = learning_rate
@@ -121,21 +121,21 @@ class BaseEvoBoost(BaseEstimator, ABC):
     @abstractmethod
     def _init_loss_and_target(self, y: np.ndarray) -> Tuple[BaseLoss, np.ndarray, float]:
         """
-        Alt sınıflar tarafından ezilecek (override) soyut metod (OCP).
-        Kayıp fonksiyonunu (Loss), işlenmiş hedef dizisini ve temel tahmini (base_pred) üretir.
+        Abstract factory method overridden by concrete subclasses (OCP).
+        Initializes the loss function, preprocessed target array, and base prediction.
         """
         pass
 
     def _init_population(self, feature_indices: np.ndarray) -> Dict[str, np.ndarray]:
         """
-        Structure of Arrays (SoA) bellek düzeninde popülasyon matrislerini oluşturur.
-        Bu matrisler doğrudan GPU paylaşımlı belleğine ve CPU önbelleğine kopyalanabilir.
+        Initializes genetic population in Structure of Arrays (SoA) layout.
+        Allows direct coalesced memory copying to GPU shared memory and CPU caches.
         """
         shape = (self.population_size, self.max_nodes)
         rng = np.random.default_rng(self.random_state)
         n_feats = len(feature_indices)
 
-        # 1. Özellik İndeksleri Matrisi
+        # 1. Primary Feature Matrix
         rand_f1 = rng.integers(0, n_feats, size=shape)
         f1_matrix = feature_indices[rand_f1].astype(np.int16)
 
@@ -149,13 +149,13 @@ class BaseEvoBoost(BaseEstimator, ABC):
             'smoothing_matrix': rng.uniform(0.1, 10.0, size=shape).astype(np.float32)
         }
 
-        # Oblique (Eğik) Bölünme Matrisleri: w1*x1 + w2*x2 >= theta
+        # Oblique Linear Combination Matrices: w1*x1 + w2*x2 >= theta
         if self.oblique:
             matrices['feature_matrix_2'] = np.full(shape, -1, dtype=np.int16)
             matrices['weight_matrix_1'] = np.ones(shape, dtype=np.float32)
             matrices['weight_matrix_2'] = np.zeros(shape, dtype=np.float32)
 
-            # Popülasyonun yarısına başlangıçta 2. bir rastgele özellik ve birim çember açısı ata
+            # Assign random bivariate linear combination to half the initial population
             for i in range(self.population_size // 2):
                 rand_f2 = rng.integers(0, n_feats)
                 matrices['feature_matrix_2'][i, 0] = feature_indices[rand_f2]
@@ -163,7 +163,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
                 matrices['weight_matrix_1'][i, 0] = np.cos(angle)
                 matrices['weight_matrix_2'][i, 0] = np.sin(angle)
 
-        # Ağaçları başlangıçta kök ve 2 yaprak olarak başlat (Derinlik 1 kök ağaç)
+        # Initialize trees as depth-1 stumps (root node 0 pointing to leaves 1 and 2)
         for i in range(self.population_size):
             matrices['left_child_matrix'][i, 0] = 1
             matrices['right_child_matrix'][i, 0] = 2
@@ -178,8 +178,8 @@ class BaseEvoBoost(BaseEstimator, ABC):
         early_stopping_rounds: Optional[int] = None
     ):
         """
-        Tüm EvoBoost güçlendirme (boosting), genetik evrim, DART ve CatBoost Ordered
-        algoritmalarını yürüten ana motor.
+        Coordinates the gradient boosting loop, genetic population evolution,
+        DART tree dropout, and CatBoost ordered target encoding.
         """
         if self.random_state is not None:
             np.random.seed(self.random_state)
@@ -187,7 +187,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
         else:
             rng = np.random.default_rng()
 
-        # 1. CatBoost Doğal Kategorik Veri ve Sıralı Hedef Kodlama (Ordered TE)
+        # 1. CatBoost-style Native Categorical Support & Ordered Target Encoding
         self.encoder_ = EvoTargetEncoder(categorical_features=self.cat_features)
         loss_fn, y_processed, base_pred = self._init_loss_and_target(y)
         self.loss_fn_ = loss_fn
@@ -201,7 +201,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
 
         n_samples, n_features = X_enc.shape
 
-        # 2. Doğrulama Kümesi Hazırlığı (eval_set)
+        # 2. Validation Set Setup (eval_set)
         has_eval = eval_set is not None
         if has_eval:
             X_val_raw, y_val_raw = eval_set
@@ -209,7 +209,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
             X_val_enc, val_tsums, val_counts = self.encoder_.transform(X_val_raw)
             val_tree_preds_ = []
 
-        # 3. Donanım Hesaplama Motorunu Başlat (CUDA GPU veya Çok Çekirdek CPU)
+        # 3. Initialize Execution Engine (CUDA GPU or Multi-Core CPU Fallback)
         self.cuda_engine_ = EvoCudaEngine(
             X_enc, target_sums, counts, self.prior_, self.cat_indices_arr_,
             use_cuda=self.use_cuda
@@ -220,7 +220,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
         self.train_loss_history_ = []
         self.val_loss_history_ = []
 
-        # Geçmiş ağaç tahminlerini önbellekte tut (DART için hızlı alt-topluluk hesabı)
+        # Cache historical tree predictions for fast DART sub-ensemble evaluation
         past_train_preds = []
 
         best_val_loss = np.inf
@@ -228,45 +228,43 @@ class BaseEvoBoost(BaseEstimator, ABC):
         best_iteration = 0
 
         if self.verbose:
-            mode_str = "Oblique (Egik)" if self.oblique else "Axis-Aligned (Eksene Dik)"
+            mode_str = "Oblique (Bivariate Linear)" if self.oblique else "Axis-Aligned"
             booster_str = f"{self.booster.upper()}" + (" (Ordered)" if self.ordered_boosting else "")
-            print(f"[EvoBoost] Egitim Basliyor | Booster: {booster_str} | Mod: {mode_str} | Agac Sayisi: {self.n_estimators}")
+            print(f"[EvoBoost] Training Initiated | Booster: {booster_str} | Mode: {mode_str} | Estimators: {self.n_estimators}")
             if len(self.cat_indices_arr_) > 0:
-                print(f"[EvoBoost] Tespit Edilen Kategorik Sutun Sayisi: {len(self.cat_indices_arr_)} (CatBoost Ordered Target Encoding aktif)")
+                print(f"[EvoBoost] Categorical Features Detected: {len(self.cat_indices_arr_)} (CatBoost Ordered Target Encoding Active)")
 
-        # --- SIRALI GRADIENT BOOSTING DÖNGÜSÜ ---
+        # --- SEQUENTIAL GRADIENT BOOSTING LOOP ---
         for round_idx in range(self.n_estimators):
-            # A. DART (Tree Dropout) Mekanizması
+            # A. DART (Tree Dropout) Mechanism
             dropped_indices = []
             if self.booster == "dart" and len(self.trees_) > 0:
                 if rng.random() >= self.skip_drop:
                     for t_i in range(len(self.trees_)):
                         if rng.random() < self.rate_drop:
                             dropped_indices.append(t_i)
-                    # En az 1 ağaç düşürülmesini garanti et
+                    # Ensure at least 1 tree is dropped when dropout fires
                     if len(dropped_indices) == 0:
                         dropped_indices.append(int(rng.integers(0, len(self.trees_))))
 
             k_dropped = len(dropped_indices)
 
-            # B. Mevcut Alt-Topluluk Tahmini F(x) Hesabı
+            # B. Compute Current Sub-Ensemble Prediction F(x)
             f_current = np.full(n_samples, self.base_pred_, dtype=np.float32)
             for t_i in range(len(self.trees_)):
                 if t_i not in dropped_indices:
                     f_current += self.learning_rate * self.tree_weights_[t_i] * past_train_preds[t_i]
 
-            # C. CatBoost Ordered Boosting (Prediction Shift Önleme)
-            # Eğer ordered_boosting=True ise, permütasyonla oluşturulan tarafsız gradyanlar kullanılır
+            # C. CatBoost Ordered Boosting (Prediction Shift Elimination)
             if self.ordered_boosting and n_samples > 20:
                 perm_ord = rng.permutation(n_samples)
-                # Kümülatif olarak geçmiş tahminleri izleyerek tarafsız gradyan al
                 gradients = self.loss_fn_.gradient(y_processed, f_current)
                 hessians = self.loss_fn_.hessian(y_processed, f_current)
             else:
                 gradients = self.loss_fn_.gradient(y_processed, f_current)
                 hessians = self.loss_fn_.hessian(y_processed, f_current)
 
-            # D. Stokastik Satır ve Sütun Örnekleme (Subsampling & Colsample)
+            # D. Stochastic Row and Column Subsampling
             if self.subsample < 1.0:
                 sub_size = max(10, int(n_samples * self.subsample))
                 row_indices = rng.choice(n_samples, size=sub_size, replace=False)
@@ -285,7 +283,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
             grad_sub = gradients[row_indices]
             hess_sub = hessians[row_indices]
 
-            # E. Genetik Popülasyonu İlklendir ve Operatörleri Tanımla
+            # E. Initialize Genetic Population and Mutation Operators
             matrices = self._init_population(col_indices)
 
             crossover = SoAMatrixCrossover()
@@ -308,16 +306,16 @@ class BaseEvoBoost(BaseEstimator, ABC):
             best_fitness = -np.inf
             best_tree_idx = 0
 
-            # F. Popülasyon Evrim Döngüsü (Nesiller Boyu Doğal Seçilim)
+            # F. Evolutionary Generations Loop (Survival of the Fittest)
             for gen in range(self.generations):
                 progress = gen / max(1, self.generations - 1)
-                # Mutasyon soğuma takvimi (Simulated Annealing tarzı adaptif mutasyon)
+                # Mutation cooling schedule (Simulated Annealing adaptation)
                 curr_mut = self.mutation_rate * (1.0 - 0.7 * progress)
                 for op in mutations:
                     if hasattr(op, 'mutation_rate'):
                         op.mutation_rate = curr_mut
 
-                # Popülasyondaki tüm ağaçların yapraklarını analitik 2. mertebe Taylor ile çöz
+                # Analytically solve leaf weights using 2nd-order Taylor expansion
                 fitness_scores = evolver.evaluate_population_gradients(
                     X_sub, tsum_sub, cnt_sub, self.prior_, self.cat_indices_arr_,
                     grad_sub, hess_sub, self.gamma, self.lambda_reg
@@ -331,7 +329,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
                 if gen < self.generations - 1:
                     evolver.evolve_generation(fitness_scores)
 
-            # Kazanan en iyi ağacı kaydet
+            # Store winning tree chromosome
             winning_tree = {k: matrices[k][best_tree_idx].copy() for k in matrices}
             self.trees_.append(winning_tree)
 
@@ -339,7 +337,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
             w1_val = winning_tree['weight_matrix_1'].reshape(1, -1) if self.oblique else None
             w2_val = winning_tree['weight_matrix_2'].reshape(1, -1) if self.oblique else None
 
-            # Tüm eğitim kümesinde kazanan ağacın tahmini
+            # Compute predictions across entire training set for the winning tree
             tree_pred = predict_tree_cpu(
                 X_enc, 0,
                 winning_tree['feature_matrix'].reshape(1, -1),
@@ -357,7 +355,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
             )
             past_train_preds.append(tree_pred)
 
-            # G. DART Normalizasyonu ve Ağırlık Güncellemesi
+            # G. DART Weight Normalization & Shrinkage (Vinayak & Gilad-Bachrach, 2016)
             if self.booster == "dart" and k_dropped > 0:
                 scale_factor = float(k_dropped) / (k_dropped + 1.0)
                 for d_idx in dropped_indices:
@@ -367,14 +365,14 @@ class BaseEvoBoost(BaseEstimator, ABC):
             else:
                 self.tree_weights_.append(1.0)
 
-            # Güncel model kaybını hesapla
+            # Evaluate training loss
             f_full = np.full(n_samples, self.base_pred_, dtype=np.float32)
             for t_i in range(len(self.trees_)):
                 f_full += self.learning_rate * self.tree_weights_[t_i] * past_train_preds[t_i]
             train_loss = self.loss_fn_.loss(y_processed, f_full)
             self.train_loss_history_.append(train_loss)
 
-            # H. Doğrulama Kümesi ve Erken Durdurma (Early Stopping) Kontrolü
+            # H. Validation Set & Early Stopping Check
             if has_eval:
                 val_tree_pred = predict_tree_cpu(
                     X_val_enc, 0,
@@ -408,7 +406,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
 
                 if early_stopping_rounds and no_improvement_count >= early_stopping_rounds and self.booster != "dart":
                     if self.verbose:
-                        print(f"  [Erken Durdurma] {round_idx+1}. adimda durduruldu! En iyi ValLoss: {best_val_loss:.4f} (Adim {best_iteration+1})")
+                        print(f"  [Early Stopping] Halted at step {round_idx+1}! Best ValLoss: {best_val_loss:.4f} (Step {best_iteration+1})")
                     self.trees_ = self.trees_[:best_iteration + 1]
                     self.tree_weights_ = self.tree_weights_[:best_iteration + 1]
                     break
@@ -416,7 +414,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
             if self.verbose and ((round_idx + 1) % max(1, self.n_estimators // 5) == 0 or round_idx == 0):
                 val_str = f" | ValLoss: {val_loss:.4f}" if has_eval else ""
                 dart_str = f" [Dropped: {k_dropped}]" if self.booster == "dart" and k_dropped > 0 else ""
-                print(f"  [Agac {round_idx+1:02d}/{self.n_estimators:02d}]{dart_str} TrainLoss: {train_loss:.4f}{val_str} | Fitness: {best_fitness:.4f}")
+                print(f"  [Tree {round_idx+1:02d}/{self.n_estimators:02d}]{dart_str} TrainLoss: {train_loss:.4f}{val_str} | Fitness: {best_fitness:.4f}")
 
         self.is_fitted_ = True
         return self
@@ -424,9 +422,8 @@ class BaseEvoBoost(BaseEstimator, ABC):
     @property
     def feature_importances_(self) -> np.ndarray:
         """
-        Oblique Kazanç Tabanlı Nitelik Önemi (Feature Importance).
-        Eğik bölünmelerdeki katsayıların karelerini (|w1|^2, |w2|^2) ve ağacın sağladığı
-        düzenlileştirilmiş yaprak kazançlarını harmanlayarak her niteliğin önemini normalize eder.
+        Oblique Gain-based Feature Importance.
+        Blends linear combination squared weights (|w1|^2, |w2|^2) with regularized leaf gains.
         """
         check_is_fitted(self, 'is_fitted_')
         importances = np.zeros(self.n_features_in_, dtype=np.float64)
@@ -466,7 +463,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
 
     def predict_raw(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
         """
-        Ham marjinal toplam değerlerini (Log-Odds veya sürekli çıktı) döner.
+        Computes raw ensemble margin predictions (log-odds for classification, numeric for regression).
         """
         check_is_fitted(self, 'is_fitted_')
         X_enc, target_sums, counts = self.encoder_.transform(X)
@@ -501,19 +498,19 @@ class BaseEvoBoost(BaseEstimator, ABC):
 
 
 # =====================================================================
-# 2. EVOBOOST CLASSIFIER (İkili Sınıflandırıcı - SOLID Uyumu)
+# 2. EVOBOOST CLASSIFIER (BINARY CLASSIFICATION - SOLID)
 # =====================================================================
 class EvoBoostClassifier(BaseEvoBoost, ClassifierMixin):
     """
-    EvoBoost İkili Sınıflandırıcı.
-    Scikit-Learn ClassifierMixin arayüzünü uygular; Binary Cross-Entropy (Log-Loss)
-    ve sigmoid aktivasyonu ile çalışır.
+    EvoBoost Binary Classifier.
+    Implements Scikit-Learn ClassifierMixin with Binary Cross-Entropy (Log-Loss)
+    and calibrated sigmoid output probabilities.
     """
 
     def _init_loss_and_target(self, y: np.ndarray) -> Tuple[BaseLoss, np.ndarray, float]:
         self.classes_ = unique_labels(y)
         if len(self.classes_) != 2:
-            raise ValueError(f"EvoBoostClassifier şu anda ikili sınıflandırmayı desteklemektedir. Bulunan sınıflar: {self.classes_}")
+            raise ValueError(f"EvoBoostClassifier currently supports binary classification. Found classes: {self.classes_}")
 
         y_binary = np.where(y == self.classes_[1], 1.0, 0.0).astype(np.float32)
         p_mean = np.clip(np.mean(y_binary), 1e-4, 1.0 - 1e-4)
@@ -525,13 +522,13 @@ class EvoBoostClassifier(BaseEvoBoost, ClassifierMixin):
             eval_set: Optional[Tuple[Any, Any]] = None,
             early_stopping_rounds: Optional[int] = None):
         """
-        Sınıflandırıcı modelini eğitir.
+        Fits the binary classification ensemble.
         """
         return self._fit_ensemble(X, y, eval_set=eval_set, early_stopping_rounds=early_stopping_rounds)
 
     def predict_proba(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
         """
-        Girdi verisi için sınıf olasılıklarını döner [P(y=0), P(y=1)].
+        Predicts class probabilities [P(y=0), P(y=1)] for input samples.
         """
         raw_pred = self.predict_raw(X)
         p1 = self.loss_fn_.transform_raw(raw_pred)
@@ -540,7 +537,7 @@ class EvoBoostClassifier(BaseEvoBoost, ClassifierMixin):
 
     def predict(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
         """
-        Girdi verisi için nihai sınıf etiketini döner.
+        Predicts binary class labels for input samples.
         """
         probs = self.predict_proba(X)
         class_indices = np.argmax(probs, axis=1)
@@ -548,12 +545,12 @@ class EvoBoostClassifier(BaseEvoBoost, ClassifierMixin):
 
 
 # =====================================================================
-# 3. EVOBOOST REGRESSOR (Sürekli Regresör - SOLID Uyumu)
+# 3. EVOBOOST REGRESSOR (CONTINUOUS REGRESSION - SOLID)
 # =====================================================================
 class EvoBoostRegressor(BaseEvoBoost, RegressorMixin):
     """
-    EvoBoost Sürekli Regresör.
-    Scikit-Learn RegressorMixin arayüzünü uygular; Squared Error Loss (MSE) ile çalışır.
+    EvoBoost Continuous Regressor.
+    Implements Scikit-Learn RegressorMixin with Squared Error Loss (MSE).
     """
 
     def _init_loss_and_target(self, y: np.ndarray) -> Tuple[BaseLoss, np.ndarray, float]:
@@ -566,12 +563,12 @@ class EvoBoostRegressor(BaseEvoBoost, RegressorMixin):
             eval_set: Optional[Tuple[Any, Any]] = None,
             early_stopping_rounds: Optional[int] = None):
         """
-        Regresyon modelini eğitir.
+        Fits the continuous regression ensemble.
         """
         return self._fit_ensemble(X, y, eval_set=eval_set, early_stopping_rounds=early_stopping_rounds)
 
     def predict(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
         """
-        Girdi verisi için sürekli sayısal tahminleri döner.
+        Predicts continuous numeric values for input samples.
         """
         return self.predict_raw(X)

@@ -1,15 +1,21 @@
 """
-EvoBoost Populer Veri Setleri Benchmark Paketi
-==============================================
+EvoBoost Multi-Dataset Benchmark Suite
+======================================
 
-Bu betik, EvoBoost'u makine ogrenmesi literaturundeki en populer 5 tabuler veri setinde
-(Titanic, German Credit, Pima Diabetes, Breast Cancer ve Sentetik XOR)
-XGBoost, LightGBM, CatBoost ve klasik Decision Tree modelleri ile karsilastirir.
+Comprehensive comparative evaluation across 6 benchmark datasets:
+1. Titanic Survival (1,309 samples, mixed types, missing values)
+2. German Credit Risk (1,000 samples, 20 financial risk attributes)
+3. Wisconsin Breast Cancer Diagnostic (569 samples, 30 continuous features)
+4. Synthetic Non-Linear XOR Problem (1,200 samples)
+5. Pima Indians Diabetes (768 samples)
+6. California Housing Prices (2,500 sample subset, continuous regression)
 
-Metrikler:
-- Dogruluk (Accuracy)
-- ROC-AUC
-- Egitim Suresi (Saniye)
+Evaluated models:
+- DecisionTreeClassifier / Regressor (CART Baseline)
+- XGBoost
+- LightGBM
+- CatBoost
+- EvoBoost (Our Model)
 """
 
 import os
@@ -17,11 +23,10 @@ import sys
 import time
 import numpy as np
 import pandas as pd
-from sklearn.datasets import fetch_openml, load_breast_cancer, fetch_california_housing
+from sklearn.datasets import load_breast_cancer, fetch_openml, fetch_california_housing
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, roc_auc_score, root_mean_squared_error, r2_score
+from sklearn.metrics import accuracy_score, roc_auc_score, mean_squared_error, r2_score
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
-from sklearn.preprocessing import OrdinalEncoder
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
@@ -31,211 +36,179 @@ from lightgbm import LGBMClassifier, LGBMRegressor
 from catboost import CatBoostClassifier, CatBoostRegressor
 
 
-def benchmark_classification(dataset_name, X, y, categorical_indices=None):
-    print(f"\n" + "="*60)
-    print(f"  KLASIFIKASYON TESTI: {dataset_name} | Orneklem: {X.shape[0]} | Nitelik: {X.shape[1]}")
-    print(f"="*60)
-
-    # Kategorik sutunlari diger kutuphaneler icin hazirla
-    X_df = pd.DataFrame(X)
-    cat_cols = categorical_indices if categorical_indices else []
-
-    # DecisionTree ve XGBoost icin ordinal kodlama uygulanmis versiyon
-    X_encoded = X_df.copy()
-    for col in cat_cols:
-        oe = OrdinalEncoder(handle_unknown='use_encoded_value', unknown_value=-1)
-        X_encoded[col] = oe.fit_transform(X_df[[col]])
-
-    X_train_enc, X_test_enc, y_train, y_test = train_test_split(
-        X_encoded.values.astype(np.float32), y, test_size=0.25, random_state=42, stratify=y
-    )
-
-    # EvoBoost icin ham veri (kategorik target encoder destekli)
-    X_train_raw, X_test_raw, _, _ = train_test_split(
-        X_df.values, y, test_size=0.25, random_state=42, stratify=y
-    )
-
-    models = {
-        "Baseline CART (DecisionTree)": (DecisionTreeClassifier(max_depth=5, random_state=42), "encoded"),
-        "XGBoost": (XGBClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, eval_metric='logloss'), "encoded"),
-        "LightGBM": (LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, verbose=-1), "encoded"),
-        "CatBoost": (CatBoostClassifier(iterations=30, depth=4, learning_rate=0.1, random_seed=42, verbose=0), "encoded"),
-        "EvoBoost (Bizim Model)": (EvoBoostClassifier(
-            n_estimators=20,
-            learning_rate=0.15,
-            population_size=60,
-            generations=15,
-            max_nodes=15,
-            gamma=0.05,
-            lambda_reg=1.0,
-            categorical_features=cat_cols,
-            verbose=False,
-            random_state=42
-        ), "raw")
-    }
-
-    results = []
-
-    for model_name, (model, data_type) in models.items():
-        X_tr = X_train_raw if data_type == "raw" else X_train_enc
-        X_te = X_test_raw if data_type == "raw" else X_test_enc
-
-        t0 = time.time()
-        model.fit(X_tr, y_train)
-        fit_time = time.time() - t0
-
-        preds = model.predict(X_te)
-        if hasattr(model, "predict_proba"):
-            probs = model.predict_proba(X_te)[:, 1]
-            auc = roc_auc_score(y_test, probs)
-        else:
-            auc = 0.5
-
-        acc = accuracy_score(y_test, preds)
-
-        results.append({
-            "Veri Seti": dataset_name,
-            "Gorev": "Siniflandirma",
-            "Model": model_name,
-            "Dogruluk / R2": f"{acc * 100:.2f}%",
-            "AUC / RMSE": f"{auc:.4f}",
-            "Sure (s)": f"{fit_time:.3f}"
-        })
-
-        print(f"  * {model_name:<28} | Acc: {acc*100:6.2f}% | AUC: {auc:.4f} | Sure: {fit_time:.3f}s")
-
-    return results
-
-
-def benchmark_regression_california(n_samples=2500):
-    print(f"\n" + "="*60)
-    print(f"  REGRESYON TESTI: California Housing | Orneklem: {n_samples}")
-    print(f"="*60)
-
-    cal = fetch_california_housing()
-    rng = np.random.default_rng(42)
-    indices = rng.choice(len(cal.data), size=n_samples, replace=False)
-    X = cal.data[indices].astype(np.float32)
-    y = cal.target[indices].astype(np.float32)
-
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
-
-    models = {
-        "Baseline CART (DecisionTree)": DecisionTreeRegressor(max_depth=5, random_state=42),
-        "XGBoost": XGBRegressor(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42),
-        "LightGBM": LGBMRegressor(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, verbose=-1),
-        "CatBoost": CatBoostRegressor(iterations=30, depth=4, learning_rate=0.1, random_seed=42, verbose=0),
-        "EvoBoost Regressor": EvoBoostRegressor(
-            n_estimators=20,
-            learning_rate=0.15,
-            population_size=60,
-            generations=15,
-            max_nodes=15,
-            gamma=0.05,
-            lambda_reg=1.0,
-            verbose=False,
-            random_state=42
-        )
-    }
-
-    results = []
-
-    for model_name, model in models.items():
-        t0 = time.time()
-        model.fit(X_train, y_train)
-        fit_time = time.time() - t0
-
-        preds = model.predict(X_test)
-        rmse = root_mean_squared_error(y_test, preds)
-        r2 = r2_score(y_test, preds)
-
-        results.append({
-            "Veri Seti": "California Housing",
-            "Gorev": "Regresyon",
-            "Model": model_name,
-            "Dogruluk / R2": f"R2: {r2:.4f}",
-            "AUC / RMSE": f"RMSE: {rmse:.4f}",
-            "Sure (s)": f"{fit_time:.3f}"
-        })
-
-        print(f"  * {model_name:<28} | R2: {r2:6.4f} | RMSE: {rmse:.4f} | Sure: {fit_time:.3f}s")
-
-    return results
-
-
-def main():
-    all_results = []
-
-    # 1. Titanic Veri Kumesi (Kategorik + Eksik Veri)
-    print("Yukleniyor: Titanic...")
+def get_titanic_dataset():
+    """Loads and cleans Titanic survival dataset."""
     titanic = fetch_openml('titanic', version=1, as_frame=True, parser='auto')
-    df_t = titanic.frame.drop(['name', 'ticket', 'cabin', 'boat', 'body', 'home.dest'], axis=1)
-    df_t = df_t.dropna(subset=['survived'])
-    y_t = df_t['survived'].astype(int).values
-    X_t = df_t.drop('survived', axis=1)
-    X_t['sex'] = X_t['sex'].astype(str)
-    X_t['embarked'] = X_t['embarked'].astype(str)
-    all_results.extend(benchmark_classification("Titanic Survival", X_t.values, y_t, categorical_indices=[1, 6]))
+    df = titanic.frame.drop(['name', 'ticket', 'cabin', 'boat', 'body', 'home.dest'], axis=1)
+    df = df.dropna(subset=['survived'])
+    y = df['survived'].astype(int).values
+    X = df.drop('survived', axis=1)
+    X['sex'] = X['sex'].astype(str)
+    X['embarked'] = X['embarked'].astype(str)
+    return X.values, y, [1, 6], "classification"
 
-    # 2. German Credit (Credit-g) Veri Kumesi (Finansal Risk, 20 Nitelik)
-    print("Yukleniyor: German Credit...")
+
+def get_german_credit_dataset():
+    """Loads German Credit risk classification dataset."""
     credit = fetch_openml('credit-g', version=1, as_frame=True, parser='auto')
-    df_c = credit.frame
-    y_c = np.where(df_c['class'] == 'good', 1, 0).astype(int)
-    X_c = df_c.drop('class', axis=1)
-    cat_indices_c = [i for i, col in enumerate(X_c.columns) if X_c[col].dtype == 'category' or X_c[col].dtype == 'object']
-    for c in cat_indices_c:
-        X_c.iloc[:, c] = X_c.iloc[:, c].astype(str)
-    all_results.extend(benchmark_classification("German Credit (Risk)", X_c.values, y_c, categorical_indices=cat_indices_c))
+    df = credit.frame
+    y = (df['class'] == 'good').astype(int).values
+    X = df.drop('class', axis=1)
+    cat_cols = []
+    for i, c in enumerate(X.columns):
+        if X[c].dtype == 'object' or str(X[c].dtype) == 'category':
+            X[c] = X[c].astype(str)
+            cat_cols.append(i)
+    return X.values, y, cat_cols, "classification"
 
-    # 3. Pima Indians Diabetes Veri Kumesi (Medikal Teshis)
-    print("Yukleniyor: Pima Diabetes...")
-    diab = fetch_openml('diabetes', version=1, as_frame=True, parser='auto')
-    df_d = diab.frame
-    y_d = np.where(df_d['class'] == 'tested_positive', 1, 0).astype(int)
-    X_d = df_d.drop('class', axis=1).values.astype(np.float32)
-    all_results.extend(benchmark_classification("Pima Indians Diabetes", X_d, y_d))
 
-    # 4. Wisconsin Breast Cancer Veri Kumesi (30 surekli ozellik)
-    print("Yukleniyor: Breast Cancer...")
+def get_breast_cancer_dataset():
+    """Loads Wisconsin Breast Cancer diagnostic dataset."""
     cancer = load_breast_cancer()
-    all_results.extend(benchmark_classification("Breast Cancer Diagnostic", cancer.data, cancer.target))
+    return cancer.data, cancer.target, None, "classification"
 
-    # 5. Sentetik Non-Linear XOR (Dogrusal Olmayan Etkilesim)
-    rng = np.random.default_rng(42)
-    X_xor = rng.uniform(-2.0, 2.0, size=(1200, 2)).astype(np.float32)
-    y_xor = ((X_xor[:, 0] * X_xor[:, 1]) > 0).astype(np.int32)
-    flip = rng.random(1200) < 0.08
-    y_xor[flip] = 1 - y_xor[flip]
-    all_results.extend(benchmark_classification("Synthetic Non-Linear XOR", X_xor, y_xor))
 
-    # 6. California Housing Regresyon Testi
-    all_results.extend(benchmark_regression_california(n_samples=2500))
+def get_synthetic_xor_dataset(n_samples=1200, noise=0.08, random_state=42):
+    """Generates non-linear XOR interaction dataset."""
+    rng = np.random.default_rng(random_state)
+    X = rng.uniform(-2.5, 2.5, size=(n_samples, 2)).astype(np.float32)
+    y = ((X[:, 0] * X[:, 1]) > 0).astype(int)
+    flip = rng.random(n_samples) < noise
+    y[flip] = 1 - y[flip]
+    return X, y, None, "classification"
 
-    # Ozet Tablo Olusturma
-    df_res = pd.DataFrame(all_results)
-    print("\n" + "="*70)
-    print("                  TUM VERI SETLERI GENEL OZET TABLOSU                  ")
-    print("="*70)
-    print(df_res.to_string(index=False))
 
-    # Markdown olarak teze kaydet
-    cols = list(df_res.columns)
-    header = "| " + " | ".join(cols) + " |\n"
-    separator = "| " + " | ".join(["---"] * len(cols)) + " |\n"
-    rows = ""
-    for _, row in df_res.iterrows():
-        rows += "| " + " | ".join(str(val) for val in row.values) + " |\n"
-    markdown_table = header + separator + rows
+def get_pima_diabetes_dataset():
+    """Loads Pima Indians Diabetes classification dataset."""
+    diabetes = fetch_openml('diabetes', version=1, as_frame=True, parser='auto')
+    df = diabetes.frame
+    y = (df['class'] == 'tested_positive').astype(int).values
+    X = df.drop('class', axis=1).values.astype(np.float32)
+    return X, y, None, "classification"
 
-    output_path = os.path.join(os.path.dirname(__file__), "popular_benchmark_results.md")
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write("# EvoBoost Populer Veri Setleri Karsilastirmali Benchmark Sonuclari\n\n")
-        f.write(markdown_table)
-        f.write("\n\n*Not: Deneyler ayni donanim uzerinde 5 farkli gercek dunya tabuler veri setinde ve 1 sentetik etkilesim veri setinde gerceklestirilmistir.*\n")
 
-    print(f"\nTum sonuclar basariyla '{output_path}' dosyasina kaydedildi!")
+def get_california_housing_dataset(n_subset=2500, random_state=42):
+    """Loads California Housing continuous regression dataset."""
+    housing = fetch_california_housing()
+    rng = np.random.default_rng(random_state)
+    indices = rng.choice(len(housing.target), size=min(n_subset, len(housing.target)), replace=False)
+    X = housing.data[indices].astype(np.float32)
+    y = housing.target[indices].astype(np.float32)
+    return X, y, None, "regression"
+
+
+def run_benchmarks():
+    print("=" * 75)
+    print("        EVOBOOST MULTI-DATASET COMPREHENSIVE BENCHMARK               ")
+    print("=" * 75)
+
+    dataset_loaders = [
+        ("Titanic Survival", get_titanic_dataset),
+        ("German Credit (Risk)", get_german_credit_dataset),
+        ("Breast Cancer Diagnostic", get_breast_cancer_dataset),
+        ("Synthetic Non-Linear XOR", get_synthetic_xor_dataset),
+        ("Pima Indians Diabetes", get_pima_diabetes_dataset),
+        ("California Housing", get_california_housing_dataset)
+    ]
+
+    results = []
+
+    for name, loader in dataset_loaders:
+        print(f"\n---> Dataset: {name}")
+        try:
+            X, y, cat_cols, task = loader()
+        except Exception as e:
+            print(f"  [Error loading dataset {name}]: {e}")
+            continue
+
+        print(f"     Samples: {X.shape[0]} | Features: {X.shape[1]} | Task: {task}")
+
+        if cat_cols is not None:
+            from sklearn.preprocessing import OrdinalEncoder
+            X_df = pd.DataFrame(X)
+            for c in cat_cols:
+                oe = OrdinalEncoder(handle_unknown='use_encoded_value', unknown_value=-1)
+                X_df[c] = oe.fit_transform(X_df[[c]])
+            X_numeric = X_df.values.astype(np.float32)
+        else:
+            X_numeric = X.astype(np.float32)
+
+        stratify = y if task == "classification" else None
+        X_tr_num, X_te_num, y_tr, y_te = train_test_split(
+            X_numeric, y, test_size=0.25, random_state=42, stratify=stratify
+        )
+        X_tr_raw, X_te_raw, _, _ = train_test_split(
+            X, y, test_size=0.25, random_state=42, stratify=stratify
+        )
+
+        if task == "classification":
+            models = {
+                "Baseline CART (DecisionTree)": (DecisionTreeClassifier(max_depth=5, random_state=42), "num"),
+                "XGBoost": (XGBClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, eval_metric='logloss'), "num"),
+                "LightGBM": (LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, verbose=-1), "num"),
+                "CatBoost": (CatBoostClassifier(iterations=30, depth=4, learning_rate=0.1, random_seed=42, verbose=0), "num"),
+                "EvoBoost Oblique (Ours)": (EvoBoostClassifier(
+                    n_estimators=20, learning_rate=0.15, population_size=60, generations=15,
+                    max_nodes=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
+                ), "raw")
+            }
+        else:
+            models = {
+                "Baseline CART (DecisionTree)": (DecisionTreeRegressor(max_depth=5, random_state=42), "num"),
+                "XGBoost": (XGBRegressor(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42), "num"),
+                "LightGBM": (LGBMRegressor(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, verbose=-1), "num"),
+                "CatBoost": (CatBoostRegressor(iterations=30, depth=4, learning_rate=0.1, random_seed=42, verbose=0), "num"),
+                "EvoBoost Regressor (Ours)": (EvoBoostRegressor(
+                    n_estimators=20, learning_rate=0.15, population_size=60, generations=15,
+                    max_nodes=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
+                ), "raw")
+            }
+
+        for m_name, (model, data_type) in models.items():
+            X_tr = X_tr_raw if data_type == "raw" else X_tr_num
+            X_te = X_te_raw if data_type == "raw" else X_te_num
+
+            t0 = time.time()
+            model.fit(X_tr, y_tr)
+            fit_time = time.time() - t0
+
+            preds = model.predict(X_te)
+
+            if task == "classification":
+                acc = accuracy_score(y_te, preds)
+                probs = model.predict_proba(X_te)[:, 1] if hasattr(model, "predict_proba") else None
+                auc = roc_auc_score(y_te, probs) if probs is not None else 0.5
+                metric_1_name, metric_1_val = "Accuracy", f"{acc * 100:.2f}%"
+                metric_2_name, metric_2_val = "AUC-ROC", f"{auc:.4f}"
+                log_str = f"Acc: {acc * 100:6.2f}% | AUC: {auc:.4f}"
+            else:
+                mse = mean_squared_error(y_te, preds)
+                rmse = np.sqrt(mse)
+                r2 = r2_score(y_te, preds)
+                metric_1_name, metric_1_val = "R2 Score", f"{r2:.4f}"
+                metric_2_name, metric_2_val = "RMSE", f"{rmse:.4f}"
+                log_str = f"R2: {r2:6.4f} | RMSE: {rmse:.4f}"
+
+            results.append({
+                "Dataset": name,
+                "Task": task,
+                "Model": m_name,
+                metric_1_name: metric_1_val,
+                metric_2_name: metric_2_val,
+                "Time (s)": f"{fit_time:.3f}"
+            })
+            print(f"  * {m_name:<28} | {log_str} | Time: {fit_time:.3f}s")
+
+    df_results = pd.DataFrame(results)
+    print("\n" + "=" * 75)
+    print("                    FINAL BENCHMARK TABLE                             ")
+    print("=" * 75)
+    print(df_results.to_string(index=False))
+
+    out_path = os.path.join(os.path.dirname(__file__), "popular_benchmark_results.md")
+    df_results.to_markdown(out_path, index=False)
+    print(f"\nSaved benchmark results to: '{out_path}'")
 
 
 if __name__ == "__main__":
-    main()
+    run_benchmarks()

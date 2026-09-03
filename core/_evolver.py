@@ -1,9 +1,9 @@
 """
-EvoBoost Popülasyon Evrimleştirici (Oblique Destekli)
-====================================================
+EvoBoost Population Lifecycle and Evolutionary Manager Module
+=============================================================
 
-Bu modül, karar ağacı popülasyonunun genetik döngüsünü (seçilim, çaprazlama,
-mutasyon, elitizm ve culling) hem klasik hem de Oblique matrisler üzerinde yönetir.
+Manages genetic population cycles including rank selection, crossover,
+elitism preservation, culling, and generational progress across Structure of Arrays matrices.
 """
 
 import numpy as np
@@ -14,6 +14,9 @@ from ._cuda_engine import EvoCudaEngine
 
 
 class PopulationEvolver:
+    """
+    Orchestrates the generational evolution of a decision tree population.
+    """
     def __init__(self,
                  matrices: Dict[str, np.ndarray],
                  evaluator: Optional[BaseFitnessEvaluator],
@@ -36,6 +39,9 @@ class PopulationEvolver:
         self.is_oblique = 'feature_matrix_2' in matrices
 
     def evaluate_population_residuals(self, y: np.ndarray, gamma: float, lambda_reg: float) -> np.ndarray:
+        """
+        Evaluates population fitness based on direct residual metric evaluations.
+        """
         fitness_scores = np.zeros(self.n_estimators, dtype=np.float32)
         all_predictions = self.cuda_engine.predict_population(self.matrices)
 
@@ -54,8 +60,8 @@ class PopulationEvolver:
         gamma: float, lambda_reg: float
     ) -> np.ndarray:
         """
-        Popülasyondaki her ağacın yaprak ağırlıklarını 1. ve 2. mertebe
-        gradyanlar ile analitik olarak çözer. Oblique matrisleri varsa dikkate alır.
+        Analytically optimizes leaf weights for all trees in the population
+        using first- and second-order loss gradients. Accounts for oblique matrices if present.
         """
         fitness_scores = np.zeros(self.n_estimators, dtype=np.float32)
 
@@ -94,13 +100,19 @@ class PopulationEvolver:
         return fitness_scores
 
     def evolve_generation(self, fitness_scores: np.ndarray):
+        """
+        Advances the population by one generation:
+        1. Preserves elite individuals unchanged.
+        2. Replaces culled bottom-performers with offspring via crossover.
+        3. Stochastically mutates non-elite individuals.
+        """
         ranked_indices = np.argsort(fitness_scores)[::-1]
 
         elite_indices = ranked_indices[:self.n_elite]
         culled_indices = ranked_indices[-self.n_cull:]
         survivor_indices = ranked_indices[self.n_elite : -self.n_cull]
 
-        # 1. Kötüleri Yok Et ve Çaprazlama ile Çocuk Üret
+        # 1. Cull bottom performers and generate offspring via crossover
         for dead_idx in culled_indices:
             p1 = np.random.choice(elite_indices)
             p2 = np.random.choice(survivor_indices if len(survivor_indices) > 0 else elite_indices)
@@ -113,7 +125,7 @@ class PopulationEvolver:
             self.crossover.apply(self.matrices, parent1_idx=dead_idx,
                                  parent2_idx=p2, crossover_point=crossover_point)
 
-        # 2. Mutasyon Uygula
+        # 2. Apply genetic mutations
         for mut_idx in list(culled_indices) + list(survivor_indices):
             for mutation_op in self.mutations:
                 mutation_op.apply(self.matrices, tree_idx=mut_idx)

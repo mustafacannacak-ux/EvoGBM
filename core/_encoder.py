@@ -1,20 +1,21 @@
 """
-EvoBoost Doğal Kategorik Veri ve Sıralı Hedef Kodlama Modülü (Ordered Target Encoder)
-=====================================================================================
+EvoBoost Native Categorical Support and Ordered Target Encoder Module
+=====================================================================
 
-SOLID Prensipleri Uyumu:
--------------------------
-1. Single Responsibility Principle (Tek Sorumluluk):
-   Bu modül YALNIZCA ham tabüler veriyi (sayısal, kategorik, eksik veri, metin)
-   modelin GPU/CPU çekirdeğinde işlenebileceği sayısal matrislere ve CatBoost tarzı
-   sızıntısız (unbiased) hedef istatistiklerine dönüştürmekten sorumludur.
+SOLID Principles Conformance:
+-----------------------------
+1. Single Responsibility Principle (SRP):
+   Exclusively responsible for preprocessing raw tabular inputs (numerical,
+   categorical, missing values, strings) into contiguous numerical matrices
+   and CatBoost-style unbiased target statistics.
 
-2. Open/Closed Principle (Açık/Kapalı):
-   Yeni kodlama algoritmaları (örn: One-Hot, Frequency) bu sınıf genişletilerek eklenebilir.
+2. Open/Closed Principle (OCP):
+   New encoding schemes (e.g., Frequency, Weight of Evidence) can be added
+   by extending this class without modifying existing inference logic.
 
-3. Dependency Inversion Principle (Bağımlılıkların Tersine Çevrilmesi):
-   Üst katmandaki model sınıfları (EvoBoostClassifier / Regressor) doğrudan ham veriye değil,
-   bu sınıfın standart arayüzüne (fit_transform, transform) bağımlıdır.
+3. Dependency Inversion Principle (DIP):
+   Estimators depend on this module's standard interface (`fit_transform`, `transform`)
+   rather than low-level datatype manipulations.
 """
 
 import numpy as np
@@ -24,29 +25,27 @@ from typing import List, Tuple, Union, Optional, Dict
 
 class EvoTargetEncoder:
     """
-    CatBoost tarzı Sıralı Hedef Kodlama (Ordered Target Encoding) ve Doğal Kategorik
-    Veri Desteği (Native Categorical Support) sağlayan yüksek performanslı ön işleme motoru.
+    High-performance CatBoost-style Ordered Target Encoding and Native Categorical Support engine.
 
-    Temel Özellikler:
-    -----------------
-    1. Otomatik Tip Tespiti: Pandas DataFrame veya NumPy dizilerindeki object, string
-       veya kategori tiplerini otomatik olarak algılar.
-    2. Zaman Yolculuğu Engelleme (Permutation-based Ordered Statistics):
-       Hedef değişkenin (y) gelecekteki değerlerinin geçmiş satırlara sızmasını
-       engellemek için rastgele permütasyon (sıralama) altında kümülatif toplamlar hesaplar.
-    3. Eksik Veri (NaN) Hoşgörüsü: Eksik değerleri bozmadan korur; modelin NaN dallanma
-       matrisine bırakır.
-    4. Bilinmeyen (OOD) Kategori Yönetimi: Çıkarım (Inference) sırasında eğitimde
-       görülmemiş kategorilerle karşılaşılırsa otomatik olarak küresel apriori (prior) atanır.
+    Key Features:
+    -------------
+    1. Automatic Type Detection: Seamlessly detects string, object, and categorical dtypes
+       in pandas DataFrames or NumPy arrays.
+    2. Prevention of Target Leakage (Permutation-based Ordered Statistics):
+       Computes cumulative statistics under random permutations so that target values
+       from future samples never leak into earlier historical rows.
+    3. Missing Value (NaN) Resilience: Preserves missing values for decision tree branch routing.
+    4. Out-of-Vocabulary (OOV) Resilience: Unseen categories during inference are safely assigned
+       the global prior mean without raising runtime exceptions.
     """
 
     def __init__(self, categorical_features: Optional[List[Union[int, str]]] = None):
         """
-        Parametreler:
-        -------------
-        categorical_features : List[Union[int, str]], opsiyonel
-            Kategorik kabul edilecek sütunların isimleri veya indeksleri.
-            None bırakılırsa otomatik olarak tespit edilir (CatBoost davranışı).
+        Parameters:
+        -----------
+        categorical_features : List[Union[int, str]], optional
+            List of column names or indices to treat as categorical.
+            If None, columns are automatically detected (CatBoost native behavior).
         """
         self.user_categorical_features = categorical_features
         self.categorical_indices_: List[int] = []
@@ -58,15 +57,14 @@ class EvoTargetEncoder:
 
     def _detect_categorical_columns(self, X: Union[pd.DataFrame, np.ndarray]) -> Tuple[np.ndarray, List[str], List[int]]:
         """
-        Girdi verisinin tipini inceler, sütun isimlerini ayıklar ve kategorik
-        sütunların tamsayı indekslerini belirler.
+        Inspects input data types, extracts feature names, and identifies categorical column indices.
         """
         if isinstance(X, pd.DataFrame):
             feature_names = [str(c) for c in X.columns]
             n_features = X.shape[1]
             cat_indices = []
 
-            # 1. Kullanıcı elle belirttiyse onları indekslere çevir
+            # 1. User-specified columns
             if self.user_categorical_features is not None:
                 for col in self.user_categorical_features:
                     if isinstance(col, str) and col in feature_names:
@@ -74,8 +72,8 @@ class EvoTargetEncoder:
                     elif isinstance(col, int) and 0 <= col < n_features:
                         cat_indices.append(col)
             else:
-                # 2. Otomatik Tespit (CatBoost Native Modu):
-                # string, object, category veya metin sütunları
+                # 2. Automatic Detection (CatBoost Native Mode):
+                # Detect string, object, category, or text dtypes across pandas versions
                 for idx, col_name in enumerate(feature_names):
                     dtype = X[col_name].dtype
                     is_cat = (
@@ -87,10 +85,9 @@ class EvoTargetEncoder:
                     if is_cat:
                         cat_indices.append(idx)
 
-
             X_values = X.values
         else:
-            # NumPy Dizisi
+            # NumPy Array input
             X_values = np.asarray(X)
             n_features = X_values.shape[1]
             feature_names = [f"f_{i}" for i in range(n_features)]
@@ -101,7 +98,7 @@ class EvoTargetEncoder:
                     if isinstance(col, int) and 0 <= col < n_features:
                         cat_indices.append(col)
             else:
-                # İlk birkaç satırı tarayarak string olup olmadığına bak
+                # Inspect first row for non-numeric/string content
                 for idx in range(n_features):
                     sample_val = X_values[0, idx]
                     if isinstance(sample_val, str) or not np.issubdtype(type(sample_val), np.number):
@@ -113,17 +110,16 @@ class EvoTargetEncoder:
         self, X: Union[pd.DataFrame, np.ndarray], y: np.ndarray, random_state: Optional[int] = None
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
-        Eğitim verisini alır, Ordered Target Statistics hesaplar ve GPU/CPU motoru için
-        uygun formatta 3 matris döndürür.
+        Fits encoder, calculates Ordered Target Statistics, and formats matrices for GPU/CPU execution.
 
-        Döndürür:
-        ---------
+        Returns:
+        --------
         X_encoded : np.ndarray (float32)
-            Kategorik sütunları tamsayı kodlarına (ID) dönüştürülmüş veri matrisi.
+            Data matrix with categorical columns encoded as integers.
         target_sums : np.ndarray (float32)
-            Her satır için o ana kadar gözlemlenen hedef toplamları matrisi.
+            Cumulative target sums matrix for each sample.
         counts : np.ndarray (int32)
-            Her satır için o ana kadar gözlemlenen kategori frekans adetleri matrisi.
+            Cumulative category frequency counts matrix for each sample.
         """
         rng = np.random.default_rng(random_state)
         X_raw, self.feature_names_, self.categorical_indices_ = self._detect_categorical_columns(X)
@@ -132,24 +128,21 @@ class EvoTargetEncoder:
         y_arr = np.asarray(y, dtype=np.float32)
         self.prior = float(np.mean(y_arr))
 
-        # Çıkış matrislerini ilklendir
         X_encoded = np.empty((n_samples, n_features), dtype=np.float32)
         target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
         counts = np.zeros((n_samples, n_features), dtype=np.int32)
 
-        # 1. Sayısal Sütunları Doğrudan Kopyala
+        # 1. Copy Numeric Columns
         num_indices = [i for i in range(n_features) if i not in self.categorical_indices_]
         for num_idx in num_indices:
-            # Sayısal değerleri float32'ye dönüştür, NaN değerlerini koru
             col_vals = X_raw[:, num_idx]
             try:
                 X_encoded[:, num_idx] = col_vals.astype(np.float32)
             except (ValueError, TypeError):
-                # String parse hatası olursa NaN bas
                 X_encoded[:, num_idx] = pd.to_numeric(pd.Series(col_vals), errors='coerce').values.astype(np.float32)
 
-        # 2. Kategorik Sütunlarda CatBoost Sıralı (Ordered) Hesaplama
-        # Hedef sızıntısını (Target Leakage) önlemek için rastgele permütasyon
+        # 2. CatBoost Ordered Target Encoding on Categorical Columns
+        # Draw random permutation to establish temporal ordering and prevent target leakage
         permutation = rng.permutation(n_samples)
         inverse_perm = np.argsort(permutation)
 
@@ -162,10 +155,10 @@ class EvoTargetEncoder:
         for cat_idx in self.categorical_indices_:
             raw_col_perm = X_permuted[:, cat_idx]
 
-            # Eksik değerleri özel '__MISSING__' kategorisi olarak ele al
+            # Handle missing categorical values as a distinct '__MISSING__' category
             str_col = np.where(pd.isna(raw_col_perm), "__MISSING__", raw_col_perm.astype(str))
 
-            # String -> Tamsayı Kategori Eşleme Haritası
+            # Map unique strings to integer codes
             unique_cats, mapped_col_perm = np.unique(str_col, return_inverse=True)
             self.category_mappings_[cat_idx] = {cat: code for code, cat in enumerate(unique_cats)}
 
@@ -176,23 +169,23 @@ class EvoTargetEncoder:
             col_tsum_perm = np.zeros(n_samples, dtype=np.float32)
             col_cnt_perm = np.zeros(n_samples, dtype=np.int32)
 
-            # Zamansal Sıralı İlerleme (CatBoost Online Target Statistics)
+            # Online Ordered Progression (CatBoost online statistics)
             for i in range(n_samples):
                 c_id = mapped_col_perm[i]
-                # O anki satıra o ana kadar geçmişte birikmiş bilgiyi yaz
+                # Current sample receives history prior to its appearance
                 col_tsum_perm[i] = running_sums[c_id]
                 col_cnt_perm[i] = running_counts[c_id]
 
-                # O anki satırın hedef değerini gelecekteki satırlar için hafızaya ekle
+                # Update running state for subsequent samples
                 running_sums[c_id] += y_permuted[i]
                 running_counts[c_id] += 1
 
-            # Orijinal satır indeks sırasına geri dönüştür
+            # Restore original dataset row order via inverse permutation
             X_encoded[:, cat_idx] = mapped_col_perm[inverse_perm].astype(np.float32)
             target_sums[:, cat_idx] = col_tsum_perm[inverse_perm]
             counts[:, cat_idx] = col_cnt_perm[inverse_perm]
 
-            # Çıkarım (Test/Inference) aşaması için global nihai toplamları kaydet
+            # Store global statistics for inference
             self.global_category_stats_[cat_idx] = {
                 'sums': running_sums,
                 'counts': running_counts
@@ -203,12 +196,11 @@ class EvoTargetEncoder:
 
     def transform(self, X: Union[pd.DataFrame, np.ndarray]) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
-        Yeni veya test verisini (Inference) dönüştürür.
-        Çıkarım aşamasında permütasyon yapılmaz; eğitimde öğrenilen global toplamlar kullanılır.
-        Görülmemiş kategorilere sıfır adet ve apriori ortalama verilir.
+        Transforms unseen test data during inference.
+        Uses global statistics learned during training. Unseen categories are safely assigned prior stats.
         """
         if not self.is_fitted_:
-            raise RuntimeError("Dönüştürme yapmadan önce fit_transform çağrılmalıdır.")
+            raise RuntimeError("Encoder must be fitted via fit_transform before calling transform.")
 
         if isinstance(X, pd.DataFrame):
             X_raw = X.values
@@ -220,7 +212,7 @@ class EvoTargetEncoder:
         target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
         counts = np.zeros((n_samples, n_features), dtype=np.int32)
 
-        # Sayısal Sütunlar
+        # Numeric Columns
         num_indices = [i for i in range(n_features) if i not in self.categorical_indices_]
         for num_idx in num_indices:
             col_vals = X_raw[:, num_idx]
@@ -229,7 +221,7 @@ class EvoTargetEncoder:
             except (ValueError, TypeError):
                 X_encoded[:, num_idx] = pd.to_numeric(pd.Series(col_vals), errors='coerce').values.astype(np.float32)
 
-        # Kategorik Sütunlar (Global İstatistiklerle Eşleme)
+        # Categorical Columns (Mapping with Global Statistics)
         for cat_idx in self.categorical_indices_:
             raw_col = X_raw[:, cat_idx]
             str_col = np.where(pd.isna(raw_col), "__MISSING__", raw_col.astype(str))
@@ -251,7 +243,7 @@ class EvoTargetEncoder:
                     col_tsum[i] = g_sums[c_id]
                     col_cnt[i] = g_counts[c_id]
                 else:
-                    # Görülmemiş Kategori (Out-of-Vocabulary): 0 frekans ata
+                    # Out-of-Vocabulary Category: assign zero counts and prior fallback
                     col_encoded[i] = -1.0
                     col_tsum[i] = 0.0
                     col_cnt[i] = 0
@@ -264,5 +256,5 @@ class EvoTargetEncoder:
 
     @property
     def categorical_features(self) -> List[int]:
-        """Geriye dönük uyumluluk için kategorik indeks listesi."""
+        """Backward compatibility property returning list of categorical column indices."""
         return self.categorical_indices_

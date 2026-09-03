@@ -1,43 +1,52 @@
 """
-EvoBoost Kayıp Fonksiyonları ve Gradyan Hesaplama Modülü (Oblique Destekli)
-===========================================================================
+EvoBoost Objective Functions and Newton-Raphson Leaf Solver Module
+==================================================================
 
-Bu modül, Gradient Boosting matematiğinin temelini oluşturan 1. mertebe
-gradyan (Gradient - g) ve 2. mertebe hessian (Hessian - h) hesaplamalarını,
-XGBoost tarzı analitik yaprak ağırlığı optimizasyonunu ve Oblique (Eğik)
-ağaç yapısını destekleyen düzenlileştirilmiş amaç fonksiyonlarını içerir.
+Provides first and second-order loss derivatives (Gradients - g, Hessians - h),
+regularized gain evaluations, and analytic leaf weight optimization supporting
+both axis-aligned and oblique decision trees.
 """
 
 import numpy as np
-from numba import njit, prange
+from numba import njit
 from abc import ABC, abstractmethod
 
 
 # =====================================================================
-# 1. TEMEL KAYIP FONKSİYONU ARAYÜZÜ (LOSS INTERFACE)
+# 1. BASE OBJECTIVE FUNCTION INTERFACE (LOSS INTERFACE)
 # =====================================================================
 class BaseLoss(ABC):
+    """
+    Abstract interface for loss functions in gradient boosting.
+    """
     @abstractmethod
     def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
+        """Calculates scalar loss value."""
         pass
 
     @abstractmethod
     def gradient(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
+        """Calculates first-order negative gradient (g_i = dL / dy_raw)."""
         pass
 
     @abstractmethod
     def hessian(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
+        """Calculates second-order Hessian derivative (h_i = d^2L / dy_raw^2)."""
         pass
 
     @abstractmethod
     def transform_raw(self, y_raw: np.ndarray) -> np.ndarray:
+        """Transforms raw margin values into calibrated predictions (e.g., sigmoid)."""
         pass
 
 
 # =====================================================================
-# 2. REGRESYON İÇİN KARESİ ALINMIŞ HATA (SQUARED ERROR LOSS)
+# 2. SQUARED ERROR LOSS (CONTINUOUS REGRESSION)
 # =====================================================================
 class SquaredErrorLoss(BaseLoss):
+    """
+    Mean Squared Error loss: L(y, F) = 0.5 * (y - F)^2
+    """
     def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
         return float(0.5 * np.mean((y_true - y_raw) ** 2))
 
@@ -52,9 +61,15 @@ class SquaredErrorLoss(BaseLoss):
 
 
 # =====================================================================
-# 3. İKİLİ SINIFLANDIRMA İÇİN LOG-LOSS (BINARY CROSS-ENTROPY)
+# 3. BINARY CROSS-ENTROPY LOSS (LOG-LOSS FOR CLASSIFICATION)
 # =====================================================================
 class BinaryCrossEntropyLoss(BaseLoss):
+    """
+    Binary Cross-Entropy (Log-Loss) with sigmoid link:
+    p = 1 / (1 + exp(-F))
+    g = p - y
+    h = p * (1 - p)
+    """
     def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
         p = self.transform_raw(y_raw)
         eps = 1e-7
@@ -76,7 +91,7 @@ class BinaryCrossEntropyLoss(BaseLoss):
 
 
 # =====================================================================
-# 4. ANALİTİK YAPRAK OPTİMİZATÖRÜ (OBLIQUE DESTEKLİ)
+# 4. ANALYTIC NEWTON-RAPHSON LEAF SOLVER (OBLIQUE & AXIS-ALIGNED)
 # =====================================================================
 @njit(fastmath=True)
 def optimize_tree_leaves_jit(
@@ -87,9 +102,10 @@ def optimize_tree_leaves_jit(
     feature_row_2=None, weight_row_1=None, weight_row_2=None
 ):
     """
-    Verilen tek bir ağacın yapısını tarar (Oblique veya Klasik),
-    her örneği düştüğü yaprakta toplar; yaprak ağırlıklarını XGBoost kapalı
-    formülüyle anında analitik olarak hesaplar ve düzenlileştirilmiş kazanç skorunu döner.
+    Evaluates sample traversal through a given tree structure (Oblique or Axis-Aligned),
+    accumulates gradient statistics at active leaves, analytically solves optimal
+    leaf weights w* = -G / (H + lambda) via 2nd-order Taylor expansion,
+    and returns regularized tree fitness.
     """
     max_nodes = len(feature_row)
     n_samples = X.shape[0]
@@ -118,7 +134,7 @@ def optimize_tree_leaves_jit(
             else:
                 node_val1 = val1
 
-            # Oblique kombinasyon kontrolü
+            # Oblique Linear Combination Check: w1*x1 + w2*x2 >= theta
             if has_oblique and feature_row_2[node_idx] >= 0:
                 f2 = feature_row_2[node_idx]
                 val2 = X[i, f2]
@@ -167,6 +183,7 @@ def optimize_tree_leaves_jit(
     total_gain = 0.0
     active_leaves = 0
 
+    # Solve optimal leaf weights analytically: w* = -G / (H + lambda)
     for j in range(max_nodes):
         if feature_row[j] == -1 and sample_count[j] > 0:
             active_leaves += 1
@@ -180,7 +197,7 @@ def optimize_tree_leaves_jit(
 
 
 # =====================================================================
-# 5. GERİYE DÖNÜK UYUMLULUK EVALUATOR
+# 5. BACKWARD COMPATIBILITY EVALUATOR
 # =====================================================================
 class BaseFitnessEvaluator(ABC):
     @abstractmethod

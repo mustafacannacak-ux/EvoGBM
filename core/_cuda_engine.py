@@ -1,9 +1,10 @@
 """
-EvoBoost CUDA & Hibrit Hesaplama Motoru (Oblique Destekli)
-=========================================================
+EvoBoost CUDA and Hybrid Computation Engine Module
+==================================================
 
-Bu modül, EvoBoost algoritmasının hem klasik (Axis-Aligned) hem de eğik (Oblique)
-ağaç tahminlerini GPU (CUDA) ve çok çekirdekli CPU (Numba parallel) üzerinde yürütür.
+Coordinates parallel decision tree evaluation across 2D CUDA GPU grids
+with seamless automatic multi-core Numba CPU fallback. Supports both
+Axis-Aligned and Oblique tree chromosomes.
 """
 
 import math
@@ -18,7 +19,7 @@ except Exception:
 
 
 # =====================================================================
-# 1. CUDA KERNEL (OBLIQUE VE KLASİK UYUMLU)
+# 1. 2D GRID CUDA KERNEL (OBLIQUE & AXIS-ALIGNED)
 # =====================================================================
 if CUDA_AVAILABLE:
     @cuda.jit(fastmath=True)
@@ -29,6 +30,11 @@ if CUDA_AVAILABLE:
         cat_features, out_predictions, tree_offset,
         feature_matrix_2, weight_matrix_1, weight_matrix_2, is_oblique
     ):
+        """
+        CUDA 2D grid kernel:
+        Block/Grid dimensions map along trees (X dimension) and samples (Y dimension).
+        Zero global allocation during traversal.
+        """
         local_tree_idx, row_idx = cuda.grid(2)
         actual_tree_idx = tree_offset + local_tree_idx
 
@@ -64,7 +70,7 @@ if CUDA_AVAILABLE:
                 else:
                     node_val1 = val1
 
-                # Oblique kontrolü
+                # Oblique split evaluation
                 if is_oblique and feature_matrix_2[actual_tree_idx, node_idx] >= 0:
                     f2 = feature_matrix_2[actual_tree_idx, node_idx]
                     val2 = X[row_idx, f2]
@@ -114,7 +120,7 @@ if CUDA_AVAILABLE:
 
 
 # =====================================================================
-# 2. NUMBA CPU MOTORU (OBLIQUE VE KLASİK UYUMLU)
+# 2. MULTI-CORE NUMBA CPU PARALLEL FALLBACK
 # =====================================================================
 @njit(parallel=True, fastmath=True)
 def _predict_trees_cpu_parallel(
@@ -124,6 +130,9 @@ def _predict_trees_cpu_parallel(
     cat_features, out_predictions,
     feature_matrix_2=None, weight_matrix_1=None, weight_matrix_2=None, is_oblique=False
 ):
+    """
+    Evaluates population of trees in parallel across CPU cores using OpenMP/prange.
+    """
     n_trees = feature_matrix.shape[0]
     n_samples = X.shape[0]
     max_nodes = feature_matrix.shape[1]
@@ -202,9 +211,13 @@ def _predict_trees_cpu_parallel(
 
 
 # =====================================================================
-# 3. EVO HESAPLAMA YÖNETİCİSİ
+# 3. COMPUTATION ENGINE MANAGER
 # =====================================================================
 class EvoCudaEngine:
+    """
+    Manages memory transfers, GPU device arrays, and kernel launches.
+    Gracefully falls back to multi-threaded CPU execution when CUDA is unavailable.
+    """
     def __init__(self, X_enc, target_sums, counts, prior, cat_features_arr, use_cuda=True):
         self.use_cuda = use_cuda and CUDA_AVAILABLE
         self.prior = np.float32(prior)
@@ -229,6 +242,9 @@ class EvoCudaEngine:
             self.d_cat_features = self.cat_features_arr
 
     def predict_population(self, matrices, batch_size=100) -> np.ndarray:
+        """
+        Evaluates predictions for all trees in the current population.
+        """
         n_estimators = matrices['feature_matrix'].shape[0]
         is_oblique = 'feature_matrix_2' in matrices
 

@@ -1,16 +1,16 @@
 """
-EvoBoost Genetik Operatörler ve Eğik (Oblique) Kromozom Modülü
+EvoBoost Genetic Operators and Oblique Tree Chromosome Module
 =============================================================
 
-Bu modül, karar ağaçlarının Structure of Arrays (SoA) matrisleri üzerinde
-hem standart eksene paralel (Axis-Aligned) hem de eğik (Oblique / Bivariate Linear)
-bölünmeleri destekleyen genetik operatörleri içerir.
+Implements Structure of Arrays (SoA) genetic representations, specialized
+mutation and crossover operators, and Numba JIT traversal routines supporting
+both Axis-Aligned and Oblique (bivariate linear combination) decision trees.
 
-Eğik (Oblique) Bölünme Mantığı:
---------------------------------
-Her karar düğümünde test edilen değer:
-    Değer = w_1 * x_{f_1} + (w_2 * x_{f_2} if f_2 >= 0 else 0)
-    Eğer Değer >= θ ise Sağ Düğüme, Değilse Sol Düğüme dallan.
+Oblique Split Decision Rule:
+----------------------------
+At each internal decision node:
+    Value = w_1 * x_{f_1} + (w_2 * x_{f_2} if f_2 >= 0 else 0)
+    Branch right if Value >= theta, else branch left.
 """
 
 import numpy as np
@@ -20,7 +20,7 @@ from typing import Dict
 
 
 # =====================================================================
-# 1. NUMBA CPU TAHMİN MOTORU (EĞİK VE KLASİK DESTEKLİ)
+# 1. NUMBA CPU PREDICTION ENGINE (OBLIQUE & AXIS-ALIGNED)
 # =====================================================================
 @njit(parallel=True, fastmath=True)
 def predict_tree_cpu(
@@ -31,8 +31,8 @@ def predict_tree_cpu(
     feature_matrix_2=None, weight_matrix_1=None, weight_matrix_2=None
 ):
     """
-    Numba parallel CPU tahmin motoru.
-    feature_matrix_2 verilirse veya f_2 >= 0 ise eğik (oblique) kombinasyon uygular.
+    Multi-core parallel CPU tree prediction engine.
+    Evaluates oblique combinations if feature_matrix_2 is provided and f_2 >= 0.
     """
     n_samples = X.shape[0]
     predictions = np.zeros(n_samples, dtype=np.float32)
@@ -52,7 +52,7 @@ def predict_tree_cpu(
             if f1 < 0 or f1 >= X.shape[1]:
                 break
 
-            # 1. Özelliğin Değerini Hesapla
+            # Compute primary feature value (with CatBoost Ordered Target Encoding if categorical)
             val1 = X[i, f1]
             is_cat1 = False
             for c in range(len(categorical_features)):
@@ -68,7 +68,7 @@ def predict_tree_cpu(
             else:
                 node_val1 = val1
 
-            # 2. Eğik Bölünme Kontrolü (Oblique Combination)
+            # Oblique Linear Combination Check
             if has_oblique and feature_matrix_2[tree_idx, node_idx] >= 0:
                 f2 = feature_matrix_2[tree_idx, node_idx]
                 val2 = X[i, f2]
@@ -95,7 +95,7 @@ def predict_tree_cpu(
                 else:
                     node_value = node_val1
 
-            # Dallanma Kararı (NaN ve Eşik Kontrolü)
+            # Branch Routing (with NaN handling)
             if np.isnan(node_value):
                 go_right = nan_dir[tree_idx, node_idx] == 1
             else:
@@ -121,16 +121,17 @@ def predict_tree_cpu(
 
 
 # =====================================================================
-# 2. SOYUT GENETİK OPERATÖR
+# 2. ABSTRACT GENETIC OPERATOR (OCP)
 # =====================================================================
 class GeneticOperator(ABC):
+    """Abstract base class for all genetic operators."""
     @abstractmethod
     def apply(self, matrices: Dict[str, np.ndarray], **kwargs) -> None:
         pass
 
 
 # =====================================================================
-# 3. NUMBA JIT ÇEKİRDEK İŞLEMLERİ
+# 3. NUMBA JIT GENETIC PRIMITIVES
 # =====================================================================
 @njit(fastmath=True)
 def _jit_crossover(matrix, child_idx, parent2_idx, split_pt):
@@ -148,12 +149,12 @@ def _jit_threshold_mutate(thresholds, mutation_rate, noise_scale):
 @njit(fastmath=True)
 def _jit_weight_mutate(w1, w2, mutation_rate, noise_scale):
     """
-    Eğik bölme açısını (w1, w2 katsayılarını) Gauss gürültüsü ile döndürür.
+    Mutates oblique hyperplane weights (w1, w2) via Gaussian noise
+    and normalizes onto the unit sphere for numerical stability.
     """
     for i in range(len(w1)):
         if np.random.rand() < mutation_rate:
             w1[i] += np.random.normal(0.0, noise_scale)
-            # Vektör normunu normalize et (sayısal kararlılık için)
             norm = np.sqrt(w1[i] * w1[i] + w2[i] * w2[i])
             if norm > 1e-6:
                 w1[i] /= norm
@@ -176,6 +177,10 @@ def _jit_nan_mutate(nan_dirs, mutation_rate):
 
 @njit(fastmath=True)
 def get_tree_topology(feature_mat, left_mat, right_mat, max_nodes):
+    """
+    Performs safe bounded Breadth-First Search (BFS) to identify active leaves
+    and the highest node index currently in use.
+    """
     active_leaves = np.zeros(max_nodes, dtype=np.int32)
     leaf_count = 0
     max_idx = 0
@@ -216,9 +221,10 @@ def get_tree_topology(feature_mat, left_mat, right_mat, max_nodes):
 
 
 # =====================================================================
-# 4. OPERATÖR SINIFLARI
+# 4. CONCRETE OPERATOR CLASSES
 # =====================================================================
 class SoAMatrixCrossover(GeneticOperator):
+    """Single-point crossover across all Structure of Arrays matrices."""
     def apply(self, matrices: Dict[str, np.ndarray], parent1_idx: int, parent2_idx: int,
               crossover_point: int) -> None:
         for key in matrices:
@@ -226,6 +232,7 @@ class SoAMatrixCrossover(GeneticOperator):
 
 
 class ThresholdGaussianMutation(GeneticOperator):
+    """Applies zero-mean Gaussian perturbation to split thresholds."""
     def __init__(self, mutation_rate: float, noise_scale: float = 0.1):
         self.mutation_rate = mutation_rate
         self.noise_scale = noise_scale
@@ -238,9 +245,7 @@ class ThresholdGaussianMutation(GeneticOperator):
 
 
 class WeightGaussianMutation(GeneticOperator):
-    """
-    Oblique katsayılarına (w1, w2) mutasyon uygulayan operatör.
-    """
+    """Mutates oblique linear combination weights (w1, w2)."""
     def __init__(self, mutation_rate: float, noise_scale: float = 0.15):
         self.mutation_rate = mutation_rate
         self.noise_scale = noise_scale
@@ -257,7 +262,8 @@ class WeightGaussianMutation(GeneticOperator):
 
 class ObliqueToggleMutation(GeneticOperator):
     """
-    Rastgele bir karar düğümüne 2. özellik ekleyen veya çıkaran mutasyon.
+    Stochastically converts an axis-aligned split into an oblique split
+    or reduces an oblique split back into an axis-aligned split.
     """
     def __init__(self, mutation_rate: float, n_features: int):
         self.mutation_rate = mutation_rate
@@ -273,10 +279,9 @@ class ObliqueToggleMutation(GeneticOperator):
         w2_mat = matrices['weight_matrix_2'][tree_idx]
 
         for node_idx in range(len(f1_mat)):
-            # Sadece karar düğümlerine (yaprak olmayan) uygula
             if f1_mat[node_idx] != -1 and np.random.rand() < self.mutation_rate:
                 if f2_mat[node_idx] == -1:
-                    # Oblique yap: 2. bir özellik ata ve rastgele açı ver
+                    # Upgrade to oblique split with random orientation
                     f2 = np.random.randint(0, self.n_features)
                     if f2 != f1_mat[node_idx]:
                         f2_mat[node_idx] = f2
@@ -284,13 +289,14 @@ class ObliqueToggleMutation(GeneticOperator):
                         w1_mat[node_idx] = np.cos(angle)
                         w2_mat[node_idx] = np.sin(angle)
                 else:
-                    # Klasik eksene paralel hale getir
+                    # Downgrade to standard axis-aligned split
                     f2_mat[node_idx] = -1
                     w1_mat[node_idx] = 1.0
                     w2_mat[node_idx] = 0.0
 
 
 class NaNBitFlipMutation(GeneticOperator):
+    """Stochastically flips missing value (NaN) default branch direction."""
     def __init__(self, mutation_rate: float):
         self.mutation_rate = mutation_rate
 
@@ -299,6 +305,10 @@ class NaNBitFlipMutation(GeneticOperator):
 
 
 class NodeSplitMutation(GeneticOperator):
+    """
+    Dynamically grows tree depth by converting an active leaf node
+    into an internal decision node with two fresh leaf children.
+    """
     def __init__(self, mutation_rate: float, max_nodes: int, n_features: int):
         self.mutation_rate = mutation_rate
         self.max_nodes = max_nodes
@@ -328,14 +338,14 @@ class NodeSplitMutation(GeneticOperator):
         if new_right_idx >= self.max_nodes:
             return
 
-        # Yaprağı karar düğümüne dönüştür
+        # Convert selected leaf to internal decision node
         f_mat[target_leaf] = np.random.randint(0, self.n_features)
         t_mat[target_leaf] = np.random.randn()
         n_mat[target_leaf] = np.random.randint(0, 2)
         l_mat[target_leaf] = new_left_idx
         r_mat[target_leaf] = new_right_idx
 
-        # Oblique matrisleri varsa güncelle
+        # Initialize oblique entries if applicable
         if 'feature_matrix_2' in matrices:
             matrices['feature_matrix_2'][tree_idx, target_leaf] = -1
             matrices['weight_matrix_1'][tree_idx, target_leaf] = 1.0
@@ -348,7 +358,7 @@ class NodeSplitMutation(GeneticOperator):
             matrices['weight_matrix_2'][tree_idx, new_left_idx] = 0.0
             matrices['weight_matrix_2'][tree_idx, new_right_idx] = 0.0
 
-        # Yeni yaprakları tanımla
+        # Define fresh leaf nodes
         f_mat[new_left_idx] = -1
         f_mat[new_right_idx] = -1
         w_mat[new_left_idx] = 0.0
