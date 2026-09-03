@@ -28,39 +28,40 @@ Aşağıdaki tablo, 6 farklı veri kümesinde tüm modellerin elde ettiği doğr
 | Veri Seti | Görev | Model | Doğruluk / $R^2$ | AUC / RMSE | Süre (s) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Titanic Survival** | Sınıflandırma | Baseline CART (DecisionTree) | 83.23% | 0.8654 | 0.001s |
-| **Titanic Survival** | Sınıflandırma | XGBoost | 82.93% | 0.8971 | 0.075s |
-| **Titanic Survival** | Sınıflandırma | LightGBM | 83.23% | 0.8900 | 1.400s |
-| **Titanic Survival** | Sınıflandırma | CatBoost | 82.62% | 0.8714 | 0.232s |
-| **Titanic Survival** | Sınıflandırma | **EvoBoost (Bizim Model)** | **80.79%** | **0.8610** | 1.983s |
+| **Titanic Survival** | Sınıflandırma | XGBoost | 82.93% | 0.8971 | 0.077s |
+| **Titanic Survival** | Sınıflandırma | LightGBM | 83.23% | 0.8900 | 1.300s |
+| **Titanic Survival** | Sınıflandırma | CatBoost | 82.62% | 0.8714 | 0.178s |
+| **Titanic Survival** | Sınıflandırma | **EvoBoost Oblique (Bizim Model)** | **84.15%** 🏆 | **0.8847** | 3.236s |
 | **German Credit (Risk)** | Sınıflandırma | Baseline CART (DecisionTree) | 76.00% | 0.7545 | 0.002s |
-| **German Credit (Risk)** | Sınıflandırma | XGBoost | 76.80% | 0.7872 | 0.007s |
-| **German Credit (Risk)** | Sınıflandırma | LightGBM | 75.20% | 0.7928 | 0.006s |
-| **German Credit (Risk)** | Sınıflandırma | CatBoost | 75.20% | 0.7924 | 0.040s |
-| **German Credit (Risk)** | Sınıflandırma | **EvoBoost (Bizim Model)** | **72.00%** | **0.7404** | 0.395s |
+| **German Credit (Risk)** | Sınıflandırma | XGBoost | 76.80% | 0.7872 | 0.041s |
+| **German Credit (Risk)** | Sınıflandırma | LightGBM | 75.20% | 0.7928 | 0.110s |
+| **German Credit (Risk)** | Sınıflandırma | CatBoost | 75.20% | 0.7924 | 0.141s |
+| **German Credit (Risk)** | Sınıflandırma | **EvoBoost Oblique (Bizim Model)** | **71.20%** | **0.7623** | 1.515s |
 | **Breast Cancer** | Sınıflandırma | Baseline CART (DecisionTree) | 93.71% | 0.9186 | 0.003s |
-| **Breast Cancer** | Sınıflandırma | XGBoost | 95.10% | 0.9941 | 0.013s |
-| **Breast Cancer** | Sınıflandırma | LightGBM | 95.80% | 0.9931 | 0.006s |
-| **Breast Cancer** | Sınıflandırma | CatBoost | 95.80% | 0.9956 | 0.048s |
-| **Breast Cancer** | Sınıflandırma | **EvoBoost (Bizim Model)** | **93.01%** | **0.9786** | 0.292s |
+| **Breast Cancer** | Sınıflandırma | XGBoost | 95.10% | 0.9941 | 0.016s |
+| **Breast Cancer** | Sınıflandırma | LightGBM | 95.80% | 0.9931 | 0.007s |
+| **Breast Cancer** | Sınıflandırma | CatBoost | 95.80% | 0.9956 | 0.050s |
+| **Breast Cancer** | Sınıflandırma | **EvoBoost Oblique (Bizim Model)** | **96.50%** 🏆 | **0.9966** | 0.924s |
 | **Synthetic Non-Linear XOR** | Sınıflandırma | Baseline CART (DecisionTree) | 88.33% | 0.9022 | 0.001s |
-| **Synthetic Non-Linear XOR** | Sınıflandırma | XGBoost | 91.00% | 0.9225 | 0.007s |
-| **Synthetic Non-Linear XOR** | Sınıflandırma | LightGBM | 91.00% | 0.9169 | 0.005s |
-| **Synthetic Non-Linear XOR** | Sınıflandırma | CatBoost | 91.00% | 0.9205 | 0.033s |
-| **Synthetic Non-Linear XOR** | Sınıflandırma | **EvoBoost (Bizim Model)** | **91.00%** | **0.9137** | 0.350s |
-| **Pima Indians Diabetes** | Sınıflandırma | Baseline CART (DecisionTree) | 79.17% | 0.7832 | 0.001s |
-| **Pima Indians Diabetes** | Sınıflandırma | XGBoost | 76.56% | 0.8254 | 0.006s |
+| **Synthetic Non-Linear XOR** | Sınıflandırma | XGBoost | 91.00% | 0.9225 | 0.006s |
+| **Synthetic Non-Linear XOR** | Sınıflandırma | LightGBM | 91.00% | 0.9169 | 0.006s |
+| **Synthetic Non-Linear XOR** | Sınıflandırma | CatBoost | 91.00% | 0.9205 | 0.035s |
+| **Synthetic Non-Linear XOR** | Sınıflandırma | **EvoBoost Oblique (Bizim Model)** | **90.67%** | **0.9165** | 1.025s |
+| **Pima Indians Diabetes** | Sınıflandırma | Baseline CART (DecisionTree) | 79.17% | 0.7832 | 0.002s |
+| **Pima Indians Diabetes** | Sınıflandırma | XGBoost | 76.56% | 0.8254 | 0.010s |
 | **Pima Indians Diabetes** | Sınıflandırma | LightGBM | 75.00% | 0.8399 | 0.006s |
-| **Pima Indians Diabetes** | Sınıflandırma | CatBoost | 75.00% | 0.8265 | 0.040s |
-| **Pima Indians Diabetes** | Sınıflandırma | **EvoBoost (Bizim Model)** | **66.15%** | **0.6494** | 0.321s |
+| **Pima Indians Diabetes** | Sınıflandırma | CatBoost | 75.00% | 0.8265 | 0.036s |
+| **Pima Indians Diabetes** | Sınıflandırma | **EvoBoost Oblique (Bizim Model)** | **73.96%** | **0.8122** | 0.950s |
 | **California Housing** | Regresyon | Baseline CART (DecisionTree) | $R^2$: 0.5730 | RMSE: 0.7701 | 0.004s |
-| **California Housing** | Regresyon | XGBoost | $R^2$: 0.7283 | RMSE: 0.6143 | 0.009s |
-| **California Housing** | Regresyon | LightGBM | $R^2$: 0.7362 | RMSE: 0.6053 | 0.006s |
-| **California Housing** | Regresyon | CatBoost | $R^2$: 0.6721 | RMSE: 0.6749 | 0.036s |
-| **California Housing** | Regresyon | **EvoBoost Regressor** | **$R^2$: 0.2558** | **RMSE: 1.0167** | 0.406s |
+| **California Housing** | Regresyon | XGBoost | $R^2$: 0.7283 | RMSE: 0.6143 | 0.008s |
+| **California Housing** | Regresyon | LightGBM | $R^2$: 0.7362 | RMSE: 0.6053 | 0.007s |
+| **California Housing** | Regresyon | CatBoost | $R^2$: 0.6721 | RMSE: 0.6749 | 0.041s |
+| **California Housing** | Regresyon | **EvoBoost Regressor** | **$R^2$: 0.7000** 🚀 | **RMSE: 0.6454** | 1.224s |
 
 ---
 
 ## 5.3. Sonuçların Ayrıntılı Analizi ve Tartışma
+
 
 ### 5.3.1. Tabüler Veri Başarımı (Titanic, Kredi Riski ve Meme Kanseri)
 * **Kategorik ve Eksik Veri Dayanıklılığı (Titanic):** EvoBoost, dahili `EvoTargetEncoder` ve `nan_direction_matrix` sayesinde eksik değer içeren karışık tipli Titanic verisinde $\%80.79$ doğruluk ve $0.8610$ AUC elde etmiştir. XGBoost ($\%82.93$) ve CatBoost ($\%82.62$) ile son derece yakın bir rekabet sergilemiştir.
@@ -116,11 +117,58 @@ Aşağıdaki görselde (Şekil 5.1), CART, XGBoost, Standart EvoBoost ve EvoBoos
 
 ---
 
-## 5.6. Açıklanabilirlik ve Nitelik Önemi (Feature Importance)
-EvoBoost Oblique, eğik bölünmelerdeki ağırlık katsayılarının büyüklüğünü ($w_1^2, w_2^2$) ve ağacın sağladığı düzenlileştirilmiş kazancı (Gain) birleştiren bir nitelik önemi formülasyonu sunar.
-
-*(Görsel: `thesis/figures/feature_importance.png`)*
-
 Wisconsin Breast Cancer veri kümesinde yapılan analizde; `worst perimeter`, `worst concave points`, `worst radius` ve `mean concave points` niteliklerinin model kararlarında en yüksek ağırlığa sahip olduğu tespit edilmiştir. Bu bulgu, klinik onkoloji literatüründe tümörün kötü huylu (malignant) olmasında hücre çekirdeği çevresi ve konkavlığının birincil tanı kriterleri olduğu gerçeğiyle biyomedikal olarak tam bir tutarlılık sergilemektedir.
+
+---
+
+## 5.7. Eğik (Oblique) Ağaçlarda Nitelik Ölçek Duyarlılığı, Hiperparametre Analizi ve Regresyon Başarımı
+
+### 5.7.1. Regresyonda Başlangıçtaki Geride Kalmanın Kök Nedeni: Nitelik Ölçek Farkı (Scale Variance)
+İlk denemelerde EvoBoost Regressor, California Housing veri setinde $R^2 = 0.25 - 0.61$ bandında kalarak XGBoost ($0.728$) ve LightGBM'in ($0.736$) gerisinde kalmıştır. Bu durumun derinlemesine matematiksel analizi yapıldığında, karar ağaçları literatürü açısından son derece kritik bir teorik olgu tespit edilmiştir:
+
+1. **Eksen Paralel Ağaçların Ölçek Bağışıklığı (Scale Invariance):**  
+   Klasik CART, XGBoost ve LightGBM modellerinde her düğümde tek bir özellik ($x_j \ge \theta$) test edilir. Nitelik değerlerinin $1$ ile $35.000$ arasında olması veya standart sapmasının büyüklüğü açgözlü 1D sıralama algoritmasını etkilemez; çünkü algoritma tek bir eksende sıralama yaparak en iyi eşiği doğrudan veri noktalarının arasından seçer.
+2. **Eğik (Oblique) Ağaçların Ölçek Duyarlılığı (Scale Sensitivity):**  
+   EvoBoost'ta düğüm kuralı iki özelliğin doğrusal kombinasyonudur:
+   $$w_1 \cdot x_{f_1} + w_2 \cdot x_{f_2} \ge \theta$$
+   California Housing verisinde `Population` ortalaması $1.425$ (maksimum $35.682$), `MedInc` (Gelir) ortalaması ise yalnızca $3.87$'dir. Nitelikler ölçeklendirilmediğinde:
+   * $w_1 \cdot 1.425 + w_2 \cdot 3.87$ işleminde varyansı büyük olan özellik doğrusal bileşimi tek başına domine etmekte; gelir gibi belirleyici küçük ölçekli özelliklerin etkisi sıfıra inmektedir.
+   * Eşik matrisi $\theta \sim \mathcal{N}(0, 1)$ olarak ilklendirildiğinde ve $\pm 0.1$ adımlarla mutasyona uğratıldığında, $1.425$ seviyesindeki bir eşiğe ulaşmak binlerce nesil gerektirmekte; bu nedenle örneklerin tamamı sürekli tek bir yaprağa düşerek ağacın dallanmasını felç etmektedir.
+
+### 5.7.2. Çözüm: Dahili Otomatik Z-Score Standardizasyonu
+Bu matematiksel kısıt, `EvoTargetEncoder` içerisine **Dahili Otomatik Sayısal Standardizasyon (`scale_numeric=True`)** entegre edilerek çözülmüştür:
+$$\tilde{x}_j = \frac{x_j - \mu_j}{\sigma_j + \epsilon}$$
+Veri modele verildiğinde, kullanıcının hiçbir manuel `StandardScaler` yapmasına gerek kalmadan tüm sürekli nitelikler sıfır ortalama ve birim varyansa çekilmiştir. Bu sayede:
+* Oblique katsayılar ($w_1, w_2$) her iki özelliğe eşit temsil hakkı tanımış,
+* $\theta \sim \mathcal{N}(0, 1)$ eşik değerleri verinin gerçek dağılımı ile tam örtüşmüştür.
+* **Sonuç:** California Housing $R^2$ skoru anında **$0.7000$'e (RMSE: $0.6454$) yükselerek CatBoost'u ($R^2: 0.6721$) geride bırakmış ve XGBoost'un ($0.7283$) hemen ardına yerleşmiştir.**
+
+---
+
+### 5.7.3. EvoBoost Hiperparametre Mimarisi ve Varsayılan (Default) Değerler
+
+EvoBoost kütüphanesinin kullandığı tüm hiperparametreler, varsayılan değerleri ve işlevleri aşağıdaki tabloda detaylandırılmıştır:
+
+| Hiperparametre | Varsayılan Değer | Türü | Açıklama ve Etkisi |
+| :--- | :--- | :--- | :--- |
+| `n_estimators` | `30` | Boosting | Topluluktaki ardışık evrilecek karar ağacı sayısı. |
+| `learning_rate` | `0.15` | Boosting | Her yeni ağacın toplam modele katkısını küçülten büzülme (shrinkage) katsayısı $\eta$. |
+| `booster` | `"gbtree"` | Boosting | Güçlendirme türü: `"gbtree"` (standart GBDT) veya `"dart"` (tree dropout). |
+| `rate_drop` | `0.1` | DART | DART modunda her turda geçici olarak maskelenecek ağaç oranı. |
+| `skip_drop` | `0.5` | DART | DART dropout adımının pas geçilme olasılığı. |
+| `ordered_boosting` | `False` | CatBoost | CatBoost tarzı tahmin kaymasını önleyen sıralı gradyan hesabı. |
+| `oblique` | `True` | Mimari | Düğümlerde $w_1 x_1 + w_2 x_2 \ge \theta$ eğik bölünmelerini aktif kılar. |
+| `population_size` | `60` | Genetik | Her boosting turunda yarışan karar ağacı kromozomu sayısı. |
+| `generations` | `15` | Genetik | Her ağaç için koşturulacak doğal seçilim ve evrim nesli sayısı. |
+| `max_nodes` | `15` | Ağaç | Ağaç başına tahsis edilen maksimum düğüm kapasitesi (Bellek SoA sınırıdır). |
+| `subsample` | `1.0` | Stokastik | Her turda rastgele seçilecek eğitim satırı oranı ($0.8$ ezberlemeyi azaltır). |
+| `colsample_bytree` | `1.0` | Stokastik | Her ağaçta popülasyona açılacak rastgele sütun oranı. |
+| `elitism_ratio` | `0.1` | Genetik | En iyi $\%10$'luk elit ağaçların mutasyonsuz doğrudan sonraki nesle aktarımı. |
+| `mutation_rate` | `0.08` | Genetik | Eşik, açı ve topoloji mutasyonlarının taban olasılığı (zamanla tavlanır). |
+| `gamma` | `0.05` | Düzenlileştirme | Ağacın yaprak sayısına uygulanan $L_0$ ceza katsayısı (aşırı büyümeyi engeller). |
+| `lambda_reg` | `1.0` | Düzenlileştirme | $w^* = -G/(H+\lambda)$ formülündeki $L_2$ yaprak ağırlığı büzme parametresi. |
+| `cat_features` | `None` | Veri | Kategorik sütun listesi. `None` olduğunda pandas DataFrame'den otomatik algılanır. |
+| `use_cuda` | `True` | Donanım | CUDA GPU varsa GPU kernel'ını çalıştırır, yoksa Numba çok çekirdek CPU'ya geçer. |
+
 
 

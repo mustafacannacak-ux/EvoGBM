@@ -39,21 +39,29 @@ class EvoTargetEncoder:
        the global prior mean without raising runtime exceptions.
     """
 
-    def __init__(self, categorical_features: Optional[List[Union[int, str]]] = None):
+    def __init__(self, categorical_features: Optional[List[Union[int, str]]] = None, scale_numeric: bool = True):
         """
         Parameters:
         -----------
         categorical_features : List[Union[int, str]], optional
             List of column names or indices to treat as categorical.
             If None, columns are automatically detected (CatBoost native behavior).
+        scale_numeric : bool, default=True
+            Automatically standardizes continuous numeric columns to zero mean and unit variance.
+            Critical for oblique trees (w1*x1 + w2*x2 >= theta) to prevent large-variance
+            features from dominating the hyperplanes and align with N(0, 1) thresholds.
         """
         self.user_categorical_features = categorical_features
+        self.scale_numeric = scale_numeric
         self.categorical_indices_: List[int] = []
         self.feature_names_: List[str] = []
+        self.numeric_means_: Dict[int, float] = {}
+        self.numeric_stds_: Dict[int, float] = {}
         self.prior: float = 0.0
         self.category_mappings_: Dict[int, Dict[str, int]] = {}
         self.global_category_stats_: Dict[int, Dict[str, np.ndarray]] = {}
         self.is_fitted_: bool = False
+
 
     def _detect_categorical_columns(self, X: Union[pd.DataFrame, np.ndarray]) -> Tuple[np.ndarray, List[str], List[int]]:
         """
@@ -132,14 +140,26 @@ class EvoTargetEncoder:
         target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
         counts = np.zeros((n_samples, n_features), dtype=np.int32)
 
-        # 1. Copy Numeric Columns
+        # 1. Process Numeric Columns (Automatic Z-Score Normalization for Oblique Stability)
         num_indices = [i for i in range(n_features) if i not in self.categorical_indices_]
         for num_idx in num_indices:
             col_vals = X_raw[:, num_idx]
             try:
-                X_encoded[:, num_idx] = col_vals.astype(np.float32)
+                num_arr = col_vals.astype(np.float32)
             except (ValueError, TypeError):
-                X_encoded[:, num_idx] = pd.to_numeric(pd.Series(col_vals), errors='coerce').values.astype(np.float32)
+                num_arr = pd.to_numeric(pd.Series(col_vals), errors='coerce').values.astype(np.float32)
+
+            if self.scale_numeric:
+                mean_val = float(np.nanmean(num_arr))
+                std_val = float(np.nanstd(num_arr))
+                if std_val < 1e-6:
+                    std_val = 1.0
+                self.numeric_means_[num_idx] = mean_val
+                self.numeric_stds_[num_idx] = std_val
+                X_encoded[:, num_idx] = (num_arr - mean_val) / std_val
+            else:
+                X_encoded[:, num_idx] = num_arr
+
 
         # 2. CatBoost Ordered Target Encoding on Categorical Columns
         # Draw random permutation to establish temporal ordering and prevent target leakage
@@ -217,9 +237,17 @@ class EvoTargetEncoder:
         for num_idx in num_indices:
             col_vals = X_raw[:, num_idx]
             try:
-                X_encoded[:, num_idx] = col_vals.astype(np.float32)
+                num_arr = col_vals.astype(np.float32)
             except (ValueError, TypeError):
-                X_encoded[:, num_idx] = pd.to_numeric(pd.Series(col_vals), errors='coerce').values.astype(np.float32)
+                num_arr = pd.to_numeric(pd.Series(col_vals), errors='coerce').values.astype(np.float32)
+
+            if self.scale_numeric and num_idx in self.numeric_means_:
+                mean_val = self.numeric_means_[num_idx]
+                std_val = self.numeric_stds_[num_idx]
+                X_encoded[:, num_idx] = (num_arr - mean_val) / std_val
+            else:
+                X_encoded[:, num_idx] = num_arr
+
 
         # Categorical Columns (Mapping with Global Statistics)
         for cat_idx in self.categorical_indices_:

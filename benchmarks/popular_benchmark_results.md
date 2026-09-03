@@ -1,37 +1,34 @@
-# EvoBoost Populer Veri Setleri Karsilastirmali Benchmark Sonuclari
+# EvoBoost Multi-Dataset Benchmark Results
 
-| Veri Seti | Gorev | Model | Dogruluk / R2 | AUC / RMSE | Sure (s) |
-| --- | --- | --- | --- | --- | --- |
-| Titanic Survival | Siniflandirma | Baseline CART (DecisionTree) | 83.23% | 0.8654 | 0.001 |
-| Titanic Survival | Siniflandirma | XGBoost | 82.93% | 0.8971 | 0.075 |
-| Titanic Survival | Siniflandirma | LightGBM | 83.23% | 0.8900 | 1.400 |
-| Titanic Survival | Siniflandirma | CatBoost | 82.62% | 0.8714 | 0.232 |
-| Titanic Survival | Siniflandirma | EvoBoost (Bizim Model) | 80.79% | 0.8610 | 1.983 |
-| German Credit (Risk) | Siniflandirma | Baseline CART (DecisionTree) | 76.00% | 0.7545 | 0.002 |
-| German Credit (Risk) | Siniflandirma | XGBoost | 76.80% | 0.7872 | 0.007 |
-| German Credit (Risk) | Siniflandirma | LightGBM | 75.20% | 0.7928 | 0.006 |
-| German Credit (Risk) | Siniflandirma | CatBoost | 75.20% | 0.7924 | 0.040 |
-| German Credit (Risk) | Siniflandirma | EvoBoost (Bizim Model) | 72.00% | 0.7404 | 0.395 |
-| Pima Indians Diabetes | Siniflandirma | Baseline CART (DecisionTree) | 79.17% | 0.7832 | 0.001 |
-| Pima Indians Diabetes | Siniflandirma | XGBoost | 76.56% | 0.8254 | 0.006 |
-| Pima Indians Diabetes | Siniflandirma | LightGBM | 75.00% | 0.8399 | 0.006 |
-| Pima Indians Diabetes | Siniflandirma | CatBoost | 75.00% | 0.8265 | 0.040 |
-| Pima Indians Diabetes | Siniflandirma | EvoBoost (Bizim Model) | 66.15% | 0.6494 | 0.321 |
-| Breast Cancer Diagnostic | Siniflandirma | Baseline CART (DecisionTree) | 93.71% | 0.9186 | 0.003 |
-| Breast Cancer Diagnostic | Siniflandirma | XGBoost | 95.10% | 0.9941 | 0.013 |
-| Breast Cancer Diagnostic | Siniflandirma | LightGBM | 95.80% | 0.9931 | 0.006 |
-| Breast Cancer Diagnostic | Siniflandirma | CatBoost | 95.80% | 0.9956 | 0.048 |
-| Breast Cancer Diagnostic | Siniflandirma | EvoBoost (Bizim Model) | 93.01% | 0.9786 | 0.292 |
-| Synthetic Non-Linear XOR | Siniflandirma | Baseline CART (DecisionTree) | 88.33% | 0.9022 | 0.001 |
-| Synthetic Non-Linear XOR | Siniflandirma | XGBoost | 91.00% | 0.9225 | 0.007 |
-| Synthetic Non-Linear XOR | Siniflandirma | LightGBM | 91.00% | 0.9169 | 0.005 |
-| Synthetic Non-Linear XOR | Siniflandirma | CatBoost | 91.00% | 0.9205 | 0.033 |
-| Synthetic Non-Linear XOR | Siniflandirma | EvoBoost (Bizim Model) | 91.00% | 0.9137 | 0.350 |
-| California Housing | Regresyon | Baseline CART (DecisionTree) | R2: 0.5730 | RMSE: 0.7701 | 0.004 |
-| California Housing | Regresyon | XGBoost | R2: 0.7283 | RMSE: 0.6143 | 0.009 |
-| California Housing | Regresyon | LightGBM | R2: 0.7362 | RMSE: 0.6053 | 0.006 |
-| California Housing | Regresyon | CatBoost | R2: 0.6721 | RMSE: 0.6749 | 0.036 |
-| California Housing | Regresyon | EvoBoost Regressor | R2: 0.2558 | RMSE: 1.0167 | 0.406 |
-
-
-*Not: Deneyler ayni donanim uzerinde 5 farkli gercek dunya tabuler veri setinde ve 1 sentetik etkilesim veri setinde gerceklestirilmistir.*
+| Dataset | Task | Model | Accuracy | AUC-ROC | Time (s) | R2 Score | RMSE |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Titanic Survival | classification | Baseline CART (DecisionTree) | 83.23% | 0.8654 | 0.001 | nan | nan |
+| Titanic Survival | classification | XGBoost | 82.93% | 0.8971 | 0.077 | nan | nan |
+| Titanic Survival | classification | LightGBM | 83.23% | 0.8900 | 1.300 | nan | nan |
+| Titanic Survival | classification | CatBoost | 82.62% | 0.8714 | 0.178 | nan | nan |
+| Titanic Survival | classification | EvoBoost Oblique (Ours) | 84.15% | 0.8847 | 3.236 | nan | nan |
+| German Credit (Risk) | classification | Baseline CART (DecisionTree) | 76.00% | 0.7545 | 0.002 | nan | nan |
+| German Credit (Risk) | classification | XGBoost | 76.80% | 0.7872 | 0.041 | nan | nan |
+| German Credit (Risk) | classification | LightGBM | 75.20% | 0.7928 | 0.110 | nan | nan |
+| German Credit (Risk) | classification | CatBoost | 75.20% | 0.7924 | 0.141 | nan | nan |
+| German Credit (Risk) | classification | EvoBoost Oblique (Ours) | 71.20% | 0.7623 | 1.515 | nan | nan |
+| Breast Cancer Diagnostic | classification | Baseline CART (DecisionTree) | 93.71% | 0.9186 | 0.003 | nan | nan |
+| Breast Cancer Diagnostic | classification | XGBoost | 95.10% | 0.9941 | 0.016 | nan | nan |
+| Breast Cancer Diagnostic | classification | LightGBM | 95.80% | 0.9931 | 0.007 | nan | nan |
+| Breast Cancer Diagnostic | classification | CatBoost | 95.80% | 0.9956 | 0.050 | nan | nan |
+| Breast Cancer Diagnostic | classification | EvoBoost Oblique (Ours) | 96.50% | 0.9966 | 0.924 | nan | nan |
+| Synthetic Non-Linear XOR | classification | Baseline CART (DecisionTree) | 88.33% | 0.9022 | 0.001 | nan | nan |
+| Synthetic Non-Linear XOR | classification | XGBoost | 91.00% | 0.9225 | 0.006 | nan | nan |
+| Synthetic Non-Linear XOR | classification | LightGBM | 91.00% | 0.9169 | 0.006 | nan | nan |
+| Synthetic Non-Linear XOR | classification | CatBoost | 91.00% | 0.9205 | 0.035 | nan | nan |
+| Synthetic Non-Linear XOR | classification | EvoBoost Oblique (Ours) | 90.67% | 0.9165 | 1.025 | nan | nan |
+| Pima Indians Diabetes | classification | Baseline CART (DecisionTree) | 79.17% | 0.7832 | 0.002 | nan | nan |
+| Pima Indians Diabetes | classification | XGBoost | 76.56% | 0.8254 | 0.010 | nan | nan |
+| Pima Indians Diabetes | classification | LightGBM | 75.00% | 0.8399 | 0.006 | nan | nan |
+| Pima Indians Diabetes | classification | CatBoost | 75.00% | 0.8265 | 0.036 | nan | nan |
+| Pima Indians Diabetes | classification | EvoBoost Oblique (Ours) | 73.96% | 0.8122 | 0.950 | nan | nan |
+| California Housing | regression | Baseline CART (DecisionTree) | nan | nan | 0.004 | 0.5730 | 0.7701 |
+| California Housing | regression | XGBoost | nan | nan | 0.008 | 0.7283 | 0.6143 |
+| California Housing | regression | LightGBM | nan | nan | 0.007 | 0.7362 | 0.6053 |
+| California Housing | regression | CatBoost | nan | nan | 0.041 | 0.6721 | 0.6749 |
+| California Housing | regression | EvoBoost Regressor (Ours) | nan | nan | 1.224 | 0.7000 | 0.6454 |

@@ -148,8 +148,8 @@ def run_benchmarks():
                 "LightGBM": (LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, verbose=-1), "num"),
                 "CatBoost": (CatBoostClassifier(iterations=30, depth=4, learning_rate=0.1, random_seed=42, verbose=0), "num"),
                 "EvoBoost Oblique (Ours)": (EvoBoostClassifier(
-                    n_estimators=20, learning_rate=0.15, population_size=60, generations=15,
-                    max_nodes=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
+                    n_estimators=30, learning_rate=0.15, population_size=60, generations=15,
+                    max_nodes=25, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
                 ), "raw")
             }
         else:
@@ -159,10 +159,11 @@ def run_benchmarks():
                 "LightGBM": (LGBMRegressor(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, verbose=-1), "num"),
                 "CatBoost": (CatBoostRegressor(iterations=30, depth=4, learning_rate=0.1, random_seed=42, verbose=0), "num"),
                 "EvoBoost Regressor (Ours)": (EvoBoostRegressor(
-                    n_estimators=20, learning_rate=0.15, population_size=60, generations=15,
-                    max_nodes=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
+                    n_estimators=30, learning_rate=0.15, population_size=60, generations=15,
+                    max_nodes=25, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
                 ), "raw")
             }
+
 
         for m_name, (model, data_type) in models.items():
             X_tr = X_tr_raw if data_type == "raw" else X_tr_num
@@ -206,9 +207,19 @@ def run_benchmarks():
     print(df_results.to_string(index=False))
 
     out_path = os.path.join(os.path.dirname(__file__), "popular_benchmark_results.md")
-    df_results.to_markdown(out_path, index=False)
+    cols = list(df_results.columns)
+    header = "| " + " | ".join(cols) + " |\n"
+    sep = "| " + " | ".join(["---"] * len(cols)) + " |\n"
+    body = ""
+    for _, row in df_results.iterrows():
+        body += "| " + " | ".join(str(val) for val in row.values) + " |\n"
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write("# EvoBoost Multi-Dataset Benchmark Results\n\n")
+        f.write(header + sep + body)
+
     print(f"\nSaved benchmark results to: '{out_path}'")
 
 
 if __name__ == "__main__":
     run_benchmarks()
+

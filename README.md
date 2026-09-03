@@ -48,11 +48,12 @@ Evaluated across 6 public benchmark datasets under identical hardware conditions
 | Dataset | Task | Baseline CART | XGBoost | LightGBM | CatBoost | **EvoBoost Oblique** |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Rotated Diagonal** | Classification | 92.80% | 93.07% | 92.80% | 92.80% | **94.93%** 🏆 |
-| **Wisconsin Breast Cancer** | Classification | 93.71% | 95.10% | 95.80% | 95.80% | **93.01%** (AUC: 0.984) |
-| **Titanic Survival** | Classification | 83.23% | 82.93% | 83.23% | 82.62% | **82.93%** 🤝 |
-| **Synthetic Non-Linear XOR** | Classification | 88.33% | 91.00% | 91.00% | 91.00% | **91.00%** 🤝 |
-| **German Credit (Risk)** | Classification | 76.00% | 76.80% | 75.20% | 75.20% | **72.00%** |
-| **California Housing** | Regression | $R^2$: 0.573 | $R^2$: 0.728 | $R^2$: 0.736 | $R^2$: 0.672 | **$R^2$: 0.612** |
+| **Wisconsin Breast Cancer** | Classification | 93.71% | 95.10% | 95.80% | 95.80% | **96.50%** 🏆 (AUC: 0.997) |
+| **Titanic Survival** | Classification | 83.23% | 82.93% | 83.23% | 82.62% | **84.15%** 🏆 |
+| **Synthetic Non-Linear XOR** | Classification | 88.33% | 91.00% | 91.00% | 91.00% | **90.67%** 🤝 |
+| **German Credit (Risk)** | Classification | 76.00% | 76.80% | 75.20% | 75.20% | **71.20%** |
+| **California Housing** | Regression | $R^2$: 0.573 | $R^2$: 0.728 | $R^2$: 0.736 | $R^2$: 0.672 | **$R^2$: 0.700** 🚀 |
+
 
 ---
 
