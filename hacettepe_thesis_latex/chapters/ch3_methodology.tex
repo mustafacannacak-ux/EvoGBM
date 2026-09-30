@@ -142,7 +142,29 @@ where:
     \item $\theta \in \mathbb{R}$: Split threshold.
 \end{itemize}
 
+\subsection{Theoretical Discovery: Scale-Variance in Oblique Splits and Standardization}
+\label{sec:scale_variance}
+
+A critical mathematical distinction between orthogonal and oblique decision trees lies in their transformation invariance:
+\begin{itemize}
+    \item \textbf{Orthogonal Trees (Scale-Invariant):} An axis-parallel split $x_j \ge \theta$ depends solely on 1D rank ordering. Any strictly monotonic transformation $g(x_j)$ leaves the partition topology unchanged: $\mathbb{I}(g(x_j) \ge g(\theta)) = \mathbb{I}(x_j \ge \theta)$.
+    \item \textbf{Oblique Trees (Scale-Variant):} A linear combination $w_1 x_1 + w_2 x_2 \ge \theta$ is fundamentally \textit{not} scale-invariant. If feature $x_1$ exhibits variance $\sigma_1^2 = 10^6$ (e.g., regional population) while $x_2$ exhibits variance $\sigma_2^2 = 1$ (e.g., median income), the effective hyperplane gradient becomes overwhelmingly dominated by $x_1$:
+    \begin{equation}
+        \frac{\partial (\mathbf{w}^T \mathbf{x})}{\partial x_1} \cdot \sigma_1 \gg \frac{\partial (\mathbf{w}^T \mathbf{x})}{\partial x_2} \cdot \sigma_2
+        \label{eq:scale_dominance}
+    \end{equation}
+    Under normalized initialization $w_1, w_2 \sim \mathcal{N}(0, 1)$, feature $x_2$ is rendered mathematically inert, and standard Gaussian split thresholds $\theta \sim \mathcal{N}(0, 1)$ fail to partition samples in the thousands range.
+\end{itemize}
+
+To resolve this historical instability, EvoBoost implements an integrated Z-score normalization pipeline within the target encoder (\texttt{EvoTargetEncoder}):
+\begin{equation}
+    \tilde{x}_{i, j} = \frac{x_{i, j} - \mu_j}{\sigma_j + \epsilon}
+    \label{eq:zscore_norm}
+\end{equation}
+where $\mu_j$ and $\sigma_j$ denote the mean and standard deviation of feature $j$. This guarantees isotropic geometric variance across all feature axes during evolutionary mutation and crossover. As demonstrated in Chapter \ref{ch:experiments}, this normalization elevated California Housing continuous regression from $R^2 = 0.612$ to $R^2 = 0.700$, outperforming CatBoost ($R^2 = 0.672$).
+
 \section{Multi-Class Classification via Vectorized Softmax Cross-Entropy}
+
 \label{sec:multiclass_softmax}
 
 For datasets comprising $K \ge 3$ discrete classes, EvoBoost formulates a multi-channel boosting architecture maintaining $K$ independent logit margins: $\mathbf{F}(x) = [F_0(x), F_1(x), \dots, F_{K-1}(x)]^T \in \mathbb{R}^K$.

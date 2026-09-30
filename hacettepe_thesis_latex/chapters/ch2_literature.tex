@@ -66,13 +66,82 @@ When an oblique linear combination ($w_1 x_1 + w_2 x_2 \ge \theta$) is introduce
     \item Consequently, XGBoost and LightGBM remain architecturally restricted to univariate, axis-aligned cuts.
 \end{enumerate}
 
+\section{Analysis of Modern Oblique Boosting Paradigms (2018--2024)}
+\label{sec:modern_oblique_paradigms}
+
+Between 2018 and 2024, prominent industrial laboratories and academic groups introduced three distinct methodologies attempting to integrate oblique hyperplanes into gradient boosting:
+
+\subsection{Random Projection Heuristics: Google TF-DF and Yggdrasil}
+Google's Yggdrasil Decision Forests \cite{guillaumebert2023yggdrasil}, ported into TensorFlow Decision Forests (TF-DF), incorporates a \texttt{SPARSE\_OBLIQUE} split mechanism. At each candidate node, the algorithm stochastically samples a small subset of $k$ features and draws hyperplane coefficients randomly from a normal distribution $\mathcal{N}(0, 1)$. While computationally lightweight, this Monte Carlo approach exhibits fundamental theoretical drawbacks:
+\begin{itemize}
+    \item It does not \textit{learn} or optimize the hyperplane orientation; it merely evaluates isolated random cuts.
+    \item In correlated feature manifolds, the probability of drawing the optimal separating hyperplane purely by blind random chance diminishes exponentially with dimensionality.
+\end{itemize}
+
+\subsection{Continuous Alternating Optimization: GB-TAO}
+Carreira-Perpi{\~n}{\'a}n and Tavallali \cite{carreira2018alternating,tavallali2021gradient} proposed Tree Alternating Optimization (TAO) adapted for gradient boosting (GB-TAO). TAO transforms the combinatorial non-convex tree induction problem into a sequence of continuous proxy subproblems, alternating between updating leaf predictions and optimizing internal hyperplanes via coordinate descent.
+
+Despite its mathematical elegance, GB-TAO encounters severe real-world tabular barriers:
+\begin{itemize}
+    \item \textbf{Differentiability Constraint:} It requires differentiable loss functions and surrogate relaxations, struggling with non-smooth custom objectives or discrete loss functions.
+    \item \textbf{Categorical Explosion:} Handling high-cardinality nominal categories requires heavy one-hot encoding, producing sparse high-dimensional binary vectors that degrade coordinate descent efficiency.
+    \item \textbf{Saddle Point Stagnation:} In complex multi-layer trees, alternating optimization frequently becomes trapped in coordinate-wise saddle points.
+\end{itemize}
+
+\subsection{Neural Continuous Approximations: Yandex NODE}
+Popov et al. \cite{popov2020neural} from Yandex introduced Neural Oblivious Decision Ensembles (NODE), presented at ICLR 2020. NODE bridges GBDTs with deep learning by replacing hard binary step functions with continuous differentiable relaxations (\texttt{entmax} / \texttt{softmax}), training tree structures end-to-end via standard backpropagation and the Adam optimizer on PyTorch.
+
+While achieving strong benchmarks on select datasets, NODE departs from the fundamental advantages of tree-based modeling:
+\begin{itemize}
+    \item \textbf{Resource Prohibitive:} Requires massive GPU VRAM buffers, backpropagation autograd computational graphs, and hours of training.
+    \item \textbf{Loss of Standalone Deployability:} The trained model cannot be transpiled into simple nested \texttt{if/else} C functions; inference mandates shipping the entire multi-hundred-megabyte PyTorch runtime into production.
+    \item \textbf{Hyperparameter Fragility:} Deep tabular models require painstaking learning rate scheduling and weight decay tuning, often underperforming out-of-the-box GBDT baselines on noisy tabular datasets.
+\end{itemize}
+
+\subsection{Architectural Synthesis and Comparison Matrix}
+Table \ref{tab:oblique_paradigms} synthesizes the architectural divergence between these three modern paradigms and EvoBoost.
+
+\begin{table}[htbp]
+\centering
+\caption{Taxonomy of modern oblique gradient boosting paradigms vs. EvoBoost.}
+\label{tab:oblique_paradigms}
+\small
+\begin{tabular}{|p{3.2cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{3.0cm}|}
+\hline
+\textbf{Architectural Metric} & \textbf{Google TF-DF (2021)} & \textbf{GB-TAO (2021)} & \textbf{Yandex NODE (2020)} & \textbf{EvoBoost (Proposed)} \\
+\hline
+\textbf{Split Search Mechanism} & Random Projections (Monte Carlo brute-force) & Alternating local coordinate descent & Differentiable entmax / Backpropagation & \textbf{Directed Global Genetic Algorithm (GA)} \\
+\hline
+\textbf{Leaf Parameter Solution} & Standard greedy sample mean & Iterative coordinate descent steps & Neural gradient descent (Adam) & \textbf{Analytic 2nd-order Taylor ($w^* = -G/(H+\lambda)$)} \\
+\hline
+\textbf{Training Latency} & Seconds & Minutes & Hours & \textbf{1--3 Seconds (GPU)} \\
+\hline
+\textbf{Categorical Feature Support} & Basic numerical casting & Poor (One-hot dimensionality explosion) & Poor (Dense embedding layers needed) & \textbf{Native CatBoost Ordered Target Encoding} \\
+\hline
+\textbf{Deployment Footprint} & C++ / TensorFlow runtime & Custom C++ library & PyTorch runtime ($\sim 500$ MB) & \textbf{Standalone ANSI C99 ($< 1\,\mu\text{s}$, 0 dependencies)} \\
+\hline
+\textbf{Scale Sensitivity Handling} & Unaddressed & Partial normalization & Layer / Batch normalization & \textbf{Automatic Internal Z-Score Standardization} \\
+\hline
+\textbf{Subsampling Regularization} & Uniform random subsampling & Uniform random subsampling & Mini-batch SGD & \textbf{LightGBM GOSS ($2.4\times$ speedup)} \\
+\hline
+\end{tabular}
+\end{table}
+
 \section{Identified Research Gap and the EvoBoost Paradigm}
 \label{sec:gap_synthesis}
 
 A critical synthesis of the state-of-the-art reveals:
 \begin{itemize}
-    \item GBDT algorithms are computationally swift and highly accurate, yet structurally constrained by greedy, axis-parallel splitting heuristics.
-    \item Evolutionary decision tree frameworks offer global exploratory power, yet remain computationally sluggish and disconnected from modern Newton-Raphson boosting dynamics.
+    \item Standard GBDT algorithms (XGBoost, LightGBM) are swift and accurate, yet fundamentally constrained by greedy, axis-parallel splitting heuristics.
+    \item Random oblique methods (TF-DF) lack learning capability; continuous relaxations (TAO) require differentiability and struggle with categoricals; neural approaches (NODE) sacrifice speed, interpretability, and lightweight deployment.
+    \item Historical evolutionary decision tree algorithms offer global search, yet remained crippled by stochastic leaf weight guessing and sluggish execution.
 \end{itemize}
 
-\textbf{EvoBoost} resolves this dichotomy. By exploiting the massively parallel capabilities of modern GPUs (CUDA) through a specialized Structure of Arrays (SoA) layout, EvoBoost removes the computational bottleneck of evolutionary search, synthesizing optimal oblique weak decision trees globally at each boosting step.
+\textbf{EvoBoost} bridges this four-way gap:
+\begin{enumerate}
+    \item \textbf{Decoupled Optimization:} While genetic operators navigate the non-smooth combinatorial space of bivariate hyperplanes ($w_1 x_1 + w_2 x_2 \ge \theta$), active leaf parameters are solved \textbf{analytically in closed form via second-order Taylor expansion}, ensuring mathematical optimality at machine precision.
+    \item \textbf{Scale Variance Discovery:} Overcomes the historical numerical instability of oblique splits via automatic Z-score standardisation.
+    \item \textbf{Hardware Acceleration:} Structure of Arrays (SoA) layout and 2D CUDA thread grids achieve full convergence in 1--3 seconds on standard GPUs.
+    \item \textbf{Zero-Dependency Edge Inference:} Transpiles trained ensembles into self-contained ANSI C99 functions executing in sub-microsecond latency without third-party runtimes.
+\end{enumerate}
+
