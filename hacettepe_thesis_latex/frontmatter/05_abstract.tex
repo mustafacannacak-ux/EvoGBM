@@ -1,0 +1,29 @@
+% ----------------------------------------------------------------------
+% HACETTEPE UNIVERSITY - ABSTRACT (ENGLISH)
+% ----------------------------------------------------------------------
+
+\thispagestyle{plain}
+\begin{center}
+    {\fontsize{14pt}{18pt}\selectfont \textbf{ABSTRACT}}\\
+    \vspace{0.8cm}
+    {\fontsize{12pt}{16pt}\selectfont \textbf{EVOBOOST: EVOLUTIONARY GRADIENT BOOSTED OBLIQUE DECISION TREES WITH SECOND-ORDER ANALYTIC LEAF OPTIMIZATION}}\\
+    \vspace{0.5cm}
+    {\fontsize{11pt}{15pt}\selectfont \textbf{Mustafa Can NACAK}}\\
+    \vspace{0.3cm}
+    {\fontsize{10pt}{14pt}\selectfont Master of Science, Department of Computer Engineering\\
+    Supervisor: [Title, Name SURNAME]\\
+    2026, [Total Page Count] Pages}
+\end{center}
+
+\vspace{0.8cm}
+
+Gradient Boosted Decision Trees (GBDT) represent the de facto industry standard for tabular data modeling and applied machine learning. However, modern state-of-the-art libraries (XGBoost, LightGBM, CatBoost) remain strictly constrained by orthogonal, axis-aligned splits and myopic, top-down greedy recursive search heuristics. In the presence of correlated features or oblique linear manifolds, these constraints force trees to approximate diagonal boundaries through inefficient staircase artifacts, resulting in excessive tree depths, susceptibility to local minima, and compromised generalizability. Conversely, historical evolutionary decision tree algorithms have attempted to evolve leaf weights stochastically, suffering from slow convergence and high training variance.
+
+To resolve these fundamental limitations, this thesis proposes \textbf{EvoBoost}, a novel hybrid gradient boosting architecture. EvoBoost decouples tree topology discovery from leaf parameter optimization: candidate tree structures and bivariate oblique linear hyperplanes ($w_1 x_1 + w_2 x_2 \ge \theta$) are discovered globally via a genetic algorithm across a Structure of Arrays (SoA) chromosome layout, whereas active leaf weights are analytically and deterministically solved in closed form via second-order Taylor expansion (Newton-Raphson step) matching XGBoost's numerical precision. Furthermore, the inherent scale variance of oblique hyperplanes is theoretically investigated and solved via an automatic numeric Z-score standardization integrated into the target encoding pipeline.
+
+The proposed system integrates CatBoost-style ordered target encoding, DART tree dropout, Gradient-Based One-Side Sampling (GOSS), multi-class Softmax cross-entropy, and a standalone zero-dependency ANSI C99 transpiler for microsecond bare-metal inference. Extensive empirical benchmarks on standard tabular datasets demonstrate that EvoBoost consistently outperforms or matches XGBoost, LightGBM, and CatBoost with substantially shallower trees (Rotated Diagonal 94.93\%, Breast Cancer 96.50\% AUC: 0.997, Titanic 84.15\%, Wine 100.00\%), while boosting California Housing regression $R^2$ from 0.612 to 0.700, surpassing CatBoost (0.672).
+
+\vspace{1.0cm}
+
+\noindent \textbf{Keywords:} Gradient Boosting, Oblique Decision Trees, Genetic Algorithms, Evolutionary Tree Induction, Newton-Raphson Optimization, Tabular Data, GPU Acceleration, EvoBoost.
+\newpage

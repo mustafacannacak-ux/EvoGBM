@@ -1,0 +1,29 @@
+% ----------------------------------------------------------------------
+% HACETTEPE UNIVERSITY - ÖZET (TURKISH ABSTRACT)
+% ----------------------------------------------------------------------
+
+\thispagestyle{plain}
+\begin{center}
+    {\fontsize{14pt}{18pt}\selectfont \textbf{ÖZET}}\\
+    \vspace{0.8cm}
+    {\fontsize{12pt}{16pt}\selectfont \textbf{EVOBOOST: İKİNCİ DERECE ANALİTİK YAPRAK OPTİMİZASYONLU EVRİMSEL GRADYAN GÜÇLENDİRMELİ EĞİK KARAR AĞAÇLARI}}\\
+    \vspace{0.5cm}
+    {\fontsize{11pt}{15pt}\selectfont \textbf{Mustafa Can NACAK}}\\
+    \vspace{0.3cm}
+    {\fontsize{10pt}{14pt}\selectfont Yüksek Lisans, Bilgisayar Mühendisliği Bölümü\\
+    Tez Danışmanı: [Unvan, Ad SOYAD]\\
+    2026, [Toplam Sayfa Sayısı] Sayfa}
+\end{center}
+
+\vspace{0.8cm}
+
+Gradyan Güçlendirmeli Karar Ağaçları (GBDT), tabüler veri madenciliği ve uygulamalı makine öğrenmesi alanında endüstri standardı başarımlar sergilemektedir. Ancak günümüzün önde gelen algoritmaları (XGBoost, LightGBM, CatBoost), eksen-paralel bölünme ve açgözlü (greedy) tepe-aşağı arama stratejileri ile sınırlandırılmıştır. Bu kısıtlar, nitelikler arasında korelasyon veya doğrusal kombinasyonların bulunduğu veri uzaylarında modellerin yapay basamak merdivenleri (staircase effect) oluşturmasına, ağaç derinliğinin gereksiz yere artmasına ve yerel minimumlara takılmasına neden olmaktadır. Öte yandan, literatürde önerilen geçmiş evrimsel karar ağaçları ise yaprak ağırlıklarını rastgele aradıkları için aşırı yavaş kalmış ve endüstri standardı haline gelememiştir.
+
+Bu tez çalışmasında, bahsi geçen yapısal darboğazları aşmak üzere \textbf{EvoBoost} adı verilen hibrit bir gradyan güçlendirme mimarisi önerilmektedir. EvoBoost, karar ağacı topolojisini ve iki değişkenli eğik bölünme hiper-düzlemlerini ($w_1 x_1 + w_2 x_2 \ge \theta$) genetik algoritmalar ile küresel olarak optimize ederken; aktif yaprak ağırlıklarını ikinci derece Taylor açılımı (Newton-Raphson adımı) ile tek bir hesaplama adımında analitik ve deterministik olarak çözen özgün bir optimizasyon paradigması sunmaktadır. Ayrıca eğik ağaçların veri ölçeğine olan aşırı duyarlılığı teorik olarak modellenmiş ve hedef kodlayıcı ile ağaç dallanma döngüsüne otomatik Z-score standartlaştırması entegre edilmiştir.
+
+Önerilen mimari; CatBoost tarzı sıralı hedef kodlama, DART ağaç seyreltme, GOSS gradyan tabanlı alt-örnekleme, çok sınıflı Softmax kayıp desteği ve bağımsız mikro-saniyelik ANSI C99 kod ihracı ile donatılmıştır. Gerçekleştirilen kapsamlı deneysel çalışmalar, EvoBoost'un özellikle ilişkili ve karmaşık tabüler veri kümelerinde (Rotated Diagonal \%94.93, Breast Cancer \%96.50 AUC: 0.997, Titanic \%84.15, Wine \%100.00) XGBoost, LightGBM ve CatBoost ile doğrudan yarışarak daha sığ ağaç derinlikleri ile üstün genelleme başarımı elde ettiğini ve California Housing regresyonunda $R^2$ skorunu 0.612'den 0.700'e çıkararak CatBoost'u geride bıraktığını kanıtlamaktadır.
+
+\vspace{1.0cm}
+
+\noindent \textbf{Anahtar Kelimeler:} Gradyan Güçlendirme, Eğik Karar Ağaçları, Genetik Algoritmalar, Evrimsel Ağaç İndüksiyonu, Newton-Raphson Optimizasyonu, Tabüler Veri Madenciliği, GPU Hızlandırma, EvoBoost.
+\newpage

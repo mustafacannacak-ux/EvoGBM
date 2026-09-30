@@ -1,0 +1,97 @@
+% ======================================================================
+% HACETTEPE UNIVERSITY
+% GRADUATE SCHOOL OF SCIENCE AND ENGINEERING
+% MASTER'S THESIS LATEX MASTER DOCUMENT (main.tex)
+% ======================================================================
+
+\documentclass[12pt, a4paper, oneside]{report}
+
+% Load custom Hacettepe FBE formatting package
+\usepackage{hacettepe_fbe}
+
+\begin{document}
+
+% ----------------------------------------------------------------------
+% 1. COVER AND TITLE PAGES (No Page Numbering)
+% ----------------------------------------------------------------------
+\pagestyle{empty}
+\input{frontmatter/00_cover}
+
+% ----------------------------------------------------------------------
+% 2. PRELIMINARY PAGES (FRONT MATTER - Roman Numerals: i, ii, iii...)
+% ----------------------------------------------------------------------
+\pagestyle{plain}
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% Approval Page (Jüri Onay Formu)
+\input{frontmatter/01_approval}
+
+% Ethical Declaration (Etik Beyan Formu)
+\input{frontmatter/02_ethics}
+
+% Acknowledgements (Teşekkür)
+\input{frontmatter/03_acknowledgements}
+
+% Turkish Abstract (Özet)
+\input{frontmatter/04_ozet}
+
+% English Abstract
+\input{frontmatter/05_abstract}
+
+% Table of Contents (İçindekiler)
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{TABLE OF CONTENTS}
+\tableofcontents
+
+% List of Tables (Tablolar Dizini)
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
+\listoftables
+
+% List of Figures (Şekiller Dizini)
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\listoffigures
+
+% List of Abbreviations and Symbols (Kısaltmalar ve Simgeler Dizini)
+\input{frontmatter/06_abbreviations}
+
+% ----------------------------------------------------------------------
+% 3. MAIN THESIS BODY (Arabic Numerals: 1, 2, 3...)
+% ----------------------------------------------------------------------
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% Chapter 1: Introduction and Motivation
+\input{chapters/ch1_introduction}
+
+% Chapter 2: Literature Review and Related Work
+\input{chapters/ch2_literature}
+
+% Chapter 3: Methodology and Mathematical Formulation (EvoBoost)
+\input{chapters/ch3_methodology}
+
+% Chapter 4: GPU Acceleration and Hardware Architecture
+\input{chapters/ch4_gpu_architecture}
+
+% Chapter 5: Experiments, Benchmarks, and Analysis
+\input{chapters/ch5_experiments}
+
+% Chapter 6: Conclusion and Future Directions
+\input{chapters/ch6_conclusion}
+
+% ----------------------------------------------------------------------
+% 4. REFERENCES (KAYNAKLAR)
+% ----------------------------------------------------------------------
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{REFERENCES}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

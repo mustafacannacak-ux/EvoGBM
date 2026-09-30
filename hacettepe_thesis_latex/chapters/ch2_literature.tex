@@ -1,0 +1,78 @@
+% ----------------------------------------------------------------------
+% CHAPTER 2: LITERATURE REVIEW AND RELATED WORK
+% ----------------------------------------------------------------------
+
+\chapter{LITERATURE REVIEW AND RELATED WORK}
+\label{ch:literature}
+
+\section{Decision Trees and Greedy Induction}
+\label{sec:greedy_induction}
+
+Decision trees are foundational pillars of machine learning owing to their intrinsic interpretability and capacity to capture non-linear relationships \cite{breiman1984classification}. Traditional decision tree induction paradigms---such as CART, ID3, and C4.5---construct tree topologies via top-down recursive binary splitting.
+
+At each internal node, the algorithm seeks an optimal feature index $j$ and split threshold $s$ that bifurcates the local sample set into two subsets:
+\begin{equation}
+    \arg\max_{j, s} \left[ L(\text{Parent}) - \left(L(\text{Left}(j, s)) + L(\text{Right}(j, s))\right) \right]
+    \label{eq:greedy_split}
+\end{equation}
+
+This induction strategy is strictly \textbf{greedy}. It optimizes solely the immediate objective gain of the local node, completely oblivious to downstream global implications \cite{bollwein2023optimization}. Consequently, standard decision trees are notoriously susceptible to becoming trapped in suboptimal \textbf{local minima} and exhibit high variance.
+
+\section{Gradient Boosted Decision Trees (GBDT)}
+\label{sec:gbdt_review}
+
+Ensemble learning leverages the combined predictive power of multiple weak learners to construct an accurate and robust global predictor. Friedman \cite{friedman2001greedy} revolutionized ensemble methodology by framing boosting as numerical optimization in function space (Functional Gradient Descent), giving rise to the Gradient Boosting Machine (GBM). At boosting step $m$, the ensemble prediction is updated additively:
+\begin{equation}
+    F_m(x) = F_{m-1}(x) + \eta h_m(x)
+    \label{eq:additive_boosting}
+\end{equation}
+where $h_m(x)$ is a weak decision tree fit to the negative pseudo-gradients of the loss function, and $\eta \in (0, 1]$ represents the shrinkage learning rate.
+
+Chen and Guestrin \cite{chen2016xgboost} introduced \textbf{XGBoost}, incorporating second-order Taylor expansions with exact Hessian ($h_i$) tracking and formulating an analytically regularized objective function. Subsequently, Ke et al. \cite{ke2017lightgbm} presented \textbf{LightGBM}, featuring histogram-based discrete feature binning and Gradient-based One-Side Sampling (GOSS). Prokhorenkova et al. \cite{prokhorenkova2018catboost} developed \textbf{CatBoost}, introducing permutation-driven Ordered Target Statistics to suppress target leakage and prediction shift. Mitchell \cite{mitchell2017accelerating} extended XGBoost to GPUs, establishing accelerated histogram construction paradigms.
+
+\section{Genetic Algorithms and Evolutionary Decision Trees}
+\label{sec:evolutionary_trees}
+
+Genetic Algorithms (GA) are population-based stochastic optimization algorithms modeled on neo-Darwinian natural selection \cite{holland1992genetic}. In their comprehensive survey, Barros et al. \cite{barros2012survey,barros2013automatic} demonstrated that evolutionary algorithms for decision tree induction can generate more compact trees with competitive or superior generalization relative to greedy heuristics.
+
+In evolutionary decision tree paradigms, candidate trees are encoded as chromosomes subjected to:
+\begin{itemize}
+    \item \textbf{Selection:} Preferential reproduction of high-fitness individuals.
+    \item \textbf{Crossover:} Exchanging subtrees, branches, or decision hyperplanes between parent trees.
+    \item \textbf{Mutation:} Perturbing split thresholds, altering feature assignments, or toggling tree topology.
+\end{itemize}
+
+However, existing literature on evolutionary decision trees has suffered from two major limitations:
+\begin{enumerate}
+    \item \textbf{Computational Bottleneck:} Evaluating an entire population across full datasets over dozens of generations on standard CPUs often demands hours or days.
+    \item \textbf{Single-Tree Focus:} Prior investigations have focused almost exclusively on evolving a single monolithic tree; employing evolutionary trees sequentially as weak base learners within a second-order GBDT framework has remained unexplored.
+\end{enumerate}
+
+\section{Oblique Decision Trees and Histogram-Based GBDT Bottlenecks}
+\label{sec:oblique_review}
+
+\subsection{Historical Trajectory: From Breiman to Modern Hyperplanes}
+The limitation of axis-parallel (orthogonal) splits in modeling correlated feature spaces was acknowledged by Breiman et al. \cite{breiman1984classification} with CART with Linear Combinations (CART-LC). However, because searching the continuous space of hyperplanes is NP-hard, early deterministic hill-climbing heuristics frequently stagnated in local minima.
+
+Murthy et al. \cite{murthy1994system,murthy1996growing} introduced OC1 (Oblique Classifier 1), combining deterministic perturbation with randomized jumps. Cantú-Paz and Kamath \cite{cantu2003inducing} demonstrated that Genetic Algorithms navigating the continuous weight space ($w \in \mathbb{R}^d$) via crossover and Gaussian mutation explore oblique search landscapes with substantially greater efficacy than standard gradient ascent. Recently, Bollwein \cite{bollwein2023optimization} showed that bivariate oblique combinations ($w_1 x_1 + w_2 x_2 \ge \theta$) strike the ideal trade-off between expressive flexibility and interpretability.
+
+\subsection{Why Cannot XGBoost and LightGBM Evolve Oblique Splits?}
+The computational velocity of modern GBDTs fundamentally relies on \textbf{1D pre-binned histograms}. Feature distributions are discretized into fixed bins before training, allowing constant-time split evaluations across single dimensions.
+
+When an oblique linear combination ($w_1 x_1 + w_2 x_2 \ge \theta$) is introduced:
+\begin{enumerate}
+    \item The infinite spectrum of angles ($\arctan(w_2/w_1)$) completely invalidates static 1D histograms.
+    \item Greedy induction heuristics cannot compute directional derivatives across non-differentiable split boundaries.
+    \item Consequently, XGBoost and LightGBM remain architecturally restricted to univariate, axis-aligned cuts.
+\end{enumerate}
+
+\section{Identified Research Gap and the EvoBoost Paradigm}
+\label{sec:gap_synthesis}
+
+A critical synthesis of the state-of-the-art reveals:
+\begin{itemize}
+    \item GBDT algorithms are computationally swift and highly accurate, yet structurally constrained by greedy, axis-parallel splitting heuristics.
+    \item Evolutionary decision tree frameworks offer global exploratory power, yet remain computationally sluggish and disconnected from modern Newton-Raphson boosting dynamics.
+\end{itemize}
+
+\textbf{EvoBoost} resolves this dichotomy. By exploiting the massively parallel capabilities of modern GPUs (CUDA) through a specialized Structure of Arrays (SoA) layout, EvoBoost removes the computational bottleneck of evolutionary search, synthesizing optimal oblique weak decision trees globally at each boosting step.

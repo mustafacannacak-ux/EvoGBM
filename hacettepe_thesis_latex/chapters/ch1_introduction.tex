@@ -1,0 +1,56 @@
+% ----------------------------------------------------------------------
+% CHAPTER 1: INTRODUCTION AND MOTIVATION
+% ----------------------------------------------------------------------
+
+\chapter{INTRODUCTION AND MOTIVATION}
+\label{ch:introduction}
+
+\section{Problem Formulation}
+\label{sec:problem_formulation}
+
+In machine learning applications over tabular (structured) datasets, Gradient Boosted Decision Trees (GBDT) represent the most pervasive and successful model family \cite{friedman2001greedy}. Modern libraries such as XGBoost \cite{chen2016xgboost}, LightGBM \cite{ke2017lightgbm}, and CatBoost \cite{prokhorenkova2018catboost} are deployed with exceptional success across domains ranging from competitive data science to industrial finance, e-commerce, and clinical healthcare systems.
+
+However, the fundamental building block of these mainstream frameworks---the Classification and Regression Tree (CART) paradigm \cite{breiman1984classification}---is constructed via a strictly \textbf{greedy, top-down recursive splitting} strategy. This greedy heuristic introduces significant structural deficiencies:
+\begin{enumerate}
+    \item At each split node, the algorithm evaluates only the single feature and threshold that maximizes the immediate split criterion (e.g., variance reduction or cross-entropy gain).
+    \item It remains inherently blind to superior feature interactions that could emerge in deeper downstream layers of the tree, frequently trapping the model in suboptimal \textbf{local optima}.
+    \item It struggles to capture complex, non-linear, or correlated multi-variable interactions (such as XOR-type relationships or tilted decision boundaries), consequently requiring excessively deep trees with high variance and diminished generalization capacity.
+\end{enumerate}
+
+Conversely, population-based evolutionary heuristics such as \textbf{Genetic Algorithms (GA)} \cite{holland1992genetic} explore high-dimensional search spaces globally, possessing the inherent capacity to escape local minima. Nonetheless, evolving standalone decision trees with genetic algorithms has historically suffered from prohibitive computational costs and, in isolation, cannot rival the predictive accuracy achieved by ensemble gradient boosting \cite{barros2012survey}.
+
+\section{Objective of the Thesis}
+\label{sec:objective}
+
+The primary objective of this thesis is to design, implement, and empirically validate \textbf{EvoBoost}: an innovative, GPU-accelerated machine learning framework that seamlessly fuses the \textbf{additive residual-correction power} of Gradient Boosting with the \textbf{global search robustness} of Genetic Algorithms.
+
+\section{Research Questions and Hypotheses}
+\label{sec:hypotheses}
+
+This investigation addresses the following core research questions and hypotheses:
+\begin{itemize}
+    \item \textbf{H1:} Can weak learners evolved via global genetic search capture intricate tabular feature interactions using substantially shallower tree architectures compared to greedy CART splits?
+    \item \textbf{H2:} Can the prohibitive computational overhead historically associated with Genetic Algorithms be compressed into industrial-grade runtimes via a Structure of Arrays (SoA) layout and massively parallel CUDA kernels?
+    \item \textbf{H3:} How does decoupling the search process---utilizing GA for discrete topology and oblique split discovery while analytically solving continuous leaf weights via second-order Newton-Raphson gradients---impact convergence velocity and predictive generalization?
+\end{itemize}
+
+\section{Novelty and Core Contributions}
+\label{sec:contributions}
+
+The core scientific and engineering contributions of this work include:
+\begin{enumerate}
+    \item \textbf{Sequential Evolutionary Gradient Boosting Architecture (EvoBoost):} At each sequential boosting iteration, a population of decision trees is evolved using customized genetic operators (crossover, Gaussian threshold/weight mutation, and elitism) guided by pseudo-residuals.
+    \item \textbf{Analytic Second-Order Taylor Leaf Weight Solver:} Evolutionary search is liberated from the burden of searching continuous leaf values. While genetic operators navigate the combinatorial space of split features and thresholds, leaf weights are analytically solved in closed form:
+    \begin{equation}
+        w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}
+        \label{eq:intro_leaf_weight}
+    \end{equation}
+    \item \textbf{GPU-Accelerated Structure of Arrays (SoA) Substrate:} Tree populations are represented not as pointer-chasing object graphs, but as contiguous 2D memory arrays. Custom 2D-grid CUDA kernels evaluate population inferences across datasets in microseconds with zero dynamic allocations.
+    \item \textbf{Oblique (Bivariate Linear Hyperplane) Tree Evolution:} EvoBoost natively evolves oblique linear decision rules ($w_1 x_{f_1} + w_2 x_{f_2} \ge \theta$), enabling single-cut separations of diagonal boundaries that require deep staircase approximations in standard GBDT frameworks.
+    \item \textbf{Production-Ready Scikit-Learn Compatibility:} The resulting library adheres strictly to SOLID and OOP principles, providing standard \texttt{fit}, \texttt{predict}, and \texttt{predict\_proba} interfaces compatible with the broader Python data science ecosystem.
+\end{enumerate}
+
+\section{Outline of the Thesis}
+\label{sec:outline}
+
+The remainder of this thesis is organized as follows: Chapter \ref{ch:literature} reviews classical gradient boosting, greedy splitting limitations, oblique decision trees, and genetic programming history. Chapter \ref{ch:methodology} introduces the mathematical foundations of EvoBoost, oblique formulations, Softmax cross-entropy, and GOSS sampling. Chapter \ref{ch:gpu_architecture} presents the GPU computing model, Structure of Arrays layout, and CUDA thread scheduling. Chapter \ref{ch:experiments} reports comparative empirical benchmarks across synthetic and real-world tabular datasets against XGBoost, LightGBM, and CatBoost. Finally, Chapter \ref{ch:conclusion} concludes the thesis and outlines avenues for future research.
