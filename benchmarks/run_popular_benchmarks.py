@@ -23,7 +23,7 @@ import sys
 import time
 import numpy as np
 import pandas as pd
-from sklearn.datasets import load_breast_cancer, fetch_openml, fetch_california_housing
+from sklearn.datasets import load_breast_cancer, load_diabetes, fetch_openml, fetch_california_housing
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, roc_auc_score, mean_squared_error, r2_score
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
@@ -87,6 +87,24 @@ def get_pima_diabetes_dataset():
     return X, y, None, "classification"
 
 
+def get_banknote_dataset():
+    """Loads UCI Banknote Authentication dataset (1,372 samples, 4 wavelet features)."""
+    banknote = fetch_openml('banknote-authentication', version=1, as_frame=True, parser='auto')
+    df = banknote.frame
+    y = (df['Class'].astype(str) == '2').astype(int).values
+    X = df.drop('Class', axis=1).values.astype(np.float32)
+    return X, y, None, "classification"
+
+
+def get_ionosphere_dataset():
+    """Loads UCI Ionosphere radar returns dataset (351 samples, 34 continuous features)."""
+    iono = fetch_openml('ionosphere', version=1, as_frame=True, parser='auto')
+    df = iono.frame
+    y = (df['class'].astype(str) == 'g').astype(int).values
+    X = df.drop('class', axis=1).values.astype(np.float32)
+    return X, y, None, "classification"
+
+
 def get_california_housing_dataset(n_subset=2500, random_state=42):
     """Loads California Housing continuous regression dataset."""
     housing = fetch_california_housing()
@@ -95,6 +113,12 @@ def get_california_housing_dataset(n_subset=2500, random_state=42):
     X = housing.data[indices].astype(np.float32)
     y = housing.target[indices].astype(np.float32)
     return X, y, None, "regression"
+
+
+def get_diabetes_regression_dataset():
+    """Loads Efron et al. Diabetes clinical progression regression dataset (442 samples, 10 features)."""
+    diab = load_diabetes()
+    return diab.data.astype(np.float32), diab.target.astype(np.float32), None, "regression"
 
 
 def run_benchmarks():
@@ -106,9 +130,12 @@ def run_benchmarks():
         ("Titanic Survival", get_titanic_dataset),
         ("German Credit (Risk)", get_german_credit_dataset),
         ("Breast Cancer Diagnostic", get_breast_cancer_dataset),
+        ("Banknote Authentication", get_banknote_dataset),
+        ("Ionosphere Radar", get_ionosphere_dataset),
         ("Synthetic Non-Linear XOR", get_synthetic_xor_dataset),
         ("Pima Indians Diabetes", get_pima_diabetes_dataset),
-        ("California Housing", get_california_housing_dataset)
+        ("California Housing", get_california_housing_dataset),
+        ("Diabetes Progression (Reg)", get_diabetes_regression_dataset)
     ]
 
     results = []
@@ -148,8 +175,8 @@ def run_benchmarks():
                 "LightGBM": (LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, verbose=-1), "num"),
                 "CatBoost": (CatBoostClassifier(iterations=30, depth=4, learning_rate=0.1, random_seed=42, verbose=0), "num"),
                 "EvoBoost Oblique (Ours)": (EvoBoostClassifier(
-                    n_estimators=30, learning_rate=0.15, population_size=60, generations=15,
-                    max_nodes=25, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
+                    n_estimators=30, learning_rate=0.1, population_size=60, generations=15,
+                    max_nodes=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
                 ), "raw")
             }
         else:

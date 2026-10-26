@@ -15,7 +15,7 @@ Supported Objectives:
 """
 
 import numpy as np
-from numba import njit
+from numba import njit, prange
 from abc import ABC, abstractmethod
 
 
@@ -268,6 +268,7 @@ def optimize_tree_leaves_jit(
 
     # Solve optimal leaf weights analytically: w* = -G / (H + lambda)
     for j in range(max_nodes):
+        leaf_weight_row[j] = 0.0
         if feature_row[j] == -1 and sample_count[j] > 0:
             active_leaves += 1
             denom = H[j] + lambda_reg
@@ -277,6 +278,54 @@ def optimize_tree_leaves_jit(
 
     fitness = total_gain - gamma * active_leaves
     return fitness, active_leaves
+
+
+@njit(parallel=True, fastmath=True)
+def optimize_population_leaves_jit(
+    X, feature_mat, threshold_mat, left_mat, right_mat,
+    leaf_weight_mat, nan_dir_mat, target_sums, counts,
+    smoothing_mat, prior, cat_features,
+    gradients, hessians, lambda_reg, gamma,
+    feature_mat_2=None, weight_mat_1=None, weight_mat_2=None,
+    sample_weights=None
+):
+    """
+    Parallel population-level analytical leaf solver across all candidate chromosomes.
+    """
+    n_trees = feature_mat.shape[0]
+    fitness_scores = np.zeros(n_trees, dtype=np.float32)
+    has_oblique = feature_mat_2 is not None
+
+    for t_idx in prange(n_trees):
+        f2_row = feature_mat_2[t_idx] if has_oblique else None
+        w1_row = weight_mat_1[t_idx] if has_oblique else None
+        w2_row = weight_mat_2[t_idx] if has_oblique else None
+
+        score, _ = optimize_tree_leaves_jit(
+            X,
+            feature_mat[t_idx],
+            threshold_mat[t_idx],
+            left_mat[t_idx],
+            right_mat[t_idx],
+            leaf_weight_mat[t_idx],
+            nan_dir_mat[t_idx],
+            target_sums,
+            counts,
+            smoothing_mat[t_idx],
+            prior,
+            cat_features,
+            gradients,
+            hessians,
+            lambda_reg,
+            gamma,
+            feature_row_2=f2_row,
+            weight_row_1=w1_row,
+            weight_row_2=w2_row,
+            sample_weights=sample_weights
+        )
+        fitness_scores[t_idx] = score
+
+    return fitness_scores
 
 
 # =====================================================================

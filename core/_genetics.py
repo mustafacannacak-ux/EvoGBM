@@ -149,23 +149,15 @@ def _jit_threshold_mutate(thresholds, mutation_rate, noise_scale):
 @njit(fastmath=True)
 def _jit_weight_mutate(w1, w2, mutation_rate, noise_scale):
     """
-    Mutates oblique hyperplane weights (w1, w2) via Gaussian noise
-    and normalizes onto the unit sphere for numerical stability.
+    Mutates oblique hyperplane orientation angle phi_k' = phi_k + N(0, sigma_phi^2)
+    and projects back via polar coordinates w = [cos(phi'), sin(phi')]^T,
+    intrinsically enforcing unit Euclidean norm (||w||_2 = 1).
     """
     for i in range(len(w1)):
         if np.random.rand() < mutation_rate:
-            w1[i] += np.random.normal(0.0, noise_scale)
-            norm = np.sqrt(w1[i] * w1[i] + w2[i] * w2[i])
-            if norm > 1e-6:
-                w1[i] /= norm
-                w2[i] /= norm
-
-        if np.random.rand() < mutation_rate:
-            w2[i] += np.random.normal(0.0, noise_scale)
-            norm = np.sqrt(w1[i] * w1[i] + w2[i] * w2[i])
-            if norm > 1e-6:
-                w1[i] /= norm
-                w2[i] /= norm
+            phi = np.arctan2(w2[i], w1[i]) + np.random.normal(0.0, noise_scale)
+            w1[i] = np.cos(phi)
+            w2[i] = np.sin(phi)
 
 
 @njit(fastmath=True)
@@ -262,37 +254,49 @@ class WeightGaussianMutation(GeneticOperator):
 
 class ObliqueToggleMutation(GeneticOperator):
     """
-    Stochastically converts an axis-aligned split into an oblique split
-    or reduces an oblique split back into an axis-aligned split.
+    Mutates discrete feature subspace indices (f_{k,1}, f_{k,2}) with f_{k,1} != f_{k,2}
+    and toggles between bivariate oblique splits and axis-aligned splits.
     """
     def __init__(self, mutation_rate: float, n_features: int):
         self.mutation_rate = mutation_rate
         self.n_features = n_features
 
     def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
-        if 'feature_matrix_2' not in matrices:
-            return
-
         f1_mat = matrices['feature_matrix'][tree_idx]
-        f2_mat = matrices['feature_matrix_2'][tree_idx]
-        w1_mat = matrices['weight_matrix_1'][tree_idx]
-        w2_mat = matrices['weight_matrix_2'][tree_idx]
+        has_oblique = 'feature_matrix_2' in matrices and self.n_features >= 2
+
+        if has_oblique:
+            f2_mat = matrices['feature_matrix_2'][tree_idx]
+            w1_mat = matrices['weight_matrix_1'][tree_idx]
+            w2_mat = matrices['weight_matrix_2'][tree_idx]
 
         for node_idx in range(len(f1_mat)):
             if f1_mat[node_idx] != -1 and np.random.rand() < self.mutation_rate:
-                if f2_mat[node_idx] == -1:
-                    # Upgrade to oblique split with random orientation
-                    f2 = np.random.randint(0, self.n_features)
-                    if f2 != f1_mat[node_idx]:
-                        f2_mat[node_idx] = f2
-                        angle = np.random.uniform(0, 2 * np.pi)
-                        w1_mat[node_idx] = np.cos(angle)
-                        w2_mat[node_idx] = np.sin(angle)
+                if not has_oblique:
+                    f1_mat[node_idx] = np.random.randint(0, self.n_features)
                 else:
-                    # Downgrade to standard axis-aligned split
-                    f2_mat[node_idx] = -1
-                    w1_mat[node_idx] = 1.0
-                    w2_mat[node_idx] = 0.0
+                    r = np.random.rand()
+                    if r < 0.45:
+                        # Resample first subspace feature f_{k,1} != f_{k,2}
+                        new_f1 = np.random.randint(0, self.n_features)
+                        if new_f1 == f2_mat[node_idx]:
+                            new_f1 = (new_f1 + 1) % self.n_features
+                        f1_mat[node_idx] = new_f1
+                    elif r < 0.90:
+                        # Resample second subspace feature f_{k,2} != f_{k,1} with polar angle
+                        new_f2 = np.random.randint(0, self.n_features)
+                        if new_f2 == f1_mat[node_idx]:
+                            new_f2 = (new_f2 + 1) % self.n_features
+                        f2_mat[node_idx] = new_f2
+                        if w2_mat[node_idx] == 0.0:
+                            phi = np.random.uniform(-np.pi, np.pi)
+                            w1_mat[node_idx] = np.cos(phi)
+                            w2_mat[node_idx] = np.sin(phi)
+                    else:
+                        # Sparse axis-aligned projection
+                        f2_mat[node_idx] = -1
+                        w1_mat[node_idx] = 1.0
+                        w2_mat[node_idx] = 0.0
 
 
 class NaNBitFlipMutation(GeneticOperator):
@@ -339,17 +343,27 @@ class NodeSplitMutation(GeneticOperator):
             return
 
         # Convert selected leaf to internal decision node
-        f_mat[target_leaf] = np.random.randint(0, self.n_features)
-        t_mat[target_leaf] = np.random.randn()
+        f1 = np.random.randint(0, self.n_features)
+        f_mat[target_leaf] = f1
+        t_mat[target_leaf] = np.random.normal(0.0, 0.8)
         n_mat[target_leaf] = np.random.randint(0, 2)
         l_mat[target_leaf] = new_left_idx
         r_mat[target_leaf] = new_right_idx
 
         # Initialize oblique entries if applicable
         if 'feature_matrix_2' in matrices:
-            matrices['feature_matrix_2'][tree_idx, target_leaf] = -1
-            matrices['weight_matrix_1'][tree_idx, target_leaf] = 1.0
-            matrices['weight_matrix_2'][tree_idx, target_leaf] = 0.0
+            if self.n_features >= 2 and np.random.rand() < 0.85:
+                f2 = np.random.randint(0, self.n_features)
+                if f2 == f1:
+                    f2 = (f1 + 1) % self.n_features
+                phi = np.random.uniform(-np.pi, np.pi)
+                matrices['feature_matrix_2'][tree_idx, target_leaf] = f2
+                matrices['weight_matrix_1'][tree_idx, target_leaf] = np.cos(phi)
+                matrices['weight_matrix_2'][tree_idx, target_leaf] = np.sin(phi)
+            else:
+                matrices['feature_matrix_2'][tree_idx, target_leaf] = -1
+                matrices['weight_matrix_1'][tree_idx, target_leaf] = 1.0
+                matrices['weight_matrix_2'][tree_idx, target_leaf] = 0.0
 
             matrices['feature_matrix_2'][tree_idx, new_left_idx] = -1
             matrices['feature_matrix_2'][tree_idx, new_right_idx] = -1

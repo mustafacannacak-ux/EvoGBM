@@ -89,7 +89,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
         other_rate: float = 0.1,             # GOSS sampling ratio from small-gradient instances
         population_size: int = 60,           # Genetic population size per boosting round
         generations: int = 15,               # Number of evolutionary generations per tree
-        max_nodes: int = 25,                 # Maximum node capacity per tree
+        max_nodes: int = 15,                 # Maximum node capacity per tree (D=3 => 2^(3+1)-1 = 15)
         oblique: bool = True,                # Enable oblique (w1*x1 + w2*x2 >= theta) splits
         subsample: float = 1.0,              # Row subsampling ratio (Stochastic Gradient Boosting)
         colsample_bytree: float = 1.0,       # Feature subsampling ratio per tree
@@ -136,25 +136,27 @@ class BaseEvoBoost(BaseEstimator, ABC):
         """
         pass
 
-    def _init_population(self, feature_indices: np.ndarray) -> Dict[str, np.ndarray]:
+    def _init_population(
+        self, feature_indices: np.ndarray, rng: Optional[np.random.Generator] = None
+    ) -> Dict[str, np.ndarray]:
         """
         Initializes genetic population in Structure of Arrays (SoA) layout.
+        Builds complete binary tree topologies of depth D (K = 2^D - 1 internal nodes)
+        with polar oblique hyperplane encodings w_k = [cos(phi_k), sin(phi_k)]^T.
         """
         shape = (self.population_size, self.max_nodes)
-        rng = np.random.default_rng(self.random_state)
+        if rng is None:
+            rng = np.random.default_rng(self.random_state)
         n_feats = len(feature_indices)
 
-        rand_f1 = rng.integers(0, n_feats, size=shape)
-        f1_matrix = feature_indices[rand_f1].astype(np.int16)
-
         matrices = {
-            'feature_matrix': f1_matrix,
-            'threshold_matrix': rng.standard_normal(shape).astype(np.float32),
+            'feature_matrix': np.full(shape, -1, dtype=np.int16),
+            'threshold_matrix': (rng.standard_normal(shape) * 0.75).astype(np.float32),
             'left_child_matrix': np.full(shape, -1, dtype=np.int16),
             'right_child_matrix': np.full(shape, -1, dtype=np.int16),
             'leaf_weight_matrix': np.zeros(shape, dtype=np.float32),
             'nan_direction_matrix': rng.integers(0, 2, size=shape, dtype=np.int8),
-            'smoothing_matrix': rng.uniform(0.1, 10.0, size=shape).astype(np.float32)
+            'smoothing_matrix': rng.uniform(0.5, 8.0, size=shape).astype(np.float32)
         }
 
         if self.oblique:
@@ -162,18 +164,36 @@ class BaseEvoBoost(BaseEstimator, ABC):
             matrices['weight_matrix_1'] = np.ones(shape, dtype=np.float32)
             matrices['weight_matrix_2'] = np.zeros(shape, dtype=np.float32)
 
-            for i in range(self.population_size // 2):
-                rand_f2 = rng.integers(0, n_feats)
-                matrices['feature_matrix_2'][i, 0] = feature_indices[rand_f2]
-                angle = rng.uniform(0, 2 * np.pi)
-                matrices['weight_matrix_1'][i, 0] = np.cos(angle)
-                matrices['weight_matrix_2'][i, 0] = np.sin(angle)
-
         for i in range(self.population_size):
-            matrices['left_child_matrix'][i, 0] = 1
-            matrices['right_child_matrix'][i, 0] = 2
-            matrices['feature_matrix'][i, 1] = -1
-            matrices['feature_matrix'][i, 2] = -1
+            # Diversify initial tree depths D in {1, 2, 3} within max_nodes capacity
+            if self.max_nodes >= 15 and (i % 3 == 2):
+                n_internal = 7  # Depth D = 3 (7 internal nodes, 8 leaves = 15 nodes)
+            elif self.max_nodes >= 7 and (i % 3 == 1):
+                n_internal = 3  # Depth D = 2 (3 internal nodes, 4 leaves = 7 nodes)
+            else:
+                n_internal = 1  # Depth D = 1 (1 internal node, 2 leaves = 3 nodes)
+
+            for k in range(n_internal):
+                left_c = 2 * k + 1
+                right_c = 2 * k + 2
+                if right_c >= self.max_nodes:
+                    break
+
+                f1_idx = int(rng.integers(0, n_feats))
+                f1 = int(feature_indices[f1_idx])
+                matrices['feature_matrix'][i, k] = f1
+                matrices['left_child_matrix'][i, k] = left_c
+                matrices['right_child_matrix'][i, k] = right_c
+
+                if self.oblique and n_feats >= 2 and (rng.random() < 0.80):
+                    f2_idx = int(rng.integers(0, n_feats))
+                    if f2_idx == f1_idx:
+                        f2_idx = (f1_idx + 1) % n_feats
+                    f2 = int(feature_indices[f2_idx])
+                    phi = float(rng.uniform(-np.pi, np.pi))
+                    matrices['feature_matrix_2'][i, k] = f2
+                    matrices['weight_matrix_1'][i, k] = np.cos(phi)
+                    matrices['weight_matrix_2'][i, k] = np.sin(phi)
 
         return matrices
 
@@ -341,16 +361,16 @@ class BaseEvoBoost(BaseEstimator, ABC):
                 hess_sub = hessians[row_indices]
 
                 # E. Initialize Genetic Population
-                matrices = self._init_population(col_indices)
+                matrices = self._init_population(col_indices, rng=rng)
                 crossover = SoAMatrixCrossover()
                 mutations = [
                     ThresholdGaussianMutation(mutation_rate=self.mutation_rate),
+                    ObliqueToggleMutation(mutation_rate=self.mutation_rate, n_features=n_features),
                     NaNBitFlipMutation(mutation_rate=self.mutation_rate),
                     NodeSplitMutation(mutation_rate=self.mutation_rate, max_nodes=self.max_nodes, n_features=n_features)
                 ]
                 if self.oblique:
                     mutations.append(WeightGaussianMutation(mutation_rate=self.mutation_rate))
-                    mutations.append(ObliqueToggleMutation(mutation_rate=self.mutation_rate, n_features=n_features))
 
                 evolver = PopulationEvolver(
                     matrices=matrices, evaluator=None,
@@ -360,7 +380,7 @@ class BaseEvoBoost(BaseEstimator, ABC):
                 )
 
                 best_fitness = -np.inf
-                best_tree_idx = 0
+                best_tree_snapshot = None
 
                 # F. Evolutionary Generations Loop
                 for gen in range(self.generations):
@@ -376,15 +396,15 @@ class BaseEvoBoost(BaseEstimator, ABC):
                         sample_weights=sample_weights
                     )
 
-                    gen_best = np.argmax(fitness_scores)
-                    if fitness_scores[gen_best] > best_fitness:
-                        best_fitness = fitness_scores[gen_best]
-                        best_tree_idx = gen_best
+                    gen_best = int(np.argmax(fitness_scores))
+                    if fitness_scores[gen_best] > best_fitness or best_tree_snapshot is None:
+                        best_fitness = float(fitness_scores[gen_best])
+                        best_tree_snapshot = {k: matrices[k][gen_best].copy() for k in matrices}
 
                     if gen < self.generations - 1:
                         evolver.evolve_generation(fitness_scores)
 
-                winning_tree = {k: matrices[k][best_tree_idx].copy() for k in matrices}
+                winning_tree = best_tree_snapshot
                 winning_tree['class_idx'] = ch
                 self.trees_.append(winning_tree)
 

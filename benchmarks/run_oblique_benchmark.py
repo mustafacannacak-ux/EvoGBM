@@ -133,7 +133,15 @@ def run_oblique_experiment():
     print(df_res.to_string(index=False))
 
     out_path = os.path.join(os.path.dirname(__file__), "oblique_benchmark_results.md")
-    df_res.to_markdown(out_path, index=False)
+    cols = list(df_res.columns)
+    header = "| " + " | ".join(cols) + " |\n"
+    sep = "| " + " | ".join(["---"] * len(cols)) + " |\n"
+    body = ""
+    for _, row in df_res.iterrows():
+        body += "| " + " | ".join(str(val) for val in row.values) + " |\n"
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write("# EvoBoost Oblique vs Axis-Aligned GBDT Benchmark Results\n\n")
+        f.write(header + sep + body)
     print(f"\nResults successfully saved to: '{out_path}'")
 
 

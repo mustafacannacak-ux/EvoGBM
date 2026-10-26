@@ -134,7 +134,12 @@ class EvoTargetEncoder:
         n_samples, n_features = X_raw.shape
 
         y_arr = np.asarray(y, dtype=np.float32)
-        self.prior = float(np.mean(y_arr))
+        y_mean = float(np.mean(y_arr))
+        y_std = float(np.std(y_arr))
+        if y_std < 1e-6:
+            y_std = 1.0
+        # In standardized Z-score target space, the global prior mean is 0.0
+        self.prior = 0.0
 
         X_encoded = np.empty((n_samples, n_features), dtype=np.float32)
         target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
@@ -167,7 +172,7 @@ class EvoTargetEncoder:
         inverse_perm = np.argsort(permutation)
 
         X_permuted = X_raw[permutation]
-        y_permuted = y_arr[permutation]
+        y_permuted = ((y_arr[permutation] - y_mean) / y_std).astype(np.float32)
 
         self.category_mappings_ = {}
         self.global_category_stats_ = {}
@@ -199,6 +204,13 @@ class EvoTargetEncoder:
                 # Update running state for subsequent samples
                 running_sums[c_id] += y_permuted[i]
                 running_counts[c_id] += 1
+
+            # Normalize scale so smoothed categorical statistic has unit variance (isotropic with numeric Z-scores)
+            smoothed_est = col_tsum_perm / (col_cnt_perm + 1.0)
+            est_std = float(np.std(smoothed_est))
+            if est_std > 1e-6:
+                col_tsum_perm /= est_std
+                running_sums /= est_std
 
             # Restore original dataset row order via inverse permutation
             X_encoded[:, cat_idx] = mapped_col_perm[inverse_perm].astype(np.float32)
