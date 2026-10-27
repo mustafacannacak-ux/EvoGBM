@@ -493,6 +493,7 @@ def img_to_b64(img_path: str) -> str:
 
 
 def build_jupyter_notebook():
+    import inspect
     nb_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'EvoBoost_Comprehensive_Experiments.ipynb'))
     base_dir = os.path.dirname(__file__)
 
@@ -507,14 +508,11 @@ def build_jupyter_notebook():
         code_vis = f.read()
     with open(os.path.join(base_dir, 'compare_with_xgboost.py'), 'r', encoding='utf-8') as f:
         code_h2h = f.read()
-    with open(__file__, 'r', encoding='utf-8') as f:
-        self_code = f.read()
 
-    # Extract tree, SHAP, and convergence functions from this file
-    tree_code_part = self_code.split("# ==============================================================================\n# FIGURE 4.1:")[1].split("# ==============================================================================\n# FIGURE 4.2:")[0]
-    shap_code_part = self_code.split("# ==============================================================================\n# FIGURE 4.2:")[1].split("# ==============================================================================\n# FIGURE 4.3:")[0]
-    conv_code_part = self_code.split("# ==============================================================================\n# FIGURE 4.3:")[1].split("# ==============================================================================\n# BUILD PRE-EXECUTED")[0]
-    helper_code_part = self_code.split("FIG_DIR = ")[1].split("# ==============================================================================\n# FIGURE 4.1:")[0]
+    helper_code_part = inspect.getsource(draw_box) + "\n" + inspect.getsource(shorten_feat)
+    tree_code_part = inspect.getsource(generate_fig4_1_evolved_tree)
+    shap_code_part = inspect.getsource(compute_permutation_shap_values) + "\n" + inspect.getsource(generate_fig4_2_shap_explainability)
+    conv_code_part = inspect.getsource(generate_fig4_3_convergence)
 
     # Read markdown tables from benchmark result files
     with open(os.path.join(base_dir, 'popular_benchmark_results.md'), 'r', encoding='utf-8') as f:
