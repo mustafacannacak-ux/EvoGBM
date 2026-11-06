@@ -329,18 +329,46 @@ class NodeSplitMutation(GeneticOperator):
         w_mat = matrices['leaf_weight_matrix'][tree_idx]
         n_mat = matrices['nan_direction_matrix'][tree_idx]
 
-        active_leaves, max_used_idx = get_tree_topology(f_mat, l_mat, r_mat, self.max_nodes)
+        # Traverse reachable nodes from root (index 0)
+        reachable_leaves = []
+        prunable_internals = []
+        queue = [0]
+        while queue:
+            k = queue.pop(0)
+            if k < 0 or k >= self.max_nodes:
+                continue
+            if f_mat[k] == -1:
+                reachable_leaves.append(k)
+            else:
+                left_c = int(l_mat[k]) if l_mat[k] > 0 else (2 * k + 1)
+                right_c = int(r_mat[k]) if r_mat[k] > 0 else (2 * k + 2)
+                if left_c < self.max_nodes and right_c < self.max_nodes:
+                    # Internal node whose children are both leaves can be pruned (early-stopped)
+                    if k > 0 and f_mat[left_c] == -1 and f_mat[right_c] == -1:
+                        prunable_internals.append(k)
+                    queue.append(left_c)
+                    queue.append(right_c)
 
-        if max_used_idx + 2 >= self.max_nodes or len(active_leaves) == 0:
+        splittable_leaves = [k for k in reachable_leaves if (2 * k + 2) < self.max_nodes]
+
+        # 50% chance to PRUNE (early-stop a branch into a leaf), 50% chance to SPLIT (grow a leaf)
+        do_prune = (len(prunable_internals) > 0) and (len(splittable_leaves) == 0 or np.random.rand() < 0.5)
+
+        if do_prune:
+            target_internal = int(np.random.choice(prunable_internals))
+            f_mat[target_internal] = -1
+            l_mat[target_internal] = -1
+            r_mat[target_internal] = -1
+            if 'feature_matrix_2' in matrices:
+                matrices['feature_matrix_2'][tree_idx, target_internal] = -1
             return
 
-        target_leaf = np.random.choice(active_leaves)
-
-        new_left_idx = max_used_idx + 1
-        new_right_idx = max_used_idx + 2
-
-        if new_right_idx >= self.max_nodes:
+        if len(splittable_leaves) == 0:
             return
+
+        target_leaf = int(np.random.choice(splittable_leaves))
+        new_left_idx = 2 * target_leaf + 1
+        new_right_idx = 2 * target_leaf + 2
 
         # Convert selected leaf to internal decision node
         f1 = np.random.randint(0, self.n_features)
@@ -349,6 +377,16 @@ class NodeSplitMutation(GeneticOperator):
         n_mat[target_leaf] = np.random.randint(0, 2)
         l_mat[target_leaf] = new_left_idx
         r_mat[target_leaf] = new_right_idx
+
+        # Ensure children are marked as terminal leaves (-1)
+        f_mat[new_left_idx] = -1
+        f_mat[new_right_idx] = -1
+        l_mat[new_left_idx] = -1
+        r_mat[new_left_idx] = -1
+        l_mat[new_right_idx] = -1
+        r_mat[new_right_idx] = -1
+        w_mat[new_left_idx] = 0.0
+        w_mat[new_right_idx] = 0.0
 
         # Initialize oblique entries if applicable
         if 'feature_matrix_2' in matrices:
@@ -363,6 +401,7 @@ class NodeSplitMutation(GeneticOperator):
             else:
                 matrices['feature_matrix_2'][tree_idx, target_leaf] = -1
                 matrices['weight_matrix_1'][tree_idx, target_leaf] = 1.0
+                matrices['weight_matrix_2'][tree_idx, target_leaf] = 0.0
                 matrices['weight_matrix_2'][tree_idx, target_leaf] = 0.0
 
             matrices['feature_matrix_2'][tree_idx, new_left_idx] = -1
