@@ -90,10 +90,7 @@ def predict_tree_cpu(
                 w2 = weight_matrix_2[tree_idx, node_idx]
                 node_value = w1 * node_val1 + w2 * node_val2
             else:
-                if has_oblique and weight_matrix_1 is not None:
-                    node_value = weight_matrix_1[tree_idx, node_idx] * node_val1
-                else:
-                    node_value = node_val1
+                node_value = node_val1
 
             # Branch Routing (with NaN handling)
             if np.isnan(node_value):
@@ -198,17 +195,22 @@ def _jit_threshold_mutate(thresholds, mutation_rate, noise_scale):
 
 
 @njit(fastmath=True)
-def _jit_weight_mutate(w1, w2, mutation_rate, noise_scale):
+def _jit_weight_mutate(w1, w2, f2, mutation_rate, noise_scale):
     """
     Mutates oblique hyperplane orientation angle phi_k' = phi_k + N(0, sigma_phi^2)
     and projects back via polar coordinates w = [cos(phi'), sin(phi')]^T,
     intrinsically enforcing unit Euclidean norm (||w||_2 = 1).
+    Only perturbs active oblique nodes (f2[i] >= 0); axis-aligned nodes stay (1.0, 0.0).
     """
     for i in range(len(w1)):
-        if np.random.rand() < mutation_rate:
-            phi = np.arctan2(w2[i], w1[i]) + np.random.normal(0.0, noise_scale)
-            w1[i] = np.cos(phi)
-            w2[i] = np.sin(phi)
+        if f2[i] >= 0:
+            if np.random.rand() < mutation_rate:
+                phi = np.arctan2(w2[i], w1[i]) + np.random.normal(0.0, noise_scale)
+                w1[i] = np.cos(phi)
+                w2[i] = np.sin(phi)
+        else:
+            w1[i] = 1.0
+            w2[i] = 0.0
 
 
 @njit(fastmath=True)
@@ -301,10 +303,11 @@ class WeightGaussianMutation(GeneticOperator):
         self.noise_scale = noise_scale
 
     def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
-        if 'weight_matrix_1' in matrices and 'weight_matrix_2' in matrices:
+        if 'weight_matrix_1' in matrices and 'weight_matrix_2' in matrices and 'feature_matrix_2' in matrices:
             _jit_weight_mutate(
                 matrices['weight_matrix_1'][tree_idx],
                 matrices['weight_matrix_2'][tree_idx],
+                matrices['feature_matrix_2'][tree_idx],
                 self.mutation_rate,
                 self.noise_scale
             )
@@ -315,13 +318,19 @@ class ObliqueToggleMutation(GeneticOperator):
     Mutates discrete feature subspace indices (f_{k,1}, f_{k,2}) with f_{k,1} != f_{k,2}
     and toggles between bivariate oblique splits and axis-aligned splits.
     """
-    def __init__(self, mutation_rate: float, n_features: int):
+    def __init__(self, mutation_rate: float, n_features: int, feature_indices: np.ndarray = None):
         self.mutation_rate = mutation_rate
         self.n_features = n_features
+        self.feature_indices = (
+            np.asarray(feature_indices, dtype=np.int32)
+            if feature_indices is not None
+            else np.arange(n_features, dtype=np.int32)
+        )
 
     def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
         f1_mat = matrices['feature_matrix'][tree_idx]
-        has_oblique = 'feature_matrix_2' in matrices and self.n_features >= 2
+        n_pool = len(self.feature_indices)
+        has_oblique = 'feature_matrix_2' in matrices and n_pool >= 2
 
         if has_oblique:
             f2_mat = matrices['feature_matrix_2'][tree_idx]
@@ -331,20 +340,22 @@ class ObliqueToggleMutation(GeneticOperator):
         for node_idx in range(len(f1_mat)):
             if f1_mat[node_idx] != -1 and np.random.rand() < self.mutation_rate:
                 if not has_oblique:
-                    f1_mat[node_idx] = np.random.randint(0, self.n_features)
+                    f1_mat[node_idx] = int(self.feature_indices[np.random.randint(0, n_pool)])
                 else:
                     r = np.random.rand()
                     if r < 0.45:
                         # Resample first subspace feature f_{k,1} != f_{k,2}
-                        new_f1 = np.random.randint(0, self.n_features)
+                        idx1 = np.random.randint(0, n_pool)
+                        new_f1 = int(self.feature_indices[idx1])
                         if new_f1 == f2_mat[node_idx]:
-                            new_f1 = (new_f1 + 1) % self.n_features
+                            new_f1 = int(self.feature_indices[(idx1 + 1) % n_pool])
                         f1_mat[node_idx] = new_f1
                     elif r < 0.90:
                         # Resample second subspace feature f_{k,2} != f_{k,1} with polar angle
-                        new_f2 = np.random.randint(0, self.n_features)
+                        idx2 = np.random.randint(0, n_pool)
+                        new_f2 = int(self.feature_indices[idx2])
                         if new_f2 == f1_mat[node_idx]:
-                            new_f2 = (new_f2 + 1) % self.n_features
+                            new_f2 = int(self.feature_indices[(idx2 + 1) % n_pool])
                         f2_mat[node_idx] = new_f2
                         if w2_mat[node_idx] == 0.0:
                             phi = np.random.uniform(-np.pi, np.pi)
@@ -368,13 +379,19 @@ class NaNBitFlipMutation(GeneticOperator):
 
 class NodeSplitMutation(GeneticOperator):
     """
-    Dynamically grows tree depth by converting an active leaf node
-    into an internal decision node with two fresh leaf children.
+    Bidirectional structural mutation: dynamically splits an active leaf node
+    into two fresh leaf children (2k+1, 2k+2) or prunes an internal node whose
+    children are leaves back into an early-stopping leaf (-1).
     """
-    def __init__(self, mutation_rate: float, max_nodes: int, n_features: int):
+    def __init__(self, mutation_rate: float, max_nodes: int, n_features: int, feature_indices: np.ndarray = None):
         self.mutation_rate = mutation_rate
         self.max_nodes = max_nodes
         self.n_features = n_features
+        self.feature_indices = (
+            np.asarray(feature_indices, dtype=np.int32)
+            if feature_indices is not None
+            else np.arange(n_features, dtype=np.int32)
+        )
 
     def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
         if np.random.rand() > self.mutation_rate:
@@ -386,6 +403,7 @@ class NodeSplitMutation(GeneticOperator):
         t_mat = matrices['threshold_matrix'][tree_idx]
         w_mat = matrices['leaf_weight_matrix'][tree_idx]
         n_mat = matrices['nan_direction_matrix'][tree_idx]
+        n_pool = len(self.feature_indices)
 
         # Traverse reachable nodes from root (index 0)
         reachable_leaves = []
@@ -419,6 +437,8 @@ class NodeSplitMutation(GeneticOperator):
             r_mat[target_internal] = -1
             if 'feature_matrix_2' in matrices:
                 matrices['feature_matrix_2'][tree_idx, target_internal] = -1
+                matrices['weight_matrix_1'][tree_idx, target_internal] = 1.0
+                matrices['weight_matrix_2'][tree_idx, target_internal] = 0.0
             return
 
         if len(splittable_leaves) == 0:
@@ -429,7 +449,8 @@ class NodeSplitMutation(GeneticOperator):
         new_right_idx = 2 * target_leaf + 2
 
         # Convert selected leaf to internal decision node
-        f1 = np.random.randint(0, self.n_features)
+        idx1 = np.random.randint(0, n_pool)
+        f1 = int(self.feature_indices[idx1])
         f_mat[target_leaf] = f1
         t_mat[target_leaf] = np.random.normal(0.0, 0.8)
         n_mat[target_leaf] = np.random.randint(0, 2)
@@ -448,10 +469,11 @@ class NodeSplitMutation(GeneticOperator):
 
         # Initialize oblique entries if applicable
         if 'feature_matrix_2' in matrices:
-            if self.n_features >= 2 and np.random.rand() < 0.85:
-                f2 = np.random.randint(0, self.n_features)
-                if f2 == f1:
-                    f2 = (f1 + 1) % self.n_features
+            if n_pool >= 2 and np.random.rand() < 0.85:
+                idx2 = np.random.randint(0, n_pool)
+                if idx2 == idx1:
+                    idx2 = (idx1 + 1) % n_pool
+                f2 = int(self.feature_indices[idx2])
                 phi = np.random.uniform(-np.pi, np.pi)
                 matrices['feature_matrix_2'][tree_idx, target_leaf] = f2
                 matrices['weight_matrix_1'][tree_idx, target_leaf] = np.cos(phi)
@@ -460,7 +482,6 @@ class NodeSplitMutation(GeneticOperator):
                 matrices['feature_matrix_2'][tree_idx, target_leaf] = -1
                 matrices['weight_matrix_1'][tree_idx, target_leaf] = 1.0
                 matrices['weight_matrix_2'][tree_idx, target_leaf] = 0.0
-                matrices['weight_matrix_2'][tree_idx, target_leaf] = 0.0
 
             matrices['feature_matrix_2'][tree_idx, new_left_idx] = -1
             matrices['feature_matrix_2'][tree_idx, new_right_idx] = -1
@@ -468,9 +489,3 @@ class NodeSplitMutation(GeneticOperator):
             matrices['weight_matrix_1'][tree_idx, new_right_idx] = 1.0
             matrices['weight_matrix_2'][tree_idx, new_left_idx] = 0.0
             matrices['weight_matrix_2'][tree_idx, new_right_idx] = 0.0
-
-        # Define fresh leaf nodes
-        f_mat[new_left_idx] = -1
-        f_mat[new_right_idx] = -1
-        w_mat[new_left_idx] = 0.0
-        w_mat[new_right_idx] = 0.0

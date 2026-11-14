@@ -92,10 +92,7 @@ if CUDA_AVAILABLE:
                     w2 = weight_matrix_2[actual_tree_idx, node_idx]
                     node_val = w1 * node_val1 + w2 * node_val2
                 else:
-                    if is_oblique:
-                        node_val = weight_matrix_1[actual_tree_idx, node_idx] * node_val1
-                    else:
-                        node_val = node_val1
+                    node_val = node_val1
 
                 if math.isnan(node_val):
                     go_right = nan_dir[actual_tree_idx, node_idx] == 1
@@ -183,10 +180,7 @@ def _predict_trees_cpu_parallel(
                     w2 = weight_matrix_2[tree_idx, node_idx]
                     node_val = w1 * node_val1 + w2 * node_val2
                 else:
-                    if is_oblique and weight_matrix_1 is not None:
-                        node_val = weight_matrix_1[tree_idx, node_idx] * node_val1
-                    else:
-                        node_val = node_val1
+                    node_val = node_val1
 
                 if np.isnan(node_val):
                     go_right = nan_dir[tree_idx, node_idx] == 1

@@ -232,10 +232,7 @@ def optimize_tree_leaves_jit(
                 w2 = weight_row_2[node_idx]
                 node_val = w1 * node_val1 + w2 * node_val2
             else:
-                if has_oblique and weight_row_1 is not None:
-                    node_val = weight_row_1[node_idx] * node_val1
-                else:
-                    node_val = node_val1
+                node_val = node_val1
 
             if np.isnan(node_val):
                 go_right = nan_dir_row[node_idx] == 1

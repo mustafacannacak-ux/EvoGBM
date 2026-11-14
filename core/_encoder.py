@@ -277,8 +277,8 @@ class EvoTargetEncoder:
 
             for i in range(n_samples):
                 val_str = str_col[i]
-                if val_str in mapping:
-                    c_id = mapping[val_str]
+                c_id = mapping.get(val_str, -1)
+                if c_id >= 0:
                     col_encoded[i] = float(c_id)
                     col_tsum[i] = g_sums[c_id]
                     col_cnt[i] = g_counts[c_id]

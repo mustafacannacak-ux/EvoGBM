@@ -265,7 +265,14 @@ class BaseEvoBoost(BaseEstimator, ABC):
         has_eval = eval_set is not None
         if has_eval:
             X_val_raw, y_val_raw = eval_set
-            _, y_val_processed, _ = self._init_loss_and_target(y_val_raw)
+            if hasattr(self, 'classes_'):
+                if self.is_multiclass_:
+                    class_to_idx = {c: i for i, c in enumerate(self.classes_)}
+                    y_val_processed = np.array([class_to_idx.get(val, 0) for val in y_val_raw], dtype=np.int64)
+                else:
+                    y_val_processed = np.where(np.asarray(y_val_raw) == self.classes_[1], 1.0, 0.0).astype(np.float32)
+            else:
+                y_val_processed = np.asarray(y_val_raw, dtype=np.float32)
             X_val_enc, val_tsums, val_counts = self.encoder_.transform(X_val_raw)
             val_tree_preds_ = []
 
@@ -338,10 +345,14 @@ class BaseEvoBoost(BaseEstimator, ABC):
                     gradients = all_gradients
                     hessians = all_hessians
 
-                # D. Subsampling (GOSS or Uniform Stochastic Subsampling)
+                # D. Subsampling (GOSS, Ordered Boosting, or Uniform Stochastic Subsampling)
                 sample_weights = None
                 if self.goss and n_samples > 20:
                     row_indices, sample_weights = self._apply_goss(gradients, rng)
+                elif self.ordered_boosting and n_samples > 10:
+                    perm = rng.permutation(n_samples)
+                    cutoff = int(rng.integers(max(10, n_samples // 2), n_samples + 1))
+                    row_indices = perm[:cutoff]
                 elif self.subsample < 1.0:
                     sub_size = max(10, int(n_samples * self.subsample))
                     row_indices = rng.choice(n_samples, size=sub_size, replace=False)
@@ -365,9 +376,9 @@ class BaseEvoBoost(BaseEstimator, ABC):
                 crossover = SoAMatrixCrossover()
                 mutations = [
                     ThresholdGaussianMutation(mutation_rate=self.mutation_rate),
-                    ObliqueToggleMutation(mutation_rate=self.mutation_rate, n_features=n_features),
+                    ObliqueToggleMutation(mutation_rate=self.mutation_rate, n_features=n_features, feature_indices=col_indices),
                     NaNBitFlipMutation(mutation_rate=self.mutation_rate),
-                    NodeSplitMutation(mutation_rate=self.mutation_rate, max_nodes=self.max_nodes, n_features=n_features)
+                    NodeSplitMutation(mutation_rate=self.mutation_rate, max_nodes=self.max_nodes, n_features=n_features, feature_indices=col_indices)
                 ]
                 if self.oblique:
                     mutations.append(WeightGaussianMutation(mutation_rate=self.mutation_rate))
@@ -429,6 +440,24 @@ class BaseEvoBoost(BaseEstimator, ABC):
                 )
                 past_train_preds.append(tree_pred)
 
+                if has_eval:
+                    val_pred = predict_tree_cpu(
+                        X_val_enc, 0,
+                        winning_tree['feature_matrix'].reshape(1, -1),
+                        winning_tree['threshold_matrix'].reshape(1, -1),
+                        winning_tree['left_child_matrix'].reshape(1, -1),
+                        winning_tree['right_child_matrix'].reshape(1, -1),
+                        winning_tree['leaf_weight_matrix'].reshape(1, -1),
+                        winning_tree['nan_direction_matrix'].reshape(1, -1),
+                        val_tsums, val_counts,
+                        winning_tree['smoothing_matrix'].reshape(1, -1),
+                        self.prior_, self.cat_indices_arr_,
+                        feature_matrix_2=f2_val,
+                        weight_matrix_1=w1_val,
+                        weight_matrix_2=w2_val
+                    )
+                    val_tree_preds_.append(val_pred)
+
                 # G. DART Scaling
                 if self.booster == "dart" and k_dropped > 0:
                     scale_factor = float(k_dropped) / (k_dropped + 1.0)
@@ -453,9 +482,43 @@ class BaseEvoBoost(BaseEstimator, ABC):
             train_loss = self.loss_fn_.loss(y_processed, f_full)
             self.train_loss_history_.append(train_loss)
 
+            # Evaluate validation loss and check early stopping if eval_set is provided
+            val_str = ""
+            if has_eval:
+                n_val = X_val_enc.shape[0]
+                if self.is_multiclass_:
+                    f_val = np.zeros((n_val, self.n_classes_), dtype=np.float32) + self.base_pred_
+                    for t_i in range(len(self.trees_)):
+                        ch = self.trees_[t_i]['class_idx']
+                        f_val[:, ch] += self.learning_rate * self.tree_weights_[t_i] * val_tree_preds_[t_i]
+                else:
+                    f_val = np.full(n_val, self.base_pred_, dtype=np.float32)
+                    for t_i in range(len(self.trees_)):
+                        f_val += self.learning_rate * self.tree_weights_[t_i] * val_tree_preds_[t_i]
+
+                val_loss = self.loss_fn_.loss(y_val_processed, f_val)
+                self.val_loss_history_.append(val_loss)
+                val_str = f" | ValLoss: {val_loss:.4f}"
+
+                if val_loss < best_val_loss - 1e-6:
+                    best_val_loss = val_loss
+                    best_iteration = round_idx + 1
+                    no_improvement_count = 0
+                else:
+                    no_improvement_count += 1
+
             if self.verbose and ((round_idx + 1) % max(1, self.n_estimators // 5) == 0 or round_idx == 0):
                 dart_str = f" [Dropped: {k_dropped}]" if self.booster == "dart" and k_dropped > 0 else ""
-                print(f"  [Round {round_idx+1:02d}/{self.n_estimators:02d}]{dart_str} TrainLoss: {train_loss:.4f} | Fitness: {best_fitness:.4f}")
+                print(f"  [Round {round_idx+1:02d}/{self.n_estimators:02d}]{dart_str} TrainLoss: {train_loss:.4f}{val_str} | Fitness: {best_fitness:.4f}")
+
+            if has_eval and early_stopping_rounds is not None and no_improvement_count >= early_stopping_rounds:
+                keep_trees = max(n_channels, best_iteration * n_channels)
+                self.trees_ = self.trees_[:keep_trees]
+                self.tree_weights_ = self.tree_weights_[:keep_trees]
+                self.best_iteration_ = best_iteration
+                if self.verbose:
+                    print(f"  [Early Stopping] Triggered at round {round_idx+1}. Restored best round {best_iteration} (ValLoss: {best_val_loss:.4f}).")
+                break
 
         self.is_fitted_ = True
         return self
@@ -463,8 +526,9 @@ class BaseEvoBoost(BaseEstimator, ABC):
     @property
     def feature_importances_(self) -> np.ndarray:
         """
-        Oblique Gain-based Feature Importance.
-        Blends linear combination squared weights (|w1|^2, |w2|^2) with regularized leaf gains.
+        Oblique Structural Gain-based Feature Importance (Eq. 3.24).
+        Traverses reachable internal decision nodes and distributes each node's
+        subtree leaf weight magnitude proportionally across directional squared weights (w1^2, w2^2).
         """
         check_is_fitted(self, 'is_fitted_')
         importances = np.zeros(self.n_features_in_, dtype=np.float64)
@@ -472,7 +536,10 @@ class BaseEvoBoost(BaseEstimator, ABC):
         for t_idx, tree in enumerate(self.trees_):
             tw = self.tree_weights_[t_idx] if t_idx < len(self.tree_weights_) else 1.0
             f1_mat = tree['feature_matrix']
+            l_mat = tree['left_child_matrix']
+            r_mat = tree['right_child_matrix']
             leaf_w = tree['leaf_weight_matrix']
+            max_n = len(f1_mat)
             has_oblique = 'feature_matrix_2' in tree
 
             if has_oblique:
@@ -480,16 +547,39 @@ class BaseEvoBoost(BaseEstimator, ABC):
                 w1_mat = tree['weight_matrix_1']
                 w2_mat = tree['weight_matrix_2']
 
-            for node_idx in range(len(f1_mat)):
-                f1 = f1_mat[node_idx]
-                if f1 != -1 and 0 <= f1 < self.n_features_in_:
-                    impact = float(np.abs(leaf_w[node_idx]) + 1e-4) * tw
+            def _subtree_leaf_impact(u: int) -> float:
+                if u < 0 or u >= max_n:
+                    return 0.0
+                if f1_mat[u] == -1:
+                    return float(np.abs(leaf_w[u]))
+                lc = int(l_mat[u]) if l_mat[u] > 0 else (2 * u + 1)
+                rc = int(r_mat[u]) if r_mat[u] > 0 else (2 * u + 2)
+                return _subtree_leaf_impact(lc) + _subtree_leaf_impact(rc)
 
+            # Traverse reachable internal nodes from root (index 0)
+            queue = [0]
+            while queue:
+                node_idx = queue.pop(0)
+                if node_idx < 0 or node_idx >= max_n:
+                    continue
+                f1 = int(f1_mat[node_idx])
+                if f1 == -1:
+                    continue
+
+                lc = int(l_mat[node_idx]) if l_mat[node_idx] > 0 else (2 * node_idx + 1)
+                rc = int(r_mat[node_idx]) if r_mat[node_idx] > 0 else (2 * node_idx + 2)
+                if lc < max_n:
+                    queue.append(lc)
+                if rc < max_n:
+                    queue.append(rc)
+
+                if 0 <= f1 < self.n_features_in_:
+                    impact = (_subtree_leaf_impact(node_idx) + 1e-4) * tw
                     if has_oblique and f2_mat[node_idx] >= 0:
-                        f2 = f2_mat[node_idx]
+                        f2 = int(f2_mat[node_idx])
                         w1 = float(w1_mat[node_idx])
                         w2 = float(w2_mat[node_idx])
-                        total_w = w1 * w1 + w2 * w2 + 1e-6
+                        total_w = w1 * w1 + w2 * w2 + 1e-12
                         importances[f1] += impact * (w1 * w1 / total_w)
                         if 0 <= f2 < self.n_features_in_:
                             importances[f2] += impact * (w2 * w2 / total_w)
