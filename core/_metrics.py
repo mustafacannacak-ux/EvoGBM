@@ -261,20 +261,44 @@ def optimize_tree_leaves_jit(
             sample_count[node_idx] += 1
 
     total_gain = 0.0
-    active_leaves = 0
+    reachable_leaves = 0
 
-    # Solve optimal leaf weights analytically: w* = -G / (H + lambda)
     for j in range(max_nodes):
         leaf_weight_row[j] = 0.0
-        if feature_row[j] == -1 and sample_count[j] > 0:
-            active_leaves += 1
-            denom = H[j] + lambda_reg
-            w_opt = -G[j] / denom
-            leaf_weight_row[j] = w_opt
-            total_gain += 0.5 * (G[j] * G[j]) / denom
 
-    fitness = total_gain - gamma * active_leaves
-    return fitness, active_leaves
+    # Traverse reachable topology from root (node 0) to count structural leaves T_m
+    # and solve optimal leaf weights analytically: w_j* = -G_j / (H_j + lambda)
+    queue = np.empty(max_nodes, dtype=np.int32)
+    head = 0
+    tail = 0
+    queue[tail] = 0
+    tail += 1
+
+    while head < tail:
+        u = queue[head]
+        head += 1
+        if u < 0 or u >= max_nodes:
+            continue
+
+        if feature_row[u] == -1:
+            reachable_leaves += 1
+            if sample_count[u] > 0:
+                denom = H[u] + lambda_reg
+                w_opt = -G[u] / denom
+                leaf_weight_row[u] = w_opt
+                total_gain += 0.5 * (G[u] * G[u]) / denom
+        else:
+            lc = left_row[u]
+            rc = right_row[u]
+            if 0 <= lc < max_nodes and tail < max_nodes:
+                queue[tail] = lc
+                tail += 1
+            if 0 <= rc < max_nodes and tail < max_nodes:
+                queue[tail] = rc
+                tail += 1
+
+    fitness = total_gain - gamma * reachable_leaves
+    return fitness, reachable_leaves
 
 
 @njit(parallel=True, fastmath=True)
