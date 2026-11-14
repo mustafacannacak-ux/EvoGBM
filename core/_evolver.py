@@ -123,11 +123,24 @@ class PopulationEvolver:
             for key in self.matrices:
                 self.matrices[key][idx] = prev_matrices[key][elite_src]
 
-        # 2. Fill remaining population slots via tournament selection & genetic operators
+        # 2. Fill remaining population slots via tournament selection, subtree crossover & mutations
+        max_internal = max(1, self.n_nodes // 2)
         for target_idx in range(self.n_elite, self.n_estimators):
             p1 = self._tournament_select(fitness_scores)
+            p2 = self._tournament_select(fitness_scores)
             for key in self.matrices:
                 self.matrices[key][target_idx] = prev_matrices[key][p1]
+
+            # Apply Subtree Crossover at a random internal node k_cross in [1, max_internal - 1]
+            if self.crossover is not None and p1 != p2 and max_internal > 1:
+                k_cross = int(np.random.randint(1, max_internal))
+                self.crossover.apply(
+                    self.matrices,
+                    parent1_idx=target_idx,
+                    parent2_idx=p2,
+                    crossover_point=k_cross,
+                    source_matrices=prev_matrices
+                )
 
             # Apply stochastic mutations to offspring
             for mutation_op in self.mutations:

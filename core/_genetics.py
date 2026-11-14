@@ -135,8 +135,59 @@ class GeneticOperator(ABC):
 # =====================================================================
 @njit(fastmath=True)
 def _jit_crossover(matrix, child_idx, parent2_idx, split_pt):
-    for i in range(split_pt, matrix.shape[1]):
-        matrix[child_idx, i] = matrix[parent2_idx, i]
+    """
+    Exchanges the subtree rooted at internal node `split_pt` (and all its binary
+    tree descendants 2u+1, 2u+2 < max_nodes) from `parent2_idx` into `child_idx`.
+    """
+    max_nodes = matrix.shape[1]
+    queue = np.empty(max_nodes, dtype=np.int32)
+    head = 0
+    tail = 0
+    if 0 <= split_pt < max_nodes:
+        queue[tail] = split_pt
+        tail += 1
+
+    while head < tail:
+        u = queue[head]
+        head += 1
+        matrix[child_idx, u] = matrix[parent2_idx, u]
+        left_c = 2 * u + 1
+        right_c = 2 * u + 2
+        if left_c < max_nodes and tail < max_nodes:
+            queue[tail] = left_c
+            tail += 1
+        if right_c < max_nodes and tail < max_nodes:
+            queue[tail] = right_c
+            tail += 1
+
+
+@njit(fastmath=True)
+def _jit_crossover_from_source(dst_matrix, src_matrix, child_idx, parent2_idx, split_pt):
+    """
+    Exchanges the subtree rooted at internal node `split_pt` (and all its binary
+    tree descendants 2u+1, 2u+2 < max_nodes) from `src_matrix[parent2_idx]`
+    into `dst_matrix[child_idx]`.
+    """
+    max_nodes = dst_matrix.shape[1]
+    queue = np.empty(max_nodes, dtype=np.int32)
+    head = 0
+    tail = 0
+    if 0 <= split_pt < max_nodes:
+        queue[tail] = split_pt
+        tail += 1
+
+    while head < tail:
+        u = queue[head]
+        head += 1
+        dst_matrix[child_idx, u] = src_matrix[parent2_idx, u]
+        left_c = 2 * u + 1
+        right_c = 2 * u + 2
+        if left_c < max_nodes and tail < max_nodes:
+            queue[tail] = left_c
+            tail += 1
+        if right_c < max_nodes and tail < max_nodes:
+            queue[tail] = right_c
+            tail += 1
 
 
 @njit(fastmath=True)
@@ -216,11 +267,18 @@ def get_tree_topology(feature_mat, left_mat, right_mat, max_nodes):
 # 4. CONCRETE OPERATOR CLASSES
 # =====================================================================
 class SoAMatrixCrossover(GeneticOperator):
-    """Single-point crossover across all Structure of Arrays matrices."""
+    """Subtree crossover across all Structure of Arrays (SoA) chromosome matrices."""
     def apply(self, matrices: Dict[str, np.ndarray], parent1_idx: int, parent2_idx: int,
-              crossover_point: int) -> None:
-        for key in matrices:
-            _jit_crossover(matrices[key], parent1_idx, parent2_idx, crossover_point)
+              crossover_point: int, source_matrices: Dict[str, np.ndarray] = None) -> None:
+        if source_matrices is not None:
+            for key in matrices:
+                _jit_crossover_from_source(
+                    matrices[key], source_matrices[key],
+                    parent1_idx, parent2_idx, crossover_point
+                )
+        else:
+            for key in matrices:
+                _jit_crossover(matrices[key], parent1_idx, parent2_idx, crossover_point)
 
 
 class ThresholdGaussianMutation(GeneticOperator):
