@@ -79,6 +79,12 @@ Gradient boosting \sep Oblique decision trees \sep Genetic algorithms \sep Secon
 
 Evolutionary Boosting (EvoBoost) is a hybrid ensemble framework that combines the sequential error-correction mechanism of Gradient Boosted Decision Trees (GBDT) \cite{friedman2001greedy} with the global search capability of Genetic Algorithms (GAs) \cite{holland1975adaptation}. Modern GBDT implementations such as XGBoost \cite{chen2016xgboost}, LightGBM \cite{ke2017lightgbm}, and CatBoost \cite{prokhorenkova2018catboost} have demonstrated strong predictive performance on tabular datasets due to their high computational efficiency and empirical accuracy \cite{grinsztajn2022tree,shwartzziv2022tabular}. However, these mainstream frameworks share a fundamental structural limitation: greedy, top-down recursive splitting. Bound by this myopic search heuristic, they frequently produce locally optimal but globally suboptimal tree structures \cite{bertsimas2017optimal,barros2012survey}. To overcome this limitation, the proposed EvoBoost architecture explores the space of candidate tree structures using a genetic algorithm, guided by a fitness function derived from the regularized second-order boosting objective. In this decoupled design, illustrated in Figure~\ref{fig:workflow}, the tree topologies and oblique hyperplane angles are explored through stochastic evolutionary operators, whereas the continuous leaf weights are analytically solved in closed form via second-order Taylor expansion.
 
+Adopting the regularized second-order boosting objective \cite{chen2016xgboost} as the global fitness function of the genetic algorithm---rather than conventional evolutionary tree fitness criteria such as classification accuracy, Gini impurity, or raw mean squared error \cite{barros2012survey}---offers four distinct theoretical and computational advantages tailored to evolutionary oblique boosting:
+(i)~\textit{Search-space decoupling:} because the second-order Taylor approximation is strictly convex with respect to leaf weights for any fixed topology, optimal continuous leaf values are solved analytically in closed form, freeing the genetic algorithm to concentrate exclusively on discrete tree topologies and oblique hyperplane orientations;
+(ii)~\textit{Intrinsic bloat control:} evolutionary tree induction is notoriously susceptible to structural bloat and overfitting \cite{barros2012survey}, which are naturally suppressed here by the embedded structural leaf penalty ($\gamma T_m$) and L2 weight shrinkage ($\lambda$) directly inside the evolutionary selection pressure;
+(iii)~\textit{Loss-agnostic curvature awareness:} by encapsulating arbitrary differentiable loss functions into first-order gradients ($g_i$) and second-order Hessians ($h_i$) \cite{friedman2000additive,chen2016xgboost}, the fitness landscape captures local curvature across regression, binary, and multi-class tasks within a unified formulation; and
+(iv)~\textit{Population-scale tractability:} evaluating each candidate tree reduces to single-pass leaf-level summations of $g_i$ and $h_i$ in $\mathcal{O}(n \cdot d)$ time, enabling thousands of oblique candidates to be evaluated in parallel across generations without inner iterative optimization.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{fig3_1_workflow.png}
@@ -91,7 +97,7 @@ Evolutionary Boosting (EvoBoost) is a hybrid ensemble framework that combines th
 
 \subsubsection{Objective Function and Taylor Approximation}
 
-The proposed EvoBoost framework adopts the regularized boosting objective introduced in XGBoost \cite{chen2016xgboost} as the basis of its fitness evaluation. At the \(m\)-th boosting iteration, the objective is to identify a new decision tree, \(f_m\), that minimizes the following regularized objective function:
+To formalize the second-order fitness evaluation outlined in Section~\ref{sec:arch_overview}, the proposed EvoBoost framework builds upon the regularized additive boosting objective introduced in XGBoost \cite{chen2016xgboost}. At the \(m\)-th boosting iteration, the objective is to identify a new oblique decision tree, \(f_m\), that minimizes the following regularized objective function:
 
 \begin{equation}
     \mathcal{L}^{(m)}
@@ -631,6 +637,6 @@ To complement structural tree inspection, Figure~\ref{fig:shap_explainability} c
 % [Sonuç ve önerileri buraya ekleyeceğiz]
 
 \bibliographystyle{elsarticle-num}
-% \bibliography{references}
+\bibliography{references}
 
 \end{document}
