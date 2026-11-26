@@ -77,23 +77,23 @@ Gradient boosting \sep Oblique decision trees \sep Genetic algorithms \sep Secon
 \subsection{Conceptual Foundation and Motivation}
 \label{sec:arch_overview}
 
-Evolutionary Boosting (EvoBoost) is a hybrid ensemble framework that combines the sequential error-correction mechanism of Gradient Boosted Decision Trees (GBDT) \cite{friedman2001greedy} with the global search capability of Genetic Algorithms (GAs) \cite{holland1975adaptation}. Modern GBDT implementations such as XGBoost \cite{chen2016xgboost}, LightGBM \cite{ke2017lightgbm}, and CatBoost \cite{prokhorenkova2018catboost} have demonstrated strong predictive performance on tabular datasets due to their high computational efficiency and empirical accuracy \cite{grinsztajn2022tree,shwartzziv2022tabular}. However, these mainstream frameworks share a fundamental structural limitation: greedy, top-down recursive splitting \cite{breiman1984classification}. Bound by this myopic search heuristic, they frequently produce locally optimal but globally suboptimal tree structures \cite{bertsimas2017optimal,barros2012survey}. To overcome this limitation, the proposed EvoBoost architecture explores the space of candidate tree structures using a genetic algorithm, guided by a fitness function derived from the regularized second-order boosting objective. In this decoupled design, the discrete tree topologies and oblique hyperplane angles are explored through stochastic evolutionary operators \cite{cantupaz2003inducing,kretowski2006evolutionary}, whereas the continuous leaf weights are analytically solved in closed form via second-order Taylor expansion.
+Evolutionary Boosting (EvoBoost) combines the sequential error-correction structure of Gradient Boosted Decision Trees (GBDT) \cite{friedman2001greedy} with the global search capability of Genetic Algorithms (GAs) \cite{holland1975adaptation,goldberg1989genetic}. Modern GBDT libraries such as XGBoost \cite{chen2016xgboost}, LightGBM \cite{ke2017lightgbm}, and CatBoost \cite{prokhorenkova2018catboost} achieve strong accuracy and speed on tabular data \cite{grinsztajn2022tree,shwartzziv2022tabular}. Yet all three rely on greedy, top-down recursive splitting inherited from CART \cite{breiman1984classification}. Because each split is chosen locally without looking ahead to deeper partitions, greedy induction often settles on locally optimal splits that yield globally suboptimal trees \cite{bertsimas2017optimal,barros2012survey}.
 
-Adopting the regularized second-order boosting objective \cite{chen2016xgboost} as the global fitness function of the genetic algorithm---rather than conventional evolutionary tree fitness criteria such as classification accuracy, Gini impurity, or raw mean squared error \cite{barros2012survey}---offers four distinct theoretical and computational advantages tailored to evolutionary oblique boosting:
-(i)~\textit{Search-space decoupling:} because the second-order Taylor approximation is strictly convex with respect to leaf weights for any fixed topology, optimal continuous leaf values are solved analytically in closed form, freeing the genetic algorithm to concentrate exclusively on discrete tree topologies and oblique hyperplane orientations;
-(ii)~\textit{Intrinsic bloat control:} evolutionary tree induction is notoriously susceptible to structural bloat and overfitting \cite{barros2012survey}, which are naturally suppressed here by the embedded structural leaf penalty ($\gamma T_m$) and L2 weight shrinkage ($\lambda$) directly inside the evolutionary selection pressure;
-(iii)~\textit{Loss-agnostic curvature awareness:} by encapsulating arbitrary differentiable loss functions into first-order gradients ($g_i$) and second-order Hessians ($h_i$) \cite{friedman2000additive,chen2016xgboost}, the fitness landscape captures local curvature across regression, binary, and multi-class tasks within a unified formulation; and
-(iv)~\textit{Population-scale tractability:} evaluating each candidate tree reduces to single-pass leaf-level summations of $g_i$ and $h_i$ in $\mathcal{O}(n \cdot d)$ time, enabling thousands of oblique candidates to be evaluated in parallel across generations without inner iterative optimization.
+Prior attempts to apply evolutionary computation to decision trees generally follow two paths. Evolutionary oblique tree induction methods \cite{cantupaz2003inducing,kretowski2006evolutionary} build standalone classifiers using accuracy or impurity heuristics, while earlier evolutionary boosting methods \cite{deljesus2004evolutionary} combine fuzzy rule evolution with AdaBoost-style sample reweighting \cite{freund1997decision}. EvoBoost takes a different approach: at every boosting round, a genetic algorithm searches for a non-greedy bivariate oblique tree topology, while the regularized second-order boosting objective of Chen and Guestrin \cite{chen2016xgboost} serves directly as the population-level fitness function.
 
-To present the complete mechanism clearly before illustrating its full end-to-end interactions, the remainder of this section unpacks the five sequential stages executed within each boosting round $m \in \{1, \dots, M\}$: second-order loss and residual derivation (Section~\ref{sec:math_formulation}), oblique hyperplane representation and population initialization (Section~\ref{sec:oblique_evolution}), inner evolutionary generations with closed-form leaf optimization (Section~\ref{sec:evolutionary_dynamics}), and optimal weak learner decoding with ensemble updating (Section~\ref{sec:ensemble_update}). Once all mathematical and algorithmic components are established, Section~\ref{sec:unified_workflow} synthesizes the entire five-stage pipeline into the unified architectural workflow diagram (Figure~\ref{fig:workflow}) and formal training pseudocode (Algorithm~\ref{alg:evoboost}).
+Using this second-order boosting objective as the GA fitness function offers four practical and theoretical benefits over conventional evolutionary tree criteria such as training accuracy, Gini impurity, or raw mean squared error \cite{barros2012survey}. First, for any fixed tree topology, the quadratic Taylor approximation is strictly convex in the leaf weights \cite{chen2016xgboost}. Optimal continuous leaf values are therefore obtained in closed form, allowing the GA to focus solely on discrete tree topologies and oblique split angles. Second, evolutionary tree induction is prone to structural bloat and overfitting \cite{koza1992genetic,barros2012survey}; embedding the leaf-count penalty ($\gamma T_m$) and L2 weight shrinkage ($\lambda$) directly inside the fitness score suppresses unnecessary branches during selection. Third, expressing arbitrary differentiable losses through first-order gradients ($g_i$) and second-order Hessians ($h_i$) \cite{friedman2000additive,chen2016xgboost} lets the same evolutionary loop handle regression, binary classification, and multi-class problems with curvature-aware updates. Fourth, evaluating a candidate tree reduces to a single $\mathcal{O}(n \cdot d)$ pass of leaf-level sums, making population-scale evaluation fast enough for parallel execution.
+
+To introduce every symbol and mechanism before presenting the complete architecture, the rest of this section follows the five sequential stages of a boosting round $m \in \{1, \dots, M\}$. Section~\ref{sec:math_formulation} covers Stage~1 (loss formulation and second-order residual statistics), Section~\ref{sec:oblique_evolution} details Stage~2 (oblique split representation and population initialization), Section~\ref{sec:evolutionary_dynamics} presents Stage~3 (inner evolutionary generations and closed-form leaf optimization), and Section~\ref{sec:ensemble_update} describes Stages~4 and~5 (optimal weak learner decoding, ensemble updating, and native feature importance). Once all components are defined, Section~\ref{sec:unified_workflow} summarizes the complete five-stage workflow visually in Figure~\ref{fig:workflow} and algorithmically in Algorithm~\ref{alg:evoboost}.
 
 \subsection{Stage 1: Loss Formulation and Second-Order Residual Statistics}
 \label{sec:math_formulation}
 
-\subsubsection{Regularized Boosting Objective and Task-Specific Loss Functions}
+Stage~1 prepares the derivative statistics that drive the evolutionary search at boosting round $m$. Section~\ref{subsec:reg_obj} introduces the regularized additive objective adapted from XGBoost, and Section~\ref{subsec:taylor_approx} derives its second-order Taylor surrogate, lists the supported task-specific derivatives, and clarifies how EvoBoost turns this objective into a hybrid evolutionary-analytic optimization mechanism.
 
-At the beginning of the \(m\)-th boosting iteration, EvoBoost computes the first- and second-order residual statistics that guide the evolutionary search. Building upon the regularized additive boosting objective introduced in XGBoost \cite{chen2016xgboost}, the goal at iteration \(m\) is to identify a new oblique decision tree, \(f_m\), that minimizes the following regularized objective function:
+\subsubsection{Regularized Boosting Objective}
+\label{subsec:reg_obj}
 
+EvoBoost adapts the regularized additive boosting objective introduced in XGBoost \cite{chen2016xgboost}, but changes its operational role. In XGBoost, this objective is evaluated locally at each internal node to pick one greedy axis-aligned split at a time. In EvoBoost, the exact same tree-level objective is evaluated globally over an entire candidate oblique tree to score chromosomes inside the genetic algorithm. Following Chen and Guestrin \cite{chen2016xgboost}, at boosting round $m$, a candidate tree $f_m$ is assessed by minimizing
 \begin{equation}
     \mathcal{L}^{(m)}
     =
@@ -106,11 +106,9 @@ At the beginning of the \(m\)-th boosting iteration, EvoBoost computes the first
     \Omega(f_m),
     \label{eq:regularized_objective}
 \end{equation}
+where $l(\cdot)$ is a twice-differentiable loss function, $y_i$ is the observed target for instance $i$, $\hat{y}_i^{(m-1)}$ is the ensemble prediction after $m-1$ rounds, and $f_m(\mathbf{x}_i)$ is the output of the $m$-th tree.
 
-where \(l(\cdot)\) denotes the loss function, \(y_i\) is the observed target value, and \(\hat{y}_i^{(m-1)}\) is the prediction produced by the ensemble after \(m-1\) boosting iterations. The function \(f_m(\mathbf{x}_i)\) represents the contribution of the tree added at the \(m\)-th iteration. The choice of the loss function depends on the learning task. Specifically, EvoBoost supports three built-in differentiable objectives alongside pluggable custom losses: (i) squared-error loss \(l(y_i, \hat{y}_i) = \frac{1}{2}(y_i - \hat{y}_i)^2\) for continuous regression, yielding \(g_i = \hat{y}_i - y_i\) and \(h_i = 1\); (ii) binary cross-entropy loss with sigmoid link \(p_i = (1 + e^{-\hat{y}_i})^{-1}\) for binary classification, yielding \(g_i = p_i - y_i\) and \(h_i = \max(p_i(1 - p_i), 10^{-6})\); and (iii) multi-class Softmax cross-entropy across \(C \ge 3\) coupled tree channels per boosting round, where class probabilities \(p_{i,c} = \exp(\hat{y}_{i,c}) / \sum_{c'=1}^C \exp(\hat{y}_{i,c'})\) produce channel-wise derivatives \(g_{i,c} = p_{i,c} - \mathbb{I}(y_i = c)\) and diagonal Hessian approximations \(h_{i,c} = \max(2p_{i,c}(1 - p_{i,c}), 10^{-4})\).
-
-The regularization term controls the complexity of the newly added tree and can be expressed as follows:
-
+Following \cite{chen2016xgboost}, the complexity penalty $\Omega(f_m)$ combines three standard regularization terms:
 \begin{equation}
     \Omega(f_m)
     =
@@ -125,214 +123,208 @@ The regularization term controls the complexity of the newly added tree and can 
     w_{mj}^{2},
     \label{eq:regularization_term}
 \end{equation}
+where $T_m$ is the number of reachable terminal leaves in tree $m$ and $w_{mj}$ is the weight assigned to leaf $j$. Here, $\gamma T_m$ imposes a leaf-count cost-complexity penalty \cite{breiman1984classification,chen2016xgboost} that requires each additional split to yield a loss reduction greater than $\gamma$; $\alpha \sum |w_{mj}|$ applies L1 sparsity regularization \cite{tibshirani1996regression}; and $\frac{\lambda}{2}\sum w_{mj}^2$ applies L2 weight shrinkage \cite{hoerl1970ridge} to stabilize leaf estimates. In the current EvoBoost implementation, we retain the leaf-count ($\gamma$) and L2 ($\lambda$) penalties while setting $\alpha = 0$, which keeps the closed-form leaf update smooth and directly compatible with vectorized population evaluation.
 
-where \(T_m\) denotes the number of reachable terminal leaves in the \(m\)-th tree and \(w_{mj}\) denotes the prediction weight assigned to its \(j\)-th leaf. The hyperparameters \(\gamma\), \(\alpha\), and \(\lambda\) control the strengths of the L0-type, L1, and L2 penalties, respectively.
+\subsubsection{Second-Order Taylor Approximation and Hybrid Optimization Contribution}
+\label{subsec:taylor_approx}
 
-The first component, \(\gamma T_m\), is a structural complexity penalty that can be interpreted as an L0-type regularization term. More precisely, this component does not calculate the L0 norm of the leaf-weight vector. Instead, it penalizes the number of reachable terminal leaves by assigning a cost of \(\gamma\) to each leaf. Consequently, an additional split must produce a sufficient reduction in the loss to justify the resulting increase in tree complexity. A larger value of \(\gamma\) therefore discourages unnecessary splits and generally produces smaller and simpler trees.
-
-The second component,
-\begin{equation}
-    \alpha
-    \sum_{j=1}^{T_m}
-    \left|w_{mj}\right|,
-    \label{eq:l1_penalty}
-\end{equation}
-represents L1 regularization. It penalizes the sum of the absolute values of the leaf weights and promotes sparsity by allowing some leaf weights to be reduced exactly to zero. A leaf with a zero weight makes no direct contribution to the model prediction, although it may remain structurally present in the tree. L1 regularization can therefore reduce the effective complexity of the model and limit the influence of leaves with weak predictive contributions. In XGBoost, the strength of L1 regularization is controlled by \(\alpha\), which corresponds to the \texttt{reg\_alpha} parameter.
-
-The third component,
-\begin{equation}
-    \frac{\lambda}{2}
-    \sum_{j=1}^{T_m}
-    w_{mj}^{2},
-    \label{eq:l2_penalty}
-\end{equation}
-represents L2 regularization. It penalizes the sum of the squared leaf weights and therefore imposes a relatively stronger penalty on weights with large magnitudes. Unlike L1 regularization, L2 regularization does not generally force leaf weights to become exactly zero. Instead, it continuously shrinks them toward zero. This results in more conservative leaf-level predictions, limits the influence of individual leaves, and improves model stability. In XGBoost, the strength of L2 regularization is controlled by \(\lambda\), which corresponds to the \texttt{reg\_lambda} parameter.
-
-Overall, the three regularization components control different dimensions of model complexity. The L0-type term controls structural complexity by penalizing the number of leaves, the L1 term promotes sparsity among the leaf weights, and the L2 term smoothly reduces the magnitude of large leaf weights. Therefore, at each boosting iteration, the algorithm seeks to add a tree that improves predictive accuracy while avoiding unnecessary structural complexity and excessively large leaf-level contributions.
-
-\subsubsection{Second-Order Taylor Approximation}
-
-In traditional first-order gradient boosting \cite{friedman2001greedy}, the construction of a new tree is primarily guided by first-order gradient information. Although the gradient indicates the local slope along which the current ensemble prediction should be adjusted, it does not capture the local curvature of the loss function. Following the second-order boosting framework \cite{friedman2000additive,chen2016xgboost}, EvoBoost incorporates both first-order and second-order derivative information to evaluate candidate tree structures and analytically determine their optimal leaf weights.
-
-To obtain a tractable optimization problem, the loss function is approximated by a quadratic function around the current ensemble prediction, \(\hat{y}_i^{(m-1)}\). For the contribution of the newly added tree, \(f_m(\mathbf{x}_i)\), the second-order Taylor approximation is given by:
+Classic gradient boosting relies primarily on first-order negative gradients to fit each new tree \cite{friedman2001greedy}. While the first derivative indicates the local descent direction, numerical optimization and statistical learning theory establish that first-order steps ignore the local curvature of the loss surface \cite{nocedal2006numerical,friedman2000additive,hastie2009elements}. Second-order boosting methods, originating with LogitBoost \cite{friedman2000additive} and scaled in XGBoost \cite{chen2016xgboost}, address this limitation by expanding the loss to second order around the current ensemble prediction $\hat{y}_i^{(m-1)}$:
 \begin{equation}
     l\left( y_i, \hat{y}_i^{(m-1)} + f_m(\mathbf{x}_i) \right) \approx l\left( y_i, \hat{y}_i^{(m-1)} \right) + g_i f_m(\mathbf{x}_i) + \frac{1}{2} h_i f_m^2(\mathbf{x}_i),
     \label{eq:individual_taylor_expansion}
 \end{equation}
-where \(g_i\) and \(h_i\) denote the first-order gradient and second-order Hessian of the loss function, respectively. They are evaluated with respect to the current model prediction as follows:
+where the first-order gradient $g_i$ and second-order Hessian $h_i$ are defined as
 \begin{equation}
     g_i = \left. \frac{ \partial l(y_i,\hat{y}_i) }{ \partial \hat{y}_i } \right|_{ \hat{y}_i=\hat{y}_i^{(m-1)} }, \qquad h_i = \left. \frac{ \partial^2 l(y_i,\hat{y}_i) }{ \partial \hat{y}_i^2 } \right|_{ \hat{y}_i=\hat{y}_i^{(m-1)} }.
     \label{eq:gradient_hessian_definitions}
 \end{equation}
-The term \(l(y_i,\hat{y}_i^{(m-1)})\) depends only on the predictions produced before the \(m\)-th tree is added. Therefore, it is constant with respect to \(f_m\) and can be omitted when optimizing the new tree. Although L1 regularization can be incorporated via soft-thresholding, the following derivation focuses on the L0-type structural penalty and L2 regularization; accordingly, \(\alpha\) is set to zero. Removing the constant terms yields the simplified surrogate objective:
+EvoBoost supports custom twice-differentiable objectives alongside three built-in loss families drawn from standard boosting theory \cite{friedman2000additive,friedman2001greedy}:
+\begin{itemize}
+    \item \textbf{Continuous regression (squared error):} Using $l(y_i, \hat{y}_i) = \frac{1}{2}(y_i - \hat{y}_i)^2$ gives $g_i = \hat{y}_i - y_i$ and constant curvature $h_i = 1$.
+    \item \textbf{Binary classification (logistic cross-entropy):} With predicted probability $p_i = (1 + e^{-\hat{y}_i})^{-1}$, the derivatives are $g_i = p_i - y_i$ and $h_i = \max(p_i(1 - p_i), 10^{-6})$.
+    \item \textbf{Multi-class classification (Softmax cross-entropy):} Across $C \ge 3$ coupled tree channels per round, class probabilities $p_{i,c} = \exp(\hat{y}_{i,c}) / \sum_{c'=1}^C \exp(\hat{y}_{i,c'})$ yield $g_{i,c} = p_{i,c} - \mathbb{I}(y_i = c)$ and the standard diagonal Hessian bound $h_{i,c} = \max(2p_{i,c}(1 - p_{i,c}), 10^{-4})$ \cite{friedman2000additive}.
+\end{itemize}
+
+Because $l(y_i,\hat{y}_i^{(m-1)})$ does not depend on $f_m$, dropping this constant term from Equation~(\ref{eq:regularized_objective}) with $\alpha = 0$ yields the quadratic surrogate objective \cite{chen2016xgboost}:
 \begin{equation}
     \widetilde{\mathcal{L}}^{(m)} = \sum_{i=1}^{n} \left[ g_i f_m(\mathbf{x}_i) + \frac{1}{2} h_i f_m^2(\mathbf{x}_i) \right] + \gamma T_m + \frac{\lambda}{2} \sum_{j=1}^{T_m} w_{mj}^{2}.
     \label{eq:taylor_approximated_objective}
 \end{equation}
-This second-order approximation transforms the original nonlinear loss into a locally quadratic objective. For any fixed tree topology, the resulting objective is strictly convex in the leaf weights, allowing their optimal values to be derived analytically in Stage~3 while the genetic algorithm explores oblique split topologies.
+
+This surrogate objective is where EvoBoost diverges from both mainstream GBDT frameworks and traditional evolutionary trees. Mainstream second-order frameworks such as XGBoost \cite{chen2016xgboost} apply Equation~(\ref{eq:taylor_approximated_objective}) inside a greedy loop that evaluates one axis-aligned coordinate cut at a time. Conversely, existing evolutionary oblique tree algorithms \cite{cantupaz2003inducing,kretowski2006evolutionary,barros2012survey} search globally for non-orthogonal trees, but typically induce single standalone trees using heuristic impurity metrics or encode continuous leaf values directly inside the chromosome, which inflates the search space and slows convergence. EvoBoost bridges these two literatures through a bilevel hybrid design: an outer genetic search explores global bivariate oblique topologies without greedy restrictions, while an inner analytical step exploits the strict convexity of Equation~(\ref{eq:taylor_approximated_objective}) to compute exact Newton-scaled leaf weights $w_{mj}^*$ in closed form for every candidate tree in Stage~3. This separation reduces the dimensionality of the evolutionary search space, brings second-order curvature scaling into evolutionary tree induction, and enforces structural parsimony naturally through $\gamma T_m$.
 
 \subsection{Stage 2: Oblique Split Representation and Population Initialization}
 \label{sec:oblique_evolution}
 
+Stage~2 defines the geometric form of each internal split and encodes candidate trees into a vectorized population. Section~\ref{subsec:oblique_geom} presents the bivariate oblique hyperplane rule alongside feature standardization and ordered categorical encoding, while Section~\ref{sec:chromosome_rep} introduces the Structure of Arrays (SoA) chromosome encoding, sentinel-based early branch termination, and mixed-depth population initialization.
+
 \subsubsection{Bivariate Oblique Hyperplanes and Feature Preprocessing}
+\label{subsec:oblique_geom}
 
-Standard decision tree ensembles, including mainstream frameworks like XGBoost and LightGBM, rely almost exclusively on axis-aligned splits of the form $x_k \le \theta$. Although evaluating an individual feature against a scalar threshold is computationally convenient, it imposes an acute geometric bottleneck on correlated data \cite{murthy1994system}. When two predictive attributes exhibit linear dependencies, an axis-aligned tree must construct an intricate, step-like staircase of orthogonal partitions to approximate what is fundamentally a single diagonal boundary. This structural fragmentation rapidly inflates tree depth, disperses training instances across overly small partitions, and substantially increases the risk of overfitting.
+Standard decision tree ensembles, including CART \cite{breiman1984classification}, XGBoost \cite{chen2016xgboost}, and LightGBM \cite{ke2017lightgbm}, split instances using univariate axis-aligned thresholds of the form $x_k \le \theta$. Although univariate splits are fast to scan, oblique tree literature has long noted that orthogonal partitions struggle when predictive features are linearly correlated \cite{murthy1994system,menze2011oblique,tomita2020sparse}. Approximating a diagonal decision boundary with orthogonal cuts produces a staircase pattern that requires deep trees, splits training data into small leaves, and raises variance.
 
-To overcome this limitation without incurring the curse of dimensionality, EvoBoost employs bivariate oblique decision hyperplanes. Rather than searching across all input dimensions simultaneously---which would exponentially expand the genetic search space and undermine interpretability---each internal decision node operates on an optimized two-dimensional feature subspace:
+Existing oblique tree methods such as OC1 \cite{murthy1994system}, Oblique Random Forests \cite{menze2011oblique}, and Sparse Projection Oblique Randomer Forests (SPORF) \cite{tomita2020sparse} typically form multi-feature linear combinations across many or all dimensions. While expressive, high-dimensional hyperplanes expand the evolutionary search space and reduce human readability. To retain geometric flexibility without sacrificing interpretability or search efficiency, EvoBoost restricts each internal node to a bivariate oblique hyperplane operating on an evolved pair of features:
 \begin{equation}
     \mathbf{w}^T \mathbf{x} = w_1 \cdot x_{f_1} + w_2 \cdot x_{f_2} \ge \theta,
     \label{eq:oblique_rule}
 \end{equation}
-where $f_1, f_2 \in \{1, \dots, d\}$ denote the indices of the selected feature pair ($f_1 \neq f_2$), $\mathbf{w} = [w_1, w_2]^T$ represents the continuous orientation vector constrained to unit Euclidean norm ($\|\mathbf{w}\|_2 = 1$), and $\theta \in \mathbb{R}$ is the decision threshold.
+where $f_1, f_2 \in \{0, \dots, d-1\}$ ($f_1 \neq f_2$) are the selected feature indices, $\mathbf{w} = [w_1, w_2]^T$ is a unit normal vector constrained to $\|\mathbf{w}\|_2 = 1$, and $\theta \in \mathbb{R}$ is the scalar threshold. Enforcing unit norm removes redundant scalar multiples of the same hyperplane during genetic search.
 
-Enforcing the unit-norm constraint guarantees directional scale invariance, preventing redundant representations of identical geometric hyperplanes during evolutionary search. By evaluating continuous linear combinations directly at each decision node, EvoBoost can isolate diagonal decision boundaries with a single cut, capturing feature interactions while preserving shallow and interpretable tree architectures, as demonstrated in Figure~\ref{fig:oblique_geometry}.
+Figure~\ref{fig:oblique_geometry} illustrates this geometric advantage on correlated two-dimensional data. In Figure~\ref{fig:oblique_geometry}(a), a standard axis-aligned tree requires a deep hierarchy ($D \ge 5$, six leaves) to trace a stepped approximation along the diagonal class boundary. In contrast, Figure~\ref{fig:oblique_geometry}(b) shows that a single bivariate oblique split ($D = 1$, two leaves) parameterized by angle $\phi \approx 51.3^\circ$ isolates the boundary directly.
 
-However, transitioning from orthogonal to oblique splits introduces an important sensitivity to relative feature magnitudes. Whereas univariate axis-aligned splits depend solely on rank ordering and remain invariant to monotonic feature scaling, a bivariate linear combination $w_1 x_{f_1} + w_2 x_{f_2} \ge \theta$ is directly affected by the numerical scale of each attribute. If attribute $x_{f_1}$ spans values in the thousands while $x_{f_2}$ is restricted to the unit interval, the larger-scale attribute overwhelmingly dominates the inner product regardless of the unit-norm orientation vector $\mathbf{w}$, rendering the second feature practically ineffective and destabilizing threshold perturbations. To eliminate this geometric distortion, EvoBoost applies Z-score standardization to all continuous input features prior to evolutionary induction:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{fig3_2_oblique_geometry.png}
+    \caption{Axis-aligned staircase partitioning (a) versus a single bivariate oblique hyperplane (b) on correlated data.}
+    \label{fig:oblique_geometry}
+\end{figure}
+
+Unlike univariate axis-aligned splits, which depend only on feature rank order and remain invariant to monotonic scaling \cite{breiman1984classification}, the linear projection in Equation~(\ref{eq:oblique_rule}) is sensitive to feature scales. If $x_{f_1}$ spans thousands while $x_{f_2}$ lies in $[0, 1]$, the larger-scale attribute dominates the inner product regardless of $\mathbf{w}$ and destabilizes threshold perturbations. EvoBoost therefore applies Z-score standardization to all continuous features prior to training:
 \begin{equation}
     \tilde{x}_{i,k} = \frac{x_{i,k} - \mu_k}{\sigma_k + \epsilon},
     \label{eq:zscore_standardization}
 \end{equation}
-where $\mu_k$ and $\sigma_k$ denote the empirical mean and standard deviation of feature $k$ computed over the training instances, and $\epsilon = 10^{-8}$ is a small constant added for numerical stability.
+where $\mu_k$ and $\sigma_k$ are the training-set mean and standard deviation of feature $k$, and $\epsilon = 10^{-8}$ prevents division by zero.
 
-To seamlessly integrate nominal (categorical) attributes into bivariate oblique splits without target leakage or high-dimensional one-hot expansion, EvoBoost incorporates a normalized CatBoost-style ordered target encoder (\texttt{EvoTargetEncoder}) \cite{prokhorenkova2018catboost}. Given a random permutation $\sigma$ of the training indices, each categorical observation $x_{i,c}$ is mapped to its pre-instance cumulative target statistic:
+To include nominal categorical attributes inside bivariate linear splits without target leakage or high-dimensional one-hot expansion, EvoBoost adopts the ordered target statistics principle introduced in CatBoost \cite{prokhorenkova2018catboost} within a dedicated preprocessor (\texttt{EvoTargetEncoder}). Given a random permutation $\sigma$ of training indices, each categorical value $x_{i,c}$ is encoded using only prior examples:
 \begin{equation}
     \hat{x}_{i,c}^{\text{cat}} = \frac{\sum_{r: \sigma(r) < \sigma(i)} \mathbb{I}(x_{r,c} = x_{i,c}) \, \tilde{y}_r + \alpha_{k} \cdot \bar{y}_0}{\sum_{r: \sigma(r) < \sigma(i)} \mathbb{I}(x_{r,c} = x_{i,c}) + \alpha_{k}},
     \label{eq:ordered_target_encoding}
 \end{equation}
-where $\tilde{y}_r$ is the standardized target, $\bar{y}_0 = 0$ is the prior mean, $\alpha_k \in [0.5, 8.0]$ is a node-level smoothing hyperparameter evolved within the chromosome, and the cumulative sums are rescaled to unit variance ($\sigma = 1$). Projecting both continuous and categorical features onto a shared isotropic, zero-mean and unit-variance space ensures that angular rotations and Gaussian threshold mutations behave uniformly across arbitrary feature pairs.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\textwidth]{fig3_2_oblique_geometry.png}
-    \caption{Geometric comparison of partitioning strategies on correlated two-dimensional data: (a) standard axis-aligned decision trees suffer from the staircase effect, requiring deep hierarchies ($D \ge 5$) to approximate a diagonal boundary; (b) EvoBoost isolates the boundary with a single bivariate oblique hyperplane ($D=1$) parameterized by the unit normal vector $\mathbf{w} = [\cos\phi, \sin\phi]^T$.}
-    \label{fig:oblique_geometry}
-\end{figure}
+where $\tilde{y}_r$ is the standardized target and $\bar{y}_0 = 0$ is the prior mean. Unlike a fixed global smoothing constant, EvoBoost evolves the smoothing weight $\alpha_k \in [0.5, 8.0]$ as part of the tree search and rescales the encoded column to unit variance ($\sigma = 1$). Placing continuous and encoded categorical features on a shared zero-mean, unit-variance scale ensures that angular and threshold mutations behave consistently across arbitrary feature pairs.
 
 \subsubsection{SoA Chromosome Encoding, Early Branch Termination, and Mixed-Depth Initialization}
 \label{sec:chromosome_rep}
 
-To eliminate pointer-chasing overhead and enable vectorized evaluation across all candidates in a population, each candidate tree of maximum depth $D$ is stored within a contiguous Structure of Arrays (SoA) memory layout of capacity $N_{\text{nodes}} = 2^{D+1} - 1$ node slots ($K = 2^D - 1$ potential internal decision nodes indexed by $k \in \{0, \dots, K-1\}$ and $L = 2^D$ potential terminal leaf slots). Under standard breadth-first binary tree indexing, the left and right child slots of any internal node $k$ are located deterministically at array indices $2k+1$ and $2k+2$, respectively. Accordingly, an individual chromosome $\mathbf{C}$ is parameterized as a concatenated array of node-level gene tuples:
+Conventional genetic programming represents trees using dynamic pointer-linked node objects \cite{koza1992genetic,barros2012survey}, which incur memory fragmentation and prevent SIMD or GPU vectorization. EvoBoost instead stores each candidate tree of maximum depth $D$ inside a fixed-capacity contiguous Structure of Arrays (SoA) block containing $N_{\text{nodes}} = 2^{D+1} - 1$ node slots ($K = 2^D - 1$ internal node slots indexed by $k \in \{0, \dots, K-1\}$ and $L = 2^D$ leaf slots at maximum depth). Under standard breadth-first binary heap indexing, the left and right children of internal node $k$ reside deterministically at slots $2k+1$ and $2k+2$. Each chromosome $\mathbf{C}$ is an array of $K$ node gene tuples:
 \begin{equation}
     \mathbf{C} = \left[ \mathbf{g}_0, \mathbf{g}_1, \dots, \mathbf{g}_{K-1} \right],
     \label{eq:chromosome_structure}
 \end{equation}
-where each gene tuple $\mathbf{g}_k$ defines the splitting hyperplane and routing behavior for internal node $k$:
+where internal node $k$ is specified by
 \begin{equation}
     \mathbf{g}_k = \left( f_{k,1}, f_{k,2}, \phi_k, \theta_k, b_{k,\text{nan}} \right).
     \label{eq:node_gene}
 \end{equation}
-Here, $f_{k,1}, f_{k,2} \in \{-1, 0, \dots, d-1\}$ represent discrete feature indices (restricted to the tree's subsampled feature subset when \texttt{colsample\_bytree} $< 1$), $\phi_k \in (-\pi, \pi]$ is the continuous polar angle parameterizing the unit normal vector:
+Here $f_{k,1}, f_{k,2} \in \{-1, 0, \dots, d-1\}$ are discrete feature indices (drawn from the column subsample when \texttt{colsample\_bytree} $< 1$), $\phi_k \in (-\pi, \pi]$ is the polar angle defining the unit normal vector
 \begin{equation}
     \mathbf{w}_k = \begin{bmatrix} \cos(\phi_k) \\ \sin(\phi_k) \end{bmatrix},
     \label{eq:angle_to_weight}
 \end{equation}
-$\theta_k \in \mathbb{R}$ is the scalar decision threshold, and $b_{k,\text{nan}} \in \{0, 1\}$ is a binary missing-value routing bit that directs instances containing \texttt{NaN} values in either selected attribute to the left ($0$) or right ($1$) branch.
+and $\theta_k \in \mathbb{R}$ is the split threshold. Rather than learning default directions for missing values greedily as in XGBoost \cite{chen2016xgboost}, EvoBoost encodes a binary routing bit $b_{k,\text{nan}} \in \{0, 1\}$ directly inside each gene to route observations with \texttt{NaN} entries in $f_{k,1}$ or $f_{k,2}$ to the left ($0$) or right ($1$) child.
 
-Although the chromosome array allocates a fixed maximum capacity of $N_{\text{nodes}} = 2^{D+1} - 1$ slots to preserve contiguous SoA vectorization, individual trees are not forced to grow symmetrically to the maximum depth $D$. Early branch termination (dynamic pruning) is encoded directly within the primary feature array via a sentinel value of $f_{k,1} = -1$. Specifically, if an internal slot $k < 2^D - 1$ is assigned $f_{k,1} = -1$, node $k$ acts as an early-stopping terminal leaf at depth $\lfloor \log_2(k+1) \rfloor < D$: any training instance reaching slot $k$ halts traversal immediately and receives the analytical leaf weight $w_k^*$, while all descendant slots in the subtree rooted at $2k+1$ and $2k+2$ remain unreachable and inactive. Similarly, setting the secondary feature index to $f_{k,2} = -1$ (while $f_{k,1} \ge 0$) reduces an internal node from a bivariate oblique hyperplane to a standard univariate axis-aligned split ($w_{k,1} = 1, w_{k,2} = 0$, evaluating $\tilde{x}_{i,f_{k,1}} \ge \theta_k$). Consequently, this fixed-length array representation seamlessly supports variable-depth, asymmetric tree topologies and hybrid orthogonal-oblique splits within a single contiguous memory block.
+Allocating a fixed SoA capacity of $N_{\text{nodes}}$ slots does not force trees to be full or symmetric. EvoBoost introduces sentinel-based early branch termination directly inside the primary feature array: assigning $f_{k,1} = -1$ at any internal slot $k < 2^D - 1$ turns slot $k$ into an early terminal leaf at depth $\lfloor \log_2(k+1) \rfloor < D$. Any sample reaching slot $k$ stops immediately and receives its analytical weight $w_k^*$, leaving descendant slots below $2k+1$ and $2k+2$ inactive. Likewise, setting $f_{k,2} = -1$ while $f_{k,1} \ge 0$ converts node $k$ into a sparse axis-aligned split ($w_{k,1} = 1, w_{k,2} = 0$, testing $\tilde{x}_{i,f_{k,1}} \ge \theta_k$). This encoding therefore supports asymmetric, variable-depth trees and mixed oblique-orthogonal splits inside a single flat array.
 
-Crucially, the chromosome does not encode the terminal leaf weights $w_j$ as evolvable genes. In traditional genetic programming, searching for continuous leaf values stochastically creates an enormous search space that severely impedes convergence. In EvoBoost, as depicted in Figure~\ref{fig:chromosome_dna}, leaf weights are completely decoupled from the chromosome and solved deterministically during fitness evaluation. At the start of each boosting round $m$, an initial population of $N_p$ candidate tree chromosomes, $\mathcal{P}_0 = \{\mathbf{C}_1, \dots, \mathbf{C}_{N_p}\}$, is generated with random bivariate oblique splits across mixed initial depths $D_{\text{init}} \in \{1, 2, \dots, D\}$ (specifically distributing one-third of the initial population at each depth $D_{\text{init}} \in \{1, 2, 3\}$) to ensure structural diversity from generation $t = 0$.
+Figure~\ref{fig:chromosome_dna} illustrates this decoupled genotype-phenotype mapping for a depth $D = 2$ tree. On the left, the 0-based tree topology maps internal slots $k \in \{0, 1, 2\}$ to terminal leaves $\{3, 4, 5, 6\}$; on the right, the chromosome vector $\mathbf{C} = [\mathbf{g}_0, \mathbf{g}_1, \mathbf{g}_2]$ stores only internal split parameters while excluding leaf weights $w_j^*$ completely. At the start of boosting round $m$, EvoBoost constructs the initial population $\mathcal{P}_0 = \{\mathbf{C}_1, \dots, \mathbf{C}_{N_p}\}$ by sampling random oblique splits across mixed initial depths $D_{\text{init}} \in \{1, 2, \dots, D\}$ (allocating one-third of the population to each depth $D_{\text{init}} \in \{1, 2, 3\}$) to seed structural diversity from generation $t = 0$.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{fig3_3_chromosome_dna.png}
-    \caption{Fixed-length chromosome encoding and decoupled leaf weight optimization in EvoBoost for a tree of depth $D=2$. The genotype vector $\mathbf{C}$ encodes only the internal split hyperplanes and sentinel pruning flags, whereas terminal leaf weights $w_j^*$ are solved deterministically in closed form.}
+    \includegraphics[width=\textwidth]{fig3_3_chromosome_dna.png}
+    \caption{Fixed-capacity SoA chromosome encoding and decoupled analytical leaf optimization for a depth $D=2$ tree.}
     \label{fig:chromosome_dna}
 \end{figure}
 
 \subsection{Stage 3: Evolutionary Generations and Analytic Leaf Optimization}
 \label{sec:evolutionary_dynamics}
 
-Once the initial population $\mathcal{P}_0$ is formed in Stage~2, EvoBoost executes an inner evolutionary loop over $G_{\max}$ generations ($t = 1, \dots, G_{\max}$). Each generation comprises three tightly coupled sub-steps: computing leaf-level gradient/Hessian aggregates and closed-form optimal weights, scoring each chromosome via its reachable-leaf Taylor fitness, and generating the next population via elitist selection, subtree crossover, and specialized mutations.
+Given the initial population $\mathcal{P}_0$ from Stage~2, Stage~3 evolves candidate trees over $G_{\max}$ generations ($t = 1, \dots, G_{\max}$). Section~\ref{subsec:leaf_aggregates} derives the closed-form optimal leaf weights from leaf-level gradient and Hessian sums, Section~\ref{subsec:taylor_fitness} defines the reachable-leaf fitness function that controls tree bloat, and Section~\ref{subsec:genetic_ops} details the selection, subtree crossover, and five specialized mutation operators that generate each new population.
 
 \subsubsection{Leaf-Level Aggregates and Closed-Form Optimal Leaf Weights}
+\label{subsec:leaf_aggregates}
 
-For notational simplicity in the subsequent derivation, we drop the tree index $m$, denoting the reachable leaf count as $T$ and weights as $w_j$. For a given candidate chromosome $\mathbf{C}$, let $q: \mathbb{R}^d \to \{1, \dots, T\}$ define the decision mapping that routes an input vector $\tilde{\mathbf{x}}_i$ from the root node ($k=0$) to a specific reachable terminal leaf index (halting early whenever $f_{k,1} = -1$). We define the instance set mapped to leaf $j$ as $I_j = \{i \mid q(\tilde{\mathbf{x}}_i) = j\}$.
-
-Because sample assignments across leaves are mutually exclusive, the surrogate objective in Equation~(\ref{eq:taylor_approximated_objective}) decouples across independent leaf partitions. Regrouping the summation over all $T$ reachable terminal nodes yields:
+Dropping the round index $m$ for readability, let $T$ denote the number of reachable terminal leaves in a candidate chromosome $\mathbf{C}$ and let $q: \mathbb{R}^d \to \{1, \dots, T\}$ map each standardized observation $\tilde{\mathbf{x}}_i$ from root slot $k = 0$ to its terminal leaf (stopping early wherever $f_{k,1} = -1$). Define the sample index set falling into leaf $j$ as $I_j = \{i \mid q(\tilde{\mathbf{x}}_i) = j\}$. Because leaf partitions are mutually exclusive, Equation~(\ref{eq:taylor_approximated_objective}) separates into independent leaf-level terms \cite{chen2016xgboost}:
 \begin{equation}
     \widetilde{\mathcal{L}}^{(m)} = \sum_{j=1}^T \left[ \left(\sum_{i \in I_j} g_i\right) w_j + \frac{1}{2} \left(\sum_{i \in I_j} h_i + \lambda\right) w_j^2 \right] + \gamma T.
     \label{eq:grouped_objective}
 \end{equation}
-Let $G_j = \sum_{i \in I_j} g_i$ and $H_j = \sum_{i \in I_j} h_i$ denote the accumulated first-order gradient and second-order Hessian statistics for leaf $j$, respectively (optionally weighted by instance weights $s_i$ when Gradient-Based One-Side Sampling, GOSS, is active). Because Equation~(\ref{eq:grouped_objective}) is quadratic and strictly convex with respect to each $w_j$, the optimal leaf prediction weight for any non-empty leaf ($|I_j| > 0$) is obtained analytically by setting the partial derivative $\frac{\partial \widetilde{\mathcal{L}}^{(m)}}{\partial w_j}$ to zero:
+Let $G_j = \sum_{i \in I_j} g_i$ and $H_j = \sum_{i \in I_j} h_i$ be the accumulated gradient and Hessian statistics for leaf $j$ (weighted by sample factors $s_i$ when LightGBM-style Gradient-Based One-Side Sampling, GOSS \cite{ke2017lightgbm}, is enabled). Because each summand in Equation~(\ref{eq:grouped_objective}) is strictly convex in $w_j$ for $H_j + \lambda > 0$, setting $\frac{\partial \widetilde{\mathcal{L}}^{(m)}}{\partial w_j} = 0$ gives the unique closed-form leaf weight for every non-empty leaf ($|I_j| > 0$) \cite{chen2016xgboost}:
 \begin{equation}
-    G_j + (H_j + \lambda) w_j = 0 \implies w_j^* = -\frac{G_j}{H_j + \lambda},
+    G_j + (H_j + \lambda) w_j = 0 \implies w_j^* = -\frac{G_j}{H_j + \lambda}.
     \label{eq:optimal_leaf_weight}
 \end{equation}
-while empty reachable leaves ($|I_j| = 0$) are assigned $w_j^* = 0$ and contribute zero gain, yet still incur the structural complexity penalty $+\gamma$. This closed-form formulation computes the exact optimal leaf weight analytically, eliminating the need for iterative numerical optimization at the leaf level, as illustrated in Figure~\ref{fig:taylor_parabola}. Substituting $w_j^*$ back into Equation~(\ref{eq:grouped_objective}) yields the minimized objective score for the evaluated tree structure:
+Empty reachable leaves ($|I_j| = 0$) receive $w_j^* = 0$ and add zero gain, yet still pay the structural penalty $+\gamma$. Substituting $w_j^*$ back into Equation~(\ref{eq:grouped_objective}) gives the minimum surrogate loss for that tree topology:
 \begin{equation}
     \widetilde{\mathcal{L}}^{(m)*} = -\frac{1}{2} \sum_{j=1}^T \frac{G_j^2}{H_j + \lambda} + \gamma T.
     \label{eq:optimal_objective_score}
 \end{equation}
 
+Figure~\ref{fig:taylor_parabola} depicts the geometry of this analytical step. In Figure~\ref{fig:taylor_parabola}(a), evaluated on binary logistic loss around $\hat{y}_i^{(m-1)} = -0.5$, the first-order linear tangent departs quickly from the true curve as the step $f_m(\mathbf{x}_i)$ grows, whereas the second-order Taylor parabola closely follows local curvature. Figure~\ref{fig:taylor_parabola}(b) plots the resulting convex leaf objective for $G_j = -12$ and $H_j = 8$: increasing the L2 penalty from $\lambda = 0$ to $\lambda = 4$ and $\lambda = 12$ lifts the parabola and shrinks the exact closed-form minimum $w_j^*$ smoothly toward zero (from $1.50$ to $1.00$ and $0.60$).
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{fig3_4_taylor_parabola.png}
-    \caption{Geometric interpretation of second-order Taylor expansion and analytic leaf optimization: (a) local quadratic parabola capturing both first-order slope $g_i$ and second-order curvature $h_i$ around $\hat{y}_i^{(m-1)}$; (b) strictly convex leaf-level surrogate objective showing how increasing the L2 penalty $\lambda$ smoothly shrinks the closed-form optimal weight $w_j^*$ toward zero.}
+    \includegraphics[width=\textwidth]{fig3_4_taylor_parabola.png}
+    \caption{Local second-order Taylor approximation (a) and L2-regularized closed-form leaf weight optimization (b).}
     \label{fig:taylor_parabola}
 \end{figure}
 
 \subsubsection{Reachable-Leaf Regularized Taylor Fitness}
+\label{subsec:taylor_fitness}
 
-In the genetic algorithm phase, since individual fitness must be maximized, we negate the minimized surrogate loss in Equation~(\ref{eq:optimal_objective_score}) to establish the regularized tree gain (fitness) metric:
+Because the genetic algorithm maximizes fitness, we negate Equation~(\ref{eq:optimal_objective_score}) to define the regularized tree gain:
 \begin{equation}
     \text{Gain} = \frac{1}{2} \sum_{j=1}^T \frac{G_j^2}{H_j + \lambda} - \gamma T.
     \label{eq:fitness_gain}
 \end{equation}
-To evaluate a variable-depth SoA chromosome $\mathbf{C}$ with early-stopped branches, EvoBoost performs a breadth-first traversal from the root ($k=0$) to identify the exact set of reachable structural leaves $\mathcal{T}_{\text{reach}}(\mathbf{C})$ and computes:
+A classic failure mode in evolutionary tree induction is structural bloat, where trees accumulate redundant or empty branches that do not improve generalization \cite{koza1992genetic,barros2012survey}. To guard against degenerate splits inside a variable-depth SoA chromosome $\mathbf{C}$, EvoBoost performs a breadth-first traversal from root slot $k = 0$ to determine the exact set of reachable structural leaves $\mathcal{T}_{\text{reach}}(\mathbf{C})$ and computes
 \begin{equation}
     \text{Fitness}(\mathbf{C}) = \frac{1}{2} \sum_{\substack{j \in \mathcal{T}_{\text{reach}}(\mathbf{C}) \\ |I_j| > 0}} \frac{G_j^2}{H_j + \lambda} - \gamma \left|\mathcal{T}_{\text{reach}}(\mathbf{C})\right|.
     \label{eq:ga_fitness_eval}
 \end{equation}
-Counting every reachable structural leaf in the penalty term $-\gamma |\mathcal{T}_{\text{reach}}(\mathbf{C})|$---including degenerate leaves that receive zero samples ($|I_j| = 0$)---strictly penalizes vacuous splits that fail to partition the data, ensuring that a split survives evolution if and only if both child branches receive instances and their combined Taylor gain exceeds the parent leaf's gain by more than $\gamma$.
+By charging $-\gamma$ for every reachable leaf in $\mathcal{T}_{\text{reach}}(\mathbf{C})$, including empty leaves with $|I_j| = 0$, Equation~(\ref{eq:ga_fitness_eval}) penalizes vacuous splits directly. A split therefore survives evolutionary selection only when both child branches carry data and their combined second-order gain exceeds the parent leaf gain by more than $\gamma$.
 
 \subsubsection{Selection, Subtree Crossover, and Specialized Mutation Operators}
+\label{subsec:genetic_ops}
 
-To preserve high-performing structures across generations, EvoBoost applies an elitist selection strategy in which the top elite fraction of chromosomes ($\mathbf{C}^* = \arg\max_{\mathbf{C} \in \mathcal{P}_t} \text{Fitness}(\mathbf{C})$) is copied unaltered to $\mathcal{P}_{t+1}$. The remaining non-elite slots are filled by selecting two distinct parent chromosomes $(\mathbf{P}_1, \mathbf{P}_2)$ via tournament selection of size $k_{\text{tour}} = 3$ and applying binary subtree crossover (\texttt{SoAMatrixCrossover}), which randomly selects an internal node $k_{\text{cross}} \in \{1, \dots, \lfloor N_{\text{nodes}}/2 \rfloor - 1\}$ and exchanges the gene tuple at $k_{\text{cross}}$ together with all its binary tree descendants ($2u+1, 2u+2 < N_{\text{nodes}}$) via breadth-first traversal between $\mathbf{P}_2$ and $\mathbf{P}_1$.
+Following standard genetic algorithm design \cite{holland1975adaptation,goldberg1989genetic}, EvoBoost preserves the top elite chromosomes ($\mathbf{C}^* = \arg\max_{\mathbf{C} \in \mathcal{P}_t} \text{Fitness}(\mathbf{C})$) unchanged into $\mathcal{P}_{t+1}$ so that the best topology found so far is never lost. The remaining slots are populated by drawing parent pairs $(\mathbf{P}_1, \mathbf{P}_2)$ via tournament selection ($k_{\text{tour}} = 3$) and applying binary subtree crossover (\texttt{SoAMatrixCrossover}). Adapting GP subtree exchange \cite{koza1992genetic} to the flat SoA layout, crossover picks a random internal slot $k_{\text{cross}} \in \{1, \dots, \lfloor N_{\text{nodes}}/2 \rfloor - 1\}$ and swaps the gene at $k_{\text{cross}}$ together with all its binary descendants ($2u+1, 2u+2 < N_{\text{nodes}}$) via breadth-first traversal.
 
-Following subtree crossover, offspring chromosomes undergo stochastic variation governed by a linearly decayed mutation schedule $p_m(t) = p_{m,0}(1 - 0.7\, t / (G_{\max} - 1))$ across five specialized genetic operators:
+After crossover, offspring undergo stochastic perturbation under a linearly decayed mutation probability $p_m(t) = p_{m,0}(1 - 0.7\, t / (G_{\max} - 1))$, which promotes broad exploration in early generations and fine tuning in later generations. EvoBoost applies five domain-specific operators tailored to oblique SoA chromosomes:
 \begin{enumerate}
-    \item \textbf{Continuous Angular and Threshold Perturbations (\texttt{WeightGaussianMutation} and \texttt{ThresholdGaussianMutation}):} Active internal nodes perturb their decision threshold and---for bivariate oblique nodes ($f_{k,2} \ge 0$)---rotate their hyperplane orientation angle on the unit circle via Gaussian noise:
+    \item \textbf{Angular and threshold Gaussian perturbations (\texttt{WeightGaussianMutation}, \texttt{ThresholdGaussianMutation}):} Active internal nodes perturb their split threshold and, for bivariate oblique nodes ($f_{k,2} \ge 0$), rotate their unit normal vector on the circle by Gaussian noise:
     \begin{align}
         \phi_k' &= \operatorname{atan2}(w_{k,2}, w_{k,1}) + \epsilon_\phi, \quad \epsilon_\phi \sim \mathcal{N}(0, \sigma_\phi^2), \label{eq:angle_mutation} \\
         \theta_k' &= \theta_k + \epsilon_\theta, \quad \epsilon_\theta \sim \mathcal{N}(0, \sigma_\theta^2). \label{eq:thresh_mutation}
     \end{align}
-    \item \textbf{Oblique-to-Orthogonal Subspace Toggle (\texttt{ObliqueToggleMutation}):} Stochastically resamples the primary or secondary feature index ($f_{k,1} \neq f_{k,2}$) from the active feature pool or projects the node onto a sparse univariate axis-aligned split ($f_{k,2} \leftarrow -1, w_{k,1}=1, w_{k,2}=0$).
-    \item \textbf{Missing-Value Routing Bit-Flip (\texttt{NaNBitFlipMutation}):} Flips the binary routing gene $b_{k,\text{nan}} \leftarrow 1 - b_{k,\text{nan}}$ to evolve optimal default directions for incomplete records.
-    \item \textbf{Bidirectional Structural Split and Prune (\texttt{NodeSplitMutation}):} Dynamically adapts tree depth and asymmetry during evolution. Traversing the reachable topology from root $k=0$, the operator identifies all splittable leaves ($2k+2 < N_{\text{nodes}}$) and all prunable internal nodes ($k > 0$ whose children $2k+1$ and $2k+2$ are both terminal leaves). With $50\%$ probability, it prunes a randomly chosen prunable internal node by setting $f_{k,1} \leftarrow -1$ and $f_{k,2} \leftarrow -1$, collapsing its two child leaves into a single early-stopping leaf at slot $k$. Conversely, with $50\%$ probability, it expands a reachable leaf at slot $k$ into an internal splitting node by sampling $(f_{k,1}, f_{k,2})$, $\phi_k \sim \mathcal{U}(-\pi, \pi]$, and $\theta_k \sim \mathcal{N}(0, 0.8^2)$, while activating its child slots $2k+1$ and $2k+2$ as terminal leaves. Interacting with the complexity penalty $-\gamma |\mathcal{T}_{\text{reach}}(\mathbf{C})|$ in Equation~(\ref{eq:ga_fitness_eval}), any branch expansion whose marginal Taylor gain satisfies $\Delta \text{Gain} \le \gamma$ yields a lower fitness score than its pruned counterpart and is naturally eliminated during tournament selection.
+    \item \textbf{Oblique-to-orthogonal subspace toggle (\texttt{ObliqueToggleMutation}):} Resamples either feature index ($f_{k,1} \neq f_{k,2}$) from the active feature subset, or collapses the node onto a univariate axis-aligned cut ($f_{k,2} \leftarrow -1, w_{k,1}=1, w_{k,2}=0$) whenever a single feature suffices.
+    \item \textbf{Missing-value routing bit-flip (\texttt{NaNBitFlipMutation}):} Flips $b_{k,\text{nan}} \leftarrow 1 - b_{k,\text{nan}}$ to evolve optimal default branches for missing entries.
+    \item \textbf{Bidirectional structural split and prune (\texttt{NodeSplitMutation}):} Adapts tree depth and asymmetry dynamically during evolution. Starting from root $k = 0$, the operator collects all expandable leaves ($2k+2 < N_{\text{nodes}}$) and all prunable internal nodes ($k > 0$ whose two children $2k+1$ and $2k+2$ are both leaves). With $50\%$ probability, it prunes a chosen internal node by setting $f_{k,1} \leftarrow -1$ and $f_{k,2} \leftarrow -1$, turning slot $k$ into an early-stopped leaf. Otherwise, it expands a reachable leaf into a new internal node by sampling $(f_{k,1}, f_{k,2})$, $\phi_k \sim \mathcal{U}(-\pi, \pi]$, and $\theta_k \sim \mathcal{N}(0, 0.8^2)$ while initializing slots $2k+1$ and $2k+2$ as leaves. Coupled with the $-\gamma |\mathcal{T}_{\text{reach}}(\mathbf{C})|$ term in Equation~(\ref{eq:ga_fitness_eval}), any split whose marginal gain satisfies $\Delta\text{Gain} \le \gamma$ scores below its pruned version and is filtered out by tournament selection.
 \end{enumerate}
 
 \subsection{Stages 4 and 5: Optimal Weak Tree Decoding, Ensemble Update, and Global Interpretability}
 \label{sec:ensemble_update}
 
+Once the inner evolutionary loop finishes $G_{\max}$ generations, Stages~4 and~5 integrate the winning tree into the ensemble and extract model-level diagnostics. Section~\ref{subsec:decoding_update} explains weak learner decoding and additive shrinkage updates, while Section~\ref{subsec:oblique_gain} introduces EvoBoost's native oblique feature attribution metric and standalone C99 export.
+
 \subsubsection{Optimal Weak Tree Decoding and Shrinkage Ensemble Update}
+\label{subsec:decoding_update}
 
-Upon completing all $G_{\max}$ evolutionary generations in Stage~3, Stage~4 extracts the globally fittest elite chromosome $\mathbf{C}^*$ tracked across the evolutionary run. Its reachable internal nodes encode the optimal oblique/orthogonal split hyperplanes, while its reachable terminal leaves retain their closed-form analytical weights $w_j^*$ computed via Equation~(\ref{eq:optimal_leaf_weight}), forming the fitted weak learner $f_m(\mathbf{x}_i)$.
+In Stage~4, EvoBoost extracts the highest-fitness elite chromosome $\mathbf{C}^*$ observed across all generations. Its reachable internal slots supply the selected oblique or axis-aligned split rules, and its reachable leaves carry their closed-form analytical weights $w_j^*$ from Equation~(\ref{eq:optimal_leaf_weight}), defining the fitted weak learner $f_m(\mathbf{x}_i)$.
 
-In Stage~5, the additive ensemble prediction $F_m(\mathbf{x}_i) \equiv \hat{y}_i^{(m)}$ is updated by incorporating the newly decoded weak learner scaled by a shrinkage factor (learning rate) $\eta \in (0, 1]$:
+In Stage~5, following standard gradient boosting shrinkage \cite{friedman2001greedy}, the additive ensemble prediction $F_m(\mathbf{x}_i) \equiv \hat{y}_i^{(m)}$ is updated with learning rate $\eta \in (0, 1]$:
 \begin{equation}
     \hat{y}_i^{(m)} = \hat{y}_i^{(m-1)} + \eta \cdot f_m(\mathbf{x}_i).
     \label{eq:ensemble_update}
 \end{equation}
-Shrinkage moderates the influence of each individual oblique tree, leaving capacity for subsequent boosting rounds ($m \leftarrow m + 1$) to correct remaining residuals smoothly. EvoBoost optionally supports Dropout-based Multiple Additive Regression Trees (DART) weight rescaling \cite{rashmi2016dart} and validation-based early stopping (\texttt{early\_stopping\_rounds}) to prevent over-specialization on noisy datasets.
+Scaling each tree by $\eta$ prevents any single oblique tree from dominating early rounds and allows later trees ($m \leftarrow m+1$) to refine residual patterns gradually. To further regularize training on noisy datasets, EvoBoost optionally supports DART tree-dropout weight rescaling \cite{rashmi2016dart} and validation-based early stopping (\texttt{early\_stopping\_rounds}).
 
 \subsubsection{Native Oblique Structural Gain and Zero-Dependency Deployment}
+\label{subsec:oblique_gain}
 
-Finally, to provide intrinsic global interpretability across oblique splits without post-hoc permutation overhead, EvoBoost defines the native \textit{Oblique Structural Gain} ($\mathcal{I}_f$) for each input feature $f \in \{0, \dots, d-1\}$. Let $\mathcal{N}_{\text{int}}^{(m)}$ denote the set of reachable internal decision nodes in tree $m$, and let $\Psi_{m,k} = \sum_{j \in \text{leaves}(k)} |w_{m,j}^*|$ denote the cumulative leaf weight magnitude governed by the subtree rooted at node $k$. The structural attribution of feature $f$ is accumulated across all $M$ trees by weighting $\Psi_{m,k}$ proportionally to the squared directional projection weights:
+Standard tree importance metrics count split frequencies or gain on single features \cite{breiman1984classification,chen2016xgboost}, which does not directly apportion credit across bivariate oblique projections. To provide built-in global interpretability without post-hoc permutation overhead, we define the native \textit{Oblique Structural Gain} ($\mathcal{I}_f$) for each input feature $f \in \{0, \dots, d-1\}$. Let $\mathcal{N}_{\text{int}}^{(m)}$ denote the reachable internal nodes of tree $m$, and let $\Psi_{m,k} = \sum_{j \in \text{leaves}(k)} |w_{m,j}^*|$ denote the cumulative leaf weight magnitude under the subtree rooted at node $k$. Feature credit is distributed proportionally to each feature's squared projection weight across all $M$ trees:
 \begin{equation}
     \mathcal{I}_f = \sum_{m=1}^{M} \nu_m \sum_{k \in \mathcal{N}_{\text{int}}^{(m)}} \Psi_{m,k} \left( \frac{w_{m,k,1}^2 \, \mathbb{I}(f_{m,k,1} = f) + w_{m,k,2}^2 \, \mathbb{I}(f_{m,k,2} = f)}{w_{m,k,1}^2 + w_{m,k,2}^2} \right),
     \label{eq:oblique_feature_importance}
 \end{equation}
-where $\nu_m$ is the tree weight and $\mathcal{I}_f$ is normalized such that $\sum_{f=0}^{d-1} \mathcal{I}_f = 1$. Furthermore, because each trained tree is represented by flat SoA arrays, the entire fitted ensemble can be exported via \texttt{to\_c\_code()} into standalone, zero-dependency ANSI C99 source code for sub-microsecond production deployment.
+where $\nu_m$ is the tree scaling weight and $\mathcal{I}_f$ is normalized so that $\sum_{f=0}^{d-1} \mathcal{I}_f = 1$. In addition, because every trained tree resides in compact SoA arrays, EvoBoost provides a \texttt{to\_c\_code()} exporter that compiles the fitted ensemble into standalone, zero-dependency ANSI C99 code for low-latency inference.
 
-\subsection{Unified Architectural Workflow and Training Algorithm}
+\subsection{Complete Architectural Workflow and Training Algorithm}
 \label{sec:unified_workflow}
 
-Having formalized each constituent stage in detail, Figure~\ref{fig:workflow} synthesizes the complete five-stage EvoBoost architecture into a unified end-to-end workflow across outer boosting rounds $m \in \{1, \dots, M\}$. At each round, Stage~1 computes the sample-level gradients $g_i$ and Hessians $h_i$ from the current ensemble residuals; Stage~2 initializes a mixed-depth population $\mathcal{P}_0$ of SoA-encoded oblique chromosomes; Stage~3 iteratively evolves the population over $G_{\max}$ generations by coupling vectorized leaf-level statistics ($G_j, H_j, w_j^*$) and reachable-leaf Taylor fitness evaluation with elitist selection, subtree crossover, and specialized mutations; Stage~4 decodes the winning elite chromosome $\mathbf{C}^*$ into the optimal weak learner $f_m(\mathbf{x})$; and Stage~5 updates the additive ensemble via shrinkage before advancing to round $m+1$. The exact step-by-step training procedure is formally summarized in Algorithm~\ref{alg:evoboost}.
+Figure~\ref{fig:workflow} brings together all five stages defined in Sections~\ref{sec:math_formulation}--\ref{sec:ensemble_update} across outer boosting iterations $m \in \{1, \dots, M\}$. At each round, Stage~1 evaluates sample-level gradients $g_i$ and Hessians $h_i$ around $\hat{y}_i^{(m-1)}$; Stage~2 initializes the mixed-depth population $\mathcal{P}_0 = \{\mathbf{C}_1, \dots, \mathbf{C}_{N_p}\}$ of SoA oblique chromosomes; Stage~3 iterates over $t = 1, \dots, G_{\max}$ evolutionary generations, coupling closed-form leaf statistics ($G_j, H_j, w_j^*$) and reachable-leaf Taylor fitness ($\text{Fitness}(\mathbf{C})$) with elitism, tournament selection ($k_{\text{tour}}$), subtree crossover, and specialized mutations; Stage~4 decodes the winning elite chromosome $\mathbf{C}^*$ into $f_m(\mathbf{x})$; and Stage~5 updates the additive ensemble $F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \eta \cdot f_m(\mathbf{x})$ before advancing to iteration $m+1$. Algorithm~\ref{alg:evoboost} lists the corresponding step-by-step training procedure.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{fig3_1_workflow.png}
-    \caption{Unified five-stage architectural workflow of the proposed EvoBoost framework, synthesizing Stages~1--5 detailed in Sections~\ref{sec:math_formulation}--\ref{sec:ensemble_update}. At each sequential boosting round $m \in \{1, \dots, M\}$, an inner evolutionary loop optimizes the oblique tree topologies over $G_{\max}$ generations while terminal leaf weights $w_j^*$ are computed analytically in closed form.}
+    \includegraphics[width=\textwidth]{fig3_1_workflow.png}
+    \caption{Five-stage architectural flowchart of EvoBoost combining sequential boosting with inner evolutionary oblique tree search.}
     \label{fig:workflow}
 \end{figure}
 
