@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EvoBoost — Evolutionary Gradient Boosted Oblique Decision Trees</title>
+  <meta name="description" content="EvoBoost: Scikit-Learn compatible gradient boosting with evolutionary bivariate oblique splits and closed-form second-order Taylor leaf optimization." />
+  <style>
+    :root {
+      --navy: #1B4F72;
+      --navy-dark: #143A54;
+      --navy-soft: #EBF5FB;
+      --teal: #117A65;
+      --teal-soft: #E8F8F5;
+      --crimson: #A93226;
+      --charcoal: #2C3E50;
+      --slate: #5D6D7E;
+      --border: #DCE3EB;
+      --bg: #FFFFFF;
+      --bg-alt: #F8FAFC;
+      --code-bg: #0F172A;
+      --code-text: #E2E8F0;
+      --serif: Georgia, "Times New Roman", Times, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 4px 20px rgba(27, 79, 114, 0.08);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--charcoal);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+
+    a { color: var(--navy); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-decoration: none;
+    }
+    .brand-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: var(--navy-soft);
+      color: var(--navy);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid #C6DCEF;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--charcoal); }
+    .nav-links a:hover { color: var(--navy); text-decoration: none; }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Language Toggle Pill */
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-alt);
+      padding: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .gh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--navy);
+      color: var(--navy);
+      background: #FFFFFF;
+    }
+    .gh-btn:hover {
+      background: var(--navy);
+      color: #FFFFFF;
+      text-decoration: none;
+    }
+
+    /* Container & Sections */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    section { padding: 3.75rem 0; }
+    section.alt { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    h1, h2, h3 {
+      font-family: var(--serif);
+      color: var(--navy-dark);
+      margin-top: 0;
+    }
+    h2 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 2px solid var(--navy-soft);
+      padding-bottom: 0.45rem;
+      display: inline-block;
+    }
+    .section-lead {
+      color: var(--slate);
+      max-width: 780px;
+      margin-bottom: 2rem;
+      font-size: 1.03rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4rem 0 3.25rem;
+      background: linear-gradient(180deg, #F6FAFD 0%, #FFFFFF 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 3.8vw, 2.9rem);
+      line-height: 1.18;
+      margin-bottom: 1rem;
+      max-width: 900px;
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--slate);
+      max-width: 820px;
+      margin-bottom: 1.75rem;
+    }
+    .hero-install {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      max-width: 720px;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+    .hero-install code { overflow-x: auto; white-space: nowrap; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+    .metric-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .metric-card.teal { border-top-color: var(--teal); }
+    .metric-card.crimson { border-top-color: var(--crimson); }
+    .metric-val {
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      line-height: 1.2;
+    }
+    .metric-label {
+      font-size: 0.88rem;
+      color: var(--slate);
+      margin-top: 0.25rem;
+    }
+
+    /* Feature Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .feature-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+    }
+    .feature-card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 0.45rem;
+      color: var(--navy);
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--slate);
+    }
+
+    /* Code Blocks & Copy Button */
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 1rem;
+      background: #1E293B;
+      color: #94A3B8;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    pre {
+      margin: 0;
+      padding: 1.1rem 1.25rem;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    /* Install Grid */
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.15rem;
+    }
+    .note-box {
+      background: var(--navy-soft);
+      border-left: 4px solid var(--navy);
+      padding: 0.9rem 1.1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.94rem;
+      color: var(--charcoal);
+      margin-top: 0.75rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.15rem;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--charcoal);
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--navy); color: var(--navy); }
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.72rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #F1F5F9;
+      color: var(--navy-dark);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.summary-row td {
+      background: #F8FAFC;
+      font-weight: 700;
+      border-top: 2px solid var(--border);
+    }
+    td.best { font-weight: 700; color: var(--navy); }
+    td code {
+      font-family: var(--mono);
+      background: #F1F5F9;
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      font-size: 0.84rem;
+    }
+    .stat-note {
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      color: var(--slate);
+    }
+
+    /* Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 1.5rem;
+    }
+    .fig-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fig-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .fig-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .fig-caption {
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--slate);
+    }
+
+    /* Modal Lightbox */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.86);
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .modal.open { display: flex; }
+    .modal-inner {
+      background: #FFFFFF;
+      padding: 1rem;
+      border-radius: var(--radius);
+      max-width: 94vw;
+      max-height: 92vh;
+      overflow: auto;
+      position: relative;
+    }
+    .modal-inner img { max-width: 100%; height: auto; display: block; }
+    .modal-close {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.8rem;
+      background: var(--charcoal);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 0.3rem 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    footer {
+      background: var(--code-bg);
+      color: #CBD5E1;
+      padding: 2.25rem 1.5rem;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    footer a { color: #93C5FD; }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span>EvoBoost</span>
+        <span class="brand-badge">v1.0.0</span>
+      </a>
+      <div class="nav-links">
+        <a href="#install" data-i18n="nav_install">Install</a>
+        <a href="#usage" data-i18n="nav_usage">Usage</a>
+        <a href="#api" data-i18n="nav_api">Parameters</a>
+        <a href="#benchmarks" data-i18n="nav_benchmarks">Benchmarks</a>
+        <a href="#figures" data-i18n="nav_figures">Figures</a>
+        <a href="#citation" data-i18n="nav_citation">Citation</a>
+      </div>
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang-btn="en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" data-lang-btn="tr" onclick="setLang('tr')">TR</button>
+        </div>
+        <a class="gh-btn" href="https://github.com/mustafacannacak-ux/evo_boost" target="_blank" rel="noopener">
+          GitHub
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header id="top" class="hero">
+    <div class="container">
+      <span class="hero-tag" data-i18n="hero_tag">Scikit-Learn Compatible • Numba Parallel JIT • MIT License</span>
+      <h1 data-i18n="hero_title">Evolutionary Gradient Boosted Oblique Decision Trees</h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        EvoBoost pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.
+      </p>
+
+      <div class="hero-install">
+        <code id="hero-pip-cmd">pip install git+https://github.com/mustafacannacak-ux/evo_boost.git</code>
+        <button class="copy-btn" onclick="copyText('hero-pip-cmd', this)" data-i18n="copy_btn">Copy</button>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-val">1.71</div>
+          <div class="metric-label" data-i18n="metric_auc">1st-Ranked Mean AUC-ROC across 7 Binary Benchmarks (Friedman p = 0.0023)</div>
+        </div>
+        <div class="metric-card teal">
+          <div class="metric-val">95.96%</div>
+          <div class="metric-label" data-i18n="metric_mc">1st-Ranked Multi-Class Mean Accuracy (Iris, Wine, 10-Class Digits)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">0.05–0.14 s</div>
+          <div class="metric-label" data-i18n="metric_fit">Warm-JIT 30-Tree Training on Medium Tabular Datasets</div>
+        </div>
+        <div class="metric-card crimson">
+          <div class="metric-val">0.19 µs</div>
+          <div class="metric-label" data-i18n="metric_inf">Per-Sample Packed Numba CPU Inference Latency (Head-to-Head)</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Innovations -->
+  <section id="features">
+    <div class="container">
+      <h2 data-i18n="feat_heading">Why EvoBoost?</h2>
+      <p class="section-lead" data-i18n="feat_lead">Designed to eliminate orthogonal staircase approximations on correlated tabular data while preserving interpretability and fast vectorized execution.</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h3 data-i18n="f1_title">Bivariate Oblique &amp; Hybrid Splits</h3>
+          <p data-i18n="f1_desc">Internal nodes evaluate unit-norm linear cuts w1*x1 + w2*x2 >= theta rotated via polar angles, with ObliqueToggleMutation reverting seamlessly to univariate splits when sufficient.</p>
+        </div>
+        <div class="feature-card">
+          <h3 data-i18n="f2_title">Closed-Form Taylor Leaf Solver</h3>
+          <p data-i18n="f2_desc">Continuous leaf weights w* = -G_j / (H_j + lambda) are excluded from genetic search and solved deterministically with reachable-leaf complexity penalty -gamma*|T_reach|.</p>
+        </div>
+        <div class="feature-card">
+          <h3 data-i18n="f3_title">Fused JIT &amp; Bit-Exact Determinism</h3>
+          <p data-i18n="f3_desc">Tournament selection, binary subtree crossover, and six mutations run inside one compiled Numba kernel. Setting random_state guarantees bit-identical results across repeated runs.</p>
+        </div>
+        <div class="feature-card">
+          <h3 data-i18n="f4_title">Native Categoricals &amp; NaN Routing</h3>
+          <p data-i18n="f4_desc">Handles raw strings, categories, and missing values via permutation-ordered target statistics, evolvable smoothing weights alpha_k in [0.5, 8.0], and evolved NaN branch bits.</p>
+        </div>
+        <div class="feature-card">
+          <h3 data-i18n="f5_title">DART, GOSS &amp; Custom Losses</h3>
+          <p data-i18n="f5_desc">Supports binary cross-entropy, C-channel Softmax, squared error regression, DART tree dropout, GOSS sampling, validation early stopping, and custom (grad, hess) losses.</p>
+        </div>
+        <div class="feature-card">
+          <h3 data-i18n="f6_title">Structural Gain &amp; ANSI C99 Export</h3>
+          <p data-i18n="f6_desc">Provides post-hoc-free Oblique Structural Gain (feature_importances_) and compiles numeric ensembles to standalone ANSI C99 inference code via to_c_code().</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Installation -->
+  <section id="install" class="alt">
+    <div class="container">
+      <h2 data-i18n="inst_heading">Installation (pip install)</h2>
+      <p class="section-lead" data-i18n="inst_lead">Requires Python 3.10+. Core dependencies (NumPy, pandas, Numba, scikit-learn) install automatically.</p>
+
+      <div class="install-grid">
+        <div class="code-wrap">
+          <div class="code-header">
+            <span data-i18n="inst_direct_lbl">Direct Install from GitHub</span>
+            <button class="copy-btn" onclick="copyText('cmd-pip-gh', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="cmd-pip-gh">pip install git+https://github.com/mustafacannacak-ux/evo_boost.git</code></pre>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span data-i18n="inst_bench_lbl">With Benchmark &amp; Plot Extras</span>
+            <button class="copy-btn" onclick="copyText('cmd-pip-extra', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="cmd-pip-extra">pip install "evoboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/evo_boost.git"</code></pre>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span data-i18n="inst_dev_lbl">Local Clone (Editable Mode)</span>
+            <button class="copy-btn" onclick="copyText('cmd-pip-dev', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="cmd-pip-dev">git clone https://github.com/mustafacannacak-ux/evo_boost.git
+cd evo_boost
+pip install -e .</code></pre>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span data-i18n="inst_verify_lbl">Verify Package &amp; Run Tests</span>
+            <button class="copy-btn" onclick="copyText('cmd-verify', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="cmd-verify">python -c "from evoboost import EvoBoostClassifier; print('Ready!')"
+python -m unittest discover -s tests -v</code></pre>
+        </div>
+      </div>
+
+      <div class="note-box" data-i18n="inst_note">
+        PyPI release (<code>pip install evoboost</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Usage Guide -->
+  <section id="usage">
+    <div class="container">
+      <h2 data-i18n="usage_heading">Quickstart &amp; Usage Examples</h2>
+      <p class="section-lead" data-i18n="usage_lead">Drop-in Scikit-Learn estimator API for tabular classification, regression, native categoricals, and C99 export.</p>
+
+      <div class="tabs" data-tab-group="usage">
+        <button class="tab-btn active" onclick="switchTab('usage', 'u-bin', this)" data-i18n="tab_bin">Binary &amp; Cross-Validation</button>
+        <button class="tab-btn" onclick="switchTab('usage', 'u-cat', this)" data-i18n="tab_cat">Categoricals &amp; NaN</button>
+        <button class="tab-btn" onclick="switchTab('usage', 'u-mc', this)" data-i18n="tab_mc">Multi-Class Softmax</button>
+        <button class="tab-btn" onclick="switchTab('usage', 'u-reg', this)" data-i18n="tab_reg">Regression &amp; Early Stop</button>
+        <button class="tab-btn" onclick="switchTab('usage', 'u-adv', this)" data-i18n="tab_adv">DART / GOSS / Custom Loss</button>
+        <button class="tab-btn" onclick="switchTab('usage', 'u-c99', this)" data-i18n="tab_c99">Explainability &amp; C99 Export</button>
+      </div>
+
+      <div id="u-bin" class="tab-panel active">
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>binary_classification.py</span>
+            <button class="copy-btn" onclick="copyText('code-u-bin', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="code-u-bin">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from evoboost import EvoBoostClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+
+clf = EvoBoostClassifier(
+    n_estimators=30,
+    learning_rate=0.10,
+    population_size=60,
+    generations=15,
+    max_nodes=15,
+    oblique=True,
+    random_state=42,
+)
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+scores = cross_val_score(clf, X, y, cv=cv, scoring="roc_auc")
+print(f"5-Fold Mean AUC-ROC: {scores.mean():.4f} +/- {scores.std():.4f}")</code></pre>
+        </div>
+      </div>
+
+      <div id="u-cat" class="tab-panel">
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>categorical_and_nan.py</span>
+            <button class="copy-btn" onclick="copyText('code-u-cat', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="code-u-cat">import numpy as np
+import pandas as pd
+from evoboost import EvoBoostClassifier
+
+df = pd.DataFrame({
+    "age": [25.0, 42.0, np.nan, 33.0, 48.0, 55.0],
+    "city": ["Istanbul", "Ankara", "Izmir", "Istanbul", "Bursa", "Antalya"],
+    "income": [7000.0, 18000.0, 4500.0, 9200.0, np.nan, 24000.0],
+})
+y = [0, 1, 0, 1, 1, 1]
+
+clf = EvoBoostClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
+clf.fit(df, y)
+probs = clf.predict_proba(df)
+print(probs[:3])</code></pre>
+        </div>
+      </div>
+
+      <div id="u-mc" class="tab-panel">
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>multiclass_softmax.py</span>
+            <button class="copy-btn" onclick="copyText('code-u-mc', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="code-u-mc">from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+from evoboost import EvoBoostClassifier
+
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+
+clf = EvoBoostClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
+clf.fit(X_tr, y_tr)
+print(f"Test Accuracy: {accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}%")</code></pre>
+        </div>
+      </div>
+
+      <div id="u-reg" class="tab-panel">
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>regression_early_stopping.py</span>
+            <button class="copy-btn" onclick="copyText('code-u-reg', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="code-u-reg">from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score
+from evoboost import EvoBoostRegressor
+
+X, y = fetch_california_housing(return_X_y=True)
+X_tr, X_val, y_tr, y_val = train_test_split(X[:2500], y[:2500], test_size=0.25, random_state=42)
+
+reg = EvoBoostRegressor(n_estimators=50, learning_rate=0.15, max_nodes=25, oblique=True, random_state=42)
+reg.fit(X_tr, y_tr, eval_set=(X_val, y_val), early_stopping_rounds=5)
+print(f"Best round: {reg.best_iteration_} | R2: {r2_score(y_val, reg.predict(X_val)):.4f}")</code></pre>
+        </div>
+      </div>
+
+      <div id="u-adv" class="tab-panel">
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>dart_goss_custom.py</span>
+            <button class="copy-btn" onclick="copyText('code-u-adv', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="code-u-adv">from evoboost import EvoBoostClassifier, EvoBoostRegressor
+
+clf_dart = EvoBoostClassifier(
+    n_estimators=30,
+    booster="dart",
+    rate_drop=0.2,
+    skip_drop=0.5,
+    goss=True,
+    top_rate=0.2,
+    other_rate=0.1,
+    random_state=42,
+)
+
+def pseudo_huber(y_true, y_pred):
+    delta = 1.0
+    diff = y_pred - y_true
+    denom = (1.0 + (diff / delta) ** 2) ** 0.5
+    return diff / denom, 1.0 / (denom ** 3)
+
+reg_custom = EvoBoostRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)</code></pre>
+        </div>
+      </div>
+
+      <div id="u-c99" class="tab-panel">
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>importance_and_c_export.py</span>
+            <button class="copy-btn" onclick="copyText('code-u-c99', this)" data-i18n="copy_btn">Copy</button>
+          </div>
+          <pre><code id="code-u-c99">from sklearn.datasets import load_breast_cancer
+from evoboost import EvoBoostClassifier
+
+cancer = load_breast_cancer()
+clf = EvoBoostClassifier(n_estimators=30, learning_rate=0.10, random_state=42)
+clf.fit(cancer.data, cancer.target)
+
+# 1. Native Oblique Structural Gain Importance (sums to 1.0)
+for name, imp in sorted(zip(cancer.feature_names, clf.feature_importances_), key=lambda x: -x[1])[:5]:
+    print(f"{name:24s}: {imp:.4f}")
+
+# 2. Standalone ANSI C99 export (supported for numerical models)
+clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
+# gcc -O3 -shared -fPIC -o model.so evoboost_model.c -lm</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API / Parameters -->
+  <section id="api" class="alt">
+    <div class="container">
+      <h2 data-i18n="api_heading">Hyperparameter Reference</h2>
+      <p class="section-lead" data-i18n="api_lead">All parameters shared by EvoBoostClassifier and EvoBoostRegressor.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_param">Parameter</th>
+              <th data-i18n="th_default">Default</th>
+              <th data-i18n="th_desc">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>n_estimators</code></td><td><code>30</code></td><td data-i18n="p_nest">Number of outer boosting iterations (M).</td></tr>
+            <tr><td><code>learning_rate</code></td><td><code>0.15</code></td><td data-i18n="p_lr">Shrinkage factor eta applied to each evolved weak learner.</td></tr>
+            <tr><td><code>population_size</code></td><td><code>60</code></td><td data-i18n="p_pop">Number of candidate chromosomes (N_p) per round.</td></tr>
+            <tr><td><code>generations</code></td><td><code>15</code></td><td data-i18n="p_gen">Inner evolutionary generations (G_max) per round.</td></tr>
+            <tr><td><code>max_nodes</code></td><td><code>15</code></td><td data-i18n="p_nodes">Fixed SoA slot capacity per tree (15 => D=3, 25 => D<=4).</td></tr>
+            <tr><td><code>oblique</code></td><td><code>True</code></td><td data-i18n="p_obl">Enables bivariate oblique splits (False reverts to axis-aligned evolution).</td></tr>
+            <tr><td><code>gamma</code></td><td><code>0.05</code></td><td data-i18n="p_gam">Complexity penalty per reachable terminal leaf.</td></tr>
+            <tr><td><code>lambda_reg</code></td><td><code>1.0</code></td><td data-i18n="p_lam">L2 shrinkage penalty in closed-form leaf optimization.</td></tr>
+            <tr><td><code>booster</code></td><td><code>"gbtree"</code></td><td data-i18n="p_bst">Boosting mode: standard "gbtree" or dropout "dart".</td></tr>
+            <tr><td><code>goss</code></td><td><code>False</code></td><td data-i18n="p_goss">Enables Gradient-Based One-Side Sampling (top_rate, other_rate).</td></tr>
+            <tr><td><code>subsample / colsample_bytree</code></td><td><code>1.0 / 1.0</code></td><td data-i18n="p_sub">Row and column subsampling ratios per channel.</td></tr>
+            <tr><td><code>cat_features</code></td><td><code>None</code></td><td data-i18n="p_cat">List of categorical column names/indices (auto-detected if None).</td></tr>
+            <tr><td><code>random_state</code></td><td><code>None</code></td><td data-i18n="p_seed">Bit-exact deterministic seed for NumPy and Numba JIT kernels.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benchmarks -->
+  <section id="benchmarks">
+    <div class="container">
+      <h2 data-i18n="bench_heading">5-Fold Cross-Validation Benchmarks</h2>
+      <p class="section-lead" data-i18n="bench_lead">Strict leak-free 5-fold CV (random_state=42) with fold-local OrdinalEncoder and identical hyperparameters across all GBDT libraries (M=30; lr=0.10 classification, lr=0.15 regression).</p>
+
+      <div class="tabs" data-tab-group="bench">
+        <button class="tab-btn active" onclick="switchTab('bench', 'b-bin', this)" data-i18n="btab_bin">Binary (7 Datasets)</button>
+        <button class="tab-btn" onclick="switchTab('bench', 'b-mc', this)" data-i18n="btab_mc">Multi-Class (3 Datasets)</button>
+        <button class="tab-btn" onclick="switchTab('bench', 'b-reg', this)" data-i18n="btab_reg">Regression (2 Datasets)</button>
+        <button class="tab-btn" onclick="switchTab('bench', 'b-abl', this)" data-i18n="btab_abl">Ablation Study</button>
+      </div>
+
+      <div id="b-bin" class="tab-panel active">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_ds">Dataset</th>
+                <th>CART</th>
+                <th>XGBoost</th>
+                <th>LightGBM</th>
+                <th>CatBoost</th>
+                <th>EvoBoost (Ours)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Titanic Survival</td><td>79.22 / 0.8251</td><td class="best">80.98 / 0.8606</td><td>80.37 / 0.8567</td><td>79.15 / 0.8397</td><td>80.29 / 0.8583</td></tr>
+              <tr><td>Breast Cancer (WDBC)</td><td>92.80 / 0.9068</td><td>95.26 / 0.9888</td><td>95.61 / 0.9908</td><td>95.78 / 0.9919</td><td class="best">96.14 / 0.9946</td></tr>
+              <tr><td>Banknote Auth.</td><td>97.08 / 0.9882</td><td>98.54 / 0.9995</td><td>99.05 / 0.9996</td><td>97.45 / 0.9981</td><td class="best">99.56 / 1.0000</td></tr>
+              <tr><td>Ionosphere Radar</td><td>89.74 / 0.8926</td><td>92.87 / 0.9598</td><td><b>94.02</b> / 0.9629</td><td>93.45 / 0.9688</td><td>93.16 / <b style="color:var(--navy)">0.9698</b></td></tr>
+              <tr><td>Synthetic XOR</td><td>82.92 / 0.8378</td><td>90.92 / 0.9178</td><td>90.75 / 0.9252</td><td class="best">91.33 / 0.9257</td><td><b style="color:var(--navy)">91.33</b> / 0.9233</td></tr>
+              <tr><td>German Credit Risk</td><td>71.50 / 0.7045</td><td class="best">75.50 / 0.7766</td><td>74.90 / 0.7730</td><td>74.70 / 0.7685</td><td>73.90 / 0.7688</td></tr>
+              <tr><td>Pima Diabetes</td><td>73.16 / 0.7574</td><td>76.29 / 0.8232</td><td><b>77.08</b> / 0.8248</td><td>76.82 / 0.8270</td><td>76.95 / <b style="color:var(--navy)">0.8348</b></td></tr>
+              <tr class="summary-row"><td>Mean Accuracy (%)</td><td>83.77</td><td>87.19</td><td class="best">87.40</td><td>86.95</td><td>87.33</td></tr>
+              <tr class="summary-row"><td>Mean Rank (Acc / AUC)</td><td>4.86 / 5.00</td><td>2.86 / 3.00</td><td><b>2.14</b> / 2.57</td><td>2.86 / 2.71</td><td>2.29 / <b style="color:var(--navy)">1.71</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="stat-note" data-i18n="note_bin">Values show Accuracy (%) / AUC-ROC (5-fold mean). Friedman test across 7 datasets: chi2 = 13.26 (p = 0.0101) for Accuracy; chi2 = 16.57 (p = 0.0023) for AUC-ROC.</p>
+      </div>
+
+      <div id="b-mc" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_ds">Dataset</th>
+                <th>CART</th>
+                <th>XGBoost</th>
+                <th>LightGBM</th>
+                <th>CatBoost</th>
+                <th>EvoBoost (Ours)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Iris (3 Classes)</td><td>94.67 / 0.9464</td><td><b>96.00</b> / 0.9590</td><td class="best">96.00 / 0.9598</td><td class="best">96.00 / 0.9598</td><td class="best">96.00 / 0.9598</td></tr>
+              <tr><td>Wine (3 Classes)</td><td>89.32 / 0.8960</td><td>94.92 / 0.9507</td><td>96.05 / 0.9594</td><td><b>97.19</b> / 0.9721</td><td>97.17 / <b style="color:var(--navy)">0.9731</b></td></tr>
+              <tr><td>Optical Digits (10 Classes)</td><td>67.05 / 0.6606</td><td>94.10 / 0.9412</td><td class="best">95.77 / 0.9577</td><td>93.49 / 0.9349</td><td>94.71 / 0.9472</td></tr>
+              <tr class="summary-row"><td>Mean Accuracy (%)</td><td>83.68</td><td>95.01</td><td>95.94</td><td>95.56</td><td class="best">95.96</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="stat-note" data-i18n="note_mc">Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). EvoBoost fits 300 trees on Optical Digits in 1.02 s/fold.</p>
+      </div>
+
+      <div id="b-reg" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_ds">Dataset</th>
+                <th>CART</th>
+                <th>XGBoost</th>
+                <th>LightGBM</th>
+                <th>CatBoost</th>
+                <th>EvoBoost (Ours)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>California Housing (R2 / RMSE)</td><td>0.5621 / 0.7793</td><td>0.7487 / 0.5903</td><td class="best">0.7505 / 0.5881</td><td>0.7064 / 0.6382</td><td>0.7446 / 0.5948</td></tr>
+              <tr><td>Diabetes Prog. (R2 / RMSE)</td><td>0.2535 / 65.77</td><td>0.4136 / 58.27</td><td>0.4493 / 56.39</td><td class="best">0.4743 / 55.18</td><td>0.4590 ± 0.0408 / 56.17</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="stat-note" data-i18n="note_reg">All boosted regression ensembles use identical M=30 and learning_rate=0.15. On Diabetes Progression, EvoBoost achieves the lowest cross-fold R2 standard deviation (± 0.0408).</p>
+      </div>
+
+      <div id="b-abl" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_ds">Dataset</th>
+                <th>CART</th>
+                <th>XGBoost</th>
+                <th>LightGBM</th>
+                <th>EvoBoost (Axis-Aligned)</th>
+                <th>EvoBoost (Oblique)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Rotated Diagonal</td><td>93.27 / 0.9394</td><td>93.87 / <b>0.9582</b></td><td>93.80 / 0.9567</td><td>94.00 / 0.9573</td><td><b style="color:var(--navy)">95.60</b> / 0.9543</td></tr>
+              <tr><td>Breast Cancer (WDBC)</td><td>92.80 / 0.9068</td><td>95.26 / 0.9888</td><td>95.61 / 0.9908</td><td>95.96 / 0.9923</td><td class="best">96.14 / 0.9946</td></tr>
+              <tr><td>Titanic Survival</td><td>79.22 / 0.8251</td><td class="best">80.98 / 0.8606</td><td>80.37 / 0.8567</td><td>79.99 / 0.8524</td><td>80.29 / 0.8583</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="stat-note" data-i18n="note_abl">Enabling oblique splits improves mean accuracy over ablated EvoBoost (oblique=False) across all three benchmarks (+0.69% across 15 matched folds, Wilcoxon W = 77.50, p = 0.0581).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Figure Gallery -->
+  <section id="figures" class="alt">
+    <div class="container">
+      <h2 data-i18n="fig_heading">Publication Figure Gallery</h2>
+      <p class="section-lead" data-i18n="fig_lead">Click any figure to inspect at full resolution.</p>
+      <div class="gallery-grid">
+        <div class="fig-card" onclick="openModal('assets/fig3_1_workflow.png', 'fig_1_cap')">
+          <img src="assets/fig3_1_workflow.png" alt="EvoBoost Workflow" loading="lazy" />
+          <div class="fig-caption" data-i18n="fig_1_cap">Five-stage bilevel workflow coupling sequential gradient boosting with inner evolutionary oblique tree induction.</div>
+        </div>
+        <div class="fig-card" onclick="openModal('assets/fig3_2_oblique_geometry.png', 'fig_2_cap')">
+          <img src="assets/fig3_2_oblique_geometry.png" alt="Oblique Geometry" loading="lazy" />
+          <div class="fig-caption" data-i18n="fig_2_cap">Axis-aligned staircase partitioning (a) versus a single bivariate oblique hyperplane (b) parameterized by polar angle phi.</div>
+        </div>
+        <div class="fig-card" onclick="openModal('assets/decision_boundaries.png', 'fig_3_cap')">
+          <img src="assets/decision_boundaries.png" alt="Decision Boundaries" loading="lazy" />
+          <div class="fig-caption" data-i18n="fig_3_cap">Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned EvoBoost, and Oblique EvoBoost.</div>
+        </div>
+        <div class="fig-card" onclick="openModal('assets/head_to_head_xgboost.png', 'fig_4_cap')">
+          <img src="assets/head_to_head_xgboost.png" alt="Head to Head XGBoost" loading="lazy" />
+          <div class="fig-caption" data-i18n="fig_4_cap">Decision surfaces comparing orthogonal XGBoost (89.00%, 0.75 us) and oblique EvoBoost (93.33%, 0.19 us) on x1 + 1.4*x2 >= 0.</div>
+        </div>
+        <div class="fig-card" onclick="openModal('assets/fig4_1_evolved_oblique_tree.png', 'fig_5_cap')">
+          <img src="assets/fig4_1_evolved_oblique_tree.png" alt="Evolved Oblique Tree" loading="lazy" />
+          <div class="fig-caption" data-i18n="fig_5_cap">Actual evolved oblique tree (Round m=6 on Breast Cancer) showing bivariate cuts, hybrid axis-aligned toggle at Node k=4, NaN bits, and analytical leaves.</div>
+        </div>
+        <div class="fig-card" onclick="openModal('assets/fig4_2_shap_explainability.png', 'fig_6_cap')">
+          <img src="assets/fig4_2_shap_explainability.png" alt="SHAP Explainability" loading="lazy" />
+          <div class="fig-caption" data-i18n="fig_6_cap">Local post-hoc SHAP summary (a) and global agreement with EvoBoost's native Oblique Structural Gain I_f (b).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Citation -->
+  <section id="citation">
+    <div class="container">
+      <h2 data-i18n="cit_heading">Citation</h2>
+      <p class="section-lead" data-i18n="cit_lead">If EvoBoost assists your research, please cite the accompanying manuscript:</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>BibTeX</span>
+          <button class="copy-btn" onclick="copyText('bibtex-code', this)" data-i18n="copy_btn">Copy</button>
+        </div>
+        <pre><code id="bibtex-code">@article{nacak2026evoboost,
+  author  = {Nacak, Mustafa Can and {\.I}{\c{c}}en, Duygu},
+  title   = {EvoBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization},
+  year    = {2026},
+  note    = {Department of Statistics / Data Science Graduate Program, Hacettepe University}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p data-i18n="footer_text">EvoBoost — Developed at Hacettepe University (Mustafa Can Nacak &amp; Duygu İçen) • Released under the MIT License.</p>
+      <p>
+        <a href="https://github.com/mustafacannacak-ux/evo_boost" target="_blank" rel="noopener">GitHub Repository</a> •
+        <a href="https://github.com/mustafacannacak-ux/evo_boost/blob/main/README.md" target="_blank" rel="noopener">README (EN)</a> •
+        <a href="https://github.com/mustafacannacak-ux/evo_boost/blob/main/README.tr.md" target="_blank" rel="noopener">README (TR)</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="img-modal" class="modal" onclick="closeModal(event)">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <img id="modal-img" src="" alt="Preview" />
+      <p id="modal-cap" class="fig-caption"></p>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        nav_install: "Install",
+        nav_usage: "Usage",
+        nav_api: "Parameters",
+        nav_benchmarks: "Benchmarks",
+        nav_figures: "Figures",
+        nav_citation: "Citation",
+        copy_btn: "Copy",
+        copied_btn: "Copied!",
+        hero_tag: "Scikit-Learn Compatible • Numba Parallel JIT • MIT License",
+        hero_title: "Evolutionary Gradient Boosted Oblique Decision Trees",
+        hero_sub: "EvoBoost pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.",
+        metric_auc: "1st-Ranked Mean AUC-ROC across 7 Binary Benchmarks (Friedman p = 0.0023)",
+        metric_mc: "1st-Ranked Multi-Class Mean Accuracy (Iris, Wine, 10-Class Digits)",
+        metric_fit: "Warm-JIT 30-Tree Training on Medium Tabular Datasets",
+        metric_inf: "Per-Sample Packed Numba CPU Inference Latency (Head-to-Head)",
+        feat_heading: "Why EvoBoost?",
+        feat_lead: "Designed to eliminate orthogonal staircase approximations on correlated tabular data while preserving interpretability and fast vectorized execution.",
+        f1_title: "Bivariate Oblique & Hybrid Splits",
+        f1_desc: "Internal nodes evaluate unit-norm linear cuts w1*x1 + w2*x2 >= theta rotated via polar angles, with ObliqueToggleMutation reverting to univariate splits when sufficient.",
+        f2_title: "Closed-Form Taylor Leaf Solver",
+        f2_desc: "Continuous leaf weights w* = -G_j / (H_j + lambda) are excluded from genetic search and solved deterministically with reachable-leaf complexity penalty -gamma*|T_reach|.",
+        f3_title: "Fused JIT & Bit-Exact Determinism",
+        f3_desc: "Tournament selection, binary subtree crossover, and six mutations run inside one compiled Numba kernel. Setting random_state guarantees bit-identical results across repeated runs.",
+        f4_title: "Native Categoricals & NaN Routing",
+        f4_desc: "Handles raw strings, categories, and missing values via permutation-ordered target statistics, evolvable smoothing weights alpha_k in [0.5, 8.0], and evolved NaN branch bits.",
+        f5_title: "DART, GOSS & Custom Losses",
+        f5_desc: "Supports binary cross-entropy, C-channel Softmax, squared error regression, DART tree dropout, GOSS sampling, validation early stopping, and custom (grad, hess) losses.",
+        f6_title: "Structural Gain & ANSI C99 Export",
+        f6_desc: "Provides post-hoc-free Oblique Structural Gain (feature_importances_) and compiles numeric ensembles to standalone ANSI C99 inference code via to_c_code().",
+        inst_heading: "Installation (pip install)",
+        inst_lead: "Requires Python 3.10+. Core dependencies (NumPy, pandas, Numba, scikit-learn) install automatically.",
+        inst_direct_lbl: "Direct Install from GitHub",
+        inst_bench_lbl: "With Benchmark & Plot Extras",
+        inst_dev_lbl: "Local Clone (Editable Mode)",
+        inst_verify_lbl: "Verify Package & Run Tests",
+        inst_note: "PyPI release (<code>pip install evoboost</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.",
+        usage_heading: "Quickstart & Usage Examples",
+        usage_lead: "Drop-in Scikit-Learn estimator API for tabular classification, regression, native categoricals, and C99 export.",
+        tab_bin: "Binary & Cross-Validation",
+        tab_cat: "Categoricals & NaN",
+        tab_mc: "Multi-Class Softmax",
+        tab_reg: "Regression & Early Stop",
+        tab_adv: "DART / GOSS / Custom Loss",
+        tab_c99: "Explainability & C99 Export",
+        api_heading: "Hyperparameter Reference",
+        api_lead: "All parameters shared by EvoBoostClassifier and EvoBoostRegressor.",
+        th_param: "Parameter",
+        th_default: "Default",
+        th_desc: "Description",
+        th_ds: "Dataset",
+        p_nest: "Number of outer boosting iterations (M).",
+        p_lr: "Shrinkage factor eta applied to each evolved weak learner.",
+        p_pop: "Number of candidate chromosomes (N_p) per round.",
+        p_gen: "Inner evolutionary generations (G_max) per round.",
+        p_nodes: "Fixed SoA slot capacity per tree (15 => D=3, 25 => D<=4).",
+        p_obl: "Enables bivariate oblique splits (False reverts to axis-aligned evolution).",
+        p_gam: "Complexity penalty per reachable terminal leaf.",
+        p_lam: "L2 shrinkage penalty in closed-form leaf optimization.",
+        p_bst: "Boosting mode: standard \"gbtree\" or dropout \"dart\".",
+        p_goss: "Enables Gradient-Based One-Side Sampling (top_rate, other_rate).",
+        p_sub: "Row and column subsampling ratios per channel.",
+        p_cat: "List of categorical column names/indices (auto-detected if None).",
+        p_seed: "Bit-exact deterministic seed for NumPy and Numba JIT kernels.",
+        bench_heading: "5-Fold Cross-Validation Benchmarks",
+        bench_lead: "Strict leak-free 5-fold CV (random_state=42) with fold-local OrdinalEncoder and identical hyperparameters across all GBDT libraries (M=30; lr=0.10 classification, lr=0.15 regression).",
+        btab_bin: "Binary (7 Datasets)",
+        btab_mc: "Multi-Class (3 Datasets)",
+        btab_reg: "Regression (2 Datasets)",
+        btab_abl: "Ablation Study",
+        note_bin: "Values show Accuracy (%) / AUC-ROC (5-fold mean). Friedman test across 7 datasets: chi2 = 13.26 (p = 0.0101) for Accuracy; chi2 = 16.57 (p = 0.0023) for AUC-ROC.",
+        note_mc: "Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). EvoBoost fits 300 trees on Optical Digits in 1.02 s/fold.",
+        note_reg: "All boosted regression ensembles use identical M=30 and learning_rate=0.15. On Diabetes Progression, EvoBoost achieves the lowest cross-fold R2 standard deviation (± 0.0408).",
+        note_abl: "Enabling oblique splits improves mean accuracy over ablated EvoBoost (oblique=False) across all three benchmarks (+0.69% across 15 matched folds, Wilcoxon W = 77.50, p = 0.0581).",
+        fig_heading: "Publication Figure Gallery",
+        fig_lead: "Click any figure to inspect at full resolution.",
+        fig_1_cap: "Five-stage bilevel workflow coupling sequential gradient boosting with inner evolutionary oblique tree induction.",
+        fig_2_cap: "Axis-aligned staircase partitioning (a) versus a single bivariate oblique hyperplane (b) parameterized by polar angle phi.",
+        fig_3_cap: "Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned EvoBoost, and Oblique EvoBoost.",
+        fig_4_cap: "Decision surfaces comparing orthogonal XGBoost (89.00%, 0.75 us) and oblique EvoBoost (93.33%, 0.19 us) on x1 + 1.4*x2 >= 0.",
+        fig_5_cap: "Actual evolved oblique tree (Round m=6 on Breast Cancer) showing bivariate cuts, hybrid axis-aligned toggle at Node k=4, NaN bits, and analytical leaves.",
+        fig_6_cap: "Local post-hoc SHAP summary (a) and global agreement with EvoBoost's native Oblique Structural Gain I_f (b).",
+        cit_heading: "Citation",
+        cit_lead: "If EvoBoost assists your research, please cite the accompanying manuscript:",
+        footer_text: "EvoBoost — Developed at Hacettepe University (Mustafa Can Nacak & Duygu İçen) • Released under the MIT License."
+      },
+      tr: {
+        nav_install: "Kurulum",
+        nav_usage: "Kullanım",
+        nav_api: "Parametreler",
+        nav_benchmarks: "Deneyler",
+        nav_figures: "Grafikler",
+        nav_citation: "Atıf",
+        copy_btn: "Kopyala",
+        copied_btn: "Kopyalandı!",
+        hero_tag: "Scikit-Learn Uyumlu • Numba Paralel JIT • MIT Lisansı",
+        hero_title: "Evrimsel Eğik Karar Ağaçları ile Gradyan Artırma",
+        hero_sub: "EvoBoost, iki değişkenli eğik hiperdüzlemler üzerinde çalışan birleştirilmiş genetik arama ile kapalı formdaki ikinci mertebe Taylor yaprak çözümünü SoA (Structure of Arrays) mimarisinde birleştirir.",
+        metric_auc: "7 İkili Sınıflandırma Setinde 1. Sıra Ortalama AUC-ROC (Friedman p = 0.0023)",
+        metric_mc: "3 Çok Sınıflı Veri Setinde 1. Sıra Ortalama Doğruluk (Iris, Wine, Digits)",
+        metric_fit: "Orta Boyutlu Tablolarda 30 Ağaçlık Warm-JIT Eğitim Süresi",
+        metric_inf: "Örnek Başına Paketlenmiş Numba CPU Çıkarım Gecikmesi (XGBoost Karşılaştırması)",
+        feat_heading: "Neden EvoBoost?",
+        feat_lead: "İlişkili tablo verilerinde eksen-hizalı merdiven sınırlarını ortadan kaldırırken yorumlanabilirliği ve hızlı vektörel çalışmayı korumak için tasarlandı.",
+        f1_title: "İki Değişkenli Eğik ve Hibrit Bölünmeler",
+        f1_desc: "İç düğümler kutupsal açı ile döndürülen w1*x1 + w2*x2 >= theta doğrusal kesimlerini değerlendirir; ObliqueToggleMutation gerektiğinde tek değişkenli kesime dönebilir.",
+        f2_title: "Kapalı Form Taylor Yaprak Çözücü",
+        f2_desc: "Sürekli yaprak ağırlıkları w* = -G_j / (H_j + lambda) genetik aramadan çıkarılıp analitik çözülür; erişilebilir yaprak cezası -gamma*|T_reach| şişmeyi önler.",
+        f3_title: "Birleştirilmiş JIT ve Bit-Düzeyinde Determinizm",
+        f3_desc: "Turnuva seçimi, alt ağaç çaprazlaması ve altı mutasyon tek bir derlenmiş Numba çekirdeğinde koşar. Aynı random_state bit düzeyinde özdeş sonuç üretir.",
+        f4_title: "Yerel Kategorikler ve NaN Yönlendirme",
+        f4_desc: "Ham metin, kategori ve eksik verileri permütasyon-sıralı hedef kodlama, evrimleşen yumuşatma alpha_k [0.5, 8.0] ve kayıp veri yönlendirme bitiyle işler.",
+        f5_title: "DART, GOSS ve Özel Kayıp Fonksiyonları",
+        f5_desc: "İkili log-kayıp, C sınıflı Softmax, karesel regresyon, DART ağaç düşürme, GOSS örnekleme, erken durdurma ve özel (grad, hess) fonksiyonlarını destekler.",
+        f6_title: "Yapısal Önem ve ANSI C99 Dışa Aktarım",
+        f6_desc: "Ek permütasyon maliyeti olmadan Eğik Yapısal Kazanç (feature_importances_) hesaplar ve sayısal modelleri bağımsız ANSI C99 koduna (to_c_code) dönüştürür.",
+        inst_heading: "Kurulum (pip install)",
+        inst_lead: "Python 3.10+ gerektirir. Temel bağımlılıklar (NumPy, pandas, Numba, scikit-learn) otomatik kurulur.",
+        inst_direct_lbl: "GitHub Üzerinden Doğrudan Kurulum",
+        inst_bench_lbl: "Benchmark ve Grafik Eklentileriyle Kurulum",
+        inst_dev_lbl: "Yerel Klon (Geliştirici Modu)",
+        inst_verify_lbl: "Kurulumu Doğrula ve Testleri Çalıştır",
+        inst_note: "Makale yayın sürecinin ardından <code>pip install evoboost</code> şeklinde PyPI dağıtımı da eklenecektir. Şimdilik yukarıdaki GitHub komutuyla doğrudan kurabilirsiniz.",
+        usage_heading: "Hızlı Başlangıç ve Kullanım Örnekleri",
+        usage_lead: "Tablo verilerinde sınıflandırma, regresyon, yerel kategorik işleme ve C99 dışa aktarımı için doğrudan Scikit-Learn arayüzü.",
+        tab_bin: "İkili Sınıflandırma ve CV",
+        tab_cat: "Kategorikler ve NaN",
+        tab_mc: "Çok Sınıflı Softmax",
+        tab_reg: "Regresyon ve Erken Durdurma",
+        tab_adv: "DART / GOSS / Özel Amaç",
+        tab_c99: "Açıklanabilirlik ve C99",
+        api_heading: "Hiperparametre Referansı",
+        api_lead: "EvoBoostClassifier ve EvoBoostRegressor tarafından paylaşılan temel parametreler.",
+        th_param: "Parametre",
+        th_default: "Varsayılan",
+        th_desc: "Açıklama",
+        th_ds: "Veri Seti",
+        p_nest: "Dış gradyan artırma turu sayısı (M).",
+        p_lr: "Her zayıf öğreniciye uygulanan küçültme katsayısı (eta).",
+        p_pop: "Tur başına aday kromozom popülasyon boyutu (N_p).",
+        p_gen: "Tur başına iç evrimsel nesil sayısı (G_max).",
+        p_nodes: "Ağaç başına sabit SoA düğüm kapasitesi (15 => D=3, 25 => D<=4).",
+        p_obl: "İki değişkenli eğik bölünmeleri açar (False ise eksen-hizalı evrimleşir).",
+        p_gam: "Erişilebilir terminal yaprak başına karmaşıklık cezası.",
+        p_lam: "Kapalı form yaprak optimizasyonundaki L2 düzenlileştirme katsayısı.",
+        p_bst: "Artırma modu: standart \"gbtree\" veya ağaç düşürmeli \"dart\".",
+        p_goss: "Gradyan tabanlı tek taraflı örneklemeyi (GOSS) etkinleştirir.",
+        p_sub: "Kanal başına satır ve sütun alt örnekleme oranları.",
+        p_cat: "Kategorik sütun ad/indeks listesi (None ise otomatik algılanır).",
+        p_seed: "NumPy ve Numba JIT çekirdekleri için deterministik rastgelelik tohumu.",
+        bench_heading: "5-Katlı Çapraz Doğrulama Benchmarkları",
+        bench_lead: "Kat-içi OrdinalEncoder ve tüm GBDT kütüphaneleri için birebir eşitlenmiş hiperparametrelerle (M=30; sınıflandırma lr=0.10, regresyon lr=0.15) sızıntısız 5-katlı CV.",
+        btab_bin: "İkili (7 Veri Seti)",
+        btab_mc: "Çok Sınıflı (3 Veri Seti)",
+        btab_reg: "Regresyon (2 Veri Seti)",
+        btab_abl: "Ablasyon Çalışması",
+        note_bin: "Hücreler Doğruluk (%) / AUC-ROC (5-katlı ortalama) değerlerini gösterir. Friedman testi: Doğruluk chi2 = 13.26 (p = 0.0101); AUC-ROC chi2 = 16.57 (p = 0.0023).",
+        note_mc: "Hücreler Doğruluk (%) / Macro-F1 (5-katlı ortalama, M=30, lr=0.10, max_nodes=15) değerleridir. EvoBoost, Optical Digits setinde kat başına 1.02 s'de eğitilir.",
+        note_reg: "Tüm modeller M=30 ve learning_rate=0.15 ile eğitilmiştir. Diabetes Progression veri setinde EvoBoost tüm modeller arasında en düşük kat-larası varyansa (± 0.0408) ulaşır.",
+        note_abl: "Eğik hiperdüzlemler (oblique=True), ablated EvoBoost (oblique=False) sürümünü üç deneyin tamamında geçer (15 eşleşmiş katta +0.69%, Wilcoxon W = 77.50, p = 0.0581).",
+        fig_heading: "Yayın Grafikleri Galerisi",
+        fig_lead: "Tam çözünürlükte incelemek için herhangi bir grafiğe tıklayın.",
+        fig_1_cap: "Ardışık gradyan artırma ile iç evrimsel eğik ağaç aramasını birleştiren beş aşamalı iki seviyeli mimari akış.",
+        fig_2_cap: "Eksen-hizalı merdiven bölünmesi (a) ile kutupsal açı phi ile parametrelenen tek iki değişkenli eğik kesimin (b) karşılaştırması.",
+        fig_3_cap: "Rotated Diagonal (üst) ve Non-Linear XOR (alt) problemlerinde CART, XGBoost, Eksen-Hizalı EvoBoost ve Eğik EvoBoost karar sınırları.",
+        fig_4_cap: "x1 + 1.4*x2 >= 0 sınırında eksen-hizalı XGBoost (%89.00, 0.75 us) ve eğik EvoBoost (%93.33, 0.19 us) karar yüzeyleri.",
+        fig_5_cap: "Breast Cancer üzerinde evrimleşmiş m=6 ağacı: iki değişkenli kesimler, Node k=4 hibrit tek değişkenli dönüşümü, NaN yönleri ve analitik yapraklar.",
+        fig_6_cap: "Yerel post-hoc SHAP özeti (a) ve EvoBoost'un yerel Eğik Yapısal Kazanç metriği I_f ile küresel uyumu (b).",
+        cit_heading: "Atıf (Citation)",
+        cit_lead: "Çalışmalarınızda EvoBoost'tan yararlanırsanız lütfen aşağıdaki yayına atıfta bulunun:",
+        footer_text: "EvoBoost — Hacettepe Üniversitesi bünyesinde geliştirilmiştir (Mustafa Can Nacak & Duygu İçen) • MIT Lisansı ile dağıtılır."
+      }
+    };
+
+    let currentLang = "en";
+
+    function setLang(lang) {
+      currentLang = I18N[lang] ? lang : "en";
+      document.documentElement.lang = currentLang;
+      localStorage.setItem("evoboost_lang", currentLang);
+
+      document.querySelectorAll("[data-lang-btn]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === currentLang);
+      });
+
+      const dict = I18N[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) {
+          if (dict[key].includes("<code>")) {
+            el.innerHTML = dict[key];
+          } else {
+            el.textContent = dict[key];
+          }
+        }
+      });
+    }
+
+    function switchTab(group, panelId, btn) {
+      const groupButtons = document.querySelectorAll(`[data-tab-group="${group}"] .tab-btn`);
+      groupButtons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const prefix = group === "usage" ? "u-" : "b-";
+      document.querySelectorAll(`.tab-panel[id^="${prefix}"]`).forEach(panel => {
+        panel.classList.toggle("active", panel.id === panelId);
+      });
+    }
+
+    function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const dict = I18N[currentLang];
+        btn.textContent = dict.copied_btn;
+        setTimeout(() => {
+          btn.textContent = dict.copy_btn;
+        }, 1500);
+      });
+    }
+
+    function openModal(src, captionKey) {
+      document.getElementById("modal-img").src = src;
+      document.getElementById("modal-cap").textContent = I18N[currentLang][captionKey] || "";
+      document.getElementById("img-modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("img-modal").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    (function initLang() {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = params.get("lang");
+      const saved = localStorage.getItem("evoboost_lang");
+      if (qLang === "tr" || qLang === "en") {
+        setLang(qLang);
+      } else if (saved === "tr" || saved === "en") {
+        setLang(saved);
+      } else {
+        setLang("en");
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -233,6 +233,16 @@ class TestEvoBoostSuite(unittest.TestCase):
             if os.path.exists(out_path):
                 os.remove(out_path)
 
+    def test_evoboost_package_import(self):
+        """Top-level evoboost package must expose estimators cleanly for pip installs."""
+        import evoboost
+        from evoboost import EvoBoostClassifier as PkgClf
+        from evoboost import EvoBoostRegressor as PkgReg
+
+        self.assertEqual(evoboost.__version__, "1.0.0")
+        self.assertIs(PkgClf, EvoBoostClassifier)
+        self.assertIs(PkgReg, EvoBoostRegressor)
+
 
 if __name__ == "__main__":
     unittest.main()
