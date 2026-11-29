@@ -60,16 +60,19 @@ def run_head_to_head():
     evo_acc = accuracy_score(y_te, evo_preds)
     evo_f1 = f1_score(y_te, evo_preds)
 
-    # 3. Micro-benchmark Inference Latency
-    t0 = time.time()
+    # 3. Warm up Numba predict path and micro-benchmark inference latency
+    _ = xgb.predict(X_te)
+    _ = evo.predict(X_te)
+
+    t0 = time.perf_counter()
     for _ in range(50):
         _ = xgb.predict(X_te)
-    xgb_infer_us = ((time.time() - t0) / (50 * len(X_te))) * 1e6
+    xgb_infer_us = ((time.perf_counter() - t0) / (50 * len(X_te))) * 1e6
 
-    t0 = time.time()
+    t0 = time.perf_counter()
     for _ in range(50):
         _ = evo.predict(X_te)
-    evo_infer_us = ((time.time() - t0) / (50 * len(X_te))) * 1e6
+    evo_infer_us = ((time.perf_counter() - t0) / (50 * len(X_te))) * 1e6
 
     # 4. Print Summary Table
     print("\n" + "=" * 70)

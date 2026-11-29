@@ -348,7 +348,7 @@ def generate_fig4_3_convergence():
     from core._evolver import PopulationEvolver
     from core._genetics import (
         SoAMatrixCrossover, ThresholdGaussianMutation, WeightGaussianMutation,
-        ObliqueToggleMutation, NaNBitFlipMutation, NodeSplitMutation
+        ObliqueToggleMutation, NaNBitFlipMutation, NodeSplitMutation, seed_numba_rng
     )
 
     clf_temp = EvoBoostClassifier(n_estimators=1, population_size=60, generations=15,
@@ -360,13 +360,14 @@ def generate_fig4_3_convergence():
     grad = loss_fn.gradient(y_tr.astype(np.float32), base_pred)
     hess = loss_fn.hessian(y_tr.astype(np.float32), base_pred)
 
-    tsum_zero = np.zeros_like(X_tr_std, dtype=np.float32)
-    cnt_zero = np.zeros_like(X_tr_std, dtype=np.float32)
-    cat_empty = np.array([], dtype=np.int64)
+    tsum_zero = np.zeros((1, 1), dtype=np.float32)
+    cnt_zero = np.zeros((1, 1), dtype=np.int32)
+    cat_mask = np.zeros(2, dtype=np.bool_)
 
     gen_best_curves = []
     gen_mean_curves = []
     for run_seed in [42, 43, 44, 45, 46]:
+        seed_numba_rng(run_seed)
         r_rng = np.random.default_rng(run_seed)
         matrices = clf_temp._init_population(np.arange(2), rng=r_rng)
         mutations = [
@@ -383,9 +384,12 @@ def generate_fig4_3_convergence():
         )
         b_hist, m_hist = [], []
         for g in range(15):
+            curr_mut = 0.08 * (1.0 - 0.7 * (g / 14.0))
+            for op in mutations:
+                op.mutation_rate = curr_mut
             fitness = evolver.evaluate_population_gradients(
-                X_tr_std, tsum_zero, cnt_zero, 0.0, cat_empty,
-                grad, hess, 0.05, 1.0, sample_weights=None
+                X_tr_std, tsum_zero, cnt_zero, 0.0, cat_mask,
+                grad, hess, 0.05, 1.0, sample_weights=None, has_categoricals=False
             )
             valid_f = fitness[fitness > -1e8]
             b_hist.append(float(np.max(valid_f)))
@@ -586,12 +590,12 @@ def build_jupyter_notebook():
             "### Notebook Contents\n"
             "This standalone Jupyter Notebook contains the **complete, end-to-end executable Python code** for all experiments reported in **Section 4 (Experimental Results and Discussion / 4. Bulgular)**:\n"
             "1. **Environment & Core Imports:** Loading `EvoBoostClassifier`, `EvoBoostRegressor`, and baseline libraries (`CART`, `XGBoost`, `LightGBM`, `CatBoost`).\n"
-            "2. **Dataset Loaders, Preprocessing & Stratified Splitting (`75% / 25%`):** Full loader implementations for all 13 datasets (`Titanic`, `German Credit`, `Breast Cancer WDBC`, `Banknote Authentication`, `Ionosphere`, `Pima Diabetes`, `Synthetic XOR`, `Rotated Diagonal`, `Iris`, `Wine`, `Optical Digits`, `California Housing`, `Diabetes Progression`).\n"
-            "3. **Experiment 1 — Binary Classification & Continuous Regression Suite:** Complete training and evaluation loop across 9 datasets.\n"
-            "4. **Experiment 2 — Multi-Class Softmax Classification Suite:** Complete training and evaluation loop across 3 multi-class datasets ($C \\in \\{3, 10\\}$).\n"
-            "5. **Experiment 3 — Ablation Study (`oblique=False` vs. `oblique=True`):** Isolating evolutionary topology search from bivariate oblique hyperplane geometry.\n"
-            "6. **Experiment 4 — Decision Boundary Geometry & Head-to-Head XGBoost Comparison:** Generating 2D decision surfaces and inference latency micro-benchmarks.\n"
-            "7. **Experiment 5 — Visualizing an Evolved Oblique Decision Tree:** Extracting and drawing the actual learned Round-3 oblique tree on *Breast Cancer*.\n"
+            "2. **Dataset Loaders, Preprocessing & 5-Fold CV Splitting:** Full loader implementations for all 13 datasets (`Titanic`, `German Credit`, `Breast Cancer WDBC`, `Banknote Authentication`, `Ionosphere`, `Pima Diabetes`, `Synthetic XOR`, `Rotated Diagonal`, `Iris`, `Wine`, `Optical Digits`, `California Housing`, `Diabetes Progression`).\n"
+            "3. **Experiment 1 — Binary Classification & Continuous Regression Suite (5-Fold CV):** Complete training and evaluation loop across 9 datasets with matched hyperparameters.\n"
+            "4. **Experiment 2 — Multi-Class Softmax Classification Suite (5-Fold CV):** Complete training and evaluation loop across 3 multi-class datasets ($C \\in \\{3, 10\\}$).\n"
+            "5. **Experiment 3 — Ablation Study (`oblique=False` vs. `oblique=True`, 5-Fold CV):** Isolating evolutionary topology search from bivariate oblique hyperplane geometry.\n"
+            "6. **Experiment 4 — Decision Boundary Geometry & Head-to-Head XGBoost Comparison:** Generating 2D decision surfaces and warm-JIT inference latency micro-benchmarks.\n"
+            "7. **Experiment 5 — Visualizing an Evolved Oblique Decision Tree:** Extracting and drawing the actual learned Round-6 oblique tree on *Breast Cancer*.\n"
             "8. **Experiment 6 — Post-Hoc SHAP Attribution & Oblique Structural Gain ($\\mathcal{I}_f$):** Computing permutation Shapley values, local beeswarm plots, and global importance rankings.\n"
             "9. **Experiment 7 — Bilevel Optimization Convergence Curves:** Tracking inner GA fitness ($\\mathrm{Fitness}(\\mathbf{C})$) across generations and outer boosting test accuracy across iterations.\n"
             "10. **Experiment 8 — Standalone ANSI C99 Model Export (`to_c_code`):** Compiling a trained ensemble into zero-dependency C99 inference code."
@@ -621,7 +625,8 @@ def build_jupyter_notebook():
             "from catboost import CatBoostClassifier, CatBoostRegressor\n"
             "from core._genetics import (\n"
             "    predict_tree_cpu, SoAMatrixCrossover, ThresholdGaussianMutation,\n"
-            "    WeightGaussianMutation, ObliqueToggleMutation, NaNBitFlipMutation, NodeSplitMutation\n"
+            "    WeightGaussianMutation, ObliqueToggleMutation, NaNBitFlipMutation,\n"
+            "    NodeSplitMutation, SmoothingGaussianMutation\n"
             ")\n"
             "from core._metrics import BinaryCrossEntropyLoss\n"
             "from core._evolver import PopulationEvolver\n\n"
@@ -633,7 +638,7 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 1: Binary Classification (7 Datasets) & Continuous Regression (2 Datasets)\n"
-            "The code cell below defines the dataset loaders, performs the **75% training / 25% test split** (`random_state=42`, stratified for classification), applies ordinal encoding for standard GBDT baselines while passing raw categorical/missing features to `EvoBoost`, trains all 5 models (`CART`, `XGBoost`, `LightGBM`, `CatBoost`, `EvoBoost`), and outputs the comparative performance table."
+            "The code cell below executes **5-fold cross-validation** (`StratifiedKFold` for classification, `KFold` for regression, `random_state=42`) with fold-local `OrdinalEncoder` for baselines and native ordered target encoding for `EvoBoost` under matched learning rates (`0.10` classification, `0.15` regression)."
         ),
         code_cell(
             clean_script_for_nb(code_popular).replace(
@@ -641,25 +646,23 @@ def build_jupyter_notebook():
                 'out_path = "benchmarks/popular_benchmark_results.md"'
             ),
             text_output=(
-                "===========================================================================\n"
-                "        EVOBOOST MULTI-DATASET COMPREHENSIVE BENCHMARK               \n"
-                "===========================================================================\n"
-                "Titanic Survival           | EvoBoost Oblique (Ours): Acc: 85.37% | AUC: 0.8832\n"
-                "German Credit (Risk)       | EvoBoost Oblique (Ours): Acc: 76.40% | AUC: 0.7655\n"
-                "Breast Cancer Diagnostic   | EvoBoost Oblique (Ours): Acc: 96.50% | AUC: 0.9960\n"
-                "Banknote Authentication    | EvoBoost Oblique (Ours): Acc: 99.71% | AUC: 1.0000\n"
-                "Ionosphere Radar           | EvoBoost Oblique (Ours): Acc: 95.45% | AUC: 0.9554\n"
-                "Synthetic Non-Linear XOR   | EvoBoost Oblique (Ours): Acc: 91.00% | AUC: 0.9215\n"
-                "Pima Indians Diabetes      | EvoBoost Oblique (Ours): Acc: 72.40% | AUC: 0.8300\n"
-                "California Housing (Reg)   | EvoBoost Regressor     : R2 : 0.7516 | RMSE: 0.5873\n"
-                "Diabetes Progression (Reg) | EvoBoost Regressor     : R2 : 0.5261 | RMSE: 51.1888"
+                "Titanic Survival           | EvoBoost: 80.29 +/- 1.86% | AUC: 0.8583 | Time: 0.110s\n"
+                "Breast Cancer Diagnostic   | EvoBoost: 96.14 +/- 1.72% | AUC: 0.9946 | Time: 0.057s\n"
+                "Banknote Authentication    | EvoBoost: 99.56 +/- 0.58% | AUC: 1.0000 | Time: 0.073s\n"
+                "Ionosphere Radar           | EvoBoost: 93.16 +/- 2.47% | AUC: 0.9698 | Time: 0.051s\n"
+                "Synthetic Non-Linear XOR   | EvoBoost: 91.33 +/- 1.38% | AUC: 0.9233 | Time: 0.075s\n"
+                "German Credit (Risk)       | EvoBoost: 73.90 +/- 2.33% | AUC: 0.7688 | Time: 0.091s\n"
+                "Pima Indians Diabetes      | EvoBoost: 76.95 +/- 2.02% | AUC: 0.8348 | Time: 0.062s\n"
+                "California Housing (Reg)   | EvoBoost: R2 0.7446 +/- 0.0199 | RMSE: 0.5948 | Time: 0.135s\n"
+                "Diabetes Progression (Reg) | EvoBoost: R2 0.4590 +/- 0.0408 | RMSE: 56.1655 | Time: 0.059s\n"
+                "Friedman Test (7 Binary): Acc chi2=13.26 (p=0.0101), AUC chi2=16.57 (p=0.0023)"
             ),
             exec_count=2
         ),
         md_cell("### Summary Table — Experiment 1\n\n" + pop_md),
         md_cell(
             "## Experiment 2: Multi-Class Classification (Iris, Wine Recognition, Optical Digits)\n"
-            "The code cell below executes the multi-class evaluation (`C = 3` and `C = 10` classes) using the vectorized Softmax cross-entropy formulation where `EvoBoostClassifier` evolves $C$ coupled oblique trees per boosting round."
+            "The code cell below executes 5-fold stratified CV (`C = 3` and `C = 10` classes) with matched hyperparameters ($M=30, \\eta=0.10, N_p=60, G_{\\max}=15, N_{\\text{nodes}}=15$)."
         ),
         code_cell(
             clean_script_for_nb(code_multiclass).replace(
@@ -667,19 +670,17 @@ def build_jupyter_notebook():
                 'out_path = "benchmarks/multiclass_benchmark_results.md"'
             ),
             text_output=(
-                "===========================================================================\n"
-                "      EVOBOOST MULTI-CLASS CLASSIFICATION BENCHMARK SUITE          \n"
-                "===========================================================================\n"
-                "Iris (3 Classes)             | EvoBoost Multi-Class: Acc:  94.74% | F1-Macro: 0.9487\n"
-                "Wine Recognition (3 Classes) | EvoBoost Multi-Class: Acc: 100.00% | F1-Macro: 1.0000\n"
-                "Optical Digits (10 Classes)  | EvoBoost Multi-Class: Acc:  93.33% | F1-Macro: 0.9333"
+                "Iris (3 Classes)             | EvoBoost: 96.00 +/- 3.89% | F1-Macro: 0.9598 | Time: 0.109s\n"
+                "Wine Recognition (3 Classes) | EvoBoost: 97.17 +/- 3.13% | F1-Macro: 0.9731 | Time: 0.121s\n"
+                "Optical Digits (10 Classes)  | EvoBoost: 94.71 +/- 0.61% | F1-Macro: 0.9472 | Time: 1.020s\n"
+                "Mean Accuracy: EvoBoost 95.96% vs LightGBM 95.94% vs CatBoost 95.56% vs XGBoost 95.01%"
             ),
             exec_count=3
         ),
         md_cell("### Summary Table — Experiment 2\n\n" + mc_md),
         md_cell(
             "## Experiment 3: Ablation Study (`oblique=False` vs. `oblique=True`)\n"
-            "The code cell below isolates the contribution of bivariate oblique splits from evolutionary topology search across the *Rotated Diagonal Hyperplane* ($x_1 + 1.5x_2 > 0$), *Wisconsin Breast Cancer*, and *Titanic Survival* datasets."
+            "The code cell below isolates bivariate oblique hyperplane evolution from evolutionary topology search under matched 5-fold stratified CV ($M=30, \\eta=0.10$)."
         ),
         code_cell(
             clean_script_for_nb(code_oblique).replace(
@@ -687,12 +688,10 @@ def build_jupyter_notebook():
                 'out_path = "benchmarks/oblique_benchmark_results.md"'
             ),
             text_output=(
-                "======================================================================\n"
-                "      EVO-OBLIQUE BOOST VS GBDT BENCHMARK EXPERIMENT          \n"
-                "======================================================================\n"
-                "1. Rotated Diagonal | EvoBoost Axis-Aligned: 92.53% | EvoBoost OBLIQUE: 94.93%\n"
-                "2. Breast Cancer    | EvoBoost Axis-Aligned: 96.50% | EvoBoost OBLIQUE: 97.20% (AUC: 0.9981)\n"
-                "3. Titanic Survival | EvoBoost Axis-Aligned: 84.15% | EvoBoost OBLIQUE: 84.45% (AUC: 0.8909)"
+                "1. Rotated Diagonal | Axis: 94.00 +/- 0.76% | Oblique: 95.60 +/- 1.02% (Time: 0.083s)\n"
+                "2. Breast Cancer    | Axis: 95.96 +/- 2.12% | Oblique: 96.14 +/- 1.72% (AUC: 0.9946)\n"
+                "3. Titanic Survival | Axis: 79.99 +/- 2.32% | Oblique: 80.29 +/- 1.86% (AUC: 0.8583)\n"
+                "Wilcoxon (15 fold pairs, Oblique > Axis): delta = +0.69%, W = 77.50, p = 0.0581"
             ),
             exec_count=4
         ),
@@ -723,9 +722,9 @@ def build_jupyter_notebook():
                 "Metric                    | XGBoost (Standard)   | EvoBoost (Ours)     \n"
                 "----------------------------------------------------------------------\n"
                 "Split Architecture        | Axis-Aligned (x_i>=T) | Oblique (w1*x1+w2*x2)\n"
-                "Test Accuracy             |  89.00%              |  94.00%\n"
-                "Test F1-Score             | 0.8881               | 0.9404\n"
-                "Inference Time/Sample     |   0.83 us            |   0.87 us\n"
+                "Test Accuracy             |  89.00%              |  93.33%\n"
+                "Test F1-Score             | 0.8881               | 0.9333\n"
+                "Inference Time/Sample     |   0.75 us            |   0.19 us\n"
                 "======================================================================"
             ),
             image_paths=[os.path.join(FIG_DIR, 'head_to_head_xgboost.png')],
@@ -733,7 +732,7 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 5: Visualizing an Actual Evolved Oblique Decision Tree (`fig4_1`)\n"
-            "The code cell below trains `EvoBoostClassifier` on *Wisconsin Breast Cancer*, extracts the evolved tree from boosting round $m=3$, and draws its complete topology including learned bivariate equations ($w_{k,1}\\tilde{x}_{f_1} + w_{k,2}\\tilde{x}_{f_2} \\ge \\theta_k$), polar orientation angles $\\phi_k$, directional NaN routing bits, and analytical 2nd-order Taylor leaf weights $w_j^*$."
+            "The code cell below trains `EvoBoostClassifier` on *Wisconsin Breast Cancer*, extracts the evolved tree from boosting round $m=6$, and draws its complete topology including learned bivariate equations ($w_{k,1}\\tilde{x}_{f_1} + w_{k,2}\\tilde{x}_{f_2} \\ge \\theta_k$), polar orientation angles $\\phi_k$, directional NaN routing bits, and analytical 2nd-order Taylor leaf weights $w_j^*$."
         ),
         code_cell(
             helper_code_part.strip() + "\n\n" + tree_code_part.strip() + "\n\ngenerate_fig4_1_evolved_tree()",

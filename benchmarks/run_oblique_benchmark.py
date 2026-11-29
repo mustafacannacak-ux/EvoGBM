@@ -1,15 +1,10 @@
 """
-Evo-Oblique Boost: Benchmark Experiment Against GBDT Libraries
-==============================================================
+EvoBoost Oblique vs. Axis-Aligned 5-Fold CV Ablation Study
+==========================================================
 
-Evaluates the performance of EvoBoost with oblique linear combination splits
-(w1*x1 + w2*x2 >= theta) against standard axis-aligned XGBoost, LightGBM,
-CART Decision Trees, and Standard EvoBoost.
-
-Scenarios:
-1. Rotated Diagonal Hyperplane: Ground truth boundary is a tilted linear hyperplane (x1 + 1.5*x2 > 0)
-2. Wisconsin Breast Cancer Diagnostic Dataset (30 continuous attributes)
-3. Titanic Survival Dataset (Mixed categorical, numerical, and missing data)
+Isolates evolutionary topology induction (oblique=False) from bivariate oblique
+hyperplane evolution (oblique=True) under matched hyperparameters (M=30, lr=0.10,
+population=60, generations=15, max_nodes=15) and leak-free 5-fold stratified CV.
 """
 
 import os
@@ -17,132 +12,156 @@ import sys
 import time
 import numpy as np
 import pandas as pd
-from sklearn.datasets import load_breast_cancer, fetch_openml
-from sklearn.model_selection import train_test_split
+from scipy.stats import wilcoxon
+from sklearn.datasets import fetch_openml, load_breast_cancer
 from sklearn.metrics import accuracy_score, roc_auc_score
+from sklearn.model_selection import StratifiedKFold
+from sklearn.preprocessing import OrdinalEncoder
 from sklearn.tree import DecisionTreeClassifier
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+from lightgbm import LGBMClassifier
 from models import EvoBoostClassifier
 from xgboost import XGBClassifier
-from lightgbm import LGBMClassifier
 
 
 def generate_rotated_hyperplane(n_samples=1500, noise=0.04, random_state=42):
-    """
-    Generates synthetic dataset where the true separating boundary is tilted:
-    1.0 * x0 + 1.5 * x1 > 0.
-    Axis-aligned models are forced to construct staircase approximations,
-    whereas an oblique tree solves it with a single cut.
-    """
     rng = np.random.default_rng(random_state)
     X = rng.uniform(-3.0, 3.0, size=(n_samples, 2)).astype(np.float32)
-    linear_comb = 1.0 * X[:, 0] + 1.5 * X[:, 1]
-    y = (linear_comb > 0).astype(np.int32)
-
-    # Inject 4% label noise
+    y = ((1.0 * X[:, 0] + 1.5 * X[:, 1]) > 0).astype(np.int32)
     flip = rng.random(n_samples) < noise
     y[flip] = 1 - y[flip]
     return X, y
 
 
+def encode_fold_numeric(X_tr, X_te, cat_cols):
+    if cat_cols is None or len(cat_cols) == 0:
+        return X_tr.astype(np.float32), X_te.astype(np.float32)
+    n_cols = X_tr.shape[1]
+    cat_set = set(cat_cols)
+    out_tr = np.empty(X_tr.shape, dtype=np.float32)
+    out_te = np.empty(X_te.shape, dtype=np.float32)
+    oe = OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1)
+    tr_cat = oe.fit_transform(np.asarray(X_tr[:, cat_cols], dtype=str))
+    te_cat = oe.transform(np.asarray(X_te[:, cat_cols], dtype=str))
+    for k, c in enumerate(cat_cols):
+        out_tr[:, c] = tr_cat[:, k].astype(np.float32)
+        out_te[:, c] = te_cat[:, k].astype(np.float32)
+    for c in range(n_cols):
+        if c not in cat_set:
+            out_tr[:, c] = X_tr[:, c].astype(np.float32)
+            out_te[:, c] = X_te[:, c].astype(np.float32)
+    return out_tr, out_te
+
+
+def warmup_jit():
+    Xc, yc = load_breast_cancer(return_X_y=True)
+    EvoBoostClassifier(n_estimators=2, population_size=10, generations=2, oblique=False, random_state=42).fit(Xc[:60], yc[:60])
+    EvoBoostClassifier(n_estimators=2, population_size=10, generations=2, oblique=True, random_state=42).fit(Xc[:60], yc[:60])
+
+
 def run_oblique_experiment():
-    print("\n" + "="*70)
-    print("      EVO-OBLIQUE BOOST VS GBDT BENCHMARK EXPERIMENT          ")
-    print("="*70)
+    print("\n" + "=" * 80)
+    print("      EVOBOOST 5-FOLD CV ABLATION STUDY (OBLIQUE=FALSE VS OBLIQUE=TRUE)     ")
+    print("=" * 80)
+    warmup_jit()
 
-    datasets = {}
-
-    # 1. Rotated Diagonal Hyperplane
     X_diag, y_diag = generate_rotated_hyperplane(n_samples=1500, noise=0.04)
-    datasets["1. Rotated Diagonal (x1 + 1.5*x2 > 0)"] = (X_diag, y_diag, None)
-
-    # 2. Breast Cancer
     cancer = load_breast_cancer()
-    datasets["2. Breast Cancer (30 Features)"] = (cancer.data, cancer.target, None)
+    titanic = fetch_openml("titanic", version=1, as_frame=True, parser="auto")
+    df_t = titanic.frame.drop(["name", "ticket", "cabin", "boat", "body", "home.dest"], axis=1).dropna(subset=["survived"])
+    y_t = df_t["survived"].astype(int).values
+    X_t = df_t.drop("survived", axis=1)
+    X_t["sex"] = X_t["sex"].astype(str)
+    X_t["embarked"] = X_t["embarked"].astype(str)
 
-    # 3. Titanic Survival
-    titanic = fetch_openml('titanic', version=1, as_frame=True, parser='auto')
-    df_t = titanic.frame.drop(['name', 'ticket', 'cabin', 'boat', 'body', 'home.dest'], axis=1).dropna(subset=['survived'])
-    y_t = df_t['survived'].astype(int).values
-    X_t = df_t.drop('survived', axis=1)
-    X_t['sex'] = X_t['sex'].astype(str)
-    X_t['embarked'] = X_t['embarked'].astype(str)
-    datasets["3. Titanic Survival"] = (X_t.values, y_t, [1, 6])
+    datasets = {
+        "Rotated Diagonal (x1 + 1.5*x2 > 0)": (X_diag, y_diag, None),
+        "Breast Cancer (WDBC, d=30)": (cancer.data.astype(np.float32), cancer.target, None),
+        "Titanic Survival (d=7, Mixed)": (X_t.values, y_t, [1, 6]),
+    }
 
-    all_results = []
+    model_order = [
+        "Baseline CART",
+        "XGBoost (Axis-Aligned)",
+        "LightGBM (Axis-Aligned)",
+        "EvoBoost (Ablated, oblique=False)",
+        "EvoBoost (Full, oblique=True)",
+    ]
+    rows = []
+    paired_ax_accs = []
+    paired_obl_accs = []
 
     for d_name, (X, y, cat_cols) in datasets.items():
         print(f"\n---> Dataset: {d_name} | Shape: {X.shape}")
+        skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+        fold_stats = {m: {"acc": [], "auc": [], "time": []} for m in model_order}
 
-        if cat_cols is not None:
-            # Ordinal encode for XGBoost/LightGBM
-            from sklearn.preprocessing import OrdinalEncoder
-            X_df = pd.DataFrame(X)
-            for c in cat_cols:
-                oe = OrdinalEncoder(handle_unknown='use_encoded_value', unknown_value=-1)
-                X_df[c] = oe.fit_transform(X_df[[c]])
-            X_num = X_df.values.astype(np.float32)
-        else:
-            X_num = X.astype(np.float32)
+        for tr_idx, te_idx in skf.split(X, y):
+            X_tr_raw, X_te_raw = X[tr_idx], X[te_idx]
+            y_tr, y_te = y[tr_idx], y[te_idx]
+            X_tr_num, X_te_num = encode_fold_numeric(X_tr_raw, X_te_raw, cat_cols)
 
-        X_tr_num, X_te_num, y_tr, y_te = train_test_split(X_num, y, test_size=0.25, random_state=42, stratify=y)
-        X_tr_raw, X_te_raw, _, _ = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
+            models = {
+                "Baseline CART": (DecisionTreeClassifier(max_depth=5, random_state=42), "num"),
+                "XGBoost (Axis-Aligned)": (XGBClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, eval_metric="logloss"), "num"),
+                "LightGBM (Axis-Aligned)": (LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, verbose=-1), "num"),
+                "EvoBoost (Ablated, oblique=False)": (EvoBoostClassifier(
+                    n_estimators=30, learning_rate=0.10, population_size=60, generations=15,
+                    max_nodes=15, oblique=False, cat_features=cat_cols, random_state=42, verbose=False
+                ), "raw"),
+                "EvoBoost (Full, oblique=True)": (EvoBoostClassifier(
+                    n_estimators=30, learning_rate=0.10, population_size=60, generations=15,
+                    max_nodes=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
+                ), "raw"),
+            }
 
-        models = {
-            "Baseline CART (DecisionTree)": (DecisionTreeClassifier(max_depth=5, random_state=42), "num"),
-            "XGBoost (Axis-Aligned)": (XGBClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, eval_metric='logloss'), "num"),
-            "LightGBM (Axis-Aligned)": (LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, verbose=-1), "num"),
-            "EvoBoost (Standard Axis-Aligned)": (EvoBoostClassifier(
-                n_estimators=20, learning_rate=0.15, population_size=60, generations=15,
-                max_nodes=15, oblique=False, cat_features=cat_cols, random_state=42, verbose=False
-            ), "raw"),
-            "EvoBoost OBLIQUE (Tilted Split)": (EvoBoostClassifier(
-                n_estimators=20, learning_rate=0.15, population_size=60, generations=15,
-                max_nodes=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
-            ), "raw")
-        }
+            for m_name, (model, d_type) in models.items():
+                X_tr_in = X_tr_raw if d_type == "raw" else X_tr_num
+                X_te_in = X_te_raw if d_type == "raw" else X_te_num
+                t0 = time.perf_counter()
+                model.fit(X_tr_in, y_tr)
+                fit_s = time.perf_counter() - t0
+                preds = model.predict(X_te_in)
+                probs = model.predict_proba(X_te_in)[:, 1]
+                fold_stats[m_name]["acc"].append(accuracy_score(y_te, preds) * 100.0)
+                fold_stats[m_name]["auc"].append(roc_auc_score(y_te, probs))
+                fold_stats[m_name]["time"].append(fit_s)
 
-        for m_name, (model, d_type) in models.items():
-            X_tr = X_tr_raw if d_type == "raw" else X_tr_num
-            X_te = X_te_raw if d_type == "raw" else X_te_num
+        paired_ax_accs.extend(fold_stats["EvoBoost (Ablated, oblique=False)"]["acc"])
+        paired_obl_accs.extend(fold_stats["EvoBoost (Full, oblique=True)"]["acc"])
 
-            t0 = time.time()
-            model.fit(X_tr, y_tr)
-            fit_time = time.time() - t0
-
-            preds = model.predict(X_te)
-            acc = accuracy_score(y_te, preds)
-            probs = model.predict_proba(X_te)[:, 1] if hasattr(model, "predict_proba") else None
-            auc = roc_auc_score(y_te, probs) if probs is not None else 0.5
-
-            all_results.append({
+        for m_name in model_order:
+            acc_a = np.array(fold_stats[m_name]["acc"])
+            auc_a = np.array(fold_stats[m_name]["auc"])
+            t_a = np.array(fold_stats[m_name]["time"])
+            acc_s = f"{acc_a.mean():.2f} ± {acc_a.std():.2f}%"
+            auc_s = f"{auc_a.mean():.4f} ± {auc_a.std():.4f}"
+            rows.append({
                 "Dataset": d_name,
                 "Model": m_name,
-                "Accuracy": f"{acc * 100:.2f}%",
-                "AUC-ROC": f"{auc:.4f}",
-                "Time (s)": f"{fit_time:.3f}"
+                "Accuracy (%)": acc_s,
+                "AUC-ROC": auc_s,
+                "Time (s)": f"{t_a.mean():.3f}",
             })
-            print(f"  * {m_name:<34} | Acc: {acc*100:6.2f}% | AUC: {auc:.4f} | Time: {fit_time:.3f}s")
+            print(f"  * {m_name:<35} | Acc: {acc_s:<16} | AUC: {auc_s:<18} | Time: {t_a.mean():.3f}s")
 
-    df_res = pd.DataFrame(all_results)
-    print("\n" + "="*70)
-    print("                    OBLIQUE BENCHMARK SUMMARY TABLE            ")
-    print("="*70)
-    print(df_res.to_string(index=False))
+    diff = np.array(paired_obl_accs) - np.array(paired_ax_accs)
+    stat_w, p_w = wilcoxon(paired_obl_accs, paired_ax_accs, alternative="greater")
+    print(f"\nAblation Wilcoxon Test (15 fold pairs, Oblique > Axis): delta = {diff.mean():+.2f}%, W = {stat_w:.2f}, p = {p_w:.4f}")
 
+    df_res = pd.DataFrame(rows)
     out_path = os.path.join(os.path.dirname(__file__), "oblique_benchmark_results.md")
-    cols = list(df_res.columns)
-    header = "| " + " | ".join(cols) + " |\n"
-    sep = "| " + " | ".join(["---"] * len(cols)) + " |\n"
-    body = ""
-    for _, row in df_res.iterrows():
-        body += "| " + " | ".join(str(val) for val in row.values) + " |\n"
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("# EvoBoost Oblique vs Axis-Aligned GBDT Benchmark Results\n\n")
-        f.write(header + sep + body)
-    print(f"\nResults successfully saved to: '{out_path}'")
+        f.write("# EvoBoost 5-Fold CV Ablation Study Results\n\n")
+        cols = list(df_res.columns)
+        f.write("| " + " | ".join(cols) + " |\n")
+        f.write("| " + " | ".join(["---"] * len(cols)) + " |\n")
+        for _, row in df_res.iterrows():
+            f.write("| " + " | ".join(str(v) for v in row.values) + " |\n")
+        f.write(f"\nWilcoxon signed-rank test (15 fold pairs, Oblique > Axis-Aligned): mean delta = {diff.mean():+.2f}%, W = {stat_w:.2f}, p = {p_w:.4f}\n")
+    print(f"Results successfully saved to: '{out_path}'")
 
 
 if __name__ == "__main__":

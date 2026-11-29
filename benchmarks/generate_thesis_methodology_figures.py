@@ -152,7 +152,7 @@ def generate_fig3_1_workflow():
         0.6875, 0.188,
         "• Elitism: Preserve Best Chromosome $\\mathbf{C}^*$\n"
         "• Tournament Selection ($k_{\\mathrm{tour}}$) & Subtree Crossover\n"
-        "• Gaussian Angles/Thresholds ($\\phi_k', \\theta_k'$), Toggle, NaN Flip, Split/Prune",
+        "• Perturb $(\\phi_k', \\theta_k', \\alpha_k')$, Toggle, NaN Flip, Split/Prune",
         ha="center", va="center", fontsize=9.3, color=PALETTE["charcoal"], linespacing=1.48
     )
 
@@ -403,9 +403,9 @@ def generate_fig3_3_chromosome_dna():
 
     # --- Draw Chromosome Array on Right ---
     genes = [
-        ("Gene 0 (Encodes Node 0)", r"$\mathbf{g}_0 = (f_{0,1}, f_{0,2}, \phi_0, \theta_0, b_{0,\mathrm{nan}})$", 0.66),
-        ("Gene 1 (Encodes Node 1)", r"$\mathbf{g}_1 = (f_{1,1}, f_{1,2}, \phi_1, \theta_1, b_{1,\mathrm{nan}})$", 0.45),
-        ("Gene 2 (Encodes Node 2)", r"$\mathbf{g}_2 = (f_{2,1}, f_{2,2}, \phi_2, \theta_2, b_{2,\mathrm{nan}})$", 0.24),
+        ("Gene 0 (Encodes Node 0)", r"$\mathbf{g}_0 = (f_{0,1}, f_{0,2}, \phi_0, \theta_0, b_{0,\mathrm{nan}}, \alpha_0)$", 0.66),
+        ("Gene 1 (Encodes Node 1)", r"$\mathbf{g}_1 = (f_{1,1}, f_{1,2}, \phi_1, \theta_1, b_{1,\mathrm{nan}}, \alpha_1)$", 0.45),
+        ("Gene 2 (Encodes Node 2)", r"$\mathbf{g}_2 = (f_{2,1}, f_{2,2}, \phi_2, \theta_2, b_{2,\mathrm{nan}}, \alpha_2)$", 0.24),
     ]
 
     for g_title, g_math, gy in genes:

@@ -1,19 +1,21 @@
-# EvoBoost Oblique vs Axis-Aligned GBDT Benchmark Results
+# EvoBoost 5-Fold CV Ablation Study Results
 
-| Dataset | Model | Accuracy | AUC-ROC | Time (s) |
+| Dataset | Model | Accuracy (%) | AUC-ROC | Time (s) |
 | --- | --- | --- | --- | --- |
-| 1. Rotated Diagonal (x1 + 1.5*x2 > 0) | Baseline CART (DecisionTree) | 92.80% | 0.9340 | 0.001 |
-| 1. Rotated Diagonal (x1 + 1.5*x2 > 0) | XGBoost (Axis-Aligned) | 93.07% | 0.9513 | 0.069 |
-| 1. Rotated Diagonal (x1 + 1.5*x2 > 0) | LightGBM (Axis-Aligned) | 92.80% | 0.9547 | 1.277 |
-| 1. Rotated Diagonal (x1 + 1.5*x2 > 0) | EvoBoost (Standard Axis-Aligned) | 92.53% | 0.9573 | 2.432 |
-| 1. Rotated Diagonal (x1 + 1.5*x2 > 0) | EvoBoost OBLIQUE (Tilted Split) | 94.93% | 0.9434 | 2.520 |
-| 2. Breast Cancer (30 Features) | Baseline CART (DecisionTree) | 93.71% | 0.9186 | 0.004 |
-| 2. Breast Cancer (30 Features) | XGBoost (Axis-Aligned) | 95.10% | 0.9941 | 0.019 |
-| 2. Breast Cancer (30 Features) | LightGBM (Axis-Aligned) | 95.80% | 0.9931 | 0.008 |
-| 2. Breast Cancer (30 Features) | EvoBoost (Standard Axis-Aligned) | 96.50% | 0.9952 | 0.308 |
-| 2. Breast Cancer (30 Features) | EvoBoost OBLIQUE (Tilted Split) | 95.80% | 0.9964 | 0.359 |
-| 3. Titanic Survival | Baseline CART (DecisionTree) | 83.23% | 0.8654 | 0.001 |
-| 3. Titanic Survival | XGBoost (Axis-Aligned) | 82.93% | 0.8971 | 0.008 |
-| 3. Titanic Survival | LightGBM (Axis-Aligned) | 83.23% | 0.8900 | 0.007 |
-| 3. Titanic Survival | EvoBoost (Standard Axis-Aligned) | 84.15% | 0.8796 | 0.292 |
-| 3. Titanic Survival | EvoBoost OBLIQUE (Tilted Split) | 84.45% | 0.8909 | 0.346 |
+| Rotated Diagonal (x1 + 1.5*x2 > 0) | Baseline CART | 93.27 ± 0.65% | 0.9394 ± 0.0076 | 0.002 |
+| Rotated Diagonal (x1 + 1.5*x2 > 0) | XGBoost (Axis-Aligned) | 93.87 ± 1.15% | 0.9582 ± 0.0096 | 0.022 |
+| Rotated Diagonal (x1 + 1.5*x2 > 0) | LightGBM (Axis-Aligned) | 93.80 ± 1.09% | 0.9567 ± 0.0093 | 0.260 |
+| Rotated Diagonal (x1 + 1.5*x2 > 0) | EvoBoost (Ablated, oblique=False) | 94.00 ± 0.76% | 0.9573 ± 0.0112 | 0.074 |
+| Rotated Diagonal (x1 + 1.5*x2 > 0) | EvoBoost (Full, oblique=True) | 95.60 ± 1.02% | 0.9543 ± 0.0128 | 0.083 |
+| Breast Cancer (WDBC, d=30) | Baseline CART | 92.80 ± 2.30% | 0.9068 ± 0.0330 | 0.004 |
+| Breast Cancer (WDBC, d=30) | XGBoost (Axis-Aligned) | 95.26 ± 1.31% | 0.9888 ± 0.0067 | 0.011 |
+| Breast Cancer (WDBC, d=30) | LightGBM (Axis-Aligned) | 95.61 ± 1.57% | 0.9908 ± 0.0071 | 0.006 |
+| Breast Cancer (WDBC, d=30) | EvoBoost (Ablated, oblique=False) | 95.96 ± 2.12% | 0.9923 ± 0.0053 | 0.050 |
+| Breast Cancer (WDBC, d=30) | EvoBoost (Full, oblique=True) | 96.14 ± 1.72% | 0.9946 ± 0.0041 | 0.052 |
+| Titanic Survival (d=7, Mixed) | Baseline CART | 79.22 ± 1.69% | 0.8251 ± 0.0190 | 0.001 |
+| Titanic Survival (d=7, Mixed) | XGBoost (Axis-Aligned) | 80.98 ± 1.78% | 0.8606 ± 0.0315 | 0.009 |
+| Titanic Survival (d=7, Mixed) | LightGBM (Axis-Aligned) | 80.37 ± 2.43% | 0.8567 ± 0.0316 | 0.007 |
+| Titanic Survival (d=7, Mixed) | EvoBoost (Ablated, oblique=False) | 79.99 ± 2.32% | 0.8524 ± 0.0273 | 0.101 |
+| Titanic Survival (d=7, Mixed) | EvoBoost (Full, oblique=True) | 80.29 ± 1.86% | 0.8583 ± 0.0193 | 0.091 |
+
+Wilcoxon signed-rank test (15 fold pairs, Oblique > Axis-Aligned): mean delta = +0.69%, W = 77.50, p = 0.0581

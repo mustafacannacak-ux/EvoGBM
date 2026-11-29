@@ -22,7 +22,7 @@ except Exception:
 # 1. 2D GRID CUDA KERNEL (OBLIQUE & AXIS-ALIGNED)
 # =====================================================================
 if CUDA_AVAILABLE:
-    @cuda.jit(fastmath=True)
+    @cuda.jit
     def _predict_trees_cuda_kernel(
         X, feature_matrix, threshold_matrix,
         left_child, right_child, leaf_weights, nan_dir,
@@ -119,7 +119,7 @@ if CUDA_AVAILABLE:
 # =====================================================================
 # 2. MULTI-CORE NUMBA CPU PARALLEL FALLBACK
 # =====================================================================
-@njit(parallel=True, fastmath=True)
+@njit(parallel=True)
 def _predict_trees_cpu_parallel(
     X, feature_matrix, threshold_matrix,
     left_child, right_child, leaf_weights, nan_dir,
