@@ -55,3 +55,20 @@ venv.bak/
 Thumbs.db
 .DS_Store
 .directory
+
+# LaTeX build artifacts & compiled PDFs
+thesis/*.aux
+thesis/*.bbl
+thesis/*.blg
+thesis/*.fdb_latexmk
+thesis/*.fls
+thesis/*.log
+thesis/*.out
+thesis/*.spl
+thesis/*.synctex.gz
+thesis/*.toc
+thesis/main.pdf
+thesis/supplementary_material.pdf
+
+# Private reference articles
+thesis/articles/
