@@ -19,7 +19,7 @@
 | `glazing_area` | 0 (0.00%) | 0.2344 | 0.1332 | 0.2500 | 0.1000 | 0.4000 | 0.3000 | 0.0000 | 0.4000 | -0.060 | -1.328 |
 | `glazing_area_distribution` | 0 (0.00%) | 2.8125 | 1.5510 | 3.0000 | 1.7500 | 4.0000 | 2.2500 | 0.0000 | 5.0000 | -0.089 | -1.149 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 192$ | **Spearman $\rho$:** `0.357` ($p = 3.8512e-01$) | **Top-$k$ Overlap:** `1/3`
 

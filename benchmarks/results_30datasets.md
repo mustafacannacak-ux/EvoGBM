@@ -1,8 +1,8 @@
-# GenBoost 30-Dataset Fixed-Budget 5-Fold CV Results
+# EvoGBM 30-Dataset Fixed-Budget 5-Fold CV Results
 
 ## 1. Binary Classification (15 Datasets, M=30, eta=0.10)
 
-| Dataset | CART Acc / AUC | XGBoost Acc / AUC | LightGBM Acc / AUC | CatBoost Acc / AUC | GenBoost Acc / AUC |
+| Dataset | CART Acc / AUC | XGBoost Acc / AUC | LightGBM Acc / AUC | CatBoost Acc / AUC | EvoGBM Acc / AUC |
 | --- | --- | --- | --- | --- | --- |
 | Titanic Survival | 79.22±1.69 / 0.8251±0.0190 (0.001s) | 80.75±1.89 / 0.8597±0.0311 (0.033s) | 80.52±2.82 / 0.8582±0.0303 (0.257s) | 79.15±1.95 / 0.8398±0.0278 (0.066s) | 80.29±1.86 / 0.8583±0.0193 (0.110s) |
 | German Credit Risk | 71.50±4.05 / 0.7045±0.0325 (0.002s) | 75.50±0.71 / 0.7766±0.0238 (0.007s) | 74.90±1.16 / 0.7730±0.0315 (0.006s) | 74.70±0.60 / 0.7685±0.0282 (0.041s) | 73.90±2.33 / 0.7688±0.0344 (0.084s) |
@@ -24,7 +24,7 @@
 
 ## 2. Multi-Class Classification (7 Datasets, M=30, eta=0.10)
 
-| Dataset (C) | CART | XGBoost | LightGBM | CatBoost | GenBoost |
+| Dataset (C) | CART | XGBoost | LightGBM | CatBoost | EvoGBM |
 | --- | --- | --- | --- | --- | --- |
 | Iris (3) | 94.67 / 0.9464 (0.001s) | 96.00 / 0.9590 (0.008s) | 96.00 / 0.9598 (0.006s) | 96.00 / 0.9598 (0.028s) | 96.00 / 0.9598 (0.351s) |
 | Wine Recognition (3) | 89.32 / 0.8960 (0.001s) | 94.92 / 0.9507 (0.009s) | 96.05 / 0.9594 (0.006s) | 97.19 / 0.9721 (0.031s) | 97.17 / 0.9731 (0.114s) |
@@ -36,7 +36,7 @@
 
 ## 3. Continuous Regression (7 Datasets, M=30, eta=0.15)
 
-| Dataset | CART R2 / RMSE | XGBoost R2 / RMSE | LightGBM R2 / RMSE | CatBoost R2 / RMSE | GenBoost R2 / RMSE |
+| Dataset | CART R2 / RMSE | XGBoost R2 / RMSE | LightGBM R2 / RMSE | CatBoost R2 / RMSE | EvoGBM R2 / RMSE |
 | --- | --- | --- | --- | --- | --- |
 | California Housing | 0.5621 / 0.7793 (0.004s) | 0.7487 / 0.5903 (0.008s) | 0.7505 / 0.5881 (0.006s) | 0.7064 / 0.6382 (0.036s) | 0.7446 / 0.5948 (0.133s) |
 | Diabetes Prog. | 0.2535 / 65.7660 (0.001s) | 0.4136 / 58.2672 (0.006s) | 0.4493 / 56.3936 (0.005s) | 0.4743 / 55.1758 (0.032s) | 0.4590 / 56.1655 (0.073s) |
@@ -48,32 +48,32 @@
 
 ## 4. Non-Parametric Statistical Tests
 
-- **binary_acc** (N=15): Friedman chi2=28.5118, p=9.8216e-06, Nemenyi CD=1.5750, Ranks={'CART': 4.87, 'XGBoost': 2.8, 'LightGBM': 2.13, 'CatBoost': 2.83, 'GenBoost': 2.37}
+- **binary_acc** (N=15): Friedman chi2=28.5118, p=9.8216e-06, Nemenyi CD=1.5750, Ranks={'CART': 4.87, 'XGBoost': 2.8, 'LightGBM': 2.13, 'CatBoost': 2.83, 'EvoGBM': 2.37}
   - vs CART: rank_diff=+2.50, nemenyi_sig=True, W=0.0, raw_p=0.0001, holm_p=0.0002
   - vs XGBoost: rank_diff=+0.43, nemenyi_sig=False, W=39.0, raw_p=0.6495, holm_p=1.0000
   - vs LightGBM: rank_diff=-0.23, nemenyi_sig=False, W=57.0, raw_p=0.8904, holm_p=1.0000
   - vs CatBoost: rank_diff=+0.47, nemenyi_sig=False, W=42.5, raw_p=0.5301, holm_p=1.0000
-- **binary_auc** (N=15): Friedman chi2=33.0133, p=1.1870e-06, Nemenyi CD=1.5750, Ranks={'CART': 5.0, 'XGBoost': 3.07, 'LightGBM': 2.2, 'CatBoost': 2.53, 'GenBoost': 2.2}
+- **binary_auc** (N=15): Friedman chi2=33.0133, p=1.1870e-06, Nemenyi CD=1.5750, Ranks={'CART': 5.0, 'XGBoost': 3.07, 'LightGBM': 2.2, 'CatBoost': 2.53, 'EvoGBM': 2.2}
   - vs CART: rank_diff=+2.80, nemenyi_sig=True, W=0.0, raw_p=0.0001, holm_p=0.0002
   - vs XGBoost: rank_diff=+0.87, nemenyi_sig=False, W=25.0, raw_p=0.0479, holm_p=0.1437
   - vs LightGBM: rank_diff=+0.00, nemenyi_sig=False, W=52.0, raw_p=0.6788, holm_p=1.0000
   - vs CatBoost: rank_diff=+0.33, nemenyi_sig=False, W=51.0, raw_p=0.6387, holm_p=1.0000
-- **multiclass_acc** (N=7): Friedman chi2=14.6462, p=5.4943e-03, Nemenyi CD=2.3056, Ranks={'CART': 4.86, 'XGBoost': 2.64, 'LightGBM': 2.36, 'CatBoost': 3.07, 'GenBoost': 2.07}
+- **multiclass_acc** (N=7): Friedman chi2=14.6462, p=5.4943e-03, Nemenyi CD=2.3056, Ranks={'CART': 4.86, 'XGBoost': 2.64, 'LightGBM': 2.36, 'CatBoost': 3.07, 'EvoGBM': 2.07}
   - vs CART: rank_diff=+2.79, nemenyi_sig=True, W=3.0, raw_p=0.0781, holm_p=0.3125
   - vs XGBoost: rank_diff=+0.57, nemenyi_sig=False, W=6.0, raw_p=0.4375, holm_p=1.0000
   - vs LightGBM: rank_diff=+0.29, nemenyi_sig=False, W=8.0, raw_p=0.6875, holm_p=1.0000
   - vs CatBoost: rank_diff=+1.00, nemenyi_sig=False, W=6.0, raw_p=0.4375, holm_p=1.0000
-- **multiclass_f1** (N=7): Friedman chi2=14.0000, p=7.2951e-03, Nemenyi CD=2.3056, Ranks={'CART': 4.57, 'XGBoost': 2.86, 'LightGBM': 2.14, 'CatBoost': 3.57, 'GenBoost': 1.86}
+- **multiclass_f1** (N=7): Friedman chi2=14.0000, p=7.2951e-03, Nemenyi CD=2.3056, Ranks={'CART': 4.57, 'XGBoost': 2.86, 'LightGBM': 2.14, 'CatBoost': 3.57, 'EvoGBM': 1.86}
   - vs CART: rank_diff=+2.71, nemenyi_sig=True, W=6.0, raw_p=0.2188, holm_p=0.8750
   - vs XGBoost: rank_diff=+1.00, nemenyi_sig=False, W=7.0, raw_p=0.2969, holm_p=0.8906
   - vs LightGBM: rank_diff=+0.29, nemenyi_sig=False, W=8.0, raw_p=0.6875, holm_p=0.8906
   - vs CatBoost: rank_diff=+1.71, nemenyi_sig=False, W=6.0, raw_p=0.4375, holm_p=0.8906
-- **regression_r2** (N=7): Friedman chi2=16.9143, p=2.0085e-03, Nemenyi CD=2.3056, Ranks={'CART': 5.0, 'XGBoost': 2.43, 'LightGBM': 2.43, 'CatBoost': 3.29, 'GenBoost': 1.86}
+- **regression_r2** (N=7): Friedman chi2=16.9143, p=2.0085e-03, Nemenyi CD=2.3056, Ranks={'CART': 5.0, 'XGBoost': 2.43, 'LightGBM': 2.43, 'CatBoost': 3.29, 'EvoGBM': 1.86}
   - vs CART: rank_diff=+3.14, nemenyi_sig=True, W=0.0, raw_p=0.0156, holm_p=0.0625
   - vs XGBoost: rank_diff=+0.57, nemenyi_sig=False, W=10.0, raw_p=0.5781, holm_p=0.9375
   - vs LightGBM: rank_diff=+0.57, nemenyi_sig=False, W=9.0, raw_p=0.4688, holm_p=0.9375
   - vs CatBoost: rank_diff=+1.43, nemenyi_sig=False, W=3.0, raw_p=0.0781, holm_p=0.2344
-- **regression_rmse** (N=7): Friedman chi2=16.9143, p=2.0085e-03, Nemenyi CD=2.3056, Ranks={'CART': 5.0, 'XGBoost': 2.43, 'LightGBM': 2.43, 'CatBoost': 3.29, 'GenBoost': 1.86}
+- **regression_rmse** (N=7): Friedman chi2=16.9143, p=2.0085e-03, Nemenyi CD=2.3056, Ranks={'CART': 5.0, 'XGBoost': 2.43, 'LightGBM': 2.43, 'CatBoost': 3.29, 'EvoGBM': 1.86}
   - vs CART: rank_diff=+3.14, nemenyi_sig=True, W=0.0, raw_p=0.0156, holm_p=0.0625
   - vs XGBoost: rank_diff=+0.57, nemenyi_sig=False, W=12.0, raw_p=0.8125, holm_p=0.8906
   - vs LightGBM: rank_diff=+0.57, nemenyi_sig=False, W=7.0, raw_p=0.2969, holm_p=0.8906

@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "genboost"
+name = "evogbm"
 version = "1.0.0"
-description = "GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization"
+description = "EvoGBM: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -53,11 +53,11 @@ benchmarks = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/mustafacannacak-ux/genboost"
-Documentation = "https://mustafacannacak-ux.github.io/genboost/"
-Repository = "https://github.com/mustafacannacak-ux/genboost"
-Issues = "https://github.com/mustafacannacak-ux/genboost/issues"
+Homepage = "https://github.com/mustafacannacak-ux/evogbm"
+Documentation = "https://mustafacannacak-ux.github.io/evogbm/"
+Repository = "https://github.com/mustafacannacak-ux/evogbm"
+Issues = "https://github.com/mustafacannacak-ux/evogbm/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["genboost*"]
+include = ["evogbm*"]

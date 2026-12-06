@@ -1,5 +1,5 @@
 """
-GenBoost CUDA and Hybrid Computation Engine Module
+EvoGBM CUDA and Hybrid Computation Engine Module
 ==================================================
 
 Coordinates parallel decision tree evaluation across 2D CUDA GPU grids
@@ -207,7 +207,7 @@ def _predict_trees_cpu_parallel(
 # =====================================================================
 # 3. COMPUTATION ENGINE MANAGER
 # =====================================================================
-class GenCudaEngine:
+class EvoCudaEngine:
     """
     Manages memory transfers, GPU device arrays, and kernel launches.
     Gracefully falls back to multi-threaded CPU execution when CUDA is unavailable.

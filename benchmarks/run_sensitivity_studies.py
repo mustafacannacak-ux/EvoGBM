@@ -1,5 +1,5 @@
 """
-GenBoost Hyperparameter Sensitivity, Leaf-Count & Post-Hoc Statistical Tests
+EvoGBM Hyperparameter Sensitivity, Leaf-Count & Post-Hoc Statistical Tests
 ============================================================================
 
 1. Part A: Ordered target encoding smoothing weight alpha_k sensitivity
@@ -21,8 +21,8 @@ from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.model_selection import KFold, StratifiedKFold
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from genboost import GenBoostClassifier, GenBoostRegressor
-from genboost.core._genetics import get_tree_topology
+from evogbm import EvoGBMClassifier, EvoGBMRegressor
+from evogbm.core._genetics import get_tree_topology
 
 
 def get_titanic():
@@ -76,11 +76,11 @@ def count_active_leaves(tree, max_nodes):
     return len(leaves)
 
 
-def eval_5fold_classifier(X, y, cat_cols, **gen_kwargs):
+def eval_5fold_classifier(X, y, cat_cols, **evogbm_kwargs):
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     accs, aucs, leaf_counts = [], [], []
     for tr_idx, te_idx in skf.split(X, y):
-        clf = GenBoostClassifier(
+        clf = EvoGBMClassifier(
             n_estimators=30,
             learning_rate=0.10,
             population_size=60,
@@ -90,7 +90,7 @@ def eval_5fold_classifier(X, y, cat_cols, **gen_kwargs):
             cat_features=cat_cols,
             random_state=42,
             verbose=False,
-            **gen_kwargs,
+            **evogbm_kwargs,
         )
         clf.fit(X[tr_idx], y[tr_idx])
         preds = clf.predict(X[te_idx])
@@ -108,11 +108,11 @@ def eval_5fold_classifier(X, y, cat_cols, **gen_kwargs):
 
 def warmup():
     Xc, yc = load_breast_cancer(return_X_y=True)
-    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
+    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
     df_cat = pd.DataFrame({"c": ["a", "b", "c"] * 10, "x": np.arange(30, dtype=np.float32)})
     y_cat = np.array([0, 1, 0] * 10)
-    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(df_cat, y_cat)
-    GenBoostRegressor(n_estimators=2, population_size=10, generations=2, max_nodes=25, random_state=42).fit(
+    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(df_cat, y_cat)
+    EvoGBMRegressor(n_estimators=2, population_size=10, generations=2, max_nodes=25, random_state=42).fit(
         Xc[:60, :5].astype(np.float32), yc[:60].astype(np.float32)
     )
 
@@ -132,7 +132,7 @@ def holm_bonferroni(pvals):
 
 def run_all():
     warmup()
-    lines = ["# GenBoost Sensitivity Studies & Post-Hoc Statistical Analysis\n"]
+    lines = ["# EvoGBM Sensitivity Studies & Post-Hoc Statistical Analysis\n"]
 
     # ------------------------------------------------------------------
     # PART A: alpha_k Smoothing Range Sensitivity
@@ -213,7 +213,7 @@ def run_all():
     kf = KFold(n_splits=5, shuffle=True, random_state=42)
     cal_leaves = []
     for tr_idx, _ in kf.split(Xh, yh):
-        reg = GenBoostRegressor(
+        reg = EvoGBMRegressor(
             n_estimators=30, learning_rate=0.15, population_size=60,
             generations=15, max_nodes=25, oblique=True, random_state=42, verbose=False
         )
@@ -231,7 +231,7 @@ def run_all():
     # ------------------------------------------------------------------
     # PART C2: Post-Hoc Nemenyi CD & Holm-Bonferroni Wilcoxon Tests (N=7)
     # ------------------------------------------------------------------
-    models = ["CART", "XGBoost", "LightGBM", "CatBoost", "GenBoost"]
+    models = ["CART", "XGBoost", "LightGBM", "CatBoost", "EvoGBM"]
     # Exact 7-dataset 5-fold CV means from Table 3 / popular_benchmark_results.md
     acc_mat = np.array([
         [79.22, 80.98, 80.37, 79.15, 80.29],  # Titanic
@@ -263,7 +263,7 @@ def run_all():
         lines.append(f"### Post-Hoc Analysis for {metric_name} (Friedman chi2={chi2:.4f}, p={p_fr:.4f})")
         lines.append("Mean Ranks: " + ", ".join(f"{m}={r:.2f}" for m, r in zip(models, ranks)))
 
-        # Pairwise vs GenBoost (index 4)
+        # Pairwise vs EvoGBM (index 4)
         raw_ps, pairs = [], []
         for j in range(k - 1):
             rank_diff = ranks[j] - ranks[4]
@@ -271,7 +271,7 @@ def run_all():
             raw_ps.append(float(p_w))
             pairs.append((models[j], rank_diff, stat, float(p_w)))
         adj_ps = holm_bonferroni(raw_ps)
-        lines.append("| Comparison (GenBoost vs.) | Rank Diff | Nemenyi Sig (|diff| > CD) | Wilcoxon W | Raw p | Holm-Bonferroni p |")
+        lines.append("| Comparison (EvoGBM vs.) | Rank Diff | Nemenyi Sig (|diff| > CD) | Wilcoxon W | Raw p | Holm-Bonferroni p |")
         lines.append("| --- | --- | --- | --- | --- | --- |")
         for (mname, rdiff, wstat, rp), ap in zip(pairs, adj_ps):
             n_sig = "Yes" if abs(rdiff) > cd else "No"

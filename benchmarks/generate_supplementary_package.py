@@ -1,5 +1,5 @@
 """
-Generates Complete Dual-Format Supplementary Material for GenBoost (30 Datasets)
+Generates Complete Dual-Format Supplementary Material for EvoGBM (30 Datasets)
 ==============================================================================
 
 Produces BOTH:
@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _pub_style import PALETTE, apply_pub_style, despine, make_diverging_cmap, save_pub_fig
 from benchmarks.datasets_30 import load_all_datasets
-from genboost import GenBoostClassifier, GenBoostRegressor
+from evogbm import EvoGBMClassifier, EvoGBMRegressor
 
 apply_pub_style()
 
@@ -196,16 +196,16 @@ def compute_permutation_shap_raw(model, X_bg_df, X_test_df, n_permutations=20, s
 def plot_shap_pair(b, X_tr, X_te, clf, shap_local, mean_abs_shap):
     n_feats = X_te.shape[1]
     feat_names = [str(c) for c in X_te.columns]
-    gen_imp = clf.feature_importances_
+    evogbm_imp = clf.feature_importances_
 
-    if np.std(mean_abs_shap) > 1e-12 and np.std(gen_imp) > 1e-12:
-        rho, pval = spearmanr(mean_abs_shap, gen_imp)
+    if np.std(mean_abs_shap) > 1e-12 and np.std(evogbm_imp) > 1e-12:
+        rho, pval = spearmanr(mean_abs_shap, evogbm_imp)
     else:
         rho, pval = 1.0, 0.0
 
     k_top = min(3, n_feats)
     top_shap = set(np.argsort(mean_abs_shap)[::-1][:k_top])
-    top_gain = set(np.argsort(gen_imp)[::-1][:k_top])
+    top_gain = set(np.argsort(evogbm_imp)[::-1][:k_top])
     top_overlap = f"{len(top_shap & top_gain)}/{k_top}"
 
     n_show = min(10, n_feats)
@@ -246,7 +246,7 @@ def plot_shap_pair(b, X_tr, X_te, clf, shap_local, mean_abs_shap):
 
     # Panel (b)
     norm_shap = mean_abs_shap / (np.sum(mean_abs_shap) + 1e-12)
-    norm_gain = gen_imp / (np.sum(gen_imp) + 1e-12)
+    norm_gain = evogbm_imp / (np.sum(evogbm_imp) + 1e-12)
     h_bar = 0.36
     ax2.barh(y_pos + h_bar / 2, norm_shap[top_idx], height=h_bar, color=PALETTE["navy"], alpha=0.88, label=r"Normalized Mean $|\mathrm{SHAP}|$")
     ax2.barh(y_pos - h_bar / 2, norm_gain[top_idx], height=h_bar, color=PALETTE["teal"], alpha=0.88, label=r"Oblique Structural Gain ($\mathcal{I}_f$)")
@@ -324,7 +324,7 @@ def write_github_pages(bundles, ds_df, feat_df, shap_df):
                     f"{int(r['Cardinality'])} | `{r['Mode']}` | {r['Mode_Pct']:.2f}% | {r['Entropy_Bits']:.3f} |"
                 )
 
-        md.append("\n## SHAP vs. GenBoost Oblique Structural Gain ($\\mathcal{I}_f$)\n")
+        md.append("\n## SHAP vs. EvoGBM Oblique Structural Gain ($\\mathcal{I}_f$)\n")
         md.append(f"- **Held-out Test Split ($25\\%$):** $n_{{\\text{{test}}}} = {int(srow['n_test'])}$ | **Spearman $\\rho$:** `{srow['Spearman_rho']:.3f}` ($p = {srow['p_value_str']}$) | **Top-$k$ Overlap:** `{srow['Top_k_Overlap']}`\n")
         md.append(f"![{b.name} SHAP Summary](../figures/supp_shap_{b.slug}.png)\n")
 
@@ -333,7 +333,7 @@ def write_github_pages(bundles, ds_df, feat_df, shap_df):
 
     # Top-level supplementary/README.md
     readme = [
-        "# GenBoost Supplementary Material (30-Dataset Benchmark Suite)\n",
+        "# EvoGBM Supplementary Material (30-Dataset Benchmark Suite)\n",
         "Complete descriptive statistics (mean, standard deviation, median, quartiles, IQR, min/max, Fisher-Pearson skewness, excess kurtosis, categorical cardinality/mode/entropy, missingness) across all **30 benchmark datasets** and all features, together with per-dataset Monte Carlo Permutation SHAP vs. Native Oblique Structural Gain ($\\mathcal{I}_f$) explainability comparisons.\n",
         "## Downloadable Machine-Readable Tables\n",
         "- [`dataset_summary.csv`](dataset_summary.csv) — Dataset-level metadata for all 30 tasks.",
@@ -354,7 +354,7 @@ def write_github_pages(bundles, ds_df, feat_df, shap_df):
     readme.append("\n## Statistical Definitions\n")
     readme.append("- **Numeric Attributes:** Arithmetic mean, sample standard deviation ($N-1$), median, first and third quartiles ($Q_1, Q_3$), interquartile range ($\\mathrm{IQR} = Q_3 - Q_1$), min/max, unbiased Fisher-Pearson skewness, and unbiased excess kurtosis over non-missing observations.")
     readme.append("- **Categorical Attributes:** Unique level count (cardinality), most frequent level (mode and percentage share), and Shannon entropy $H = -\\sum p_c \\log_2 p_c$ in bits.")
-    readme.append("- **Explainability Protocol:** $75\\%/25\\%$ split (`random_state=42`), GenBoost ($M=30$, $\\eta=0.10$ classification / $0.15$ regression, $N_p=60$, $G_{\\max}=15$), 80 training background instances, and 20 random feature permutations per held-out test sample.")
+    readme.append("- **Explainability Protocol:** $75\\%/25\\%$ split (`random_state=42`), EvoGBM ($M=30$, $\\eta=0.10$ classification / $0.15$ regression, $N_p=60$, $G_{\\max}=15$), 80 training background instances, and 20 random feature permutations per held-out test sample.")
 
     with open(os.path.join(SUPP_DIR, "README.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(readme) + "\n")
@@ -387,7 +387,7 @@ def write_latex_supplementary(bundles, ds_df, feat_df, shap_df):
         "",
         r"\begin{frontmatter}",
         "",
-        r"\title{Supplementary Material for ``GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization''}",
+        r"\title{Supplementary Material for ``EvoGBM: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization''}",
         "",
         r"\author[inst1]{Mustafa Can Nacak}",
         r"\ead{mustafacannacak@gmail.com}",
@@ -549,7 +549,7 @@ def main():
 
     shap_rows = []
     md_summary = [
-        "# All-30-Dataset SHAP vs. GenBoost Oblique Structural Gain Summary\n",
+        "# All-30-Dataset SHAP vs. EvoGBM Oblique Structural Gain Summary\n",
         "| Dataset | Slug | Task | d | n_test | Spearman rho | p-value | Top-k Overlap |",
         "| --- | --- | --- | ---: | ---: | ---: | ---: | --- |",
     ]
@@ -560,12 +560,12 @@ def main():
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             if b.task == "regression":
-                clf = GenBoostRegressor(
+                clf = EvoGBMRegressor(
                     n_estimators=30, learning_rate=0.15, population_size=60, generations=15,
                     max_nodes=25, oblique=True, cat_features=b.cat_cols, random_state=42, verbose=False
                 )
             else:
-                clf = GenBoostClassifier(
+                clf = EvoGBMClassifier(
                     n_estimators=30, learning_rate=0.10, population_size=60, generations=15,
                     max_nodes=15, oblique=True, cat_features=b.cat_cols, random_state=42, verbose=False
                 )

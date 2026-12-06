@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GenBoost — Evolutionary Gradient Boosted Oblique Decision Trees</title>
-  <meta name="description" content="GenBoost: Scikit-Learn compatible gradient boosting with evolutionary bivariate oblique splits and closed-form second-order Taylor leaf optimization." />
+  <title>EvoGBM — Evolutionary Oblique Gradient Boosting Machine</title>
+  <meta name="description" content="EvoGBM: Scikit-Learn compatible gradient boosting with evolutionary bivariate oblique splits and closed-form second-order Taylor leaf optimization." />
+  <link rel="icon" type="image/png" href="assets/evogbm_icon.png" />
   <style>
     :root {
       --navy: #1B4F72;
@@ -477,7 +478,8 @@
   <nav class="navbar">
     <div class="nav-inner">
       <a href="#top" class="brand">
-        <span>GenBoost</span>
+        <img src="assets/evogbm_icon.png" alt="EvoGBM Icon" style="height:26px;width:26px;border-radius:4px;vertical-align:middle;" />
+        <span>EvoGBM</span>
         <span class="brand-badge">v1.0.0</span>
       </a>
       <div class="nav-links">
@@ -493,7 +495,7 @@
           <button class="lang-btn active" data-lang-btn="en" onclick="setLang('en')">EN</button>
           <button class="lang-btn" data-lang-btn="tr" onclick="setLang('tr')">TR</button>
         </div>
-        <a class="gh-btn" href="https://github.com/mustafacannacak-ux/genboost" target="_blank" rel="noopener">
+        <a class="gh-btn" href="https://github.com/mustafacannacak-ux/evogbm" target="_blank" rel="noopener">
           GitHub
         </a>
       </div>
@@ -503,14 +505,15 @@
   <!-- Hero -->
   <header id="top" class="hero">
     <div class="container">
+      <div style="margin-bottom:18px;"><img src="assets/evogbm_logo.png" alt="EvoGBM Logo" style="max-width:340px;width:78%;height:auto;border-radius:10px;border:1px solid #DCE3EB;padding:10px 18px;background:#FFFFFF;" /></div>
       <span class="hero-tag" data-i18n="hero_tag">Scikit-Learn Compatible • Numba Parallel JIT • MIT License</span>
       <h1 data-i18n="hero_title">Evolutionary Gradient Boosted Oblique Decision Trees</h1>
       <p class="hero-sub" data-i18n="hero_sub">
-        GenBoost pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.
+        EvoGBM pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.
       </p>
 
       <div class="hero-install">
-        <code id="hero-pip-cmd">pip install git+https://github.com/mustafacannacak-ux/genboost.git</code>
+        <code id="hero-pip-cmd">pip install git+https://github.com/mustafacannacak-ux/evogbm.git</code>
         <button class="copy-btn" onclick="copyText('hero-pip-cmd', this)" data-i18n="copy_btn">Copy</button>
       </div>
 
@@ -538,7 +541,7 @@
   <!-- Innovations -->
   <section id="features">
     <div class="container">
-      <h2 data-i18n="feat_heading">Why GenBoost?</h2>
+      <h2 data-i18n="feat_heading">Why EvoGBM?</h2>
       <p class="section-lead" data-i18n="feat_lead">Designed to eliminate orthogonal staircase approximations on correlated tabular data while preserving interpretability and fast vectorized execution.</p>
       <div class="feature-grid">
         <div class="feature-card">
@@ -581,7 +584,7 @@
             <span data-i18n="inst_direct_lbl">Direct Install from GitHub</span>
             <button class="copy-btn" onclick="copyText('cmd-pip-gh', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="cmd-pip-gh">pip install git+https://github.com/mustafacannacak-ux/genboost.git</code></pre>
+          <pre><code id="cmd-pip-gh">pip install git+https://github.com/mustafacannacak-ux/evogbm.git</code></pre>
         </div>
 
         <div class="code-wrap">
@@ -589,7 +592,7 @@
             <span data-i18n="inst_bench_lbl">With Benchmark &amp; Plot Extras</span>
             <button class="copy-btn" onclick="copyText('cmd-pip-extra', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="cmd-pip-extra">pip install "genboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/genboost.git"</code></pre>
+          <pre><code id="cmd-pip-extra">pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/evogbm.git"</code></pre>
         </div>
 
         <div class="code-wrap">
@@ -597,8 +600,8 @@
             <span data-i18n="inst_dev_lbl">Local Clone (Editable Mode)</span>
             <button class="copy-btn" onclick="copyText('cmd-pip-dev', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="cmd-pip-dev">git clone https://github.com/mustafacannacak-ux/genboost.git
-cd genboost
+          <pre><code id="cmd-pip-dev">git clone https://github.com/mustafacannacak-ux/evogbm.git
+cd evogbm
 pip install -e .</code></pre>
         </div>
 
@@ -607,13 +610,13 @@ pip install -e .</code></pre>
             <span data-i18n="inst_verify_lbl">Verify Package &amp; Run Tests</span>
             <button class="copy-btn" onclick="copyText('cmd-verify', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="cmd-verify">python -c "from genboost import GenBoostClassifier; print('Ready!')"
+          <pre><code id="cmd-verify">python -c "from evogbm import EvoGBMClassifier; print('Ready!')"
 python -m unittest discover -s tests -v</code></pre>
         </div>
       </div>
 
       <div class="note-box" data-i18n="inst_note">
-        PyPI release (<code>pip install genboost</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.
+        PyPI release (<code>pip install evogbm</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.
       </div>
     </div>
   </section>
@@ -641,11 +644,11 @@ python -m unittest discover -s tests -v</code></pre>
           </div>
           <pre><code id="code-u-bin">from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import cross_val_score, StratifiedKFold
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 X, y = load_breast_cancer(return_X_y=True)
 
-clf = GenBoostClassifier(
+clf = EvoGBMClassifier(
     n_estimators=30,
     learning_rate=0.10,
     population_size=60,
@@ -669,7 +672,7 @@ print(f"5-Fold Mean AUC-ROC: {scores.mean():.4f} +/- {scores.std():.4f}")</code>
           </div>
           <pre><code id="code-u-cat">import numpy as np
 import pandas as pd
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 df = pd.DataFrame({
     "age": [25.0, 42.0, np.nan, 33.0, 48.0, 55.0],
@@ -678,7 +681,7 @@ df = pd.DataFrame({
 })
 y = [0, 1, 0, 1, 1, 1]
 
-clf = GenBoostClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
+clf = EvoGBMClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
 clf.fit(df, y)
 probs = clf.predict_proba(df)
 print(probs[:3])</code></pre>
@@ -694,12 +697,12 @@ print(probs[:3])</code></pre>
           <pre><code id="code-u-mc">from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 X, y = load_wine(return_X_y=True)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
 
-clf = GenBoostClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
+clf = EvoGBMClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
 clf.fit(X_tr, y_tr)
 print(f"Test Accuracy: {accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}%")</code></pre>
         </div>
@@ -714,12 +717,12 @@ print(f"Test Accuracy: {accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}%")</c
           <pre><code id="code-u-reg">from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score
-from genboost import GenBoostRegressor
+from evogbm import EvoGBMRegressor
 
 X, y = fetch_california_housing(return_X_y=True)
 X_tr, X_val, y_tr, y_val = train_test_split(X[:2500], y[:2500], test_size=0.25, random_state=42)
 
-reg = GenBoostRegressor(n_estimators=50, learning_rate=0.15, max_nodes=25, oblique=True, random_state=42)
+reg = EvoGBMRegressor(n_estimators=50, learning_rate=0.15, max_nodes=25, oblique=True, random_state=42)
 reg.fit(X_tr, y_tr, eval_set=(X_val, y_val), early_stopping_rounds=5)
 print(f"Best round: {reg.best_iteration_} | R2: {r2_score(y_val, reg.predict(X_val)):.4f}")</code></pre>
         </div>
@@ -731,9 +734,9 @@ print(f"Best round: {reg.best_iteration_} | R2: {r2_score(y_val, reg.predict(X_v
             <span>dart_goss_custom.py</span>
             <button class="copy-btn" onclick="copyText('code-u-adv', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="code-u-adv">from genboost import GenBoostClassifier, GenBoostRegressor
+          <pre><code id="code-u-adv">from evogbm import EvoGBMClassifier, EvoGBMRegressor
 
-clf_dart = GenBoostClassifier(
+clf_dart = EvoGBMClassifier(
     n_estimators=30,
     booster="dart",
     rate_drop=0.2,
@@ -750,7 +753,7 @@ def pseudo_huber(y_true, y_pred):
     denom = (1.0 + (diff / delta) ** 2) ** 0.5
     return diff / denom, 1.0 / (denom ** 3)
 
-reg_custom = GenBoostRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)</code></pre>
+reg_custom = EvoGBMRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)</code></pre>
         </div>
       </div>
 
@@ -761,10 +764,10 @@ reg_custom = GenBoostRegressor(n_estimators=20, objective=pseudo_huber, random_s
             <button class="copy-btn" onclick="copyText('code-u-c99', this)" data-i18n="copy_btn">Copy</button>
           </div>
           <pre><code id="code-u-c99">from sklearn.datasets import load_breast_cancer
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 cancer = load_breast_cancer()
-clf = GenBoostClassifier(n_estimators=30, learning_rate=0.10, random_state=42)
+clf = EvoGBMClassifier(n_estimators=30, learning_rate=0.10, random_state=42)
 clf.fit(cancer.data, cancer.target)
 
 # 1. Native Oblique Structural Gain Importance (sums to 1.0)
@@ -772,8 +775,8 @@ for name, imp in sorted(zip(cancer.feature_names, clf.feature_importances_), key
     print(f"{name:24s}: {imp:.4f}")
 
 # 2. Standalone ANSI C99 export (supported for numerical models)
-clf.to_c_code("genboost_model.c", function_name="genboost_predict")
-# gcc -O3 -shared -fPIC -o model.so genboost_model.c -lm</code></pre>
+clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
+# gcc -O3 -shared -fPIC -o model.so evogbm_model.c -lm</code></pre>
         </div>
       </div>
     </div>
@@ -783,7 +786,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
   <section id="api" class="alt">
     <div class="container">
       <h2 data-i18n="api_heading">Hyperparameter Reference</h2>
-      <p class="section-lead" data-i18n="api_lead">All parameters shared by GenBoostClassifier and GenBoostRegressor.</p>
+      <p class="section-lead" data-i18n="api_lead">All parameters shared by EvoGBMClassifier and EvoGBMRegressor.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -817,7 +820,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
   <section id="benchmarks">
     <div class="container">
       <h2 data-i18n="bench_heading">5-Fold Cross-Validation Benchmarks (30 Datasets)</h2>
-      <p class="section-lead" data-i18n="bench_lead">Strict leak-free 5-fold CV (random_state=42) across 30 diverse datasets (504 features) with fold-local OrdinalEncoder and identical hyperparameters across all GBDT libraries (M=30; lr=0.10 classification, lr=0.15 regression). See <a href="https://github.com/mustafacannacak-ux/genboost/tree/main/supplementary">supplementary/</a> for all 504 feature statistics and 30 SHAP plots.</p>
+      <p class="section-lead" data-i18n="bench_lead">Strict leak-free 5-fold CV (random_state=42) across 30 diverse datasets (504 features) with fold-local OrdinalEncoder and identical hyperparameters across all GBDT libraries (M=30; lr=0.10 classification, lr=0.15 regression). See <a href="https://github.com/mustafacannacak-ux/evogbm/tree/main/supplementary">supplementary/</a> for all 504 feature statistics and 30 SHAP plots.</p>
 
       <div class="tabs" data-tab-group="bench">
         <button class="tab-btn active" onclick="switchTab('bench', 'b-bin', this)" data-i18n="btab_bin">Binary (15 Datasets)</button>
@@ -836,7 +839,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
                 <th>XGBoost</th>
                 <th>LightGBM</th>
                 <th>CatBoost</th>
-                <th>GenBoost (Proposed)</th>
+                <th>EvoGBM (Proposed)</th>
               </tr>
             </thead>
             <tbody>
@@ -873,7 +876,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
                 <th>XGBoost</th>
                 <th>LightGBM</th>
                 <th>CatBoost</th>
-                <th>GenBoost (Proposed)</th>
+                <th>EvoGBM (Proposed)</th>
               </tr>
             </thead>
             <tbody>
@@ -888,7 +891,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
             </tbody>
           </table>
         </div>
-        <p class="stat-note" data-i18n="note_mc">Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). GenBoost achieves 1st Mean Rank in both Accuracy (2.07) and Macro-F1 (1.86) across all 7 multi-class datasets (Friedman p &lt; 0.008).</p>
+        <p class="stat-note" data-i18n="note_mc">Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). EvoGBM achieves 1st Mean Rank in both Accuracy (2.07) and Macro-F1 (1.86) across all 7 multi-class datasets (Friedman p &lt; 0.008).</p>
       </div>
 
       <div id="b-reg" class="tab-panel">
@@ -901,7 +904,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
                 <th>XGBoost</th>
                 <th>LightGBM</th>
                 <th>CatBoost</th>
-                <th>GenBoost (Proposed)</th>
+                <th>EvoGBM (Proposed)</th>
               </tr>
             </thead>
             <tbody>
@@ -917,7 +920,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
             </tbody>
           </table>
         </div>
-        <p class="stat-note" data-i18n="note_reg">All boosted regression ensembles use identical M=30 and lr=0.15. GenBoost achieves #1 Mean R2 (0.7637), #1 Mean RMSE (10.15), and #1 Mean Rank (1.86) across all 7 regression tasks (Friedman p = 0.0020).</p>
+        <p class="stat-note" data-i18n="note_reg">All boosted regression ensembles use identical M=30 and lr=0.15. EvoGBM achieves #1 Mean R2 (0.7637), #1 Mean RMSE (10.15), and #1 Mean Rank (1.86) across all 7 regression tasks (Friedman p = 0.0020).</p>
       </div>
 
       <div id="b-abl" class="tab-panel">
@@ -929,8 +932,8 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
                 <th>CART</th>
                 <th>XGBoost</th>
                 <th>LightGBM</th>
-                <th>GenBoost (Axis-Aligned)</th>
-                <th>GenBoost (Oblique)</th>
+                <th>EvoGBM (Axis-Aligned)</th>
+                <th>EvoGBM (Oblique)</th>
               </tr>
             </thead>
             <tbody>
@@ -940,7 +943,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
             </tbody>
           </table>
         </div>
-        <p class="stat-note" data-i18n="note_abl">Enabling oblique splits improves mean accuracy over ablated GenBoost (oblique=False) across all three benchmarks (+0.98% across 15 matched folds, Wilcoxon W = 84.50, one-sided p = 0.0222).</p>
+        <p class="stat-note" data-i18n="note_abl">Enabling oblique splits improves mean accuracy over ablated EvoGBM (oblique=False) across all three benchmarks (+0.98% across 15 matched folds, Wilcoxon W = 84.50, one-sided p = 0.0222).</p>
       </div>
     </div>
   </section>
@@ -952,7 +955,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
       <p class="section-lead" data-i18n="fig_lead">Click any figure to inspect at full resolution.</p>
       <div class="gallery-grid">
         <div class="fig-card" onclick="openModal('assets/fig3_1_workflow.png', 'fig_1_cap')">
-          <img src="assets/fig3_1_workflow.png" alt="GenBoost Workflow" loading="lazy" />
+          <img src="assets/fig3_1_workflow.png" alt="EvoGBM Workflow" loading="lazy" />
           <div class="fig-caption" data-i18n="fig_1_cap">Five-stage bilevel workflow coupling sequential gradient boosting with inner evolutionary oblique tree induction.</div>
         </div>
         <div class="fig-card" onclick="openModal('assets/fig3_2_oblique_geometry.png', 'fig_2_cap')">
@@ -961,11 +964,11 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         </div>
         <div class="fig-card" onclick="openModal('assets/decision_boundaries.png', 'fig_3_cap')">
           <img src="assets/decision_boundaries.png" alt="Decision Boundaries" loading="lazy" />
-          <div class="fig-caption" data-i18n="fig_3_cap">Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned GenBoost, and Oblique GenBoost.</div>
+          <div class="fig-caption" data-i18n="fig_3_cap">Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned EvoGBM, and Oblique EvoGBM.</div>
         </div>
         <div class="fig-card" onclick="openModal('assets/head_to_head_xgboost.png', 'fig_4_cap')">
           <img src="assets/head_to_head_xgboost.png" alt="Head to Head XGBoost" loading="lazy" />
-          <div class="fig-caption" data-i18n="fig_4_cap">Decision surfaces comparing orthogonal XGBoost (89.00%, 0.75 us) and oblique GenBoost (93.33%, 0.19 us) on x1 + 1.4*x2 >= 0.</div>
+          <div class="fig-caption" data-i18n="fig_4_cap">Decision surfaces comparing orthogonal XGBoost (89.00%, 0.75 us) and oblique EvoGBM (93.33%, 0.19 us) on x1 + 1.4*x2 >= 0.</div>
         </div>
         <div class="fig-card" onclick="openModal('assets/fig4_1_evolved_oblique_tree.png', 'fig_5_cap')">
           <img src="assets/fig4_1_evolved_oblique_tree.png" alt="Evolved Oblique Tree" loading="lazy" />
@@ -973,7 +976,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         </div>
         <div class="fig-card" onclick="openModal('assets/fig4_2_shap_explainability.png', 'fig_6_cap')">
           <img src="assets/fig4_2_shap_explainability.png" alt="SHAP Explainability" loading="lazy" />
-          <div class="fig-caption" data-i18n="fig_6_cap">Local post-hoc SHAP summary (a) and global agreement with GenBoost's native Oblique Structural Gain I_f (b).</div>
+          <div class="fig-caption" data-i18n="fig_6_cap">Local post-hoc SHAP summary (a) and global agreement with EvoGBM's native Oblique Structural Gain I_f (b).</div>
         </div>
       </div>
     </div>
@@ -983,15 +986,15 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
   <section id="citation">
     <div class="container">
       <h2 data-i18n="cit_heading">Citation</h2>
-      <p class="section-lead" data-i18n="cit_lead">If GenBoost assists your research, please cite the accompanying manuscript:</p>
+      <p class="section-lead" data-i18n="cit_lead">If EvoGBM assists your research, please cite the accompanying manuscript:</p>
       <div class="code-wrap">
         <div class="code-header">
           <span>BibTeX</span>
           <button class="copy-btn" onclick="copyText('bibtex-code', this)" data-i18n="copy_btn">Copy</button>
         </div>
-        <pre><code id="bibtex-code">@article{nacak2026genboost,
+        <pre><code id="bibtex-code">@article{nacak2026evogbm,
   author  = {Nacak, Mustafa Can and {\.I}{\c{c}}en, Duygu},
-  title   = {GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization},
+  title   = {EvoGBM: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization},
   year    = {2026},
   note    = {Department of Statistics / Data Science Graduate Program, Hacettepe University}
 }</code></pre>
@@ -1002,11 +1005,11 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
   <!-- Footer -->
   <footer>
     <div class="container">
-      <p data-i18n="footer_text">GenBoost — Developed at Hacettepe University (Mustafa Can Nacak &amp; Duygu İçen) • Released under the MIT License.</p>
+      <p data-i18n="footer_text">EvoGBM — Developed at Hacettepe University (Mustafa Can Nacak &amp; Duygu İçen) • Released under the MIT License.</p>
       <p>
-        <a href="https://github.com/mustafacannacak-ux/genboost" target="_blank" rel="noopener">GitHub Repository</a> •
-        <a href="https://github.com/mustafacannacak-ux/genboost/blob/main/README.md" target="_blank" rel="noopener">README (EN)</a> •
-        <a href="https://github.com/mustafacannacak-ux/genboost/blob/main/README.tr.md" target="_blank" rel="noopener">README (TR)</a>
+        <a href="https://github.com/mustafacannacak-ux/evogbm" target="_blank" rel="noopener">GitHub Repository</a> •
+        <a href="https://github.com/mustafacannacak-ux/evogbm/blob/main/README.md" target="_blank" rel="noopener">README (EN)</a> •
+        <a href="https://github.com/mustafacannacak-ux/evogbm/blob/main/README.tr.md" target="_blank" rel="noopener">README (TR)</a>
       </p>
     </div>
   </footer>
@@ -1033,12 +1036,12 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         copied_btn: "Copied!",
         hero_tag: "Scikit-Learn Compatible • Numba Parallel JIT • MIT License",
         hero_title: "Evolutionary Gradient Boosted Oblique Decision Trees",
-        hero_sub: "GenBoost pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.",
+        hero_sub: "EvoGBM pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.",
         metric_auc: "1st-Ranked Mean AUC-ROC across 15 Binary Benchmarks (Friedman p = 1.19e-6)",
         metric_mc: "1st Mean Rank in 7-Dataset Multi-Class Macro-F1 & 7-Dataset Regression R2",
         metric_fit: "504 Features Evaluated with Full Supplementary CSV & SHAP Package",
         metric_inf: "Per-Sample Packed Numba CPU Inference Latency (vs. 0.85 µs XGBoost)",
-        feat_heading: "Why GenBoost?",
+        feat_heading: "Why EvoGBM?",
         feat_lead: "Designed to eliminate orthogonal staircase approximations on correlated tabular data while preserving interpretability and fast vectorized execution.",
         f1_title: "Bivariate Oblique & Hybrid Splits",
         f1_desc: "Internal nodes evaluate unit-norm linear cuts w1*x1 + w2*x2 >= theta rotated via polar angles, with ObliqueToggleMutation reverting to univariate splits when sufficient.",
@@ -1058,7 +1061,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         inst_bench_lbl: "With Benchmark & Plot Extras",
         inst_dev_lbl: "Local Clone (Editable Mode)",
         inst_verify_lbl: "Verify Package & Run Tests",
-        inst_note: "PyPI release (<code>pip install genboost</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.",
+        inst_note: "PyPI release (<code>pip install evogbm</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.",
         usage_heading: "Quickstart & Usage Examples",
         usage_lead: "Drop-in Scikit-Learn estimator API for tabular classification, regression, native categoricals, and C99 export.",
         tab_bin: "Binary & Cross-Validation",
@@ -1068,7 +1071,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         tab_adv: "DART / GOSS / Custom Loss",
         tab_c99: "Explainability & C99 Export",
         api_heading: "Hyperparameter Reference",
-        api_lead: "All parameters shared by GenBoostClassifier and GenBoostRegressor.",
+        api_lead: "All parameters shared by EvoGBMClassifier and EvoGBMRegressor.",
         th_param: "Parameter",
         th_default: "Default",
         th_desc: "Description",
@@ -1093,20 +1096,20 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         btab_reg: "Regression (7 Datasets)",
         btab_abl: "Ablation Study",
         note_bin: "Values show Accuracy (%) / AUC-ROC (5-fold mean). Friedman test across 15 binary datasets: chi2 = 28.51 (p = 9.82e-6) for Accuracy; chi2 = 33.01 (p = 1.19e-6) for AUC-ROC (Nemenyi CD = 1.58; vs. CART Holm p = 0.0002).",
-        note_mc: "Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). GenBoost achieves 1st Mean Rank in both Accuracy (2.07) and Macro-F1 (1.86) across all 7 multi-class datasets (Friedman p < 0.008).",
-        note_reg: "All boosted regression ensembles use identical M=30 and lr=0.15. GenBoost achieves #1 Mean R2 (0.7637), #1 Mean RMSE (10.15), and #1 Mean Rank (1.86) across all 7 regression tasks (Friedman p = 0.0020).",
-        note_abl: "Enabling oblique splits improves mean accuracy over ablated GenBoost (oblique=False) across all three benchmarks (+0.98% across 15 matched folds, Wilcoxon W = 84.50, one-sided p = 0.0222).",
+        note_mc: "Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). EvoGBM achieves 1st Mean Rank in both Accuracy (2.07) and Macro-F1 (1.86) across all 7 multi-class datasets (Friedman p < 0.008).",
+        note_reg: "All boosted regression ensembles use identical M=30 and lr=0.15. EvoGBM achieves #1 Mean R2 (0.7637), #1 Mean RMSE (10.15), and #1 Mean Rank (1.86) across all 7 regression tasks (Friedman p = 0.0020).",
+        note_abl: "Enabling oblique splits improves mean accuracy over ablated EvoGBM (oblique=False) across all three benchmarks (+0.98% across 15 matched folds, Wilcoxon W = 84.50, one-sided p = 0.0222).",
         fig_heading: "Publication Figure Gallery",
         fig_lead: "Click any figure to inspect at full resolution.",
         fig_1_cap: "Five-stage bilevel workflow coupling sequential gradient boosting with inner evolutionary oblique tree induction.",
         fig_2_cap: "Axis-aligned staircase partitioning (a) versus a single bivariate oblique hyperplane (b) parameterized by polar angle phi.",
-        fig_3_cap: "Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned GenBoost, and Oblique GenBoost.",
-        fig_4_cap: "Decision surfaces comparing orthogonal XGBoost (89.00%, 0.85 us) and oblique GenBoost (93.33%, 0.21 us) on x1 + 1.4*x2 >= 0.",
+        fig_3_cap: "Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned EvoGBM, and Oblique EvoGBM.",
+        fig_4_cap: "Decision surfaces comparing orthogonal XGBoost (89.00%, 0.85 us) and oblique EvoGBM (93.33%, 0.21 us) on x1 + 1.4*x2 >= 0.",
         fig_5_cap: "Actual evolved oblique tree (Round m=6 on Breast Cancer) showing bivariate cuts, hybrid axis-aligned toggle at Node k=4, NaN bits, and analytical leaves.",
-        fig_6_cap: "Local post-hoc SHAP summary (a) and global agreement with GenBoost's native Oblique Structural Gain I_f (b).",
+        fig_6_cap: "Local post-hoc SHAP summary (a) and global agreement with EvoGBM's native Oblique Structural Gain I_f (b).",
         cit_heading: "Citation",
-        cit_lead: "If GenBoost assists your research, please cite the accompanying manuscript:",
-        footer_text: "GenBoost — Developed at Hacettepe University (Mustafa Can Nacak & Duygu İçen) • Released under the MIT License."
+        cit_lead: "If EvoGBM assists your research, please cite the accompanying manuscript:",
+        footer_text: "EvoGBM — Developed at Hacettepe University (Mustafa Can Nacak & Duygu İçen) • Released under the MIT License."
       },
       tr: {
         nav_install: "Kurulum",
@@ -1119,12 +1122,12 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         copied_btn: "Kopyalandı!",
         hero_tag: "Scikit-Learn Uyumlu • Numba Paralel JIT • MIT Lisansı",
         hero_title: "Evrimsel Eğik Karar Ağaçları ile Gradyan Artırma",
-        hero_sub: "GenBoost, iki değişkenli eğik hiperdüzlemler üzerinde çalışan birleştirilmiş genetik arama ile kapalı formdaki ikinci mertebe Taylor yaprak çözümünü SoA (Structure of Arrays) mimarisinde birleştirir.",
+        hero_sub: "EvoGBM, iki değişkenli eğik hiperdüzlemler üzerinde çalışan birleştirilmiş genetik arama ile kapalı formdaki ikinci mertebe Taylor yaprak çözümünü SoA (Structure of Arrays) mimarisinde birleştirir.",
         metric_auc: "15 İkili Veri Setinde 1. Sıra Ortalama AUC-ROC (Friedman p = 1.19e-6)",
         metric_mc: "7 Çok Sınıflı Macro-F1 ve 7 Regresyon R2 Setinde 1. Ortalama Sıra",
         metric_fit: "504 Öznitelik İstatistiği ve 30 SHAP Grafiği ile Tam Ek Materyal",
         metric_inf: "Örnek Başına Paketlenmiş Numba CPU Çıkarım Gecikmesi (XGBoost Karşılaştırması)",
-        feat_heading: "Neden GenBoost?",
+        feat_heading: "Neden EvoGBM?",
         feat_lead: "İlişkili tablo verilerinde eksen-hizalı merdiven sınırlarını ortadan kaldırırken yorumlanabilirliği ve hızlı vektörel çalışmayı korumak için tasarlandı.",
         f1_title: "İki Değişkenli Eğik ve Hibrit Bölünmeler",
         f1_desc: "İç düğümler kutupsal açı ile döndürülen w1*x1 + w2*x2 >= theta doğrusal kesimlerini değerlendirir; ObliqueToggleMutation gerektiğinde tek değişkenli kesime dönebilir.",
@@ -1144,7 +1147,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         inst_bench_lbl: "Benchmark ve Grafik Eklentileriyle Kurulum",
         inst_dev_lbl: "Yerel Klon (Geliştirici Modu)",
         inst_verify_lbl: "Kurulumu Doğrula ve Testleri Çalıştır",
-        inst_note: "Makale yayın sürecinin ardından <code>pip install genboost</code> şeklinde PyPI dağıtımı da eklenecektir. Şimdilik yukarıdaki GitHub komutuyla doğrudan kurabilirsiniz.",
+        inst_note: "Makale yayın sürecinin ardından <code>pip install evogbm</code> şeklinde PyPI dağıtımı da eklenecektir. Şimdilik yukarıdaki GitHub komutuyla doğrudan kurabilirsiniz.",
         usage_heading: "Hızlı Başlangıç ve Kullanım Örnekleri",
         usage_lead: "Tablo verilerinde sınıflandırma, regresyon, yerel kategorik işleme ve C99 dışa aktarımı için doğrudan Scikit-Learn arayüzü.",
         tab_bin: "İkili Sınıflandırma ve CV",
@@ -1154,7 +1157,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         tab_adv: "DART / GOSS / Özel Amaç",
         tab_c99: "Açıklanabilirlik ve C99",
         api_heading: "Hiperparametre Referansı",
-        api_lead: "GenBoostClassifier ve GenBoostRegressor tarafından paylaşılan temel parametreler.",
+        api_lead: "EvoGBMClassifier ve EvoGBMRegressor tarafından paylaşılan temel parametreler.",
         th_param: "Parametre",
         th_default: "Varsayılan",
         th_desc: "Açıklama",
@@ -1179,20 +1182,20 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
         btab_reg: "Regresyon (7 Veri Seti)",
         btab_abl: "Ablasyon Çalışması",
         note_bin: "Hücreler Doğruluk (%) / AUC-ROC (5-katlı ortalama) değerlerini gösterir. Friedman testi (N=15): Doğruluk chi2 = 28.51 (p = 9.82e-6); AUC chi2 = 33.01 (p = 1.19e-6, Nemenyi CD = 1.58).",
-        note_mc: "Hücreler Doğruluk (%) / Macro-F1 değerleridir. GenBoost 7 çok sınıflı veri setinde hem doğrulukta (2.07) hem Macro-F1'de (1.86) 1. sıradadır.",
-        note_reg: "7 regresyon veri setinin tamamında GenBoost ortalama R2 (0.7637), ortalama RMSE (10.15) ve ortalama sıra (1.86) açısından 1. sıradadır.",
-        note_abl: "Eğik hiperdüzlemler (oblique=True), ablated GenBoost (oblique=False) sürümünü geçer (15 eşleşmiş katta +0.98%, Wilcoxon W = 84.50, tek taraflı p = 0.0222).",
+        note_mc: "Hücreler Doğruluk (%) / Macro-F1 değerleridir. EvoGBM 7 çok sınıflı veri setinde hem doğrulukta (2.07) hem Macro-F1'de (1.86) 1. sıradadır.",
+        note_reg: "7 regresyon veri setinin tamamında EvoGBM ortalama R2 (0.7637), ortalama RMSE (10.15) ve ortalama sıra (1.86) açısından 1. sıradadır.",
+        note_abl: "Eğik hiperdüzlemler (oblique=True), ablated EvoGBM (oblique=False) sürümünü geçer (15 eşleşmiş katta +0.98%, Wilcoxon W = 84.50, tek taraflı p = 0.0222).",
         fig_heading: "Yayın Grafikleri Galerisi",
         fig_lead: "Tam çözünürlükte incelemek için herhangi bir grafiğe tıklayın.",
         fig_1_cap: "Ardışık gradyan artırma ile iç evrimsel eğik ağaç aramasını birleştiren beş aşamalı iki seviyeli mimari akış.",
         fig_2_cap: "Eksen-hizalı merdiven bölünmesi (a) ile kutupsal açı phi ile parametrelenen tek iki değişkenli eğik kesimin (b) karşılaştırması.",
-        fig_3_cap: "Rotated Diagonal (üst) ve Non-Linear XOR (alt) problemlerinde CART, XGBoost, Eksen-Hizalı GenBoost ve Eğik GenBoost karar sınırları.",
-        fig_4_cap: "x1 + 1.4*x2 >= 0 sınırında eksen-hizalı XGBoost (%89.00, 0.85 us) ve eğik GenBoost (%93.33, 0.21 us) karar yüzeyleri.",
+        fig_3_cap: "Rotated Diagonal (üst) ve Non-Linear XOR (alt) problemlerinde CART, XGBoost, Eksen-Hizalı EvoGBM ve Eğik EvoGBM karar sınırları.",
+        fig_4_cap: "x1 + 1.4*x2 >= 0 sınırında eksen-hizalı XGBoost (%89.00, 0.85 us) ve eğik EvoGBM (%93.33, 0.21 us) karar yüzeyleri.",
         fig_5_cap: "Breast Cancer üzerinde evrimleşmiş m=6 ağacı: iki değişkenli kesimler, Node k=4 hibrit tek değişkenli dönüşümü, NaN yönleri ve analitik yapraklar.",
-        fig_6_cap: "Yerel post-hoc SHAP özeti (a) ve GenBoost'un yerel Eğik Yapısal Kazanç metriği I_f ile küresel uyumu (b).",
+        fig_6_cap: "Yerel post-hoc SHAP özeti (a) ve EvoGBM'un yerel Eğik Yapısal Kazanç metriği I_f ile küresel uyumu (b).",
         cit_heading: "Atıf (Citation)",
-        cit_lead: "Çalışmalarınızda GenBoost'tan yararlanırsanız lütfen aşağıdaki yayına atıfta bulunun:",
-        footer_text: "GenBoost — Hacettepe Üniversitesi bünyesinde geliştirilmiştir (Mustafa Can Nacak & Duygu İçen) • MIT Lisansı ile dağıtılır."
+        cit_lead: "Çalışmalarınızda EvoGBM'tan yararlanırsanız lütfen aşağıdaki yayına atıfta bulunun:",
+        footer_text: "EvoGBM — Hacettepe Üniversitesi bünyesinde geliştirilmiştir (Mustafa Can Nacak & Duygu İçen) • MIT Lisansı ile dağıtılır."
       }
     };
 
@@ -1201,7 +1204,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
     function setLang(lang) {
       currentLang = I18N[lang] ? lang : "en";
       document.documentElement.lang = currentLang;
-      localStorage.setItem("genboost_lang", currentLang);
+      localStorage.setItem("evogbm_lang", currentLang);
 
       document.querySelectorAll("[data-lang-btn]").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === currentLang);
@@ -1259,7 +1262,7 @@ clf.to_c_code("genboost_model.c", function_name="genboost_predict")
     (function initLang() {
       const params = new URLSearchParams(window.location.search);
       const qLang = params.get("lang");
-      const saved = localStorage.getItem("genboost_lang");
+      const saved = localStorage.getItem("evogbm_lang");
       if (qLang === "tr" || qLang === "en") {
         setLang(qLang);
       } else if (saved === "tr" || saved === "en") {

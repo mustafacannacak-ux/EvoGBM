@@ -41,7 +41,7 @@
 | `worst symmetry` | 0 (0.00%) | 0.2901 | 0.0619 | 0.2822 | 0.2504 | 0.3179 | 0.0675 | 0.1565 | 0.6638 | 1.434 | 4.445 |
 | `worst fractal dimension` | 0 (0.00%) | 0.0839 | 0.0181 | 0.0800 | 0.0715 | 0.0921 | 0.0206 | 0.0550 | 0.2075 | 1.663 | 5.245 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 143$ | **Spearman $\rho$:** `0.931` ($p = 9.6188e-14$) | **Top-$k$ Overlap:** `2/3`
 

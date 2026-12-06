@@ -20,7 +20,7 @@
 | `Latitude` | 0 (0.00%) | 35.6552 | 2.1357 | 34.2800 | 33.9300 | 37.7400 | 3.8100 | 32.5500 | 41.9500 | 0.451 | -1.132 |
 | `Longitude` | 0 (0.00%) | -119.5878 | 2.0215 | -118.5400 | -121.8200 | -118.0000 | 3.8200 | -124.1800 | -114.5500 | -0.302 | -1.320 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 625$ | **Spearman $\rho$:** `0.929` ($p = 8.6297e-04$) | **Top-$k$ Overlap:** `3/3`
 

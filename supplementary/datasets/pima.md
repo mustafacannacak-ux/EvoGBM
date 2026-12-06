@@ -19,7 +19,7 @@
 | `pedi` | 0 (0.00%) | 0.4719 | 0.3313 | 0.3725 | 0.2438 | 0.6262 | 0.3825 | 0.0780 | 2.4200 | 1.920 | 5.595 |
 | `age` | 0 (0.00%) | 33.2409 | 11.7602 | 29.0000 | 24.0000 | 41.0000 | 17.0000 | 21.0000 | 81.0000 | 1.130 | 0.643 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 192$ | **Spearman $\rho$:** `0.952` ($p = 2.6040e-04$) | **Top-$k$ Overlap:** `2/3`
 

@@ -1,5 +1,5 @@
 """
-Comprehensive Automated Verification Suite for GenBoost
+Comprehensive Automated Verification Suite for EvoGBM
 =======================================================
 Verifies correctness, determinism, NaN routing safety, DART multi-class scaling,
 early stopping snapshots, sklearn clone/CV, encoder edge cases, smoothing evolution,
@@ -18,13 +18,13 @@ from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from core._encoder import GenTargetEncoder
+from core._encoder import EvoTargetEncoder
 from core._genetics import predict_ensemble_cpu, predict_tree_cpu
 from core._metrics import optimize_tree_leaves_jit
-from models import GenBoostClassifier, GenBoostRegressor
+from models import EvoGBMClassifier, EvoGBMRegressor
 
 
-class TestGenBoostSuite(unittest.TestCase):
+class TestEvoGBMSuite(unittest.TestCase):
     def test_nan_routing_both_directions(self):
         """Missing values must route deterministically left (0) or right (1) in train & predict."""
         X = np.array([[np.nan], [-2.0], [2.0], [np.nan]], dtype=np.float32)
@@ -81,19 +81,19 @@ class TestGenBoostSuite(unittest.TestCase):
         X, y = load_breast_cancer(return_X_y=True)
         X_tr, X_te, y_tr, _ = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
 
-        c1 = GenBoostClassifier(n_estimators=10, population_size=30, generations=8, random_state=42).fit(X_tr, y_tr)
-        c2 = GenBoostClassifier(n_estimators=10, population_size=30, generations=8, random_state=42).fit(X_tr, y_tr)
+        c1 = EvoGBMClassifier(n_estimators=10, population_size=30, generations=8, random_state=42).fit(X_tr, y_tr)
+        c2 = EvoGBMClassifier(n_estimators=10, population_size=30, generations=8, random_state=42).fit(X_tr, y_tr)
         self.assertTrue(np.array_equal(c1.predict_proba(X_te), c2.predict_proba(X_te)))
 
         Xd, yd = load_diabetes(return_X_y=True)
-        r1 = GenBoostRegressor(n_estimators=8, population_size=24, generations=6, max_nodes=25, random_state=17).fit(Xd[:200], yd[:200])
-        r2 = GenBoostRegressor(n_estimators=8, population_size=24, generations=6, max_nodes=25, random_state=17).fit(Xd[:200], yd[:200])
+        r1 = EvoGBMRegressor(n_estimators=8, population_size=24, generations=6, max_nodes=25, random_state=17).fit(Xd[:200], yd[:200])
+        r2 = EvoGBMRegressor(n_estimators=8, population_size=24, generations=6, max_nodes=25, random_state=17).fit(Xd[:200], yd[:200])
         self.assertTrue(np.array_equal(r1.predict(Xd[200:]), r2.predict(Xd[200:])))
 
     def test_dart_multiclass_weights(self):
         """Multi-class DART must scale dropped tree weights once per round, not C times."""
         Xi, yi = load_iris(return_X_y=True)
-        clf = GenBoostClassifier(
+        clf = EvoGBMClassifier(
             n_estimators=10, booster="dart", rate_drop=0.4, skip_drop=0.0,
             population_size=24, generations=5, random_state=42
         ).fit(Xi, yi)
@@ -109,7 +109,7 @@ class TestGenBoostSuite(unittest.TestCase):
         """Early stopping under DART must restore exact best_iteration_ and weight snapshot."""
         X, y = load_breast_cancer(return_X_y=True)
         X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
-        clf = GenBoostClassifier(
+        clf = EvoGBMClassifier(
             n_estimators=20, booster="dart", rate_drop=0.3, skip_drop=0.0,
             population_size=24, generations=5, random_state=42
         ).fit(X_tr, y_tr, eval_set=(X_val, y_val), early_stopping_rounds=2)
@@ -120,14 +120,14 @@ class TestGenBoostSuite(unittest.TestCase):
 
     def test_sklearn_clone_and_cv(self):
         """Estimators must support sklearn.base.clone and cross_val_score cleanly."""
-        est = GenBoostClassifier(n_estimators=6, booster="DART", population_size=20, generations=4, random_state=42)
+        est = EvoGBMClassifier(n_estimators=6, booster="DART", population_size=20, generations=4, random_state=42)
         cloned = clone(est)
         self.assertEqual(cloned.booster, "DART")
 
         X, y = load_iris(return_X_y=True)
         cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
         scores = cross_val_score(
-            GenBoostClassifier(n_estimators=6, population_size=20, generations=4, random_state=42),
+            EvoGBMClassifier(n_estimators=6, population_size=20, generations=4, random_state=42),
             X, y, cv=cv
         )
         self.assertEqual(len(scores), 3)
@@ -143,7 +143,7 @@ class TestGenBoostSuite(unittest.TestCase):
             ["catA", 4.0, np.nan],
             ["catB", 5.0, np.nan],
         ], dtype=object)
-        enc = GenTargetEncoder()
+        enc = EvoTargetEncoder()
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             X_e, ts, ct = enc.fit_transform(X_obj, np.array([0, 1, 0, 1, 0]), random_state=42)
@@ -159,7 +159,7 @@ class TestGenBoostSuite(unittest.TestCase):
             "city": pd.Categorical(["ankara", "izmir", "ankara", "bursa"]),
             "age": [20.0, 30.0, 40.0, 50.0],
         })
-        enc2 = GenTargetEncoder()
+        enc2 = EvoTargetEncoder()
         with warnings.catch_warnings(record=True) as w2:
             warnings.simplefilter("always")
             X_tr_e, _, _ = enc2.fit_transform(df_tr, np.array([0, 1, 0, 1]), random_state=42)
@@ -183,7 +183,7 @@ class TestGenBoostSuite(unittest.TestCase):
             "x1": np.linspace(-1.0, 1.0, 60),
         })
         y = np.array([0, 1, 1, 0, 1, 0] * 10)
-        clf = GenBoostClassifier(
+        clf = EvoGBMClassifier(
             n_estimators=5, population_size=30, generations=10,
             mutation_rate=0.25, random_state=42
         ).fit(df, y)
@@ -201,13 +201,13 @@ class TestGenBoostSuite(unittest.TestCase):
 
         X = np.random.default_rng(42).normal(size=(80, 3)).astype(np.float32)
         y = (2.0 * X[:, 0] - X[:, 1]).astype(np.float32)
-        GenBoostRegressor(n_estimators=4, population_size=18, generations=4, objective=custom_mse, random_state=42).fit(X, y)
+        EvoGBMRegressor(n_estimators=4, population_size=18, generations=4, objective=custom_mse, random_state=42).fit(X, y)
         self.assertEqual(calls[0], 4)
 
     def test_feature_importances_exact_formula(self):
         """Oblique structural gain sums to 1.0 and gives 0 to zero-weight splits."""
         X, y = load_breast_cancer(return_X_y=True)
-        clf = GenBoostClassifier(n_estimators=8, population_size=24, generations=6, random_state=42).fit(X, y)
+        clf = EvoGBMClassifier(n_estimators=8, population_size=24, generations=6, random_state=42).fit(X, y)
         imp = clf.feature_importances_
         self.assertEqual(len(imp), X.shape[1])
         self.assertAlmostEqual(float(np.sum(imp)), 1.0, places=6)
@@ -217,13 +217,13 @@ class TestGenBoostSuite(unittest.TestCase):
         """Numeric C99 export works with clamped sigmoid; categorical raises NotImplementedError."""
         df = pd.DataFrame({"c": ["x", "y", "z", "x", "y", "z"] * 5, "v": np.arange(30, dtype=np.float32)})
         y = np.array([0, 1, 0, 1, 0, 1] * 5)
-        clf_cat = GenBoostClassifier(n_estimators=2, population_size=12, generations=3, random_state=42).fit(df, y)
+        clf_cat = EvoGBMClassifier(n_estimators=2, population_size=12, generations=3, random_state=42).fit(df, y)
         with self.assertRaises(NotImplementedError):
             clf_cat.to_c_code("unused_cat.c")
 
         Xn = np.random.default_rng(42).normal(size=(60, 4)).astype(np.float32)
         yn = (Xn[:, 0] + Xn[:, 1] > 0).astype(int)
-        clf_num = GenBoostClassifier(n_estimators=3, population_size=15, generations=4, random_state=42).fit(Xn, yn)
+        clf_num = EvoGBMClassifier(n_estimators=3, population_size=15, generations=4, random_state=42).fit(Xn, yn)
         out_path = os.path.join(os.path.dirname(__file__), "_tmp_model.c")
         try:
             code = clf_num.to_c_code(out_path, function_name="pred_bin")
@@ -233,15 +233,15 @@ class TestGenBoostSuite(unittest.TestCase):
             if os.path.exists(out_path):
                 os.remove(out_path)
 
-    def test_genboost_package_import(self):
-        """Top-level genboost package must expose estimators cleanly for pip installs."""
-        import genboost
-        from genboost import GenBoostClassifier as PkgClf
-        from genboost import GenBoostRegressor as PkgReg
+    def test_evogbm_package_import(self):
+        """Top-level evogbm package must expose estimators cleanly for pip installs."""
+        import evogbm
+        from evogbm import EvoGBMClassifier as PkgClf
+        from evogbm import EvoGBMRegressor as PkgReg
 
-        self.assertEqual(genboost.__version__, "1.0.0")
-        self.assertIs(PkgClf, GenBoostClassifier)
-        self.assertIs(PkgReg, GenBoostRegressor)
+        self.assertEqual(evogbm.__version__, "1.0.0")
+        self.assertIs(PkgClf, EvoGBMClassifier)
+        self.assertIs(PkgReg, EvoGBMRegressor)
 
 
 if __name__ == "__main__":

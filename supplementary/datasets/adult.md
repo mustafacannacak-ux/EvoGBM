@@ -31,7 +31,7 @@
 | `sex` | 0 (0.00%) | 2 | `Male` | 68.20% | 0.902 |
 | `native-country` | 63 (2.10%) | 39 | `United-States` | 90.47% | 0.881 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 750$ | **Spearman $\rho$:** `0.833` ($p = 2.1655e-04$) | **Top-$k$ Overlap:** `1/3`
 

@@ -1,5 +1,5 @@
 """
-GenBoost Genetic Operators and Oblique Tree Chromosome Module
+EvoGBM Genetic Operators and Oblique Tree Chromosome Module
 =============================================================
 
 Implements Structure of Arrays (SoA) genetic representations, specialized

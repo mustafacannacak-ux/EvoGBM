@@ -1,4 +1,4 @@
-# GenBoost Supplementary Material (30-Dataset Benchmark Suite)
+# EvoGBM Supplementary Material (30-Dataset Benchmark Suite)
 
 Complete descriptive statistics (mean, standard deviation, median, quartiles, IQR, min/max, Fisher-Pearson skewness, excess kurtosis, categorical cardinality/mode/entropy, missingness) across all **30 benchmark datasets** and all features, together with per-dataset Monte Carlo Permutation SHAP vs. Native Oblique Structural Gain ($\mathcal{I}_f$) explainability comparisons.
 
@@ -7,7 +7,7 @@ Complete descriptive statistics (mean, standard deviation, median, quartiles, IQ
 - [`dataset_summary.csv`](dataset_summary.csv) — Dataset-level metadata for all 30 tasks.
 - [`feature_statistics.csv`](feature_statistics.csv) — Exact feature-level descriptive statistics across every numeric and categorical attribute.
 - [`shap_summary_30.csv`](shap_summary_30.csv) — SHAP vs. $\mathcal{I}_f$ Spearman rank correlations across all 30 datasets.
-- [`runtime_breakdown_30.csv`](runtime_breakdown_30.csv) — Per-dataset single-fold and 5-fold total training wall-clock runtimes (`s`) for CART, XGBoost, LightGBM, CatBoost, and GenBoost under fixed-budget and Nested 5-Fold HPO protocols.
+- [`runtime_breakdown_30.csv`](runtime_breakdown_30.csv) — Per-dataset single-fold and 5-fold total training wall-clock runtimes (`s`) for CART, XGBoost, LightGBM, CatBoost, and EvoGBM under fixed-budget and Nested 5-Fold HPO protocols.
 
 ## Dataset Catalog & Individual Feature Pages
 
@@ -48,5 +48,5 @@ Complete descriptive statistics (mean, standard deviation, median, quartiles, IQ
 
 - **Numeric Attributes:** Arithmetic mean, sample standard deviation ($N-1$), median, first and third quartiles ($Q_1, Q_3$), interquartile range ($\mathrm{IQR} = Q_3 - Q_1$), min/max, unbiased Fisher-Pearson skewness, and unbiased excess kurtosis over non-missing observations.
 - **Categorical Attributes:** Unique level count (cardinality), most frequent level (mode and percentage share), and Shannon entropy $H = -\sum p_c \log_2 p_c$ in bits.
-- **Explainability Protocol:** $75\%/25\%$ split (`random_state=42`), GenBoost ($M=30$, $\eta=0.10$ classification / $0.15$ regression, $N_p=60$, $G_{\max}=15$), 80 training background instances, and 20 random feature permutations per held-out test sample.
+- **Explainability Protocol:** $75\%/25\%$ split (`random_state=42`), EvoGBM ($M=30$, $\eta=0.10$ classification / $0.15$ regression, $N_p=60$, $G_{\max}=15$), 80 training background instances, and 20 random feature permutations per held-out test sample.
 - **Execution Environment (CPU-Only):** All experiments ran strictly on CPU (GPU acceleration disabled across all libraries) on an **AMD Ryzen 7 9700X** (8 cores / 16 threads), **64 GB RAM** (61.6 GB usable), **Windows 11**, Python `3.14.6`, NumPy `2.5.1`, Numba `0.67.0`, Scikit-Learn `1.9.0`, XGBoost `3.3.0`, LightGBM `4.6.0`, and CatBoost `1.2.10`.

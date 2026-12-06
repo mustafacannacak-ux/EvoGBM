@@ -1,10 +1,10 @@
 """
-GenBoost Decision Boundaries and Feature Importance Visualizer
+EvoGBM Decision Boundaries and Feature Importance Visualizer
 ==============================================================
 
 Generates upright portrait A4 300 DPI figures:
 1. 'thesis/figures/decision_boundaries.png': 4x2 Portrait Grid comparing
-   CART, XGBoost, GenBoost Axis, and GenBoost Oblique on Rotated Diagonal & XOR.
+   CART, XGBoost, EvoGBM Axis, and EvoGBM Oblique on Rotated Diagonal & XOR.
 2. 'thesis/figures/feature_importance.png': Gain-based oblique feature importances for WDBC.
 """
 
@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _pub_style import PALETTE, apply_pub_style, despine, make_diverging_cmap, save_pub_fig
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 from xgboost import XGBClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
@@ -58,8 +58,8 @@ def plot_decision_boundaries():
     model_factories = [
         ("CART (Depth 4)", lambda: DecisionTreeClassifier(max_depth=4, random_state=42)),
         ("XGBoost (M=25, Depth 4)", lambda: XGBClassifier(n_estimators=25, max_depth=4, learning_rate=0.15, random_state=42, eval_metric='logloss')),
-        ("GenBoost Axis (M=25, D=3)", lambda: GenBoostClassifier(n_estimators=25, learning_rate=0.15, population_size=50, generations=12, max_nodes=15, oblique=False, random_state=42, verbose=False)),
-        ("GenBoost Oblique (M=25, D=3)", lambda: GenBoostClassifier(n_estimators=25, learning_rate=0.15, population_size=50, generations=12, max_nodes=15, oblique=True, random_state=42, verbose=False))
+        ("EvoGBM Axis (M=25, D=3)", lambda: EvoGBMClassifier(n_estimators=25, learning_rate=0.15, population_size=50, generations=12, max_nodes=15, oblique=False, random_state=42, verbose=False)),
+        ("EvoGBM Oblique (M=25, D=3)", lambda: EvoGBMClassifier(n_estimators=25, learning_rate=0.15, population_size=50, generations=12, max_nodes=15, oblique=True, random_state=42, verbose=False))
     ]
 
     cmap = make_diverging_cmap()

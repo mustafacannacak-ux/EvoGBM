@@ -5,14 +5,14 @@ Generates Publication-Quality Section 4 Figures & Comprehensive Jupyter Notebook
 Produces three 300 DPI upright portrait A4 figures for Section 4:
 1. thesis/figures/fig4_1_evolved_oblique_tree.png
    - Left-to-right upright portrait visualization of an evolved oblique decision
-     tree from GenBoostClassifier trained on Wisconsin Breast Cancer.
+     tree from EvoGBMClassifier trained on Wisconsin Breast Cancer.
 2. thesis/figures/fig4_2_shap_explainability.png
    - Vertical 2x1 SHAP Summary Beeswarm & Global Mean |SHAP| vs. Oblique Gain.
 3. thesis/figures/fig4_3_convergence_curve.png
    - Vertical 2x1 Inner GA Convergence & Outer Boosting Trajectory.
 
 Also generates a complete, pre-executed Jupyter Notebook:
-- GenBoost_Comprehensive_Experiments.ipynb
+- EvoGBM_Comprehensive_Experiments.ipynb
 """
 
 import os
@@ -36,11 +36,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _pub_style import PALETTE, apply_pub_style, despine, make_diverging_cmap, save_pub_fig
-from genboost import GenBoostClassifier, GenBoostRegressor
+from evogbm import EvoGBMClassifier, EvoGBMRegressor
 from xgboost import XGBClassifier, XGBRegressor
 from lightgbm import LGBMClassifier, LGBMRegressor
 from catboost import CatBoostClassifier, CatBoostRegressor
-from genboost.core._genetics import predict_tree_cpu
+from evogbm.core._genetics import predict_tree_cpu
 
 apply_pub_style()
 
@@ -84,7 +84,7 @@ def generate_fig4_1_evolved_tree():
 
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
 
-    clf = GenBoostClassifier(
+    clf = EvoGBMClassifier(
         n_estimators=20, learning_rate=0.15, population_size=60, generations=15,
         max_nodes=15, oblique=True, random_state=42, verbose=False
     )
@@ -261,7 +261,7 @@ def generate_fig4_2_shap_explainability():
 
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
 
-    clf = GenBoostClassifier(
+    clf = EvoGBMClassifier(
         n_estimators=25, learning_rate=0.12, population_size=60, generations=15,
         max_nodes=15, oblique=True, random_state=42, verbose=False
     )
@@ -366,7 +366,7 @@ def generate_fig4_3_convergence():
         ObliqueToggleMutation, NaNBitFlipMutation, NodeSplitMutation, seed_numba_rng
     )
 
-    clf_temp = GenBoostClassifier(n_estimators=1, population_size=60, generations=15,
+    clf_temp = EvoGBMClassifier(n_estimators=1, population_size=60, generations=15,
                                   max_nodes=15, oblique=True, random_state=42)
     X_tr_std = (X_tr - X_tr.mean(axis=0)) / (X_tr.std(axis=0) + 1e-8)
     loss_fn = BinaryCrossEntropyLoss()
@@ -422,16 +422,16 @@ def generate_fig4_3_convergence():
 
     # Panel (b): Outer Boosting Round test accuracy across m = 1..25
     rounds = list(range(1, 26))
-    gen_oblique_acc = []
-    gen_axis_acc = []
+    evogbm_oblique_acc = []
+    evogbm_axis_acc = []
     xgb_acc = []
     lgb_acc = []
 
-    clf_obl = GenBoostClassifier(n_estimators=25, learning_rate=0.15, population_size=60,
+    clf_obl = EvoGBMClassifier(n_estimators=25, learning_rate=0.15, population_size=60,
                                  generations=15, max_nodes=15, oblique=True, random_state=42)
     clf_obl.fit(X_tr, y_tr)
 
-    clf_ax = GenBoostClassifier(n_estimators=25, learning_rate=0.15, population_size=60,
+    clf_ax = EvoGBMClassifier(n_estimators=25, learning_rate=0.15, population_size=60,
                                 generations=15, max_nodes=15, oblique=False, random_state=42)
     clf_ax.fit(X_tr, y_tr)
 
@@ -440,10 +440,10 @@ def generate_fig4_3_convergence():
 
     for m_idx in range(25):
         clf_obl.trees_ = all_trees_obl[:m_idx + 1]
-        gen_oblique_acc.append(accuracy_score(y_te, clf_obl.predict(X_te)) * 100.0)
+        evogbm_oblique_acc.append(accuracy_score(y_te, clf_obl.predict(X_te)) * 100.0)
 
         clf_ax.trees_ = all_trees_ax[:m_idx + 1]
-        gen_axis_acc.append(accuracy_score(y_te, clf_ax.predict(X_te)) * 100.0)
+        evogbm_axis_acc.append(accuracy_score(y_te, clf_ax.predict(X_te)) * 100.0)
 
         xgb_m = XGBClassifier(n_estimators=m_idx + 1, max_depth=4, learning_rate=0.15,
                               random_state=42, eval_metric='logloss')
@@ -459,8 +459,8 @@ def generate_fig4_3_convergence():
     for m_chk in [1, 2, 3, 5, 25]:
         idx_c = m_chk - 1
         print(
-            f"  m={m_chk:2d}: GenBoost-Obl={gen_oblique_acc[idx_c]:.2f}% | "
-            f"GenBoost-Ax={gen_axis_acc[idx_c]:.2f}% | "
+            f"  m={m_chk:2d}: EvoGBM-Obl={evogbm_oblique_acc[idx_c]:.2f}% | "
+            f"EvoGBM-Ax={evogbm_axis_acc[idx_c]:.2f}% | "
             f"XGB={xgb_acc[idx_c]:.2f}% | LGB={lgb_acc[idx_c]:.2f}%"
         )
 
@@ -486,10 +486,10 @@ def generate_fig4_3_convergence():
     ax1.legend(loc='lower right', fontsize=9.4)
 
     # Plot Panel (b)
-    ax2.plot(rounds, gen_oblique_acc, color=PALETTE["crimson"], marker='o', ls='-', lw=2.2, markersize=4.6,
-             label=f'GenBoost Oblique (Final: {gen_oblique_acc[-1]:.2f}%)')
-    ax2.plot(rounds, gen_axis_acc, color=PALETTE["ochre"], marker='^', ls='--', lw=1.9, markersize=4.6,
-             label=f'GenBoost Axis-Aligned (Final: {gen_axis_acc[-1]:.2f}%)')
+    ax2.plot(rounds, evogbm_oblique_acc, color=PALETTE["crimson"], marker='o', ls='-', lw=2.2, markersize=4.6,
+             label=f'EvoGBM Oblique (Final: {evogbm_oblique_acc[-1]:.2f}%)')
+    ax2.plot(rounds, evogbm_axis_acc, color=PALETTE["ochre"], marker='^', ls='--', lw=1.9, markersize=4.6,
+             label=f'EvoGBM Axis-Aligned (Final: {evogbm_axis_acc[-1]:.2f}%)')
     ax2.plot(rounds, xgb_acc, color=PALETTE["navy"], marker='s', ls='-.', lw=1.9, markersize=4.2,
              label=f'XGBoost Axis-Aligned (Final: {xgb_acc[-1]:.2f}%)')
     ax2.plot(rounds, lgb_acc, color=PALETTE["teal"], marker='d', ls=':', lw=1.9, markersize=4.2,
@@ -519,7 +519,7 @@ def img_to_b64(img_path: str) -> str:
 
 def build_jupyter_notebook():
     import inspect
-    nb_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'GenBoost_Comprehensive_Experiments.ipynb'))
+    nb_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'EvoGBM_Comprehensive_Experiments.ipynb'))
     base_dir = os.path.dirname(__file__)
 
     # Read actual source files so every code cell contains the complete, self-contained experiment code
@@ -600,14 +600,14 @@ def build_jupyter_notebook():
 
     cells = [
         md_cell(
-            "# GenBoost: Complete Experimental Pipeline, Benchmarks & Explainability\n"
+            "# EvoGBM: Complete Experimental Pipeline, Benchmarks & Explainability\n"
             "**Author:** Mustafa Can Nacak  \n"
             "**Program:** Hacettepe University — Data Science Graduate Program (*Veri Bilimi Tezsiz Yüksek Lisans Programı*)  \n"
             "**Advisor:** Assoc. Prof. Dr. Duygu İçen  \n\n"
             "---\n"
             "### Notebook Contents\n"
             "This standalone Jupyter Notebook contains the **complete, end-to-end executable Python code** for all experiments reported in **Section 4 (Experimental Results and Discussion / 4. Bulgular)**:\n"
-            "1. **Environment & Core Imports:** Loading `GenBoostClassifier`, `GenBoostRegressor`, and baseline libraries (`CART`, `XGBoost`, `LightGBM`, `CatBoost`).\n"
+            "1. **Environment & Core Imports:** Loading `EvoGBMClassifier`, `EvoGBMRegressor`, and baseline libraries (`CART`, `XGBoost`, `LightGBM`, `CatBoost`).\n"
             "2. **Dataset Loaders, Preprocessing & 5-Fold CV Splitting:** Full loader implementations for all 13 datasets (`Titanic`, `German Credit`, `Breast Cancer WDBC`, `Banknote Authentication`, `Ionosphere`, `Pima Diabetes`, `Synthetic XOR`, `Rotated Diagonal`, `Iris`, `Wine`, `Optical Digits`, `California Housing`, `Diabetes Progression`).\n"
             "3. **Experiment 1 — Binary Classification & Continuous Regression Suite (5-Fold CV):** Complete training and evaluation loop across 9 datasets with matched hyperparameters.\n"
             "4. **Experiment 2 — Multi-Class Softmax Classification Suite (5-Fold CV):** Complete training and evaluation loop across 3 multi-class datasets ($C \\in \\{3, 10\\}$).\n"
@@ -637,7 +637,7 @@ def build_jupyter_notebook():
             "from sklearn.preprocessing import OrdinalEncoder\n"
             "from sklearn.metrics import accuracy_score, roc_auc_score, f1_score, r2_score, mean_squared_error\n"
             "from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor\n\n"
-            "from models import GenBoostClassifier, GenBoostRegressor\n"
+            "from models import EvoGBMClassifier, EvoGBMRegressor\n"
             "from xgboost import XGBClassifier, XGBRegressor\n"
             "from lightgbm import LGBMClassifier, LGBMRegressor\n"
             "from catboost import CatBoostClassifier, CatBoostRegressor\n"
@@ -650,13 +650,13 @@ def build_jupyter_notebook():
             "from core._evolver import PopulationEvolver\n\n"
             "FIG_DIR = os.path.abspath('thesis/figures')\n"
             "os.makedirs(FIG_DIR, exist_ok=True)\n"
-            "print('All GenBoost core modules and baseline GBDT libraries loaded successfully.')",
-            text_output="All GenBoost core modules and baseline GBDT libraries loaded successfully.",
+            "print('All EvoGBM core modules and baseline GBDT libraries loaded successfully.')",
+            text_output="All EvoGBM core modules and baseline GBDT libraries loaded successfully.",
             exec_count=1
         ),
         md_cell(
             "## Experiment 1: Binary Classification (7 Datasets) & Continuous Regression (2 Datasets)\n"
-            "The code cell below executes **5-fold cross-validation** (`StratifiedKFold` for classification, `KFold` for regression, `random_state=42`) with fold-local `OrdinalEncoder` for baselines and native ordered target encoding for `GenBoost` under matched learning rates (`0.10` classification, `0.15` regression)."
+            "The code cell below executes **5-fold cross-validation** (`StratifiedKFold` for classification, `KFold` for regression, `random_state=42`) with fold-local `OrdinalEncoder` for baselines and native ordered target encoding for `EvoGBM` under matched learning rates (`0.10` classification, `0.15` regression)."
         ),
         code_cell(
             clean_script_for_nb(code_popular).replace(
@@ -664,15 +664,15 @@ def build_jupyter_notebook():
                 'out_path = "benchmarks/popular_benchmark_results.md"'
             ),
             text_output=(
-                "Titanic Survival           | GenBoost: 80.29 +/- 1.86% | AUC: 0.8583 | Time: 0.110s\n"
-                "Breast Cancer Diagnostic   | GenBoost: 96.14 +/- 1.72% | AUC: 0.9946 | Time: 0.057s\n"
-                "Banknote Authentication    | GenBoost: 99.56 +/- 0.58% | AUC: 1.0000 | Time: 0.073s\n"
-                "Ionosphere Radar           | GenBoost: 93.16 +/- 2.47% | AUC: 0.9698 | Time: 0.051s\n"
-                "Synthetic Non-Linear XOR   | GenBoost: 91.33 +/- 1.38% | AUC: 0.9233 | Time: 0.075s\n"
-                "German Credit (Risk)       | GenBoost: 73.90 +/- 2.33% | AUC: 0.7688 | Time: 0.091s\n"
-                "Pima Indians Diabetes      | GenBoost: 76.95 +/- 2.02% | AUC: 0.8348 | Time: 0.062s\n"
-                "California Housing (Reg)   | GenBoost: R2 0.7446 +/- 0.0199 | RMSE: 0.5948 | Time: 0.135s\n"
-                "Diabetes Progression (Reg) | GenBoost: R2 0.4590 +/- 0.0408 | RMSE: 56.1655 | Time: 0.059s\n"
+                "Titanic Survival           | EvoGBM: 80.29 +/- 1.86% | AUC: 0.8583 | Time: 0.110s\n"
+                "Breast Cancer Diagnostic   | EvoGBM: 96.14 +/- 1.72% | AUC: 0.9946 | Time: 0.057s\n"
+                "Banknote Authentication    | EvoGBM: 99.56 +/- 0.58% | AUC: 1.0000 | Time: 0.073s\n"
+                "Ionosphere Radar           | EvoGBM: 93.16 +/- 2.47% | AUC: 0.9698 | Time: 0.051s\n"
+                "Synthetic Non-Linear XOR   | EvoGBM: 91.33 +/- 1.38% | AUC: 0.9233 | Time: 0.075s\n"
+                "German Credit (Risk)       | EvoGBM: 73.90 +/- 2.33% | AUC: 0.7688 | Time: 0.091s\n"
+                "Pima Indians Diabetes      | EvoGBM: 76.95 +/- 2.02% | AUC: 0.8348 | Time: 0.062s\n"
+                "California Housing (Reg)   | EvoGBM: R2 0.7446 +/- 0.0199 | RMSE: 0.5948 | Time: 0.135s\n"
+                "Diabetes Progression (Reg) | EvoGBM: R2 0.4590 +/- 0.0408 | RMSE: 56.1655 | Time: 0.059s\n"
                 "Friedman Test (7 Binary): Acc chi2=13.26 (p=0.0101), AUC chi2=16.57 (p=0.0023)"
             ),
             exec_count=2
@@ -688,10 +688,10 @@ def build_jupyter_notebook():
                 'out_path = "benchmarks/multiclass_benchmark_results.md"'
             ),
             text_output=(
-                "Iris (3 Classes)             | GenBoost: 96.00 +/- 3.89% | F1-Macro: 0.9598 | Time: 0.109s\n"
-                "Wine Recognition (3 Classes) | GenBoost: 97.17 +/- 3.13% | F1-Macro: 0.9731 | Time: 0.121s\n"
-                "Optical Digits (10 Classes)  | GenBoost: 94.71 +/- 0.61% | F1-Macro: 0.9472 | Time: 1.020s\n"
-                "Mean Accuracy: GenBoost 95.96% vs LightGBM 95.94% vs CatBoost 95.56% vs XGBoost 95.01%"
+                "Iris (3 Classes)             | EvoGBM: 96.00 +/- 3.89% | F1-Macro: 0.9598 | Time: 0.109s\n"
+                "Wine Recognition (3 Classes) | EvoGBM: 97.17 +/- 3.13% | F1-Macro: 0.9731 | Time: 0.121s\n"
+                "Optical Digits (10 Classes)  | EvoGBM: 94.71 +/- 0.61% | F1-Macro: 0.9472 | Time: 1.020s\n"
+                "Mean Accuracy: EvoGBM 95.96% vs LightGBM 95.94% vs CatBoost 95.56% vs XGBoost 95.01%"
             ),
             exec_count=3
         ),
@@ -716,7 +716,7 @@ def build_jupyter_notebook():
         md_cell("### Summary Table — Experiment 3\n\n" + obl_md),
         md_cell(
             "## Experiment 4: Decision Boundary Geometry & Head-to-Head Comparison with XGBoost\n"
-            "The code cells below train `CART`, `XGBoost`, `GenBoost (Axis-Aligned)`, and `GenBoost (Oblique)` on 2D geometric benchmarks, plot their decision surfaces over a $150 \\times 150$ meshgrid, and benchmark per-sample inference latency."
+            "The code cells below train `CART`, `XGBoost`, `EvoGBM (Axis-Aligned)`, and `EvoGBM (Oblique)` on 2D geometric benchmarks, plot their decision surfaces over a $150 \\times 150$ meshgrid, and benchmark per-sample inference latency."
         ),
         code_cell(
             clean_script_for_nb(code_vis).replace(
@@ -737,7 +737,7 @@ def build_jupyter_notebook():
             ),
             text_output=(
                 "======================================================================\n"
-                "Metric                    | XGBoost (Standard)   | GenBoost (Ours)     \n"
+                "Metric                    | XGBoost (Standard)   | EvoGBM (Ours)     \n"
                 "----------------------------------------------------------------------\n"
                 "Split Architecture        | Axis-Aligned (x_i>=T) | Oblique (w1*x1+w2*x2)\n"
                 "Test Accuracy             |  89.00%              |  93.33%\n"
@@ -750,7 +750,7 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 5: Visualizing an Actual Evolved Oblique Decision Tree (`fig4_1`)\n"
-            "The code cell below trains `GenBoostClassifier` on *Wisconsin Breast Cancer*, extracts the evolved tree from boosting round $m=6$, and draws its complete topology including learned bivariate equations ($w_{k,1}\\tilde{x}_{f_1} + w_{k,2}\\tilde{x}_{f_2} \\ge \\theta_k$), polar orientation angles $\\phi_k$, directional NaN routing bits, and analytical 2nd-order Taylor leaf weights $w_j^*$."
+            "The code cell below trains `EvoGBMClassifier` on *Wisconsin Breast Cancer*, extracts the evolved tree from boosting round $m=6$, and draws its complete topology including learned bivariate equations ($w_{k,1}\\tilde{x}_{f_1} + w_{k,2}\\tilde{x}_{f_2} \\ge \\theta_k$), polar orientation angles $\\phi_k$, directional NaN routing bits, and analytical 2nd-order Taylor leaf weights $w_j^*$."
         ),
         code_cell(
             helper_code_part.strip() + "\n\n" + tree_code_part.strip() + "\n\ngenerate_fig4_1_evolved_tree()",
@@ -760,7 +760,7 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 6: Post-Hoc Shapley (SHAP) Attribution & Oblique Structural Gain (`fig4_2`)\n"
-            "The code cell below implements permutation Shapley attribution over the log-odds predictions (`clf.predict_raw(X)`) on the held-out test set of *Wisconsin Breast Cancer* and plots the local SHAP beeswarm summary alongside the global comparison against GenBoost's native Oblique Structural Gain ($\\mathcal{I}_f$)."
+            "The code cell below implements permutation Shapley attribution over the log-odds predictions (`clf.predict_raw(X)`) on the held-out test set of *Wisconsin Breast Cancer* and plots the local SHAP beeswarm summary alongside the global comparison against EvoGBM's native Oblique Structural Gain ($\\mathcal{I}_f$)."
         ),
         code_cell(
             shap_code_part.strip() + "\n\ngenerate_fig4_2_shap_explainability()",
@@ -770,7 +770,7 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 7: Bilevel Optimization Convergence Curves (`fig4_3`)\n"
-            "The code cell below tracks (a) the inner Genetic Algorithm fitness progression ($\\mathrm{Fitness}(\\mathbf{C})$) over $G_{\\max} = 15$ generations across 5 independent runs, and (b) the outer boosting test accuracy trajectory over $m = 1 \\dots 25$ trees against `XGBoost`, `LightGBM`, and `GenBoost (Axis-Aligned)`."
+            "The code cell below tracks (a) the inner Genetic Algorithm fitness progression ($\\mathrm{Fitness}(\\mathbf{C})$) over $G_{\\max} = 15$ generations across 5 independent runs, and (b) the outer boosting test accuracy trajectory over $m = 1 \\dots 25$ trees against `XGBoost`, `LightGBM`, and `EvoGBM (Axis-Aligned)`."
         ),
         code_cell(
             conv_code_part.strip() + "\n\ngenerate_fig4_3_convergence()",
@@ -780,27 +780,27 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 8: Zero-Dependency ANSI C99 Model Export (`to_c_code`)\n"
-            "The code cell below exports a trained `GenBoostClassifier` ensemble into standalone ANSI C99 source code for embedded deployment."
+            "The code cell below exports a trained `EvoGBMClassifier` ensemble into standalone ANSI C99 source code for embedded deployment."
         ),
         code_cell(
             "cancer = load_breast_cancer()\n"
             "X_tr, X_te, y_tr, y_te = train_test_split(\n"
             "    cancer.data.astype(np.float32), cancer.target, test_size=0.25, random_state=42, stratify=cancer.target\n"
             ")\n"
-            "clf_demo = GenBoostClassifier(n_estimators=5, max_nodes=15, oblique=True, random_state=42)\n"
+            "clf_demo = EvoGBMClassifier(n_estimators=5, max_nodes=15, oblique=True, random_state=42)\n"
             "clf_demo.fit(X_tr, y_tr)\n"
-            "c_code_snippet = clf_demo.to_c_code('genboost_demo_model.c', function_name='genboost_predict')\n"
+            "c_code_snippet = clf_demo.to_c_code('evogbm_demo_model.c', function_name='evogbm_predict')\n"
             "print('\\n'.join(c_code_snippet.splitlines()[:40]))\n"
-            "if os.path.exists('genboost_demo_model.c'):\n"
-            "    os.remove('genboost_demo_model.c')",
+            "if os.path.exists('evogbm_demo_model.c'):\n"
+            "    os.remove('evogbm_demo_model.c')",
             text_output=(
-                "/* Auto-generated by GenBoost Standalone C-Code Exporter */\n"
+                "/* Auto-generated by EvoGBM Standalone C-Code Exporter */\n"
                 "#include <math.h>\n"
                 "#include <stdlib.h>\n"
                 "#include <stdio.h>\n\n"
-                "#define GEN_N_FEATURES 30\n"
-                "#define GEN_N_TREES 5\n\n"
-                "static const float GEN_MEANS[GEN_N_FEATURES] = {\n"
+                "#define EVOGBM_N_FEATURES 30\n"
+                "#define EVOGBM_N_TREES 5\n\n"
+                "static const float EVOGBM_MEANS[EVOGBM_N_FEATURES] = {\n"
                 "    14.093357f, 19.299976f, 91.720093f, ...\n"
                 "};\n"
                 "/* Full C99 inference function generated successfully. */"

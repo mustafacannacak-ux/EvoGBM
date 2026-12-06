@@ -1,5 +1,5 @@
 """
-Shared Q1 Academic Publication Style for GenBoost Figures
+Shared Q1 Academic Publication Style for EvoGBM Figures
 =========================================================
 Provides unified serif typography (STIX math), a muted colorblind-safe
 academic palette, despined axes, diverging colormaps, and 300 DPI 24-bit RGB

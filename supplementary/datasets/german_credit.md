@@ -36,7 +36,7 @@
 | `own_telephone` | 0 (0.00%) | 2 | `none` | 59.60% | 0.973 |
 | `foreign_worker` | 0 (0.00%) | 2 | `yes` | 96.30% | 0.228 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 250$ | **Spearman $\rho$:** `0.630` ($p = 2.9050e-03$) | **Top-$k$ Overlap:** `2/3`
 

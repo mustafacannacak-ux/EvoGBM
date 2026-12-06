@@ -1,8 +1,8 @@
 """
-Unified 30-Dataset Benchmark Loader for GenBoost
+Unified 30-Dataset Benchmark Loader for EvoGBM
 ================================================
 
-Single source of truth for all 30 datasets evaluated in GenBoost:
+Single source of truth for all 30 datasets evaluated in EvoGBM:
 - 15 Binary Classification datasets (mixed+NaN, purely/heavily categorical,
   imbalanced, skewed, high-dimensional, correlated continuous, nonlinear)
 - 1 Synthetic Geometric Ablation dataset (Rotated Diagonal)

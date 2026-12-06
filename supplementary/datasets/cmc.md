@@ -25,7 +25,7 @@
 | `Standard-of-living_index` | 0 (0.00%) | 4 | `4` | 46.44% | 1.758 |
 | `Media_exposure` | 0 (0.00%) | 2 | `0` | 92.60% | 0.381 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 369$ | **Spearman $\rho$:** `0.850` ($p = 3.7048e-03$) | **Top-$k$ Overlap:** `3/3`
 

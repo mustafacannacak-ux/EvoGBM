@@ -1,5 +1,5 @@
 """
-GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees
+EvoGBM: Evolutionary Gradient Boosted Oblique Decision Trees
 ==============================================================
 
 Scikit-Learn compatible gradient boosting framework combining second-order
@@ -7,7 +7,7 @@ Taylor closed-form leaf optimization with global evolutionary search over
 bivariate oblique split hyperplanes.
 """
 
-from .core._encoder import GenTargetEncoder
+from .core._encoder import EvoTargetEncoder
 from .core._metrics import (
     BaseLoss,
     BinaryCrossEntropyLoss,
@@ -15,16 +15,16 @@ from .core._metrics import (
     SoftmaxCrossEntropyLoss,
     SquaredErrorLoss,
 )
-from .models import BaseGenBoost, GenBoostClassifier, GenBoostRegressor
+from .models import BaseEvoGBM, EvoGBMClassifier, EvoGBMRegressor
 
 __version__ = "1.0.0"
 
 __all__ = [
     "__version__",
-    "BaseGenBoost",
-    "GenBoostClassifier",
-    "GenBoostRegressor",
-    "GenTargetEncoder",
+    "BaseEvoGBM",
+    "EvoGBMClassifier",
+    "EvoGBMRegressor",
+    "EvoTargetEncoder",
     "BaseLoss",
     "SquaredErrorLoss",
     "BinaryCrossEntropyLoss",

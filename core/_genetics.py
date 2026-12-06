@@ -1,6 +1,6 @@
-"""Backward-compatible shim re-exporting genboost.core._genetics."""
+"""Backward-compatible shim re-exporting evogbm.core._genetics."""
 
-from genboost.core._genetics import (
+from evogbm.core._genetics import (
     GeneticOperator,
     NaNBitFlipMutation,
     NodeSplitMutation,

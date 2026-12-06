@@ -1,4 +1,4 @@
-# All-30-Dataset SHAP vs. GenBoost Oblique Structural Gain Summary
+# All-30-Dataset SHAP vs. EvoGBM Oblique Structural Gain Summary
 
 | Dataset | Slug | Task | d | n_test | Spearman rho | p-value | Top-k Overlap |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |

@@ -1,5 +1,5 @@
 """
-GenBoost Objective Functions and Newton-Raphson Leaf Solver Module
+EvoGBM Objective Functions and Newton-Raphson Leaf Solver Module
 ==================================================================
 
 Provides first and second-order loss derivatives (Gradients - g, Hessians - h),

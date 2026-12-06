@@ -33,7 +33,7 @@
 | `V11` | 0 (0.00%) | 12 | `may` | 29.77% | 2.955 |
 | `V16` | 0 (0.00%) | 4 | `unknown` | 82.90% | 0.898 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 750$ | **Spearman $\rho$:** `0.803` ($p = 1.8052e-04$) | **Top-$k$ Overlap:** `2/3`
 

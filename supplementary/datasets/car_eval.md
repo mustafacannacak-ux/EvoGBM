@@ -17,7 +17,7 @@
 | `lug_boot` | 0 (0.00%) | 3 | `small` | 33.33% | 1.585 |
 | `safety` | 0 (0.00%) | 3 | `low` | 33.33% | 1.585 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 432$ | **Spearman $\rho$:** `1.000` ($p = <1e-15$) | **Top-$k$ Overlap:** `3/3`
 

@@ -1,5 +1,5 @@
 """
-GenBoost Native Categorical Support and Ordered Target Encoder Module
+EvoGBM Native Categorical Support and Ordered Target Encoder Module
 =====================================================================
 
 Preprocesses raw tabular inputs (continuous numerical, nominal categorical,
@@ -32,7 +32,7 @@ def _ordered_cumsum_jit(mapped_col: np.ndarray, y_perm: np.ndarray, n_unique: in
     return col_tsum, col_cnt, running_sums, running_counts
 
 
-class GenTargetEncoder:
+class EvoTargetEncoder:
     """
     CatBoost-style Ordered Target Encoding and Native Categorical Support engine.
 

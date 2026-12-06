@@ -20,7 +20,7 @@
 | `Ba` | 0 (0.00%) | 0.1750 | 0.4972 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 3.1500 | 3.416 | 12.541 |
 | `Fe` | 0 (0.00%) | 0.0570 | 0.0974 | 0.0000 | 0.0000 | 0.1000 | 0.1000 | 0.0000 | 0.5100 | 1.754 | 2.662 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 54$ | **Spearman $\rho$:** `0.883` ($p = 1.5905e-03$) | **Top-$k$ Overlap:** `2/3`
 

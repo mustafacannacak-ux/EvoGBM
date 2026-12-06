@@ -24,7 +24,7 @@ os.makedirs(out_dir, exist_ok=True)
 
 
 def generate_fig3_1_workflow():
-    """Generates Figure: Complete Five-Stage Architectural Flowchart of GenBoost."""
+    """Generates Figure: Complete Five-Stage Architectural Flowchart of EvoGBM."""
     fig, ax = plt.subplots(figsize=(14.0, 7.8), dpi=300)
     ax.set_facecolor(PALETTE["white"])
     ax.set_xlim(0.0, 1.0)
@@ -317,7 +317,7 @@ def generate_fig3_2_oblique_geometry():
     ax1.grid(True)
     ax1.legend(loc="lower left", fontsize=9.8)
 
-    # ------------------ (b) Bivariate Oblique (GenBoost) ------------------
+    # ------------------ (b) Bivariate Oblique (EvoGBM) ------------------
     ax2 = axes[1]
     ax2.set_facecolor(PALETTE["white"])
     ax2.scatter(
@@ -348,7 +348,7 @@ def generate_fig3_2_oblique_geometry():
         bbox=dict(boxstyle="round,pad=0.35", fc=PALETTE["white"], ec=PALETTE["navy"], lw=1.0, alpha=0.96)
     )
 
-    ax2.set_title(r"(b) GenBoost Bivariate Oblique Split ($D = 1$, 2 Leaves)", fontsize=11.6, fontweight="bold", pad=10)
+    ax2.set_title(r"(b) EvoGBM Bivariate Oblique Split ($D = 1$, 2 Leaves)", fontsize=11.6, fontweight="bold", pad=10)
     ax2.set_xlabel(r"Feature $x_1$", fontsize=11.0)
     ax2.set_ylabel(r"Feature $x_2$", fontsize=11.0)
     ax2.set_xlim(-2.5, 2.5)

@@ -1,6 +1,6 @@
-"""Backward-compatible shim re-exporting genboost.core._metrics."""
+"""Backward-compatible shim re-exporting evogbm.core._metrics."""
 
-from genboost.core._metrics import (
+from evogbm.core._metrics import (
     BaseFitnessEvaluator,
     BaseLoss,
     BinaryCrossEntropyLoss,

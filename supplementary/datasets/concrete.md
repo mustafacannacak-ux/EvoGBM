@@ -19,7 +19,7 @@
 | `fine_aggregate` | 0 (0.00%) | 773.5789 | 80.1754 | 779.5100 | 730.9500 | 824.0000 | 93.0500 | 594.0000 | 992.6000 | -0.253 | -0.102 |
 | `age` | 0 (0.00%) | 45.6621 | 63.1699 | 28.0000 | 7.0000 | 56.0000 | 49.0000 | 1.0000 | 365.0000 | 3.269 | 12.169 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 258$ | **Spearman $\rho$:** `0.952` ($p = 2.6040e-04$) | **Top-$k$ Overlap:** `3/3`
 

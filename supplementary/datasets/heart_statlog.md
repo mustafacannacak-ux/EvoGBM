@@ -24,7 +24,7 @@
 | `number_of_major_vessels` | 0 (0.00%) | 0.6704 | 0.9439 | 0.0000 | 0.0000 | 1.0000 | 1.0000 | 0.0000 | 3.0000 | 1.210 | 0.298 |
 | `thal` | 0 (0.00%) | 4.6963 | 1.9407 | 3.0000 | 3.0000 | 7.0000 | 4.0000 | 3.0000 | 7.0000 | 0.287 | -1.901 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 68$ | **Spearman $\rho$:** `0.989` ($p = 1.7507e-10$) | **Top-$k$ Overlap:** `3/3`
 

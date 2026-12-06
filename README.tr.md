@@ -1,6 +1,10 @@
-# GenBoost: Evrimsel Eğik Karar Ağaçları ile Gradyan Artırma
+<p align="center">
+  <img src="docs/assets/evogbm_logo.png" alt="EvoGBM Logosu" width="440">
+</p>
 
-[English](README.md) | **Türkçe** | [Dokümantasyon Sitesi](https://mustafacannacak-ux.github.io/genboost/?lang=tr)
+# EvoGBM: Evrimsel Eğik Karar Ağaçlı Gradyan Artırma
+
+[English](README.md) | **Türkçe** | [Dokümantasyon Sitesi](https://mustafacannacak-ux.github.io/evogbm/?lang=tr)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-1B4F72.svg)](https://www.python.org/)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-117A65.svg)](LICENSE)
@@ -8,10 +12,10 @@
 [![Numba JIT](https://img.shields.io/badge/Motor-Numba%20Paralel%20JIT-1B4F72.svg)](https://numba.pydata.org/)
 [![Doğrulama](https://img.shields.io/badge/Doğrulama-5--Katlı%20CV-A93226.svg)](#5-katlı-çapraz-doğrulama-özet-sonuçları)
 
-**GenBoost**, geleneksel gradyan artırma kütüphanelerinin (XGBoost, LightGBM, CatBoost) eksene paralel tek değişkenli bölünme sınırını aşan, Scikit-Learn uyumlu bir makine öğrenmesi kütüphanesidir. İç içe iki seviyeli (bilevel) hibrit tasarımında; **iki değişkenli eğik bölünme hiperdüzlemleri** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$) genetik algoritma ile evrimleştirilirken, terminal yaprak ağırlıkları **ikinci mertebe Taylor yaklaşımı** üzerinden kapalı formda deterministik olarak çözülür.
+**EvoGBM**, geleneksel gradyan artırma kütüphanelerinin (XGBoost, LightGBM, CatBoost) eksene paralel tek değişkenli bölünme sınırını aşan, Scikit-Learn uyumlu bir makine öğrenmesi kütüphanesidir. İç içe iki seviyeli (bilevel) hibrit tasarımında; **iki değişkenli eğik bölünme hiperdüzlemleri** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$) genetik algoritma ile evrimleştirilirken, terminal yaprak ağırlıkları **ikinci mertebe Taylor yaklaşımı** üzerinden kapalı formda deterministik olarak çözülür.
 
 <p align="center">
-  <img src="thesis/figures/fig3_1_workflow.png" alt="GenBoost Beş Aşamalı Mimari Akış Şeması" width="92%">
+  <img src="thesis/figures/fig3_1_workflow.png" alt="EvoGBM Beş Aşamalı Mimari Akış Şeması" width="92%">
 </p>
 
 ---
@@ -32,30 +36,30 @@
 ### GitHub üzerinden doğrudan kurulum
 
 ```bash
-pip install git+https://github.com/mustafacannacak-ux/genboost.git
+pip install git+https://github.com/mustafacannacak-ux/evogbm.git
 ```
 
 ### Benchmark ve görselleştirme eklentileri ile kurulum
 
 ```bash
-pip install "genboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/genboost.git"
+pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/evogbm.git"
 ```
 
 ### Yerel geliştirici kurulumu (kod üzerinde çalışma ve deneyleri tekrarlama için)
 
 ```bash
-git clone https://github.com/mustafacannacak-ux/genboost.git
-cd genboost
+git clone https://github.com/mustafacannacak-ux/evogbm.git
+cd evogbm
 pip install -e .
 ```
 
 Kurulumu doğrulamak için:
 
 ```bash
-python -c "import genboost; from genboost import GenBoostClassifier, GenBoostRegressor; print(genboost.__version__)"
+python -c "import evogbm; from evogbm import EvoGBMClassifier, EvoGBMRegressor; print(evogbm.__version__)"
 ```
 
-> **Not:** Makale yayın sürecinin ardından `pip install genboost` şeklinde PyPI dağıtımı da sunulacaktır. Şimdilik doğrudan GitHub üzerinden veya yerel kopyadan `pip` ile kurabilirsiniz.
+> **Not:** Makale yayın sürecinin ardından `pip install evogbm` şeklinde PyPI dağıtımı da sunulacaktır. Şimdilik doğrudan GitHub üzerinden veya yerel kopyadan `pip` ile kurabilirsiniz.
 
 ---
 
@@ -66,11 +70,11 @@ python -c "import genboost; from genboost import GenBoostClassifier, GenBoostReg
 ```python
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import cross_val_score, StratifiedKFold
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 X, y = load_breast_cancer(return_X_y=True)
 
-clf = GenBoostClassifier(
+clf = EvoGBMClassifier(
     n_estimators=30,
     learning_rate=0.10,
     population_size=60,
@@ -92,7 +96,7 @@ print(f"5-Katlı Ortalama AUC-ROC: {scores.mean():.4f} +/- {scores.std():.4f}")
 ```python
 import numpy as np
 import pandas as pd
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 df = pd.DataFrame({
     "yas": [25.0, 42.0, np.nan, 33.0, 48.0, 55.0],
@@ -101,7 +105,7 @@ df = pd.DataFrame({
 })
 y = [0, 1, 0, 1, 1, 1]
 
-clf = GenBoostClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
+clf = EvoGBMClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
 clf.fit(df, y)
 olasiliklar = clf.predict_proba(df)
 ```
@@ -112,12 +116,12 @@ olasiliklar = clf.predict_proba(df)
 from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 X, y = load_wine(return_X_y=True)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
 
-clf = GenBoostClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
+clf = EvoGBMClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
 clf.fit(X_tr, y_tr)
 print(f"Test Doğruluğu: %{accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}")
 ```
@@ -128,12 +132,12 @@ print(f"Test Doğruluğu: %{accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}")
 from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score
-from genboost import GenBoostRegressor
+from evogbm import EvoGBMRegressor
 
 X, y = fetch_california_housing(return_X_y=True)
 X_tr, X_val, y_tr, y_val = train_test_split(X[:2500], y[:2500], test_size=0.25, random_state=42)
 
-reg = GenBoostRegressor(
+reg = EvoGBMRegressor(
     n_estimators=50,
     learning_rate=0.15,
     max_nodes=25,
@@ -147,10 +151,10 @@ print(f"En iyi tur: {reg.best_iteration_} | R2: {r2_score(y_val, reg.predict(X_v
 ### 5. DART Ağaç Düşürme, GOSS ve Özel Amaç Fonksiyonu
 
 ```python
-from genboost import GenBoostClassifier, GenBoostRegressor
+from evogbm import EvoGBMClassifier, EvoGBMRegressor
 
 # DART + Gradient-Based One-Side Sampling (GOSS)
-clf_dart = GenBoostClassifier(
+clf_dart = EvoGBMClassifier(
     n_estimators=30,
     booster="dart",
     rate_drop=0.2,
@@ -168,7 +172,7 @@ def pseudo_huber(y_true, y_pred):
     denom = (1.0 + (diff / delta) ** 2) ** 0.5
     return diff / denom, 1.0 / (denom ** 3)
 
-reg_custom = GenBoostRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)
+reg_custom = EvoGBMRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)
 ```
 
 ### 6. Özellik Önemi ve Bağımsız ANSI C99 Dışa Aktarım
@@ -178,8 +182,8 @@ reg_custom = GenBoostRegressor(n_estimators=20, objective=pseudo_huber, random_s
 onemler = clf.feature_importances_
 
 # Sayısal modeller için sıfır bağımlılıklı ANSI C99 kodu üretimi
-c_kodu = clf.to_c_code("genboost_model.c", function_name="genboost_predict")
-# Derleme: gcc -O3 -shared -fPIC -o model.so genboost_model.c -lm
+c_kodu = clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
+# Derleme: gcc -O3 -shared -fPIC -o model.so evogbm_model.c -lm
 ```
 
 ---
@@ -229,7 +233,7 @@ Tüm **30 veri seti ve 504 özniteliğin** (446 sayısal, 58 kategorik) ortalama
 # Birim testlerini çalıştır (determinizm, NaN yönlendirme, DART, sklearn clone, C99, encoder)
 python -m unittest discover -s tests -v
 
-# 30 veri seti sabit bütçe ve Nested HPO deneylerini çalıştır (genboost[benchmarks] gerektirir)
+# 30 veri seti sabit bütçe ve Nested HPO deneylerini çalıştır (evogbm[benchmarks] gerektirir)
 python benchmarks/run_30dataset_benchmarks.py
 python benchmarks/run_nested_hpo_benchmark.py
 python benchmarks/generate_supplementary_package.py
@@ -240,9 +244,9 @@ python benchmarks/generate_supplementary_package.py
 ## Atıf (Citation)
 
 ```bibtex
-@article{nacak2026genboost,
+@article{nacak2026evogbm,
   author  = {Nacak, Mustafa Can and {\.I}{\c{c}}en, Duygu},
-  title   = {GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization},
+  title   = {EvoGBM: Evolutionary Oblique Gradient Boosting Machine with Second-Order Analytic Leaf Optimization},
   year    = {2026},
   note    = {Department of Statistics / Data Science Graduate Program, Hacettepe University}
 }

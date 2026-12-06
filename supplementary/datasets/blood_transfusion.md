@@ -15,7 +15,7 @@
 | `V3` | 0 (0.00%) | 1378.6765 | 1459.8268 | 1000.0000 | 500.0000 | 1750.0000 | 1250.0000 | 250.0000 | 12500.0000 | 3.211 | 15.876 |
 | `V4` | 0 (0.00%) | 34.2821 | 24.3767 | 28.0000 | 16.0000 | 50.0000 | 34.0000 | 2.0000 | 98.0000 | 0.749 | -0.246 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 187$ | **Spearman $\rho$:** `0.800` ($p = 2.0000e-01$) | **Top-$k$ Overlap:** `3/3`
 

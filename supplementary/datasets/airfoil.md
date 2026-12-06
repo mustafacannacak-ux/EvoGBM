@@ -16,7 +16,7 @@
 | `free_stream_velocity` | 0 (0.00%) | 50.8607 | 15.5728 | 39.6000 | 39.6000 | 71.3000 | 31.7000 | 31.7000 | 71.3000 | 0.236 | -1.564 |
 | `displacement_thickness` | 0 (0.00%) | 0.0111 | 0.0132 | 0.0050 | 0.0025 | 0.0156 | 0.0130 | 0.0004 | 0.0584 | 1.702 | 2.219 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 376$ | **Spearman $\rho$:** `1.000` ($p = <1e-15$) | **Top-$k$ Overlap:** `3/3`
 

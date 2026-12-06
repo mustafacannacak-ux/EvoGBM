@@ -1,6 +1,10 @@
-# GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees
+<p align="center">
+  <img src="docs/assets/evogbm_logo.png" alt="EvoGBM Logo" width="440">
+</p>
 
-**English** | [Türkçe](README.tr.md) | [Documentation Website](https://mustafacannacak-ux.github.io/genboost/)
+# EvoGBM: Evolutionary Oblique Gradient Boosting Machine
+
+**English** | [Türkçe](README.tr.md) | [Documentation Website](https://mustafacannacak-ux.github.io/evogbm/)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-1B4F72.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-117A65.svg)](LICENSE)
@@ -8,10 +12,10 @@
 [![Numba JIT](https://img.shields.io/badge/Engine-Numba%20Parallel%20JIT-1B4F72.svg)](https://numba.pydata.org/)
 [![Benchmarks](https://img.shields.io/badge/Validation-5--Fold%20CV%20Verified-A93226.svg)](#benchmark-summary-5-fold-cv)
 
-**GenBoost** is a Scikit-Learn compatible gradient boosting framework that combines **second-order Taylor closed-form leaf optimization** with **global evolutionary search over bivariate oblique split hyperplanes** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$). Instead of approximating diagonal or correlated decision boundaries through deep axis-aligned staircases, GenBoost evolves compact Structure of Arrays (SoA) trees whose internal splits rotate freely while leaf weights are solved deterministically in closed form.
+**EvoGBM** is a Scikit-Learn compatible gradient boosting framework that combines **second-order Taylor closed-form leaf optimization** with **global evolutionary search over bivariate oblique split hyperplanes** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$). Instead of approximating diagonal or correlated decision boundaries through deep axis-aligned staircases, EvoGBM evolves compact Structure of Arrays (SoA) trees whose internal splits rotate freely while leaf weights are solved deterministically in closed form.
 
 <p align="center">
-  <img src="thesis/figures/fig3_1_workflow.png" alt="GenBoost Five-Stage Bilevel Architecture" width="92%">
+  <img src="thesis/figures/fig3_1_workflow.png" alt="EvoGBM Five-Stage Bilevel Architecture" width="92%">
 </p>
 
 ---
@@ -32,30 +36,30 @@
 ### Install directly from GitHub (`pip`)
 
 ```bash
-pip install git+https://github.com/mustafacannacak-ux/genboost.git
+pip install git+https://github.com/mustafacannacak-ux/evogbm.git
 ```
 
 ### Install with benchmark & visualization extras
 
 ```bash
-pip install "genboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/genboost.git"
+pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/evogbm.git"
 ```
 
 ### Local editable installation (for development & reproducing thesis benchmarks)
 
 ```bash
-git clone https://github.com/mustafacannacak-ux/genboost.git
-cd genboost
+git clone https://github.com/mustafacannacak-ux/evogbm.git
+cd evogbm
 pip install -e .
 ```
 
 Verify the installation:
 
 ```bash
-python -c "import genboost; from genboost import GenBoostClassifier, GenBoostRegressor; print(genboost.__version__)"
+python -c "import evogbm; from evogbm import EvoGBMClassifier, EvoGBMRegressor; print(evogbm.__version__)"
 ```
 
-> **Note:** A PyPI distribution (`pip install genboost`) is planned following journal publication. Until then, install directly from GitHub or a local clone as shown above.
+> **Note:** A PyPI distribution (`pip install evogbm`) is planned following journal publication. Until then, install directly from GitHub or a local clone as shown above.
 
 ---
 
@@ -66,11 +70,11 @@ python -c "import genboost; from genboost import GenBoostClassifier, GenBoostReg
 ```python
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import cross_val_score, StratifiedKFold
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 X, y = load_breast_cancer(return_X_y=True)
 
-clf = GenBoostClassifier(
+clf = EvoGBMClassifier(
     n_estimators=30,
     learning_rate=0.10,
     population_size=60,
@@ -92,7 +96,7 @@ No manual `OneHotEncoder` or imputation is required. Pass a pandas DataFrame (or
 ```python
 import numpy as np
 import pandas as pd
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 df = pd.DataFrame({
     "age": [25.0, 42.0, np.nan, 33.0, 48.0, 55.0],
@@ -101,7 +105,7 @@ df = pd.DataFrame({
 })
 y = [0, 1, 0, 1, 1, 1]
 
-clf = GenBoostClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
+clf = EvoGBMClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
 clf.fit(df, y)
 probs = clf.predict_proba(df)
 ```
@@ -112,12 +116,12 @@ probs = clf.predict_proba(df)
 from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 X, y = load_wine(return_X_y=True)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
 
-clf = GenBoostClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
+clf = EvoGBMClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
 clf.fit(X_tr, y_tr)
 print(f"Test Accuracy: {accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}%")
 ```
@@ -128,12 +132,12 @@ print(f"Test Accuracy: {accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}%")
 from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score
-from genboost import GenBoostRegressor
+from evogbm import EvoGBMRegressor
 
 X, y = fetch_california_housing(return_X_y=True)
 X_tr, X_val, y_tr, y_val = train_test_split(X[:2500], y[:2500], test_size=0.25, random_state=42)
 
-reg = GenBoostRegressor(
+reg = EvoGBMRegressor(
     n_estimators=50,
     learning_rate=0.15,
     max_nodes=25,
@@ -147,10 +151,10 @@ print(f"Best iteration: {reg.best_iteration_} | R2: {r2_score(y_val, reg.predict
 ### 5. DART Dropout, GOSS & Custom Objectives
 
 ```python
-from genboost import GenBoostClassifier, GenBoostRegressor
+from evogbm import EvoGBMClassifier, EvoGBMRegressor
 
 # DART tree dropout + Gradient-Based One-Side Sampling (GOSS)
-clf_dart = GenBoostClassifier(
+clf_dart = EvoGBMClassifier(
     n_estimators=30,
     booster="dart",
     rate_drop=0.2,
@@ -170,7 +174,7 @@ def pseudo_huber(y_true, y_pred):
     hess = 1.0 / (denom ** 3)
     return grad, hess
 
-reg_custom = GenBoostRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)
+reg_custom = EvoGBMRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)
 ```
 
 ### 6. Built-in Feature Importance & ANSI C99 Export
@@ -180,8 +184,8 @@ reg_custom = GenBoostRegressor(n_estimators=20, objective=pseudo_huber, random_s
 importances = clf.feature_importances_
 
 # Standalone zero-dependency ANSI C99 inference export (numerical models)
-c_source = clf.to_c_code("genboost_model.c", function_name="genboost_predict")
-# Compile with: gcc -O3 -shared -fPIC -o model.so genboost_model.c -lm
+c_source = clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
+# Compile with: gcc -O3 -shared -fPIC -o model.so evogbm_model.c -lm
 ```
 
 ---
@@ -235,7 +239,7 @@ Full feature-level descriptive statistics across all **30 benchmark datasets (50
 # Run unit test suite (determinism, NaN routing, DART, cloning, C99 export, encoder edge cases)
 python -m unittest discover -s tests -v
 
-# Run 30-dataset fixed-budget & Nested 5-Fold HPO benchmarks (requires genboost[benchmarks])
+# Run 30-dataset fixed-budget & Nested 5-Fold HPO benchmarks (requires evogbm[benchmarks])
 python benchmarks/run_30dataset_benchmarks.py
 python benchmarks/run_nested_hpo_benchmark.py
 python benchmarks/generate_supplementary_package.py
@@ -246,10 +250,10 @@ python benchmarks/generate_supplementary_package.py
 ## Repository Layout
 
 ```text
-genboost/
-├── genboost/               # Installable Python package (from genboost import ...)
+evogbm/
+├── evogbm/               # Installable Python package (from evogbm import ...)
 │   ├── __init__.py
-│   ├── models.py           # BaseGenBoost, GenBoostClassifier, GenBoostRegressor
+│   ├── models.py           # BaseEvoGBM, EvoGBMClassifier, EvoGBMRegressor
 │   └── core/               # Fused Numba JIT genetics, metrics, encoder, evolver
 ├── core/ & models.py       # Backward-compatible root re-export shims
 ├── tests/                  # Automated unittest suite
@@ -264,9 +268,9 @@ genboost/
 ## Citation
 
 ```bibtex
-@article{nacak2026genboost,
+@article{nacak2026evogbm,
   author  = {Nacak, Mustafa Can and {\.I}{\c{c}}en, Duygu},
-  title   = {GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization},
+  title   = {EvoGBM: Evolutionary Oblique Gradient Boosting Machine with Second-Order Analytic Leaf Optimization},
   year    = {2026},
   note    = {Department of Statistics / Data Science Graduate Program, Hacettepe University}
 }

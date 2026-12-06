@@ -1,5 +1,5 @@
 """
-GenBoost C-Code Exporter Verification Script
+EvoGBM C-Code Exporter Verification Script
 ===========================================
 
 Tests that `to_c_code` exports valid, complete ANSI C99 files
@@ -13,18 +13,18 @@ from sklearn.datasets import load_breast_cancer, load_iris, fetch_california_hou
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '.')))
 
-from models import GenBoostClassifier, GenBoostRegressor
+from models import EvoGBMClassifier, EvoGBMRegressor
 
 
 def test_c_export():
     print("=" * 60)
-    print("       TESTING GENBOOST STANDALONE C-CODE EXPORTER           ")
+    print("       TESTING EVOGBM STANDALONE C-CODE EXPORTER           ")
     print("=" * 60)
 
     # 1. Binary Classification
     print("\n[1/3] Testing Binary Classification (Breast Cancer)...")
     cancer = load_breast_cancer()
-    clf_bin = GenBoostClassifier(n_estimators=5, population_size=30, generations=5, max_nodes=7, random_state=42)
+    clf_bin = EvoGBMClassifier(n_estimators=5, population_size=30, generations=5, max_nodes=7, random_state=42)
     clf_bin.fit(cancer.data, cancer.target)
     c_bin_path = "model_binary.c"
     code_bin = clf_bin.to_c_code(c_bin_path, function_name="predict_cancer")
@@ -35,19 +35,19 @@ def test_c_export():
     # 2. Multi-Class Classification
     print("\n[2/3] Testing Multi-Class Classification (Iris 3-class)...")
     iris = load_iris()
-    clf_mc = GenBoostClassifier(n_estimators=5, population_size=30, generations=5, max_nodes=7, random_state=42)
+    clf_mc = EvoGBMClassifier(n_estimators=5, population_size=30, generations=5, max_nodes=7, random_state=42)
     clf_mc.fit(iris.data, iris.target)
     c_mc_path = "model_multiclass.c"
     code_mc = clf_mc.to_c_code(c_mc_path, function_name="predict_iris")
     assert os.path.exists(c_mc_path), "C file was not generated!"
-    assert "GEN_N_CLASSES 3" in code_mc, "Multi-class define missing!"
+    assert "EVOGBM_N_CLASSES 3" in code_mc, "Multi-class define missing!"
     assert "void predict_iris(" in code_mc, "Multi-class signature missing!"
     print(f"  * Generated {c_mc_path} ({len(code_mc)} bytes) successfully!")
 
     # 3. Continuous Regression
     print("\n[3/3] Testing Continuous Regression (California Housing)...")
     housing = fetch_california_housing()
-    reg = GenBoostRegressor(n_estimators=5, population_size=30, generations=5, max_nodes=7, random_state=42)
+    reg = EvoGBMRegressor(n_estimators=5, population_size=30, generations=5, max_nodes=7, random_state=42)
     reg.fit(housing.data[:200], housing.target[:200])
     c_reg_path = "model_regression.c"
     code_reg = reg.to_c_code(c_reg_path, function_name="predict_housing")

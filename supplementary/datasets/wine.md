@@ -24,7 +24,7 @@
 | `od280/od315_of_diluted_wines` | 0 (0.00%) | 2.6117 | 0.7100 | 2.7800 | 1.9375 | 3.1700 | 1.2325 | 1.2700 | 4.0000 | -0.307 | -1.086 |
 | `proline` | 0 (0.00%) | 746.8933 | 314.9075 | 673.5000 | 500.5000 | 985.0000 | 484.5000 | 278.0000 | 1680.0000 | 0.768 | -0.248 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 45$ | **Spearman $\rho$:** `0.967` ($p = 7.0641e-08$) | **Top-$k$ Overlap:** `3/3`
 

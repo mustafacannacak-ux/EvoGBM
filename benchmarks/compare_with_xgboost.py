@@ -1,8 +1,8 @@
 """
-Head-to-Head Comparison: GenBoost vs XGBoost
+Head-to-Head Comparison: EvoGBM vs XGBoost
 ===========================================
 
-This script runs an empirical head-to-head comparison between GenBoost and XGBoost:
+This script runs an empirical head-to-head comparison between EvoGBM and XGBoost:
 1. Decision Boundary Geometry (Smooth oblique hyperplane vs Staircase steps)
 2. Metric Comparison (Accuracy, F1-Score, Total Nodes, Inference Speed)
 3. Saves a publication-quality comparison figure to 'thesis/figures/head_to_head_xgboost.png'
@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _pub_style import PALETTE, apply_pub_style, make_diverging_cmap, save_pub_fig
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 from xgboost import XGBClassifier
 
 apply_pub_style()
@@ -29,7 +29,7 @@ apply_pub_style()
 
 def run_head_to_head():
     print("=" * 70)
-    print("       HEAD-TO-HEAD BENCHMARK: GENBOOST vs XGBOOST           ")
+    print("       HEAD-TO-HEAD BENCHMARK: EVOGBM vs XGBOOST           ")
     print("=" * 70)
 
     # 1. Synthetic Bivariate Correlated Dataset (Rotated Diagonal)
@@ -50,15 +50,15 @@ def run_head_to_head():
     xgb_acc = accuracy_score(y_te, xgb_preds)
     xgb_f1 = f1_score(y_te, xgb_preds)
 
-    print("[2/3] Training GenBoost (Oblique / Bivariate Evolutionary)...")
-    gen = GenBoostClassifier(
+    print("[2/3] Training EvoGBM (Oblique / Bivariate Evolutionary)...")
+    gen = EvoGBMClassifier(
         n_estimators=25, learning_rate=0.15, population_size=50, generations=12,
         max_nodes=15, oblique=True, random_state=42, verbose=False
     )
     gen.fit(X_tr, y_tr)
-    gen_preds = gen.predict(X_te)
-    gen_acc = accuracy_score(y_te, gen_preds)
-    gen_f1 = f1_score(y_te, gen_preds)
+    evogbm_preds = gen.predict(X_te)
+    evogbm_acc = accuracy_score(y_te, evogbm_preds)
+    evogbm_f1 = f1_score(y_te, evogbm_preds)
 
     # 3. Warm up Numba predict path and micro-benchmark inference latency
     _ = xgb.predict(X_te)
@@ -72,16 +72,16 @@ def run_head_to_head():
     t0 = time.perf_counter()
     for _ in range(50):
         _ = gen.predict(X_te)
-    gen_infer_us = ((time.perf_counter() - t0) / (50 * len(X_te))) * 1e6
+    evogbm_infer_us = ((time.perf_counter() - t0) / (50 * len(X_te))) * 1e6
 
     # 4. Print Summary Table
     print("\n" + "=" * 70)
-    print(f"{'Metric':<25} | {'XGBoost (Standard)':<20} | {'GenBoost (Proposed)':<20}")
+    print(f"{'Metric':<25} | {'XGBoost (Standard)':<20} | {'EvoGBM (Proposed)':<20}")
     print("-" * 70)
     print(f"{'Split Architecture':<25} | {'Axis-Aligned (x_i>=T)':<20} | {'Oblique (w1*x1+w2*x2)':<20}")
-    print(f"{'Test Accuracy':<25} | {xgb_acc * 100:6.2f}%{'':<13} | {gen_acc * 100:6.2f}%")
-    print(f"{'Test F1-Score':<25} | {xgb_f1:6.4f}{'':<14} | {gen_f1:6.4f}")
-    print(f"{'Inference Time/Sample':<25} | {xgb_infer_us:6.2f} us{'':<13} | {gen_infer_us:6.2f} us")
+    print(f"{'Test Accuracy':<25} | {xgb_acc * 100:6.2f}%{'':<13} | {evogbm_acc * 100:6.2f}%")
+    print(f"{'Test F1-Score':<25} | {xgb_f1:6.4f}{'':<14} | {evogbm_f1:6.4f}")
+    print(f"{'Inference Time/Sample':<25} | {xgb_infer_us:6.2f} us{'':<13} | {evogbm_infer_us:6.2f} us")
     print("=" * 70)
 
     # 5. Visual Decision Boundary Comparison Plot (2x1 Vertical Layout for A4)
@@ -114,7 +114,7 @@ def run_head_to_head():
     axes[0].legend(handles=legend_handles, loc="upper left", fontsize=9.6)
     axes[0].tick_params(labelsize=10.0)
 
-    # Plot GenBoost
+    # Plot EvoGBM
     Z_gen = gen.predict_proba(grid)[:, 1].reshape(xx.shape)
     axes[1].contourf(xx, yy, Z_gen, levels=np.linspace(0, 1, 15), cmap=cmap, alpha=0.55)
     axes[1].contour(xx, yy, Z_gen, levels=[0.5], colors=PALETTE["charcoal"], linewidths=1.6, linestyles="--")
@@ -122,7 +122,7 @@ def run_head_to_head():
                     edgecolors="white", linewidths=0.45, s=30, alpha=0.88)
     axes[1].scatter(X_te[y_te == 1, 0], X_te[y_te == 1, 1], c=PALETTE["crimson"], marker="^",
                     edgecolors="white", linewidths=0.45, s=32, alpha=0.88)
-    axes[1].set_title(f"(b) GenBoost Oblique (M=25, D=3, Test Acc = {gen_acc * 100:.2f}%)", fontsize=11.2, fontweight="bold", pad=8)
+    axes[1].set_title(f"(b) EvoGBM Oblique (M=25, D=3, Test Acc = {evogbm_acc * 100:.2f}%)", fontsize=11.2, fontweight="bold", pad=8)
     axes[1].set_xlabel(r"Feature $x_1$", fontsize=11.0)
     axes[1].set_ylabel(r"Feature $x_2$", fontsize=11.0)
     axes[1].legend(handles=legend_handles, loc="upper left", fontsize=9.6)

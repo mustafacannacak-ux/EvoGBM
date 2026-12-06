@@ -24,7 +24,7 @@
 | --- | ---: | ---: | --- | ---: | ---: |
 | `Sex` | 0 (0.00%) | 3 | `M` | 36.58% | 1.582 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 1045$ | **Spearman $\rho$:** `0.929` ($p = 8.6297e-04$) | **Top-$k$ Overlap:** `3/3`
 

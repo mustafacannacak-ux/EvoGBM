@@ -1,6 +1,6 @@
-"""Core modules for the GenBoost gradient boosting framework."""
+"""Core modules for the EvoGBM gradient boosting framework."""
 
-from ._encoder import GenTargetEncoder
+from ._encoder import EvoTargetEncoder
 from ._evolver import PopulationEvolver
 from ._genetics import (
     NaNBitFlipMutation,
@@ -20,7 +20,7 @@ from ._metrics import (
 )
 
 __all__ = [
-    "GenTargetEncoder",
+    "EvoTargetEncoder",
     "PopulationEvolver",
     "BaseLoss",
     "SquaredErrorLoss",

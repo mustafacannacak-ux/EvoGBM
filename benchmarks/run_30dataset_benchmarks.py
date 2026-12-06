@@ -1,5 +1,5 @@
 """
-Full 30-Dataset Fixed-Budget 5-Fold Cross-Validation Benchmark for GenBoost
+Full 30-Dataset Fixed-Budget 5-Fold Cross-Validation Benchmark for EvoGBM
 ===========================================================================
 
 Runs identical 5-fold CV (StratifiedKFold / KFold, random_state=42) across:
@@ -31,16 +31,16 @@ from catboost import CatBoostClassifier, CatBoostRegressor
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from benchmarks.datasets_30 import load_all_datasets, prepare_baseline_matrices
-from genboost import GenBoostClassifier, GenBoostRegressor
-from genboost.core._genetics import get_tree_topology
+from evogbm import EvoGBMClassifier, EvoGBMRegressor
+from evogbm.core._genetics import get_tree_topology
 
 
 def warmup_jit():
     Xc, yc = load_breast_cancer(return_X_y=True)
-    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
-    GenBoostRegressor(n_estimators=2, population_size=10, generations=2, max_nodes=25, random_state=42).fit(Xc[:60], yc[:60].astype(np.float32))
+    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
+    EvoGBMRegressor(n_estimators=2, population_size=10, generations=2, max_nodes=25, random_state=42).fit(Xc[:60], yc[:60].astype(np.float32))
     df_cat = pd.DataFrame({"c": ["a", "b", "c"] * 20, "x": np.linspace(-1, 1, 60, dtype=np.float32)})
-    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, cat_features=[0], random_state=42).fit(df_cat, np.array([0, 1, 0] * 20))
+    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, cat_features=[0], random_state=42).fit(df_cat, np.array([0, 1, 0] * 20))
 
 
 def holm_bonferroni(pvals):
@@ -99,12 +99,12 @@ def compute_suite_stats(matrix: np.ndarray, model_names: list[str], higher_is_be
         "friedman_chi2": float(chi2),
         "friedman_p": float(f_p),
         "nemenyi_cd": float(cd),
-        "pairwise_vs_genboost": pairwise,
+        "pairwise_vs_evogbm": pairwise,
     }
 
 
 def eval_binary_or_multiclass(bundle, is_multiclass: bool = False):
-    models_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "GenBoost"]
+    models_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "EvoGBM"]
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     X_df, y, cat_cols = bundle.X_df, bundle.y, bundle.cat_cols
     n_classes = int(len(np.unique(y)))
@@ -129,7 +129,7 @@ def eval_binary_or_multiclass(bundle, is_multiclass: bool = False):
             ("XGBoost", XGBClassifier(**xgb_kw), X_tr_num, X_te_num),
             ("LightGBM", LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, verbose=-1), X_tr_num, X_te_num),
             ("CatBoost", CatBoostClassifier(iterations=30, depth=4, learning_rate=0.10, random_seed=42, verbose=0), X_tr_num, X_te_num),
-            ("GenBoost", GenBoostClassifier(n_estimators=30, learning_rate=0.10, max_nodes=15, population_size=60, generations=15, cat_features=cat_cols, random_state=42, verbose=False), X_tr_df, X_te_df),
+            ("EvoGBM", EvoGBMClassifier(n_estimators=30, learning_rate=0.10, max_nodes=15, population_size=60, generations=15, cat_features=cat_cols, random_state=42, verbose=False), X_tr_df, X_te_df),
         ]
 
         for mname, est, Xtr_in, Xte_in in configs:
@@ -172,7 +172,7 @@ def eval_binary_or_multiclass(bundle, is_multiclass: bool = False):
 
 
 def eval_regression(bundle):
-    models_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "GenBoost"]
+    models_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "EvoGBM"]
     kf = KFold(n_splits=5, shuffle=True, random_state=42)
     X_df, y, cat_cols = bundle.X_df, bundle.y, bundle.cat_cols
 
@@ -191,7 +191,7 @@ def eval_regression(bundle):
             ("XGBoost", XGBRegressor(n_estimators=30, max_depth=4, learning_rate=0.15, random_state=42), X_tr_num, X_te_num),
             ("LightGBM", LGBMRegressor(n_estimators=30, max_depth=4, learning_rate=0.15, random_state=42, verbose=-1), X_tr_num, X_te_num),
             ("CatBoost", CatBoostRegressor(iterations=30, depth=4, learning_rate=0.15, random_seed=42, verbose=0), X_tr_num, X_te_num),
-            ("GenBoost", GenBoostRegressor(n_estimators=30, learning_rate=0.15, max_nodes=25, population_size=60, generations=15, cat_features=cat_cols, random_state=42, verbose=False), X_tr_df, X_te_df),
+            ("EvoGBM", EvoGBMRegressor(n_estimators=30, learning_rate=0.15, max_nodes=25, population_size=60, generations=15, cat_features=cat_cols, random_state=42, verbose=False), X_tr_df, X_te_df),
         ]
 
         for mname, est, Xtr_in, Xte_in in configs:
@@ -206,7 +206,7 @@ def eval_regression(bundle):
             r2s[mname].append(float(r2))
             rmses[mname].append(float(rmse))
             times[mname].append(float(dt))
-            if mname == "GenBoost" and bundle.slug == "california_housing":
+            if mname == "EvoGBM" and bundle.slug == "california_housing":
                 for t in est.trees_:
                     leaves, _ = get_tree_topology(t["feature_matrix"], t["left_child_matrix"], t["right_child_matrix"], 25)
                     active_leaf_counts.append(len(leaves))
@@ -242,7 +242,7 @@ def eval_regression(bundle):
 
 
 def run_ablation(bundles):
-    """Compares Axis-Aligned (oblique=False) vs. Oblique (oblique=True) GenBoost on 3 benchmarks."""
+    """Compares Axis-Aligned (oblique=False) vs. Oblique (oblique=True) EvoGBM on 3 benchmarks."""
     target_slugs = ["rotated_diagonal", "wdbc", "titanic"]
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     ablation = []
@@ -251,8 +251,8 @@ def run_ablation(bundles):
     for slug in target_slugs:
         b = [x for x in bundles if x.slug == slug][0]
         X_df, y, cat_cols = b.X_df, b.y, b.cat_cols
-        rows = {"CART": [], "XGBoost": [], "LightGBM": [], "GenBoost_Axis": [], "GenBoost_Oblique": []}
-        aucs = {"CART": [], "XGBoost": [], "LightGBM": [], "GenBoost_Axis": [], "GenBoost_Oblique": []}
+        rows = {"CART": [], "XGBoost": [], "LightGBM": [], "EvoGBM_Axis": [], "EvoGBM_Oblique": []}
+        aucs = {"CART": [], "XGBoost": [], "LightGBM": [], "EvoGBM_Axis": [], "EvoGBM_Oblique": []}
 
         for tr_idx, te_idx in skf.split(X_df, y):
             X_tr_df, X_te_df = X_df.iloc[tr_idx], X_df.iloc[te_idx]
@@ -262,8 +262,8 @@ def run_ablation(bundles):
                 ("CART", DecisionTreeClassifier(max_depth=5, random_state=42), X_tr_num, X_te_num),
                 ("XGBoost", XGBClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, eval_metric="logloss", random_state=42), X_tr_num, X_te_num),
                 ("LightGBM", LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, verbose=-1), X_tr_num, X_te_num),
-                ("GenBoost_Axis", GenBoostClassifier(n_estimators=30, learning_rate=0.10, max_nodes=15, population_size=60, generations=15, oblique=False, cat_features=cat_cols, random_state=42, verbose=False), X_tr_df, X_te_df),
-                ("GenBoost_Oblique", GenBoostClassifier(n_estimators=30, learning_rate=0.10, max_nodes=15, population_size=60, generations=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False), X_tr_df, X_te_df),
+                ("EvoGBM_Axis", EvoGBMClassifier(n_estimators=30, learning_rate=0.10, max_nodes=15, population_size=60, generations=15, oblique=False, cat_features=cat_cols, random_state=42, verbose=False), X_tr_df, X_te_df),
+                ("EvoGBM_Oblique", EvoGBMClassifier(n_estimators=30, learning_rate=0.10, max_nodes=15, population_size=60, generations=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False), X_tr_df, X_te_df),
             ]
             for name, est, Xtr_in, Xte_in in configs:
                 with warnings.catch_warnings():
@@ -274,8 +274,8 @@ def run_ablation(bundles):
                 rows[name].append(accuracy_score(y_te, p) * 100.0)
                 aucs[name].append(roc_auc_score(y_te, pr))
 
-        all_axis_acc.extend(rows["GenBoost_Axis"])
-        all_obl_acc.extend(rows["GenBoost_Oblique"])
+        all_axis_acc.extend(rows["EvoGBM_Axis"])
+        all_obl_acc.extend(rows["EvoGBM_Oblique"])
         ablation.append({
             "slug": b.slug,
             "name": b.name,
@@ -301,11 +301,11 @@ def run_ablation(bundles):
 
 def main():
     print("=" * 72)
-    print("  GENBOOST 30-DATASET FIXED-BUDGET 5-FOLD CV BENCHMARK SUITE")
+    print("  EVOGBM 30-DATASET FIXED-BUDGET 5-FOLD CV BENCHMARK SUITE")
     print("=" * 72)
     warmup_jit()
     bundles = load_all_datasets()
-    models_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "GenBoost"]
+    models_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "EvoGBM"]
 
     binary_res, multiclass_res, regression_res = [], [], []
     for i, b in enumerate(bundles, 1):
@@ -313,18 +313,18 @@ def main():
         if b.task == "binary":
             res = eval_binary_or_multiclass(b, is_multiclass=False)
             binary_res.append(res)
-            m1, m2 = res["results"]["GenBoost"]["primary_mean"], res["results"]["GenBoost"]["secondary_mean"]
-            print(f"[{i:2d}/30][BIN ] {b.short_name:18s} | GenBoost Acc={m1:6.2f}% AUC={m2:.4f} ({time.perf_counter()-t0:.1f}s)")
+            m1, m2 = res["results"]["EvoGBM"]["primary_mean"], res["results"]["EvoGBM"]["secondary_mean"]
+            print(f"[{i:2d}/30][BIN ] {b.short_name:18s} | EvoGBM Acc={m1:6.2f}% AUC={m2:.4f} ({time.perf_counter()-t0:.1f}s)")
         elif b.task == "multiclass":
             res = eval_binary_or_multiclass(b, is_multiclass=True)
             multiclass_res.append(res)
-            m1, m2 = res["results"]["GenBoost"]["primary_mean"], res["results"]["GenBoost"]["secondary_mean"]
-            print(f"[{i:2d}/30][MC  ] {b.short_name:18s} | GenBoost Acc={m1:6.2f}% F1 ={m2:.4f} ({time.perf_counter()-t0:.1f}s)")
+            m1, m2 = res["results"]["EvoGBM"]["primary_mean"], res["results"]["EvoGBM"]["secondary_mean"]
+            print(f"[{i:2d}/30][MC  ] {b.short_name:18s} | EvoGBM Acc={m1:6.2f}% F1 ={m2:.4f} ({time.perf_counter()-t0:.1f}s)")
         elif b.task == "regression":
             res = eval_regression(b)
             regression_res.append(res)
-            m1, m2 = res["results"]["GenBoost"]["primary_mean"], res["results"]["GenBoost"]["secondary_mean"]
-            print(f"[{i:2d}/30][REG ] {b.short_name:18s} | GenBoost R2 ={m1:6.4f}  RMSE={m2:7.4f} ({time.perf_counter()-t0:.1f}s)")
+            m1, m2 = res["results"]["EvoGBM"]["primary_mean"], res["results"]["EvoGBM"]["secondary_mean"]
+            print(f"[{i:2d}/30][REG ] {b.short_name:18s} | EvoGBM R2 ={m1:6.4f}  RMSE={m2:7.4f} ({time.perf_counter()-t0:.1f}s)")
         else:
             print(f"[{i:2d}/30][ABL ] {b.short_name:18s} | Scheduled in ablation step.")
 
@@ -363,9 +363,9 @@ def main():
         json.dump(payload, f, indent=2)
 
     # Write clean human-readable Markdown report
-    lines = ["# GenBoost 30-Dataset Fixed-Budget 5-Fold CV Results\n"]
+    lines = ["# EvoGBM 30-Dataset Fixed-Budget 5-Fold CV Results\n"]
     lines.append("## 1. Binary Classification (15 Datasets, M=30, eta=0.10)\n")
-    lines.append("| Dataset | CART Acc / AUC | XGBoost Acc / AUC | LightGBM Acc / AUC | CatBoost Acc / AUC | GenBoost Acc / AUC |")
+    lines.append("| Dataset | CART Acc / AUC | XGBoost Acc / AUC | LightGBM Acc / AUC | CatBoost Acc / AUC | EvoGBM Acc / AUC |")
     lines.append("| --- | --- | --- | --- | --- | --- |")
     for r in binary_res:
         cells = []
@@ -389,7 +389,7 @@ def main():
     )
 
     lines.append("\n## 2. Multi-Class Classification (7 Datasets, M=30, eta=0.10)\n")
-    lines.append("| Dataset (C) | CART | XGBoost | LightGBM | CatBoost | GenBoost |")
+    lines.append("| Dataset (C) | CART | XGBoost | LightGBM | CatBoost | EvoGBM |")
     lines.append("| --- | --- | --- | --- | --- | --- |")
     for r in multiclass_res:
         cells = []
@@ -399,7 +399,7 @@ def main():
         lines.append(f"| {r['short_name']} ({r['n_classes']}) | " + " | ".join(cells) + " |")
 
     lines.append("\n## 3. Continuous Regression (7 Datasets, M=30, eta=0.15)\n")
-    lines.append("| Dataset | CART R2 / RMSE | XGBoost R2 / RMSE | LightGBM R2 / RMSE | CatBoost R2 / RMSE | GenBoost R2 / RMSE |")
+    lines.append("| Dataset | CART R2 / RMSE | XGBoost R2 / RMSE | LightGBM R2 / RMSE | CatBoost R2 / RMSE | EvoGBM R2 / RMSE |")
     lines.append("| --- | --- | --- | --- | --- | --- |")
     for r in regression_res:
         cells = []
@@ -411,7 +411,7 @@ def main():
     lines.append("\n## 4. Non-Parametric Statistical Tests\n")
     for k, st in stats.items():
         lines.append(f"- **{k}** (N={st['n_datasets']}): Friedman chi2={st['friedman_chi2']:.4f}, p={st['friedman_p']:.4e}, Nemenyi CD={st['nemenyi_cd']:.4f}, Ranks={dict(zip(models_order, [round(x, 2) for x in st['mean_ranks']]))}")
-        for pw in st["pairwise_vs_genboost"]:
+        for pw in st["pairwise_vs_evogbm"]:
             lines.append(f"  - vs {pw['baseline']}: rank_diff={pw['rank_diff']:+.2f}, nemenyi_sig={pw['nemenyi_sig']}, W={pw['wilcoxon_W']:.1f}, raw_p={pw['raw_p']:.4f}, holm_p={pw['holm_p']:.4f}")
 
     lines.append("\n## 5. Ablation & California Leaves\n")

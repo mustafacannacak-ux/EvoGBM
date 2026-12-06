@@ -1,4 +1,4 @@
-# GenBoost Sensitivity Studies & Post-Hoc Statistical Analysis
+# EvoGBM Sensitivity Studies & Post-Hoc Statistical Analysis
 
 ## Part A: Per-Node Categorical Smoothing Parameter (alpha_k) Sensitivity
 
@@ -32,16 +32,16 @@
 - Nemenyi Critical Difference ($k=5, N=7, \alpha=0.05, q_{0.05}=2.728$): **CD = 2.3056**
 
 ### Post-Hoc Analysis for Accuracy (Friedman chi2=13.6115, p=0.0086)
-Mean Ranks: CART=4.86, XGBoost=2.86, LightGBM=2.14, CatBoost=2.93, GenBoost=2.21
-| Comparison (GenBoost vs.) | Rank Diff | Nemenyi Sig (|diff| > CD) | Wilcoxon W | Raw p | Holm-Bonferroni p |
+Mean Ranks: CART=4.86, XGBoost=2.86, LightGBM=2.14, CatBoost=2.93, EvoGBM=2.21
+| Comparison (EvoGBM vs.) | Rank Diff | Nemenyi Sig (|diff| > CD) | Wilcoxon W | Raw p | Holm-Bonferroni p |
 | --- | --- | --- | --- | --- | --- |
 | CART | +2.64 | Yes | 0.0 | 0.0156 | 0.0625 |
 | XGBoost | +0.64 | No | 11.0 | 0.6875 | 1.0000 |
 | LightGBM | -0.07 | No | 12.0 | 0.8125 | 1.0000 |
 | CatBoost | +0.71 | No | 6.0 | 0.4375 | 1.0000 |
 ### Post-Hoc Analysis for AUC-ROC (Friedman chi2=16.5714, p=0.0023)
-Mean Ranks: CART=5.00, XGBoost=3.00, LightGBM=2.57, CatBoost=2.71, GenBoost=1.71
-| Comparison (GenBoost vs.) | Rank Diff | Nemenyi Sig (|diff| > CD) | Wilcoxon W | Raw p | Holm-Bonferroni p |
+Mean Ranks: CART=5.00, XGBoost=3.00, LightGBM=2.57, CatBoost=2.71, EvoGBM=1.71
+| Comparison (EvoGBM vs.) | Rank Diff | Nemenyi Sig (|diff| > CD) | Wilcoxon W | Raw p | Holm-Bonferroni p |
 | --- | --- | --- | --- | --- | --- |
 | CART | +3.29 | Yes | 0.0 | 0.0156 | 0.0625 |
 | XGBoost | +1.29 | No | 7.0 | 0.2969 | 0.5938 |

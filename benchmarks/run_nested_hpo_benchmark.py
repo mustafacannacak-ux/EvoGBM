@@ -2,7 +2,7 @@
 Equal-Budget Nested 5-Fold Cross-Validation HPO Benchmark (15 Binary Datasets)
 ==============================================================================
 
-Compares CART, XGBoost, LightGBM, CatBoost, and GenBoost across all 15 binary
+Compares CART, XGBoost, LightGBM, CatBoost, and EvoGBM across all 15 binary
 classification datasets from `datasets_30.py` using identical outer 5-fold
 StratifiedKFold splits and inner 3-fold StratifiedKFold hyperparameter tuning
 with an identical 12-candidate search budget per model family.
@@ -26,7 +26,7 @@ from catboost import CatBoostClassifier
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from benchmarks.datasets_30 import load_all_datasets, prepare_baseline_matrices
-from genboost import GenBoostClassifier
+from evogbm import EvoGBMClassifier
 
 
 def get_candidate_grids(cat_cols):
@@ -54,7 +54,7 @@ def get_candidate_grids(cat_cols):
         for md in [3, 4, 6]
         for lr in [0.05, 0.15]
     ]
-    gen_grid = [
+    evogbm_grid = [
         {
             "n_estimators": ne, "max_nodes": mn, "learning_rate": lr,
             "population_size": 60, "generations": 15, "oblique": True,
@@ -69,16 +69,16 @@ def get_candidate_grids(cat_cols):
         "XGBoost": (XGBClassifier, xgb_grid, "num"),
         "LightGBM": (LGBMClassifier, lgb_grid, "num"),
         "CatBoost": (CatBoostClassifier, cat_grid, "num"),
-        "GenBoost": (GenBoostClassifier, gen_grid, "raw"),
+        "EvoGBM": (EvoGBMClassifier, evogbm_grid, "raw"),
     }
 
 
 def warmup():
     Xc, yc = load_breast_cancer(return_X_y=True)
-    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
+    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
     df_cat = pd.DataFrame({"c": ["a", "b", "c"] * 20, "x": np.arange(60, dtype=np.float32)})
     y_cat = np.array([0, 1, 0] * 20)
-    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, cat_features=[0], random_state=42).fit(df_cat, y_cat)
+    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, cat_features=[0], random_state=42).fit(df_cat, y_cat)
 
 
 def holm_bonferroni(pvals):
@@ -97,7 +97,7 @@ def run_nested_hpo():
     warmup()
     bundles = load_all_datasets(tasks=["binary"])
     assert len(bundles) == 15, f"Expected 15 binary datasets, got {len(bundles)}"
-    model_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "GenBoost"]
+    model_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "EvoGBM"]
     outer_cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     inner_cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
 
@@ -217,11 +217,11 @@ def run_nested_hpo():
             pinfo.append((model_order[j], float(rk[j] - rk[4]), float(w_stat), float(p_val)))
         adj_ps = holm_bonferroni(raw_ps)
         posthoc[label] = []
-        lines.append(f"\n### Post-Hoc vs GenBoost ({label})")
+        lines.append(f"\n### Post-Hoc vs EvoGBM ({label})")
         for (mname, rdiff, wst, rp), ap in zip(pinfo, adj_ps):
             sig = bool(abs(rdiff) > cd)
             posthoc[label].append({"baseline": mname, "rank_diff": rdiff, "nemenyi_sig": sig, "wilcoxon_W": wst, "raw_p": rp, "holm_p": float(ap)})
-            lines.append(f"- GenBoost vs {mname}: rank_diff={rdiff:+.2f} (sig={sig}), W={wst:.1f}, raw_p={rp:.4f}, holm_p={ap:.4f}")
+            lines.append(f"- EvoGBM vs {mname}: rank_diff={rdiff:+.2f} (sig={sig}), W={wst:.1f}, raw_p={rp:.4f}, holm_p={ap:.4f}")
 
     out_dir = os.path.dirname(__file__)
     with open(os.path.join(out_dir, "nested_hpo_results_15.json"), "w", encoding="utf-8") as f:

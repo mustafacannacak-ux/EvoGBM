@@ -68,7 +68,7 @@
 | `capital_run_length_longest` | 0 (0.00%) | 52.1728 | 194.8913 | 15.0000 | 6.0000 | 43.0000 | 37.0000 | 1.0000 | 9989.0000 | 30.765 | 1480.642 |
 | `capital_run_length_total` | 0 (0.00%) | 283.2893 | 606.3479 | 95.0000 | 35.0000 | 266.0000 | 231.0000 | 1.0000 | 15841.0000 | 8.710 | 145.830 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 1151$ | **Spearman $\rho$:** `0.868` ($p = <1e-15$) | **Top-$k$ Overlap:** `3/3`
 

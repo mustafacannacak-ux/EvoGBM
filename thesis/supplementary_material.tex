@@ -23,7 +23,7 @@
 
 \begin{frontmatter}
 
-\title{Supplementary Material for ``GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization''}
+\title{Supplementary Material for ``EvoGBM: Evolutionary Oblique Gradient Boosting Machine with Second-Order Analytic Leaf Optimization''}
 
 \author[inst1]{Mustafa Can Nacak}
 \ead{mustafacannacak@gmail.com}
@@ -1459,18 +1459,18 @@ Airfoil Noise & regression & 5 & 376 & $1.000$ & $<10^{-15}$ & 3/3 \\
 
 \section{Hardware Environment and Per-Dataset Training Runtimes}
 
-All benchmarks (CART, XGBoost, LightGBM, CatBoost, and GenBoost) were run strictly on CPU with GPU acceleration disabled across all libraries on a Windows~11 workstation equipped with an 8-core / 16-thread AMD Ryzen~7 9700X processor and 64\,GB RAM (61.6\,GB usable), running Python~3.14.6, NumPy~2.5.1, Numba~0.67.0, Scikit-Learn~1.9.0, XGBoost~3.3.0, LightGBM~4.6.0, and CatBoost~1.2.10. Table~\ref{tab:supp_runtime_fixed} lists single-fold mean training times across all 29 fixed-budget tasks, and Table~\ref{tab:supp_runtime_hpo} reports per-fold Nested HPO-plus-refit runtimes across all 15 binary tasks.
+All benchmarks (CART, XGBoost, LightGBM, CatBoost, and EvoGBM) were run strictly on CPU with GPU acceleration disabled across all libraries on a Windows~11 workstation equipped with an 8-core / 16-thread AMD Ryzen~7 9700X processor and 64\,GB RAM (61.6\,GB usable), running Python~3.14.6, NumPy~2.5.1, Numba~0.67.0, Scikit-Learn~1.9.0, XGBoost~3.3.0, LightGBM~4.6.0, and CatBoost~1.2.10. Table~\ref{tab:supp_runtime_fixed} lists single-fold mean training times across all 29 fixed-budget tasks, and Table~\ref{tab:supp_runtime_hpo} reports per-fold Nested HPO-plus-refit runtimes across all 15 binary tasks.
 
 \begin{center}
 \scriptsize
 \begin{longtable}{llrrrrr}
 \caption{Fixed-budget mean single-fold CPU training times in seconds ($M=30$; $\eta=0.10$ classification, $\eta=0.15$ regression).} \label{tab:supp_runtime_fixed} \\
 \toprule
-\textbf{Dataset} & \textbf{Task} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{GenBoost} \\
+\textbf{Dataset} & \textbf{Task} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{EvoGBM} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Dataset} & \textbf{Task} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{GenBoost} \\
+\textbf{Dataset} & \textbf{Task} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{EvoGBM} \\
 \midrule
 \endhead
 \bottomrule
@@ -1514,11 +1514,11 @@ Airfoil Self-Noise & Regression & 0.001 & 0.006 & 0.005 & 0.031 & 0.096 \\
 \begin{longtable}{lrrrrr}
 \caption{Equal-budget Nested 5-Fold CV HPO mean per-fold wall-clock times in seconds ($12$ candidates per model family across 15 binary datasets).} \label{tab:supp_runtime_hpo} \\
 \toprule
-\textbf{Dataset} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{GenBoost} \\
+\textbf{Dataset} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{EvoGBM} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Dataset} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{GenBoost} \\
+\textbf{Dataset} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{EvoGBM} \\
 \midrule
 \endhead
 \bottomrule

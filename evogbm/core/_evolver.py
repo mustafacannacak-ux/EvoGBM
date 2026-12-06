@@ -1,5 +1,5 @@
 """
-GenBoost Population Lifecycle and Evolutionary Manager Module
+EvoGBM Population Lifecycle and Evolutionary Manager Module
 =============================================================
 
 Manages genetic population cycles including tournament selection, subtree crossover,

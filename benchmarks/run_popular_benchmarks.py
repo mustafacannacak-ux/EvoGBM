@@ -1,5 +1,5 @@
 """
-GenBoost Multi-Dataset 5-Fold Cross-Validation Benchmark Suite
+EvoGBM Multi-Dataset 5-Fold Cross-Validation Benchmark Suite
 ==============================================================
 
 Executes leak-free 5-fold cross-validation across 7 binary classification
@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from catboost import CatBoostClassifier, CatBoostRegressor
 from lightgbm import LGBMClassifier, LGBMRegressor
-from models import GenBoostClassifier, GenBoostRegressor
+from models import EvoGBMClassifier, EvoGBMRegressor
 from xgboost import XGBClassifier, XGBRegressor
 
 
@@ -133,18 +133,18 @@ def encode_fold_numeric(X_tr, X_te, cat_cols):
 def warmup_jit():
     """Pre-compiles Numba JIT paths before fold timing."""
     Xc, yc = load_breast_cancer(return_X_y=True)
-    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
+    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
     df_cat = pd.DataFrame({"c": ["a", "b", "c", "a", "b", "c"] * 5, "x": np.arange(30, dtype=np.float32)})
     y_cat = np.array([0, 1, 0, 1, 0, 1] * 5)
-    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(df_cat, y_cat)
-    GenBoostRegressor(n_estimators=2, population_size=10, generations=2, max_nodes=25, random_state=42).fit(
+    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(df_cat, y_cat)
+    EvoGBMRegressor(n_estimators=2, population_size=10, generations=2, max_nodes=25, random_state=42).fit(
         Xc[:60, :5].astype(np.float32), yc[:60].astype(np.float32)
     )
 
 
 def run_benchmarks():
     print("=" * 80)
-    print("   GENBOOST 5-FOLD CV MULTI-DATASET BENCHMARK (MATCHED HYPERPARAMETERS)   ")
+    print("   EVOGBM 5-FOLD CV MULTI-DATASET BENCHMARK (MATCHED HYPERPARAMETERS)   ")
     print("=" * 80)
     warmup_jit()
 
@@ -168,7 +168,7 @@ def run_benchmarks():
         "XGBoost",
         "LightGBM",
         "CatBoost",
-        "GenBoost (Ours)",
+        "EvoGBM (Ours)",
     ]
 
     for name, loader in dataset_loaders:
@@ -190,7 +190,7 @@ def run_benchmarks():
                     "XGBoost": (XGBClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, eval_metric="logloss"), "num"),
                     "LightGBM": (LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, verbose=-1), "num"),
                     "CatBoost": (CatBoostClassifier(iterations=30, depth=4, learning_rate=0.10, random_seed=42, verbose=0), "num"),
-                    "GenBoost (Ours)": (GenBoostClassifier(
+                    "EvoGBM (Ours)": (EvoGBMClassifier(
                         n_estimators=30, learning_rate=0.10, population_size=60, generations=15,
                         max_nodes=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
                     ), "raw"),
@@ -203,7 +203,7 @@ def run_benchmarks():
                     "XGBoost": (XGBRegressor(n_estimators=30, max_depth=4, learning_rate=0.15, random_state=42), "num"),
                     "LightGBM": (LGBMRegressor(n_estimators=30, max_depth=4, learning_rate=0.15, random_state=42, verbose=-1), "num"),
                     "CatBoost": (CatBoostRegressor(iterations=30, depth=4, learning_rate=0.15, random_seed=42, verbose=0), "num"),
-                    "GenBoost (Ours)": (GenBoostRegressor(
+                    "EvoGBM (Ours)": (EvoGBMRegressor(
                         n_estimators=30, learning_rate=0.15, population_size=60, generations=15,
                         max_nodes=25, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
                     ), "raw"),
@@ -287,7 +287,7 @@ def run_benchmarks():
     df_out = pd.DataFrame(summary_rows)
     out_path = os.path.join(os.path.dirname(__file__), "popular_benchmark_results.md")
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("# GenBoost 5-Fold CV Multi-Dataset Benchmark Results\n\n")
+        f.write("# EvoGBM 5-Fold CV Multi-Dataset Benchmark Results\n\n")
         cols = list(df_out.columns)
         f.write("| " + " | ".join(cols) + " |\n")
         f.write("| " + " | ".join(["---"] * len(cols)) + " |\n")

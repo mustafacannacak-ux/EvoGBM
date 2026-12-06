@@ -29,7 +29,7 @@
 | `KURTOSIS_ABOUT_MINOR` | 0 (0.00%) | 188.9326 | 6.1639 | 188.0000 | 184.0000 | 193.0000 | 9.0000 | 176.0000 | 206.0000 | 0.249 | -0.594 |
 | `HOLLOWS_RATIO` | 0 (0.00%) | 195.6324 | 7.4388 | 197.0000 | 190.2500 | 201.0000 | 10.7500 | 181.0000 | 211.0000 | -0.226 | -0.813 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 212$ | **Spearman $\rho$:** `0.955` ($p = 7.8784e-10$) | **Top-$k$ Overlap:** `2/3`
 

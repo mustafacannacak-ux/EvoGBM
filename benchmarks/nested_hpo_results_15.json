@@ -4,7 +4,7 @@
     "XGBoost",
     "LightGBM",
     "CatBoost",
-    "GenBoost"
+    "EvoGBM"
   ],
   "datasets": [
     {
@@ -40,7 +40,7 @@
           "auc_std": 0.0244,
           "time_mean": 1.57
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 80.37,
           "acc_std": 1.69,
           "auc_mean": 0.8557,
@@ -82,7 +82,7 @@
           "auc_std": 0.0217,
           "time_mean": 2.14
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 74.4,
           "acc_std": 2.22,
           "auc_mean": 0.7754,
@@ -124,7 +124,7 @@
           "auc_std": 0.005,
           "time_mean": 2.51
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 96.49,
           "acc_std": 1.24,
           "auc_mean": 0.9935,
@@ -166,7 +166,7 @@
           "auc_std": 0.0001,
           "time_mean": 1.6
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 99.71,
           "acc_std": 0.27,
           "auc_mean": 0.9999,
@@ -208,7 +208,7 @@
           "auc_std": 0.0166,
           "time_mean": 2.22
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 92.88,
           "acc_std": 2.71,
           "auc_mean": 0.9713,
@@ -250,7 +250,7 @@
           "auc_std": 0.0248,
           "time_mean": 1.45
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 77.34,
           "acc_std": 2.51,
           "auc_mean": 0.8356,
@@ -292,7 +292,7 @@
           "auc_std": 0.0105,
           "time_mean": 1.46
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 91.5,
           "acc_std": 1.59,
           "auc_mean": 0.9236,
@@ -334,7 +334,7 @@
           "auc_std": 0.0237,
           "time_mean": 1.8
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 85.8,
           "acc_std": 2.99,
           "auc_mean": 0.9366,
@@ -376,7 +376,7 @@
           "auc_std": 0.0093,
           "time_mean": 2.05
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 84.43,
           "acc_std": 0.9,
           "auc_mean": 0.9079,
@@ -418,7 +418,7 @@
           "auc_std": 0.0282,
           "time_mean": 1.25
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 81.11,
           "acc_std": 5.16,
           "auc_mean": 0.8744,
@@ -460,7 +460,7 @@
           "auc_std": 0.06,
           "time_mean": 2.45
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 86.09,
           "acc_std": 6.6,
           "auc_mean": 0.9439,
@@ -502,7 +502,7 @@
           "auc_std": 0.0034,
           "time_mean": 3.42
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 94.63,
           "acc_std": 0.4,
           "auc_mean": 0.985,
@@ -544,7 +544,7 @@
           "auc_std": 0.0129,
           "time_mean": 2.58
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 87.58,
           "acc_std": 1.51,
           "auc_mean": 0.9377,
@@ -586,7 +586,7 @@
           "auc_std": 0.0214,
           "time_mean": 1.29
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 78.61,
           "acc_std": 1.2,
           "auc_mean": 0.757,
@@ -628,7 +628,7 @@
           "auc_std": 0.0206,
           "time_mean": 1.97
         },
-        "GenBoost": {
+        "EvoGBM": {
           "acc_mean": 89.53,
           "acc_std": 1.1,
           "auc_mean": 0.9003,

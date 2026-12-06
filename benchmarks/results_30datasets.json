@@ -4,7 +4,7 @@
     "XGBoost",
     "LightGBM",
     "CatBoost",
-    "GenBoost"
+    "EvoGBM"
   ],
   "binary": [
     {
@@ -45,7 +45,7 @@
           "secondary_std": 0.027754123209236828,
           "time_mean": 0.06561381999963486
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 80.29042730543127,
           "primary_std": 1.862001398269762,
           "secondary_mean": 0.8583424967410475,
@@ -92,7 +92,7 @@
           "secondary_std": 0.02823187115217185,
           "time_mean": 0.040989919999992706
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 73.9,
           "primary_std": 2.33238075793812,
           "secondary_mean": 0.7688095238095238,
@@ -139,7 +139,7 @@
           "secondary_std": 0.005805372620064959,
           "time_mean": 0.04917812000003323
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 96.13879832324173,
           "primary_std": 1.7162470984362277,
           "secondary_mean": 0.9946464532240817,
@@ -186,7 +186,7 @@
           "secondary_std": 0.0008912233735136083,
           "time_mean": 0.03496799999975338
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 99.56204379562044,
           "primary_std": 0.5839416058394136,
           "secondary_mean": 0.9999784296807593,
@@ -233,7 +233,7 @@
           "secondary_std": 0.019988419468525604,
           "time_mean": 0.04196574000034161
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 93.158953722334,
           "primary_std": 2.4654908046219592,
           "secondary_mean": 0.9698256410256411,
@@ -280,7 +280,7 @@
           "secondary_std": 0.028269847745012847,
           "time_mean": 0.03175947999989148
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 76.94762753586284,
           "primary_std": 2.0203635756932083,
           "secondary_mean": 0.8348385744234801,
@@ -327,7 +327,7 @@
           "secondary_std": 0.009177419769818717,
           "time_mean": 0.031139200000143318
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 91.33333333333333,
           "primary_std": 1.3794121131038999,
           "secondary_mean": 0.9233290456113418,
@@ -374,7 +374,7 @@
           "secondary_std": 0.023796716493707352,
           "time_mean": 0.030526259999714967
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 85.94202898550725,
           "primary_std": 3.2600643128121694,
           "secondary_mean": 0.9329427843441594,
@@ -421,7 +421,7 @@
           "secondary_std": 0.005695970910683581,
           "time_mean": 0.039814320000004955
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 84.66666666666667,
           "primary_std": 1.105541596785132,
           "secondary_mean": 0.9050470034724467,
@@ -468,7 +468,7 @@
           "secondary_std": 0.030774468333905774,
           "time_mean": 0.029176080000070215
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 82.22222222222221,
           "primary_std": 5.8090322745770795,
           "secondary_mean": 0.8850000000000001,
@@ -515,7 +515,7 @@
           "secondary_std": 0.030265592934165468,
           "time_mean": 0.04713370000026771
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 80.7781649245064,
           "primary_std": 6.58895980686986,
           "secondary_mean": 0.922061576867069,
@@ -562,7 +562,7 @@
           "secondary_std": 0.00415577552365495,
           "time_mean": 0.06359499999980471
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 93.11030071283577,
           "primary_std": 0.46758110239534806,
           "secondary_mean": 0.9741571391207458,
@@ -609,7 +609,7 @@
           "secondary_std": 0.01373427814732403,
           "time_mean": 0.04758878000011464
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 86.35071090047393,
           "primary_std": 1.5973743645831922,
           "secondary_mean": 0.9251836197038346,
@@ -656,7 +656,7 @@
           "secondary_std": 0.029261368212052566,
           "time_mean": 0.028186380000079225
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 79.94809843400448,
           "primary_std": 1.2398519497822291,
           "secondary_mean": 0.753464216095795,
@@ -703,7 +703,7 @@
           "secondary_std": 0.02228662418061268,
           "time_mean": 0.03818499999997584
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 89.53333333333333,
           "primary_std": 0.903081145609603,
           "secondary_mean": 0.9006592130447917,
@@ -752,7 +752,7 @@
           "secondary_std": 0.03904036826789792,
           "time_mean": 0.027599079999890818
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 96.0,
           "primary_std": 3.887301263230201,
           "secondary_mean": 0.9597984861142755,
@@ -799,7 +799,7 @@
           "secondary_std": 0.02490816570472778,
           "time_mean": 0.030741800000032526
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 97.17460317460318,
           "primary_std": 3.130084676673199,
           "secondary_mean": 0.9731203181478044,
@@ -846,7 +846,7 @@
           "secondary_std": 0.00981818022048324,
           "time_mean": 0.06253582000008465
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 94.71355617455896,
           "primary_std": 0.6086235884536425,
           "secondary_mean": 0.947156705842208,
@@ -893,7 +893,7 @@
           "secondary_std": 0.07433188922260905,
           "time_mean": 0.03793601999987004
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 78.08416389811738,
           "primary_std": 6.078957563853184,
           "secondary_mean": 0.7330160146439673,
@@ -940,7 +940,7 @@
           "secondary_std": 0.027143566722473637,
           "time_mean": 0.04311115999989852
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 76.59658893143056,
           "primary_std": 1.0772234041964557,
           "secondary_mean": 0.7574976821503965,
@@ -987,7 +987,7 @@
           "secondary_std": 0.042830407992397894,
           "time_mean": 0.03743844000000536
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 81.13663399514117,
           "primary_std": 1.8819613882432358,
           "secondary_mean": 0.40053663882900936,
@@ -1034,7 +1034,7 @@
           "secondary_std": 0.026544668557043648,
           "time_mean": 0.03601421999992453
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 55.53049694454053,
           "primary_std": 2.4624695581979292,
           "secondary_mean": 0.5308944812779182,
@@ -1082,7 +1082,7 @@
           "secondary_std": 0.03082511618878783,
           "time_mean": 0.03621555999998236
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 0.7446013450622558,
           "primary_std": 0.019871130385104418,
           "secondary_mean": 0.5947939949591825,
@@ -1135,7 +1135,7 @@
           "secondary_std": 3.001534739937788,
           "time_mean": 0.03244221999993897
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 0.4590421080589294,
           "primary_std": 0.04084908283031545,
           "secondary_mean": 56.165472080076334,
@@ -1181,7 +1181,7 @@
           "secondary_std": 0.7400590887996603,
           "time_mean": 0.031218020000051184
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 0.8727214932441711,
           "primary_std": 0.009402221985686215,
           "secondary_mean": 5.940079574126374,
@@ -1227,7 +1227,7 @@
           "secondary_std": 0.050237201960708924,
           "time_mean": 0.03086378000007244
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 0.9955847263336182,
           "primary_std": 0.00043869623667233936,
           "secondary_mean": 0.6662614174235181,
@@ -1273,7 +1273,7 @@
           "secondary_std": 0.13550328713875787,
           "time_mean": 0.03944926000021951
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 0.5690271377563476,
           "primary_std": 0.016136217369703845,
           "secondary_mean": 2.1075863727500814,
@@ -1319,7 +1319,7 @@
           "secondary_std": 0.40102636464099667,
           "time_mean": 0.03075143999994907
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 0.8665890574455262,
           "primary_std": 0.03313797355521104,
           "secondary_mean": 2.8308547247951776,
@@ -1365,7 +1365,7 @@
           "secondary_std": 0.21100197496650822,
           "time_mean": 0.03134812000007514
         },
-        "GenBoost": {
+        "EvoGBM": {
           "primary_mean": 0.8381665110588074,
           "primary_std": 0.026654191338731245,
           "secondary_mean": 2.7588985981494822,
@@ -1399,13 +1399,13 @@
             "auc_mean": 0.9514088888888889,
             "auc_std": 0.011095567794906053
           },
-          "GenBoost_Axis": {
+          "EvoGBM_Axis": {
             "acc_mean": 93.06666666666668,
             "acc_std": 0.9043106644167095,
             "auc_mean": 0.95136,
             "auc_std": 0.013573470129558764
           },
-          "GenBoost_Oblique": {
+          "EvoGBM_Oblique": {
             "acc_mean": 95.53333333333333,
             "acc_std": 0.8844332774281043,
             "auc_mean": 0.9565955555555556,
@@ -1435,13 +1435,13 @@
             "auc_mean": 0.9908109509771809,
             "auc_std": 0.007063155233308885
           },
-          "GenBoost_Axis": {
+          "EvoGBM_Axis": {
             "acc_mean": 95.96025461884801,
             "acc_std": 2.1167671111828676,
             "auc_mean": 0.9923030430645892,
             "auc_std": 0.005304975701667977
           },
-          "GenBoost_Oblique": {
+          "EvoGBM_Oblique": {
             "acc_mean": 96.13879832324173,
             "acc_std": 1.7162470984362277,
             "auc_mean": 0.9946464532240817,
@@ -1471,13 +1471,13 @@
             "auc_mean": 0.8582456099992333,
             "auc_std": 0.030324576203120377
           },
-          "GenBoost_Axis": {
+          "EvoGBM_Axis": {
             "acc_mean": 79.98508379398088,
             "acc_std": 2.3196777655310834,
             "auc_mean": 0.8523559159573653,
             "auc_std": 0.027344163698744938
           },
-          "GenBoost_Oblique": {
+          "EvoGBM_Oblique": {
             "acc_mean": 80.29042730543127,
             "acc_std": 1.862001398269762,
             "auc_mean": 0.8583424967410475,
@@ -1510,7 +1510,7 @@
       "friedman_chi2": 28.511784511784533,
       "friedman_p": 9.82160064873588e-06,
       "nemenyi_cd": 1.5750115343492992,
-      "pairwise_vs_genboost": [
+      "pairwise_vs_evogbm": [
         {
           "baseline": "CART",
           "rank_diff": 2.4999999999999996,
@@ -1564,7 +1564,7 @@
       "friedman_chi2": 33.01333333333338,
       "friedman_p": 1.186995888757294e-06,
       "nemenyi_cd": 1.5750115343492992,
-      "pairwise_vs_genboost": [
+      "pairwise_vs_evogbm": [
         {
           "baseline": "CART",
           "rank_diff": 2.8,
@@ -1618,7 +1618,7 @@
       "friedman_chi2": 14.64615384615384,
       "friedman_p": 0.005494295459787709,
       "nemenyi_cd": 2.3055808068993935,
-      "pairwise_vs_genboost": [
+      "pairwise_vs_evogbm": [
         {
           "baseline": "CART",
           "rank_diff": 2.785714285714285,
@@ -1672,7 +1672,7 @@
       "friedman_chi2": 13.999999999999995,
       "friedman_p": 0.007295055724436148,
       "nemenyi_cd": 2.3055808068993935,
-      "pairwise_vs_genboost": [
+      "pairwise_vs_evogbm": [
         {
           "baseline": "CART",
           "rank_diff": 2.714285714285714,
@@ -1726,7 +1726,7 @@
       "friedman_chi2": 16.91428571428571,
       "friedman_p": 0.002008489075616904,
       "nemenyi_cd": 2.3055808068993935,
-      "pairwise_vs_genboost": [
+      "pairwise_vs_evogbm": [
         {
           "baseline": "CART",
           "rank_diff": 3.142857142857143,
@@ -1780,7 +1780,7 @@
       "friedman_chi2": 16.91428571428571,
       "friedman_p": 0.002008489075616904,
       "nemenyi_cd": 2.3055808068993935,
-      "pairwise_vs_genboost": [
+      "pairwise_vs_evogbm": [
         {
           "baseline": "CART",
           "rank_diff": 3.142857142857143,

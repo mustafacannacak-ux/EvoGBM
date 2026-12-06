@@ -21,7 +21,7 @@
 | `s5` | 0 (0.00%) | -0.0000 | 0.0476 | -0.0019 | -0.0332 | 0.0324 | 0.0657 | -0.1261 | 0.1336 | 0.292 | -0.134 |
 | `s6` | 0 (0.00%) | 0.0000 | 0.0476 | -0.0011 | -0.0332 | 0.0279 | 0.0611 | -0.1378 | 0.1356 | 0.208 | 0.237 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 111$ | **Spearman $\rho$:** `0.709` ($p = 2.1666e-02$) | **Top-$k$ Overlap:** `3/3`
 

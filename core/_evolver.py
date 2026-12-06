@@ -1,5 +1,5 @@
-"""Backward-compatible shim re-exporting genboost.core._evolver."""
+"""Backward-compatible shim re-exporting evogbm.core._evolver."""
 
-from genboost.core._evolver import PopulationEvolver
+from evogbm.core._evolver import PopulationEvolver
 
 __all__ = ["PopulationEvolver"]

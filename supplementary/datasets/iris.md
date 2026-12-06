@@ -15,7 +15,7 @@
 | `petal length (cm)` | 0 (0.00%) | 3.7580 | 1.7653 | 4.3500 | 1.6000 | 5.1000 | 3.5000 | 1.0000 | 6.9000 | -0.275 | -1.402 |
 | `petal width (cm)` | 0 (0.00%) | 1.1993 | 0.7622 | 1.3000 | 0.3000 | 1.8000 | 1.5000 | 0.1000 | 2.5000 | -0.103 | -1.341 |
 
-## SHAP vs. GenBoost Oblique Structural Gain ($\mathcal{I}_f$)
+## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
 - **Held-out Test Split ($25\%$):** $n_{\text{test}} = 38$ | **Spearman $\rho$:** `1.000` ($p = <1e-15$) | **Top-$k$ Overlap:** `3/3`
 
