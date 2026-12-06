@@ -4,7 +4,7 @@
 
 # EvoGBM: Evrimsel Eğik Karar Ağaçlı Gradyan Artırma
 
-[English](README.md) | **Türkçe** | [Dokümantasyon Sitesi](https://mustafacannacak-ux.github.io/evogbm/?lang=tr)
+[English](README.md) | **Türkçe** | [Dokümantasyon Sitesi](https://mustafacannacak-ux.github.io/EvoGBM/?lang=tr)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-1B4F72.svg)](https://www.python.org/)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-117A65.svg)](LICENSE)
@@ -36,20 +36,20 @@
 ### GitHub üzerinden doğrudan kurulum
 
 ```bash
-pip install git+https://github.com/mustafacannacak-ux/evogbm.git
+pip install git+https://github.com/mustafacannacak-ux/EvoGBM.git
 ```
 
 ### Benchmark ve görselleştirme eklentileri ile kurulum
 
 ```bash
-pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/evogbm.git"
+pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/EvoGBM.git"
 ```
 
 ### Yerel geliştirici kurulumu (kod üzerinde çalışma ve deneyleri tekrarlama için)
 
 ```bash
-git clone https://github.com/mustafacannacak-ux/evogbm.git
-cd evogbm
+git clone https://github.com/mustafacannacak-ux/EvoGBM.git
+cd EvoGBM
 pip install -e .
 ```
 

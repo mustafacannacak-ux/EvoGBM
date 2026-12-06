@@ -495,7 +495,7 @@
           <button class="lang-btn active" data-lang-btn="en" onclick="setLang('en')">EN</button>
           <button class="lang-btn" data-lang-btn="tr" onclick="setLang('tr')">TR</button>
         </div>
-        <a class="gh-btn" href="https://github.com/mustafacannacak-ux/evogbm" target="_blank" rel="noopener">
+        <a class="gh-btn" href="https://github.com/mustafacannacak-ux/EvoGBM" target="_blank" rel="noopener">
           GitHub
         </a>
       </div>
@@ -513,7 +513,7 @@
       </p>
 
       <div class="hero-install">
-        <code id="hero-pip-cmd">pip install git+https://github.com/mustafacannacak-ux/evogbm.git</code>
+        <code id="hero-pip-cmd">pip install git+https://github.com/mustafacannacak-ux/EvoGBM.git</code>
         <button class="copy-btn" onclick="copyText('hero-pip-cmd', this)" data-i18n="copy_btn">Copy</button>
       </div>
 
@@ -584,7 +584,7 @@
             <span data-i18n="inst_direct_lbl">Direct Install from GitHub</span>
             <button class="copy-btn" onclick="copyText('cmd-pip-gh', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="cmd-pip-gh">pip install git+https://github.com/mustafacannacak-ux/evogbm.git</code></pre>
+          <pre><code id="cmd-pip-gh">pip install git+https://github.com/mustafacannacak-ux/EvoGBM.git</code></pre>
         </div>
 
         <div class="code-wrap">
@@ -592,7 +592,7 @@
             <span data-i18n="inst_bench_lbl">With Benchmark &amp; Plot Extras</span>
             <button class="copy-btn" onclick="copyText('cmd-pip-extra', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="cmd-pip-extra">pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/evogbm.git"</code></pre>
+          <pre><code id="cmd-pip-extra">pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/EvoGBM.git"</code></pre>
         </div>
 
         <div class="code-wrap">
@@ -600,8 +600,8 @@
             <span data-i18n="inst_dev_lbl">Local Clone (Editable Mode)</span>
             <button class="copy-btn" onclick="copyText('cmd-pip-dev', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="cmd-pip-dev">git clone https://github.com/mustafacannacak-ux/evogbm.git
-cd evogbm
+          <pre><code id="cmd-pip-dev">git clone https://github.com/mustafacannacak-ux/EvoGBM.git
+cd EvoGBM
 pip install -e .</code></pre>
         </div>
 
@@ -820,7 +820,7 @@ clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
   <section id="benchmarks">
     <div class="container">
       <h2 data-i18n="bench_heading">5-Fold Cross-Validation Benchmarks (30 Datasets)</h2>
-      <p class="section-lead" data-i18n="bench_lead">Strict leak-free 5-fold CV (random_state=42) across 30 diverse datasets (504 features) with fold-local OrdinalEncoder and identical hyperparameters across all GBDT libraries (M=30; lr=0.10 classification, lr=0.15 regression). See <a href="https://github.com/mustafacannacak-ux/evogbm/tree/main/supplementary">supplementary/</a> for all 504 feature statistics and 30 SHAP plots.</p>
+      <p class="section-lead" data-i18n="bench_lead">Strict leak-free 5-fold CV (random_state=42) across 30 diverse datasets (504 features) with fold-local OrdinalEncoder and identical hyperparameters across all GBDT libraries (M=30; lr=0.10 classification, lr=0.15 regression). See <a href="https://github.com/mustafacannacak-ux/EvoGBM/tree/main/supplementary">supplementary/</a> for all 504 feature statistics and 30 SHAP plots.</p>
 
       <div class="tabs" data-tab-group="bench">
         <button class="tab-btn active" onclick="switchTab('bench', 'b-bin', this)" data-i18n="btab_bin">Binary (15 Datasets)</button>
@@ -1007,9 +1007,9 @@ clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
     <div class="container">
       <p data-i18n="footer_text">EvoGBM — Developed at Hacettepe University (Mustafa Can Nacak &amp; Duygu İçen) • Released under the MIT License.</p>
       <p>
-        <a href="https://github.com/mustafacannacak-ux/evogbm" target="_blank" rel="noopener">GitHub Repository</a> •
-        <a href="https://github.com/mustafacannacak-ux/evogbm/blob/main/README.md" target="_blank" rel="noopener">README (EN)</a> •
-        <a href="https://github.com/mustafacannacak-ux/evogbm/blob/main/README.tr.md" target="_blank" rel="noopener">README (TR)</a>
+        <a href="https://github.com/mustafacannacak-ux/EvoGBM" target="_blank" rel="noopener">GitHub Repository</a> •
+        <a href="https://github.com/mustafacannacak-ux/EvoGBM/blob/main/README.md" target="_blank" rel="noopener">README (EN)</a> •
+        <a href="https://github.com/mustafacannacak-ux/EvoGBM/blob/main/README.tr.md" target="_blank" rel="noopener">README (TR)</a>
       </p>
     </div>
   </footer>

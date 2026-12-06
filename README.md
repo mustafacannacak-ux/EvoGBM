@@ -4,7 +4,7 @@
 
 # EvoGBM: Evolutionary Oblique Gradient Boosting Machine
 
-**English** | [Türkçe](README.tr.md) | [Documentation Website](https://mustafacannacak-ux.github.io/evogbm/)
+**English** | [Türkçe](README.tr.md) | [Documentation Website](https://mustafacannacak-ux.github.io/EvoGBM/)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-1B4F72.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-117A65.svg)](LICENSE)
@@ -36,20 +36,20 @@
 ### Install directly from GitHub (`pip`)
 
 ```bash
-pip install git+https://github.com/mustafacannacak-ux/evogbm.git
+pip install git+https://github.com/mustafacannacak-ux/EvoGBM.git
 ```
 
 ### Install with benchmark & visualization extras
 
 ```bash
-pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/evogbm.git"
+pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/EvoGBM.git"
 ```
 
 ### Local editable installation (for development & reproducing thesis benchmarks)
 
 ```bash
-git clone https://github.com/mustafacannacak-ux/evogbm.git
-cd evogbm
+git clone https://github.com/mustafacannacak-ux/EvoGBM.git
+cd EvoGBM
 pip install -e .
 ```
 
