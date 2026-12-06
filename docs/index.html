@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EvoBoost — Evolutionary Gradient Boosted Oblique Decision Trees</title>
-  <meta name="description" content="EvoBoost: Scikit-Learn compatible gradient boosting with evolutionary bivariate oblique splits and closed-form second-order Taylor leaf optimization." />
+  <title>GenBoost — Evolutionary Gradient Boosted Oblique Decision Trees</title>
+  <meta name="description" content="GenBoost: Scikit-Learn compatible gradient boosting with evolutionary bivariate oblique splits and closed-form second-order Taylor leaf optimization." />
   <style>
     :root {
       --navy: #1B4F72;
@@ -477,7 +477,7 @@
   <nav class="navbar">
     <div class="nav-inner">
       <a href="#top" class="brand">
-        <span>EvoBoost</span>
+        <span>GenBoost</span>
         <span class="brand-badge">v1.0.0</span>
       </a>
       <div class="nav-links">
@@ -506,7 +506,7 @@
       <span class="hero-tag" data-i18n="hero_tag">Scikit-Learn Compatible • Numba Parallel JIT • MIT License</span>
       <h1 data-i18n="hero_title">Evolutionary Gradient Boosted Oblique Decision Trees</h1>
       <p class="hero-sub" data-i18n="hero_sub">
-        EvoBoost pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.
+        GenBoost pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.
       </p>
 
       <div class="hero-install">
@@ -516,20 +516,20 @@
 
       <div class="metrics-grid">
         <div class="metric-card">
-          <div class="metric-val">1.71</div>
-          <div class="metric-label" data-i18n="metric_auc">1st-Ranked Mean AUC-ROC across 7 Binary Benchmarks (Friedman p = 0.0023)</div>
+          <div class="metric-val">0.9032</div>
+          <div class="metric-label" data-i18n="metric_auc">1st-Ranked Mean AUC-ROC across 15 Binary Benchmarks (Friedman p = 1.19e-6)</div>
         </div>
         <div class="metric-card teal">
-          <div class="metric-val">95.96%</div>
-          <div class="metric-label" data-i18n="metric_mc">1st-Ranked Multi-Class Mean Accuracy (Iris, Wine, 10-Class Digits)</div>
+          <div class="metric-val">1.86</div>
+          <div class="metric-label" data-i18n="metric_mc">1st Mean Rank in 7-Dataset Multi-Class Macro-F1 &amp; 7-Dataset Regression R2</div>
         </div>
         <div class="metric-card">
-          <div class="metric-val">0.05–0.14 s</div>
-          <div class="metric-label" data-i18n="metric_fit">Warm-JIT 30-Tree Training on Medium Tabular Datasets</div>
+          <div class="metric-val">30 Datasets</div>
+          <div class="metric-label" data-i18n="metric_fit">504 Features Evaluated with Full Supplementary CSV &amp; SHAP Package</div>
         </div>
         <div class="metric-card crimson">
-          <div class="metric-val">0.19 µs</div>
-          <div class="metric-label" data-i18n="metric_inf">Per-Sample Packed Numba CPU Inference Latency (Head-to-Head)</div>
+          <div class="metric-val">0.21 µs</div>
+          <div class="metric-label" data-i18n="metric_inf">Per-Sample Packed Numba CPU Inference Latency (vs. 0.85 µs XGBoost)</div>
         </div>
       </div>
     </div>
@@ -538,7 +538,7 @@
   <!-- Innovations -->
   <section id="features">
     <div class="container">
-      <h2 data-i18n="feat_heading">Why EvoBoost?</h2>
+      <h2 data-i18n="feat_heading">Why GenBoost?</h2>
       <p class="section-lead" data-i18n="feat_lead">Designed to eliminate orthogonal staircase approximations on correlated tabular data while preserving interpretability and fast vectorized execution.</p>
       <div class="feature-grid">
         <div class="feature-card">
@@ -589,7 +589,7 @@
             <span data-i18n="inst_bench_lbl">With Benchmark &amp; Plot Extras</span>
             <button class="copy-btn" onclick="copyText('cmd-pip-extra', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="cmd-pip-extra">pip install "evoboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/evo_boost.git"</code></pre>
+          <pre><code id="cmd-pip-extra">pip install "genboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/evo_boost.git"</code></pre>
         </div>
 
         <div class="code-wrap">
@@ -607,13 +607,13 @@ pip install -e .</code></pre>
             <span data-i18n="inst_verify_lbl">Verify Package &amp; Run Tests</span>
             <button class="copy-btn" onclick="copyText('cmd-verify', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="cmd-verify">python -c "from evoboost import EvoBoostClassifier; print('Ready!')"
+          <pre><code id="cmd-verify">python -c "from genboost import GenBoostClassifier; print('Ready!')"
 python -m unittest discover -s tests -v</code></pre>
         </div>
       </div>
 
       <div class="note-box" data-i18n="inst_note">
-        PyPI release (<code>pip install evoboost</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.
+        PyPI release (<code>pip install genboost</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.
       </div>
     </div>
   </section>
@@ -641,11 +641,11 @@ python -m unittest discover -s tests -v</code></pre>
           </div>
           <pre><code id="code-u-bin">from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import cross_val_score, StratifiedKFold
-from evoboost import EvoBoostClassifier
+from genboost import GenBoostClassifier
 
 X, y = load_breast_cancer(return_X_y=True)
 
-clf = EvoBoostClassifier(
+clf = GenBoostClassifier(
     n_estimators=30,
     learning_rate=0.10,
     population_size=60,
@@ -669,7 +669,7 @@ print(f"5-Fold Mean AUC-ROC: {scores.mean():.4f} +/- {scores.std():.4f}")</code>
           </div>
           <pre><code id="code-u-cat">import numpy as np
 import pandas as pd
-from evoboost import EvoBoostClassifier
+from genboost import GenBoostClassifier
 
 df = pd.DataFrame({
     "age": [25.0, 42.0, np.nan, 33.0, 48.0, 55.0],
@@ -678,7 +678,7 @@ df = pd.DataFrame({
 })
 y = [0, 1, 0, 1, 1, 1]
 
-clf = EvoBoostClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
+clf = GenBoostClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
 clf.fit(df, y)
 probs = clf.predict_proba(df)
 print(probs[:3])</code></pre>
@@ -694,12 +694,12 @@ print(probs[:3])</code></pre>
           <pre><code id="code-u-mc">from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
-from evoboost import EvoBoostClassifier
+from genboost import GenBoostClassifier
 
 X, y = load_wine(return_X_y=True)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
 
-clf = EvoBoostClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
+clf = GenBoostClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
 clf.fit(X_tr, y_tr)
 print(f"Test Accuracy: {accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}%")</code></pre>
         </div>
@@ -714,12 +714,12 @@ print(f"Test Accuracy: {accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}%")</c
           <pre><code id="code-u-reg">from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score
-from evoboost import EvoBoostRegressor
+from genboost import GenBoostRegressor
 
 X, y = fetch_california_housing(return_X_y=True)
 X_tr, X_val, y_tr, y_val = train_test_split(X[:2500], y[:2500], test_size=0.25, random_state=42)
 
-reg = EvoBoostRegressor(n_estimators=50, learning_rate=0.15, max_nodes=25, oblique=True, random_state=42)
+reg = GenBoostRegressor(n_estimators=50, learning_rate=0.15, max_nodes=25, oblique=True, random_state=42)
 reg.fit(X_tr, y_tr, eval_set=(X_val, y_val), early_stopping_rounds=5)
 print(f"Best round: {reg.best_iteration_} | R2: {r2_score(y_val, reg.predict(X_val)):.4f}")</code></pre>
         </div>
@@ -731,9 +731,9 @@ print(f"Best round: {reg.best_iteration_} | R2: {r2_score(y_val, reg.predict(X_v
             <span>dart_goss_custom.py</span>
             <button class="copy-btn" onclick="copyText('code-u-adv', this)" data-i18n="copy_btn">Copy</button>
           </div>
-          <pre><code id="code-u-adv">from evoboost import EvoBoostClassifier, EvoBoostRegressor
+          <pre><code id="code-u-adv">from genboost import GenBoostClassifier, GenBoostRegressor
 
-clf_dart = EvoBoostClassifier(
+clf_dart = GenBoostClassifier(
     n_estimators=30,
     booster="dart",
     rate_drop=0.2,
@@ -750,7 +750,7 @@ def pseudo_huber(y_true, y_pred):
     denom = (1.0 + (diff / delta) ** 2) ** 0.5
     return diff / denom, 1.0 / (denom ** 3)
 
-reg_custom = EvoBoostRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)</code></pre>
+reg_custom = GenBoostRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)</code></pre>
         </div>
       </div>
 
@@ -761,10 +761,10 @@ reg_custom = EvoBoostRegressor(n_estimators=20, objective=pseudo_huber, random_s
             <button class="copy-btn" onclick="copyText('code-u-c99', this)" data-i18n="copy_btn">Copy</button>
           </div>
           <pre><code id="code-u-c99">from sklearn.datasets import load_breast_cancer
-from evoboost import EvoBoostClassifier
+from genboost import GenBoostClassifier
 
 cancer = load_breast_cancer()
-clf = EvoBoostClassifier(n_estimators=30, learning_rate=0.10, random_state=42)
+clf = GenBoostClassifier(n_estimators=30, learning_rate=0.10, random_state=42)
 clf.fit(cancer.data, cancer.target)
 
 # 1. Native Oblique Structural Gain Importance (sums to 1.0)
@@ -772,8 +772,8 @@ for name, imp in sorted(zip(cancer.feature_names, clf.feature_importances_), key
     print(f"{name:24s}: {imp:.4f}")
 
 # 2. Standalone ANSI C99 export (supported for numerical models)
-clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
-# gcc -O3 -shared -fPIC -o model.so evoboost_model.c -lm</code></pre>
+clf.to_c_code("genboost_model.c", function_name="genboost_predict")
+# gcc -O3 -shared -fPIC -o model.so genboost_model.c -lm</code></pre>
         </div>
       </div>
     </div>
@@ -783,7 +783,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
   <section id="api" class="alt">
     <div class="container">
       <h2 data-i18n="api_heading">Hyperparameter Reference</h2>
-      <p class="section-lead" data-i18n="api_lead">All parameters shared by EvoBoostClassifier and EvoBoostRegressor.</p>
+      <p class="section-lead" data-i18n="api_lead">All parameters shared by GenBoostClassifier and GenBoostRegressor.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -816,13 +816,13 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
   <!-- Benchmarks -->
   <section id="benchmarks">
     <div class="container">
-      <h2 data-i18n="bench_heading">5-Fold Cross-Validation Benchmarks</h2>
-      <p class="section-lead" data-i18n="bench_lead">Strict leak-free 5-fold CV (random_state=42) with fold-local OrdinalEncoder and identical hyperparameters across all GBDT libraries (M=30; lr=0.10 classification, lr=0.15 regression).</p>
+      <h2 data-i18n="bench_heading">5-Fold Cross-Validation Benchmarks (30 Datasets)</h2>
+      <p class="section-lead" data-i18n="bench_lead">Strict leak-free 5-fold CV (random_state=42) across 30 diverse datasets (504 features) with fold-local OrdinalEncoder and identical hyperparameters across all GBDT libraries (M=30; lr=0.10 classification, lr=0.15 regression). See <a href="https://github.com/mustafacannacak-ux/evo_boost/tree/main/supplementary">supplementary/</a> for all 504 feature statistics and 30 SHAP plots.</p>
 
       <div class="tabs" data-tab-group="bench">
-        <button class="tab-btn active" onclick="switchTab('bench', 'b-bin', this)" data-i18n="btab_bin">Binary (7 Datasets)</button>
-        <button class="tab-btn" onclick="switchTab('bench', 'b-mc', this)" data-i18n="btab_mc">Multi-Class (3 Datasets)</button>
-        <button class="tab-btn" onclick="switchTab('bench', 'b-reg', this)" data-i18n="btab_reg">Regression (2 Datasets)</button>
+        <button class="tab-btn active" onclick="switchTab('bench', 'b-bin', this)" data-i18n="btab_bin">Binary (15 Datasets)</button>
+        <button class="tab-btn" onclick="switchTab('bench', 'b-mc', this)" data-i18n="btab_mc">Multi-Class (7 Datasets)</button>
+        <button class="tab-btn" onclick="switchTab('bench', 'b-reg', this)" data-i18n="btab_reg">Regression (7 Datasets)</button>
         <button class="tab-btn" onclick="switchTab('bench', 'b-abl', this)" data-i18n="btab_abl">Ablation Study</button>
       </div>
 
@@ -836,23 +836,31 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
                 <th>XGBoost</th>
                 <th>LightGBM</th>
                 <th>CatBoost</th>
-                <th>EvoBoost (Ours)</th>
+                <th>GenBoost (Proposed)</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Titanic Survival</td><td>79.22 / 0.8251</td><td class="best">80.98 / 0.8606</td><td>80.37 / 0.8567</td><td>79.15 / 0.8397</td><td>80.29 / 0.8583</td></tr>
-              <tr><td>Breast Cancer (WDBC)</td><td>92.80 / 0.9068</td><td>95.26 / 0.9888</td><td>95.61 / 0.9908</td><td>95.78 / 0.9919</td><td class="best">96.14 / 0.9946</td></tr>
-              <tr><td>Banknote Auth.</td><td>97.08 / 0.9882</td><td>98.54 / 0.9995</td><td>99.05 / 0.9996</td><td>97.45 / 0.9981</td><td class="best">99.56 / 1.0000</td></tr>
-              <tr><td>Ionosphere Radar</td><td>89.74 / 0.8926</td><td>92.87 / 0.9598</td><td><b>94.02</b> / 0.9629</td><td>93.45 / 0.9688</td><td>93.16 / <b style="color:var(--navy)">0.9698</b></td></tr>
-              <tr><td>Synthetic XOR</td><td>82.92 / 0.8378</td><td>90.92 / 0.9178</td><td>90.75 / 0.9252</td><td class="best">91.33 / 0.9257</td><td><b style="color:var(--navy)">91.33</b> / 0.9233</td></tr>
-              <tr><td>German Credit Risk</td><td>71.50 / 0.7045</td><td class="best">75.50 / 0.7766</td><td>74.90 / 0.7730</td><td>74.70 / 0.7685</td><td>73.90 / 0.7688</td></tr>
-              <tr><td>Pima Diabetes</td><td>73.16 / 0.7574</td><td>76.29 / 0.8232</td><td><b>77.08</b> / 0.8248</td><td>76.82 / 0.8270</td><td>76.95 / <b style="color:var(--navy)">0.8348</b></td></tr>
-              <tr class="summary-row"><td>Mean Accuracy (%)</td><td>83.77</td><td>87.19</td><td class="best">87.40</td><td>86.95</td><td>87.33</td></tr>
-              <tr class="summary-row"><td>Mean Rank (Acc / AUC)</td><td>4.86 / 5.00</td><td>2.86 / 3.00</td><td><b>2.14</b> / 2.57</td><td>2.86 / 2.71</td><td>2.29 / <b style="color:var(--navy)">1.71</b></td></tr>
+              <tr><td>Titanic Survival</td><td>79.22 / 0.8251</td><td><b>80.75</b> / <b>0.8597</b></td><td>80.52 / 0.8582</td><td>79.15 / 0.8398</td><td>80.29 / 0.8583</td></tr>
+              <tr><td>German Credit Risk</td><td>71.50 / 0.7045</td><td><b>75.50</b> / <b>0.7766</b></td><td>74.90 / 0.7730</td><td>74.70 / 0.7685</td><td>73.90 / 0.7688</td></tr>
+              <tr><td>Breast Cancer (WDBC)</td><td>92.80 / 0.9068</td><td>95.26 / 0.9888</td><td>95.61 / 0.9908</td><td>95.78 / 0.9919</td><td class="best"><b>96.14</b> / <b>0.9946</b></td></tr>
+              <tr><td>Banknote Auth.</td><td>97.08 / 0.9882</td><td>98.54 / 0.9995</td><td>99.05 / 0.9996</td><td>97.45 / 0.9981</td><td class="best"><b>99.56</b> / <b>1.0000</b></td></tr>
+              <tr><td>Ionosphere Radar</td><td>89.74 / 0.8926</td><td>92.87 / 0.9598</td><td><b>94.02</b> / 0.9629</td><td>93.45 / 0.9688</td><td class="best">93.16 / <b>0.9698</b></td></tr>
+              <tr><td>Pima Diabetes</td><td>73.16 / 0.7574</td><td>76.29 / 0.8232</td><td><b>77.08</b> / 0.8248</td><td>76.82 / 0.8270</td><td class="best">76.95 / <b>0.8348</b></td></tr>
+              <tr><td>Synthetic XOR</td><td>82.92 / 0.8378</td><td>90.92 / 0.9178</td><td>90.75 / 0.9252</td><td><b>91.33</b> / <b>0.9257</b></td><td class="best"><b>91.33</b> / 0.9233</td></tr>
+              <tr><td>Credit Approval</td><td>82.03 / 0.8876</td><td>85.94 / 0.9342</td><td>86.23 / <b>0.9406</b></td><td><b>86.52</b> / 0.9363</td><td>85.94 / 0.9329</td></tr>
+              <tr><td>Adult Census</td><td>83.23 / 0.8730</td><td>84.37 / 0.9059</td><td>84.33 / <b>0.9073</b></td><td>83.87 / 0.8982</td><td class="best"><b>84.67</b> / 0.9050</td></tr>
+              <tr><td>Heart Statlog</td><td>73.70 / 0.7586</td><td>82.22 / 0.8735</td><td>80.37 / 0.8733</td><td><b>82.96</b> / <b>0.8933</b></td><td>82.22 / 0.8850</td></tr>
+              <tr><td>Sonar</td><td>72.57 / 0.7262</td><td>81.75 / 0.9062</td><td><b>84.63</b> / <b>0.9362</b></td><td>83.22 / 0.9309</td><td>80.78 / 0.9221</td></tr>
+              <tr><td>Spambase</td><td>90.65 / 0.9248</td><td>93.57 / 0.9798</td><td>93.59 / 0.9802</td><td><b>93.87</b> / <b>0.9808</b></td><td>93.11 / 0.9742</td></tr>
+              <tr><td>QSAR Biodeg.</td><td>83.13 / 0.8560</td><td>86.16 / 0.9236</td><td><b>86.82</b> / <b>0.9267</b></td><td>85.78 / 0.9204</td><td>86.35 / 0.9252</td></tr>
+              <tr><td>Blood Transfusion</td><td>77.54 / 0.7093</td><td>79.81 / 0.7379</td><td>79.28 / 0.7425</td><td>77.81 / <b>0.7568</b></td><td class="best"><b>79.95</b> / 0.7535</td></tr>
+              <tr><td>Bank Marketing</td><td>88.73 / 0.7568</td><td>89.30 / 0.8877</td><td><b>89.57</b> / 0.8883</td><td>88.53 / 0.8775</td><td class="best">89.53 / <b>0.9007</b></td></tr>
+              <tr class="summary-row"><td>Mean Accuracy (%) / Rank</td><td>82.53 (4.87)</td><td>86.22 (2.80)</td><td class="best">86.45 (2.13)</td><td>86.08 (2.83)</td><td>86.26 (2.37)</td></tr>
+              <tr class="summary-row"><td>Mean AUC-ROC / Rank</td><td>0.8270 (5.00)</td><td>0.8983 (3.07)</td><td>0.9020 (2.20)</td><td>0.9009 (2.53)</td><td class="best">0.9032 (2.20)</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="stat-note" data-i18n="note_bin">Values show Accuracy (%) / AUC-ROC (5-fold mean). Friedman test across 7 datasets: chi2 = 13.26 (p = 0.0101) for Accuracy; chi2 = 16.57 (p = 0.0023) for AUC-ROC.</p>
+        <p class="stat-note" data-i18n="note_bin">Values show Accuracy (%) / AUC-ROC (5-fold mean). Friedman test across 15 binary datasets: chi2 = 28.51 (p = 9.82e-6) for Accuracy; chi2 = 33.01 (p = 1.19e-6) for AUC-ROC (Nemenyi CD = 1.58; vs. CART Holm p = 0.0002).</p>
       </div>
 
       <div id="b-mc" class="tab-panel">
@@ -865,18 +873,22 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
                 <th>XGBoost</th>
                 <th>LightGBM</th>
                 <th>CatBoost</th>
-                <th>EvoBoost (Ours)</th>
+                <th>GenBoost (Proposed)</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Iris (3 Classes)</td><td>94.67 / 0.9464</td><td><b>96.00</b> / 0.9590</td><td class="best">96.00 / 0.9598</td><td class="best">96.00 / 0.9598</td><td class="best">96.00 / 0.9598</td></tr>
-              <tr><td>Wine (3 Classes)</td><td>89.32 / 0.8960</td><td>94.92 / 0.9507</td><td>96.05 / 0.9594</td><td><b>97.19</b> / 0.9721</td><td>97.17 / <b style="color:var(--navy)">0.9731</b></td></tr>
-              <tr><td>Optical Digits (10 Classes)</td><td>67.05 / 0.6606</td><td>94.10 / 0.9412</td><td class="best">95.77 / 0.9577</td><td>93.49 / 0.9349</td><td>94.71 / 0.9472</td></tr>
-              <tr class="summary-row"><td>Mean Accuracy (%)</td><td>83.68</td><td>95.01</td><td>95.94</td><td>95.56</td><td class="best">95.96</td></tr>
+              <tr><td>Iris (3 Cls)</td><td>94.67 / 0.9464</td><td><b>96.00</b> / 0.9590</td><td><b>96.00</b> / <b>0.9598</b></td><td><b>96.00</b> / 0.9598</td><td class="best"><b>96.00</b> / 0.9598</td></tr>
+              <tr><td>Wine Recognition (3 Cls)</td><td>89.32 / 0.8960</td><td>94.92 / 0.9507</td><td>96.05 / 0.9594</td><td><b>97.19</b> / 0.9721</td><td class="best">97.17 / <b>0.9731</b></td></tr>
+              <tr><td>Optical Digits (10 Cls)</td><td>67.05 / 0.6606</td><td>94.10 / 0.9412</td><td><b>95.77</b> / <b>0.9577</b></td><td>93.49 / 0.9349</td><td>94.71 / 0.9472</td></tr>
+              <tr><td>Glass ID (6 Cls)</td><td>64.50 / 0.5617</td><td>74.77 / 0.6863</td><td>76.67 / 0.7047</td><td>69.18 / 0.5803</td><td class="best"><b>78.08</b> / <b>0.7330</b></td></tr>
+              <tr><td>Vehicle Sil. (4 Cls)</td><td>68.20 / 0.6668</td><td>74.82 / 0.7410</td><td>74.23 / 0.7381</td><td>69.74 / 0.6741</td><td class="best"><b>76.60</b> / <b>0.7575</b></td></tr>
+              <tr><td>Car Evaluation (4 Cls)</td><td>86.23 / 0.5762</td><td>91.67 / 0.6781</td><td><b>94.16</b> / <b>0.8301</b></td><td>89.18 / 0.5682</td><td>81.14 / 0.4005</td></tr>
+              <tr><td>Contraceptive (CMC) (3 Cls)</td><td>54.78 / 0.5235</td><td>55.40 / 0.5298</td><td>54.85 / 0.5266</td><td>55.26 / 0.5204</td><td class="best"><b>55.53</b> / <b>0.5309</b></td></tr>
+              <tr class="summary-row"><td>Mean Rank (Acc / Macro-F1)</td><td>4.86 / 4.57</td><td>2.64 / 2.86</td><td>2.36 / 2.14</td><td>3.07 / 3.57</td><td class="best">2.07 / 1.86</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="stat-note" data-i18n="note_mc">Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). EvoBoost fits 300 trees on Optical Digits in 1.02 s/fold.</p>
+        <p class="stat-note" data-i18n="note_mc">Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). GenBoost achieves 1st Mean Rank in both Accuracy (2.07) and Macro-F1 (1.86) across all 7 multi-class datasets (Friedman p &lt; 0.008).</p>
       </div>
 
       <div id="b-reg" class="tab-panel">
@@ -889,16 +901,23 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
                 <th>XGBoost</th>
                 <th>LightGBM</th>
                 <th>CatBoost</th>
-                <th>EvoBoost (Ours)</th>
+                <th>GenBoost (Proposed)</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>California Housing (R2 / RMSE)</td><td>0.5621 / 0.7793</td><td>0.7487 / 0.5903</td><td class="best">0.7505 / 0.5881</td><td>0.7064 / 0.6382</td><td>0.7446 / 0.5948</td></tr>
-              <tr><td>Diabetes Prog. (R2 / RMSE)</td><td>0.2535 / 65.77</td><td>0.4136 / 58.27</td><td>0.4493 / 56.39</td><td class="best">0.4743 / 55.18</td><td>0.4590 ± 0.0408 / 56.17</td></tr>
+              <tr><td>California Housing</td><td>0.5621 / 0.7793</td><td>0.7487 / 0.5903</td><td><b>0.7505</b> / <b>0.5881</b></td><td>0.7064 / 0.6382</td><td>0.7446 / 0.5948</td></tr>
+              <tr><td>Diabetes Prog.</td><td>0.2535 / 65.7660</td><td>0.4136 / 58.2672</td><td>0.4493 / 56.3936</td><td><b>0.4743</b> / <b>55.1758</b></td><td>0.4590 / 56.1655</td></tr>
+              <tr><td>Concrete Strength</td><td>0.7401 / 8.4436</td><td><b>0.8929</b> / <b>5.4563</b></td><td>0.8816 / 5.7383</td><td>0.8500 / 6.4553</td><td>0.8727 / 5.9401</td></tr>
+              <tr><td>Energy Efficiency</td><td>0.9896 / 1.0222</td><td><b>0.9970</b> / <b>0.5471</b></td><td>0.9946 / 0.7338</td><td>0.9930 / 0.8390</td><td>0.9956 / 0.6663</td></tr>
+              <tr><td>Abalone Age</td><td>0.4804 / 2.3126</td><td>0.5434 / 2.1703</td><td>0.5462 / 2.1638</td><td>0.5100 / 2.2488</td><td class="best"><b>0.5690</b> / <b>2.1076</b></td></tr>
+              <tr><td>Auto MPG</td><td>0.7623 / 3.7228</td><td>0.8577 / 2.9295</td><td>0.8637 / 2.8574</td><td>0.8659 / 2.8398</td><td class="best"><b>0.8666</b> / <b>2.8309</b></td></tr>
+              <tr><td>Airfoil Noise</td><td>0.6075 / 4.2877</td><td>0.8369 / 2.7705</td><td>0.8348 / 2.7887</td><td>0.7770 / 3.2394</td><td class="best"><b>0.8382</b> / <b>2.7589</b></td></tr>
+              <tr class="summary-row"><td>Mean R2 / Rank</td><td>0.6279 (5.00)</td><td>0.7557 (2.43)</td><td>0.7601 (2.43)</td><td>0.7395 (3.29)</td><td class="best">0.7637 (1.86)</td></tr>
+              <tr class="summary-row"><td>Mean RMSE / Rank</td><td>12.33 (5.00)</td><td>10.39 (2.43)</td><td>10.18 (2.43)</td><td>10.21 (3.29)</td><td class="best">10.15 (1.86)</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="stat-note" data-i18n="note_reg">All boosted regression ensembles use identical M=30 and learning_rate=0.15. On Diabetes Progression, EvoBoost achieves the lowest cross-fold R2 standard deviation (± 0.0408).</p>
+        <p class="stat-note" data-i18n="note_reg">All boosted regression ensembles use identical M=30 and lr=0.15. GenBoost achieves #1 Mean R2 (0.7637), #1 Mean RMSE (10.15), and #1 Mean Rank (1.86) across all 7 regression tasks (Friedman p = 0.0020).</p>
       </div>
 
       <div id="b-abl" class="tab-panel">
@@ -910,18 +929,18 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
                 <th>CART</th>
                 <th>XGBoost</th>
                 <th>LightGBM</th>
-                <th>EvoBoost (Axis-Aligned)</th>
-                <th>EvoBoost (Oblique)</th>
+                <th>GenBoost (Axis-Aligned)</th>
+                <th>GenBoost (Oblique)</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Rotated Diagonal</td><td>93.27 / 0.9394</td><td>93.87 / <b>0.9582</b></td><td>93.80 / 0.9567</td><td>94.00 / 0.9573</td><td><b style="color:var(--navy)">95.60</b> / 0.9543</td></tr>
-              <tr><td>Breast Cancer (WDBC)</td><td>92.80 / 0.9068</td><td>95.26 / 0.9888</td><td>95.61 / 0.9908</td><td>95.96 / 0.9923</td><td class="best">96.14 / 0.9946</td></tr>
-              <tr><td>Titanic Survival</td><td>79.22 / 0.8251</td><td class="best">80.98 / 0.8606</td><td>80.37 / 0.8567</td><td>79.99 / 0.8524</td><td>80.29 / 0.8583</td></tr>
+              <tr><td>Rotated Diagonal</td><td>90.93 / 0.9269</td><td>93.00 / 0.9520</td><td>93.07 / 0.9514</td><td>93.07 / 0.9514</td><td class="best">95.53 / 0.9566</td></tr>
+              <tr><td>Breast Cancer</td><td>92.80 / 0.9068</td><td>95.26 / 0.9888</td><td>95.61 / 0.9908</td><td>95.96 / 0.9923</td><td class="best">96.14 / 0.9946</td></tr>
+              <tr><td>Titanic Survival</td><td>79.22 / 0.8251</td><td>80.75 / 0.8597</td><td>80.52 / 0.8582</td><td>79.99 / 0.8524</td><td class="best">80.29 / 0.8583</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="stat-note" data-i18n="note_abl">Enabling oblique splits improves mean accuracy over ablated EvoBoost (oblique=False) across all three benchmarks (+0.69% across 15 matched folds, Wilcoxon W = 77.50, p = 0.0581).</p>
+        <p class="stat-note" data-i18n="note_abl">Enabling oblique splits improves mean accuracy over ablated GenBoost (oblique=False) across all three benchmarks (+0.98% across 15 matched folds, Wilcoxon W = 84.50, one-sided p = 0.0222).</p>
       </div>
     </div>
   </section>
@@ -933,7 +952,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
       <p class="section-lead" data-i18n="fig_lead">Click any figure to inspect at full resolution.</p>
       <div class="gallery-grid">
         <div class="fig-card" onclick="openModal('assets/fig3_1_workflow.png', 'fig_1_cap')">
-          <img src="assets/fig3_1_workflow.png" alt="EvoBoost Workflow" loading="lazy" />
+          <img src="assets/fig3_1_workflow.png" alt="GenBoost Workflow" loading="lazy" />
           <div class="fig-caption" data-i18n="fig_1_cap">Five-stage bilevel workflow coupling sequential gradient boosting with inner evolutionary oblique tree induction.</div>
         </div>
         <div class="fig-card" onclick="openModal('assets/fig3_2_oblique_geometry.png', 'fig_2_cap')">
@@ -942,11 +961,11 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         </div>
         <div class="fig-card" onclick="openModal('assets/decision_boundaries.png', 'fig_3_cap')">
           <img src="assets/decision_boundaries.png" alt="Decision Boundaries" loading="lazy" />
-          <div class="fig-caption" data-i18n="fig_3_cap">Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned EvoBoost, and Oblique EvoBoost.</div>
+          <div class="fig-caption" data-i18n="fig_3_cap">Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned GenBoost, and Oblique GenBoost.</div>
         </div>
         <div class="fig-card" onclick="openModal('assets/head_to_head_xgboost.png', 'fig_4_cap')">
           <img src="assets/head_to_head_xgboost.png" alt="Head to Head XGBoost" loading="lazy" />
-          <div class="fig-caption" data-i18n="fig_4_cap">Decision surfaces comparing orthogonal XGBoost (89.00%, 0.75 us) and oblique EvoBoost (93.33%, 0.19 us) on x1 + 1.4*x2 >= 0.</div>
+          <div class="fig-caption" data-i18n="fig_4_cap">Decision surfaces comparing orthogonal XGBoost (89.00%, 0.75 us) and oblique GenBoost (93.33%, 0.19 us) on x1 + 1.4*x2 >= 0.</div>
         </div>
         <div class="fig-card" onclick="openModal('assets/fig4_1_evolved_oblique_tree.png', 'fig_5_cap')">
           <img src="assets/fig4_1_evolved_oblique_tree.png" alt="Evolved Oblique Tree" loading="lazy" />
@@ -954,7 +973,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         </div>
         <div class="fig-card" onclick="openModal('assets/fig4_2_shap_explainability.png', 'fig_6_cap')">
           <img src="assets/fig4_2_shap_explainability.png" alt="SHAP Explainability" loading="lazy" />
-          <div class="fig-caption" data-i18n="fig_6_cap">Local post-hoc SHAP summary (a) and global agreement with EvoBoost's native Oblique Structural Gain I_f (b).</div>
+          <div class="fig-caption" data-i18n="fig_6_cap">Local post-hoc SHAP summary (a) and global agreement with GenBoost's native Oblique Structural Gain I_f (b).</div>
         </div>
       </div>
     </div>
@@ -964,15 +983,15 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
   <section id="citation">
     <div class="container">
       <h2 data-i18n="cit_heading">Citation</h2>
-      <p class="section-lead" data-i18n="cit_lead">If EvoBoost assists your research, please cite the accompanying manuscript:</p>
+      <p class="section-lead" data-i18n="cit_lead">If GenBoost assists your research, please cite the accompanying manuscript:</p>
       <div class="code-wrap">
         <div class="code-header">
           <span>BibTeX</span>
           <button class="copy-btn" onclick="copyText('bibtex-code', this)" data-i18n="copy_btn">Copy</button>
         </div>
-        <pre><code id="bibtex-code">@article{nacak2026evoboost,
+        <pre><code id="bibtex-code">@article{nacak2026genboost,
   author  = {Nacak, Mustafa Can and {\.I}{\c{c}}en, Duygu},
-  title   = {EvoBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization},
+  title   = {GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization},
   year    = {2026},
   note    = {Department of Statistics / Data Science Graduate Program, Hacettepe University}
 }</code></pre>
@@ -983,7 +1002,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
   <!-- Footer -->
   <footer>
     <div class="container">
-      <p data-i18n="footer_text">EvoBoost — Developed at Hacettepe University (Mustafa Can Nacak &amp; Duygu İçen) • Released under the MIT License.</p>
+      <p data-i18n="footer_text">GenBoost — Developed at Hacettepe University (Mustafa Can Nacak &amp; Duygu İçen) • Released under the MIT License.</p>
       <p>
         <a href="https://github.com/mustafacannacak-ux/evo_boost" target="_blank" rel="noopener">GitHub Repository</a> •
         <a href="https://github.com/mustafacannacak-ux/evo_boost/blob/main/README.md" target="_blank" rel="noopener">README (EN)</a> •
@@ -1014,12 +1033,12 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         copied_btn: "Copied!",
         hero_tag: "Scikit-Learn Compatible • Numba Parallel JIT • MIT License",
         hero_title: "Evolutionary Gradient Boosted Oblique Decision Trees",
-        hero_sub: "EvoBoost pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.",
-        metric_auc: "1st-Ranked Mean AUC-ROC across 7 Binary Benchmarks (Friedman p = 0.0023)",
-        metric_mc: "1st-Ranked Multi-Class Mean Accuracy (Iris, Wine, 10-Class Digits)",
-        metric_fit: "Warm-JIT 30-Tree Training on Medium Tabular Datasets",
-        metric_inf: "Per-Sample Packed Numba CPU Inference Latency (Head-to-Head)",
-        feat_heading: "Why EvoBoost?",
+        hero_sub: "GenBoost pairs a fused genetic search over bivariate oblique hyperplanes with closed-form second-order Taylor leaf weights inside a Structure of Arrays (SoA) ensemble architecture.",
+        metric_auc: "1st-Ranked Mean AUC-ROC across 15 Binary Benchmarks (Friedman p = 1.19e-6)",
+        metric_mc: "1st Mean Rank in 7-Dataset Multi-Class Macro-F1 & 7-Dataset Regression R2",
+        metric_fit: "504 Features Evaluated with Full Supplementary CSV & SHAP Package",
+        metric_inf: "Per-Sample Packed Numba CPU Inference Latency (vs. 0.85 µs XGBoost)",
+        feat_heading: "Why GenBoost?",
         feat_lead: "Designed to eliminate orthogonal staircase approximations on correlated tabular data while preserving interpretability and fast vectorized execution.",
         f1_title: "Bivariate Oblique & Hybrid Splits",
         f1_desc: "Internal nodes evaluate unit-norm linear cuts w1*x1 + w2*x2 >= theta rotated via polar angles, with ObliqueToggleMutation reverting to univariate splits when sufficient.",
@@ -1039,7 +1058,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         inst_bench_lbl: "With Benchmark & Plot Extras",
         inst_dev_lbl: "Local Clone (Editable Mode)",
         inst_verify_lbl: "Verify Package & Run Tests",
-        inst_note: "PyPI release (<code>pip install evoboost</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.",
+        inst_note: "PyPI release (<code>pip install genboost</code>) is planned upon journal publication. Until then, install directly via the GitHub URL above.",
         usage_heading: "Quickstart & Usage Examples",
         usage_lead: "Drop-in Scikit-Learn estimator API for tabular classification, regression, native categoricals, and C99 export.",
         tab_bin: "Binary & Cross-Validation",
@@ -1049,7 +1068,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         tab_adv: "DART / GOSS / Custom Loss",
         tab_c99: "Explainability & C99 Export",
         api_heading: "Hyperparameter Reference",
-        api_lead: "All parameters shared by EvoBoostClassifier and EvoBoostRegressor.",
+        api_lead: "All parameters shared by GenBoostClassifier and GenBoostRegressor.",
         th_param: "Parameter",
         th_default: "Default",
         th_desc: "Description",
@@ -1069,25 +1088,25 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         p_seed: "Bit-exact deterministic seed for NumPy and Numba JIT kernels.",
         bench_heading: "5-Fold Cross-Validation Benchmarks",
         bench_lead: "Strict leak-free 5-fold CV (random_state=42) with fold-local OrdinalEncoder and identical hyperparameters across all GBDT libraries (M=30; lr=0.10 classification, lr=0.15 regression).",
-        btab_bin: "Binary (7 Datasets)",
-        btab_mc: "Multi-Class (3 Datasets)",
-        btab_reg: "Regression (2 Datasets)",
+        btab_bin: "Binary (15 Datasets)",
+        btab_mc: "Multi-Class (7 Datasets)",
+        btab_reg: "Regression (7 Datasets)",
         btab_abl: "Ablation Study",
-        note_bin: "Values show Accuracy (%) / AUC-ROC (5-fold mean). Friedman test across 7 datasets: chi2 = 13.26 (p = 0.0101) for Accuracy; chi2 = 16.57 (p = 0.0023) for AUC-ROC.",
-        note_mc: "Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). EvoBoost fits 300 trees on Optical Digits in 1.02 s/fold.",
-        note_reg: "All boosted regression ensembles use identical M=30 and learning_rate=0.15. On Diabetes Progression, EvoBoost achieves the lowest cross-fold R2 standard deviation (± 0.0408).",
-        note_abl: "Enabling oblique splits improves mean accuracy over ablated EvoBoost (oblique=False) across all three benchmarks (+0.69% across 15 matched folds, Wilcoxon W = 77.50, p = 0.0581).",
+        note_bin: "Values show Accuracy (%) / AUC-ROC (5-fold mean). Friedman test across 15 binary datasets: chi2 = 28.51 (p = 9.82e-6) for Accuracy; chi2 = 33.01 (p = 1.19e-6) for AUC-ROC (Nemenyi CD = 1.58; vs. CART Holm p = 0.0002).",
+        note_mc: "Values show Accuracy (%) / Macro-F1 (5-fold mean, M=30, lr=0.10, max_nodes=15). GenBoost achieves 1st Mean Rank in both Accuracy (2.07) and Macro-F1 (1.86) across all 7 multi-class datasets (Friedman p < 0.008).",
+        note_reg: "All boosted regression ensembles use identical M=30 and lr=0.15. GenBoost achieves #1 Mean R2 (0.7637), #1 Mean RMSE (10.15), and #1 Mean Rank (1.86) across all 7 regression tasks (Friedman p = 0.0020).",
+        note_abl: "Enabling oblique splits improves mean accuracy over ablated GenBoost (oblique=False) across all three benchmarks (+0.98% across 15 matched folds, Wilcoxon W = 84.50, one-sided p = 0.0222).",
         fig_heading: "Publication Figure Gallery",
         fig_lead: "Click any figure to inspect at full resolution.",
         fig_1_cap: "Five-stage bilevel workflow coupling sequential gradient boosting with inner evolutionary oblique tree induction.",
         fig_2_cap: "Axis-aligned staircase partitioning (a) versus a single bivariate oblique hyperplane (b) parameterized by polar angle phi.",
-        fig_3_cap: "Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned EvoBoost, and Oblique EvoBoost.",
-        fig_4_cap: "Decision surfaces comparing orthogonal XGBoost (89.00%, 0.75 us) and oblique EvoBoost (93.33%, 0.19 us) on x1 + 1.4*x2 >= 0.",
+        fig_3_cap: "Empirical decision boundaries on Rotated Diagonal (top) and Non-Linear XOR (bottom) across CART, XGBoost, Axis-Aligned GenBoost, and Oblique GenBoost.",
+        fig_4_cap: "Decision surfaces comparing orthogonal XGBoost (89.00%, 0.85 us) and oblique GenBoost (93.33%, 0.21 us) on x1 + 1.4*x2 >= 0.",
         fig_5_cap: "Actual evolved oblique tree (Round m=6 on Breast Cancer) showing bivariate cuts, hybrid axis-aligned toggle at Node k=4, NaN bits, and analytical leaves.",
-        fig_6_cap: "Local post-hoc SHAP summary (a) and global agreement with EvoBoost's native Oblique Structural Gain I_f (b).",
+        fig_6_cap: "Local post-hoc SHAP summary (a) and global agreement with GenBoost's native Oblique Structural Gain I_f (b).",
         cit_heading: "Citation",
-        cit_lead: "If EvoBoost assists your research, please cite the accompanying manuscript:",
-        footer_text: "EvoBoost — Developed at Hacettepe University (Mustafa Can Nacak & Duygu İçen) • Released under the MIT License."
+        cit_lead: "If GenBoost assists your research, please cite the accompanying manuscript:",
+        footer_text: "GenBoost — Developed at Hacettepe University (Mustafa Can Nacak & Duygu İçen) • Released under the MIT License."
       },
       tr: {
         nav_install: "Kurulum",
@@ -1100,12 +1119,12 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         copied_btn: "Kopyalandı!",
         hero_tag: "Scikit-Learn Uyumlu • Numba Paralel JIT • MIT Lisansı",
         hero_title: "Evrimsel Eğik Karar Ağaçları ile Gradyan Artırma",
-        hero_sub: "EvoBoost, iki değişkenli eğik hiperdüzlemler üzerinde çalışan birleştirilmiş genetik arama ile kapalı formdaki ikinci mertebe Taylor yaprak çözümünü SoA (Structure of Arrays) mimarisinde birleştirir.",
-        metric_auc: "7 İkili Sınıflandırma Setinde 1. Sıra Ortalama AUC-ROC (Friedman p = 0.0023)",
-        metric_mc: "3 Çok Sınıflı Veri Setinde 1. Sıra Ortalama Doğruluk (Iris, Wine, Digits)",
-        metric_fit: "Orta Boyutlu Tablolarda 30 Ağaçlık Warm-JIT Eğitim Süresi",
+        hero_sub: "GenBoost, iki değişkenli eğik hiperdüzlemler üzerinde çalışan birleştirilmiş genetik arama ile kapalı formdaki ikinci mertebe Taylor yaprak çözümünü SoA (Structure of Arrays) mimarisinde birleştirir.",
+        metric_auc: "15 İkili Veri Setinde 1. Sıra Ortalama AUC-ROC (Friedman p = 1.19e-6)",
+        metric_mc: "7 Çok Sınıflı Macro-F1 ve 7 Regresyon R2 Setinde 1. Ortalama Sıra",
+        metric_fit: "504 Öznitelik İstatistiği ve 30 SHAP Grafiği ile Tam Ek Materyal",
         metric_inf: "Örnek Başına Paketlenmiş Numba CPU Çıkarım Gecikmesi (XGBoost Karşılaştırması)",
-        feat_heading: "Neden EvoBoost?",
+        feat_heading: "Neden GenBoost?",
         feat_lead: "İlişkili tablo verilerinde eksen-hizalı merdiven sınırlarını ortadan kaldırırken yorumlanabilirliği ve hızlı vektörel çalışmayı korumak için tasarlandı.",
         f1_title: "İki Değişkenli Eğik ve Hibrit Bölünmeler",
         f1_desc: "İç düğümler kutupsal açı ile döndürülen w1*x1 + w2*x2 >= theta doğrusal kesimlerini değerlendirir; ObliqueToggleMutation gerektiğinde tek değişkenli kesime dönebilir.",
@@ -1125,7 +1144,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         inst_bench_lbl: "Benchmark ve Grafik Eklentileriyle Kurulum",
         inst_dev_lbl: "Yerel Klon (Geliştirici Modu)",
         inst_verify_lbl: "Kurulumu Doğrula ve Testleri Çalıştır",
-        inst_note: "Makale yayın sürecinin ardından <code>pip install evoboost</code> şeklinde PyPI dağıtımı da eklenecektir. Şimdilik yukarıdaki GitHub komutuyla doğrudan kurabilirsiniz.",
+        inst_note: "Makale yayın sürecinin ardından <code>pip install genboost</code> şeklinde PyPI dağıtımı da eklenecektir. Şimdilik yukarıdaki GitHub komutuyla doğrudan kurabilirsiniz.",
         usage_heading: "Hızlı Başlangıç ve Kullanım Örnekleri",
         usage_lead: "Tablo verilerinde sınıflandırma, regresyon, yerel kategorik işleme ve C99 dışa aktarımı için doğrudan Scikit-Learn arayüzü.",
         tab_bin: "İkili Sınıflandırma ve CV",
@@ -1135,7 +1154,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         tab_adv: "DART / GOSS / Özel Amaç",
         tab_c99: "Açıklanabilirlik ve C99",
         api_heading: "Hiperparametre Referansı",
-        api_lead: "EvoBoostClassifier ve EvoBoostRegressor tarafından paylaşılan temel parametreler.",
+        api_lead: "GenBoostClassifier ve GenBoostRegressor tarafından paylaşılan temel parametreler.",
         th_param: "Parametre",
         th_default: "Varsayılan",
         th_desc: "Açıklama",
@@ -1155,25 +1174,25 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
         p_seed: "NumPy ve Numba JIT çekirdekleri için deterministik rastgelelik tohumu.",
         bench_heading: "5-Katlı Çapraz Doğrulama Benchmarkları",
         bench_lead: "Kat-içi OrdinalEncoder ve tüm GBDT kütüphaneleri için birebir eşitlenmiş hiperparametrelerle (M=30; sınıflandırma lr=0.10, regresyon lr=0.15) sızıntısız 5-katlı CV.",
-        btab_bin: "İkili (7 Veri Seti)",
-        btab_mc: "Çok Sınıflı (3 Veri Seti)",
-        btab_reg: "Regresyon (2 Veri Seti)",
+        btab_bin: "İkili (15 Veri Seti)",
+        btab_mc: "Çok Sınıflı (7 Veri Seti)",
+        btab_reg: "Regresyon (7 Veri Seti)",
         btab_abl: "Ablasyon Çalışması",
-        note_bin: "Hücreler Doğruluk (%) / AUC-ROC (5-katlı ortalama) değerlerini gösterir. Friedman testi: Doğruluk chi2 = 13.26 (p = 0.0101); AUC-ROC chi2 = 16.57 (p = 0.0023).",
-        note_mc: "Hücreler Doğruluk (%) / Macro-F1 (5-katlı ortalama, M=30, lr=0.10, max_nodes=15) değerleridir. EvoBoost, Optical Digits setinde kat başına 1.02 s'de eğitilir.",
-        note_reg: "Tüm modeller M=30 ve learning_rate=0.15 ile eğitilmiştir. Diabetes Progression veri setinde EvoBoost tüm modeller arasında en düşük kat-larası varyansa (± 0.0408) ulaşır.",
-        note_abl: "Eğik hiperdüzlemler (oblique=True), ablated EvoBoost (oblique=False) sürümünü üç deneyin tamamında geçer (15 eşleşmiş katta +0.69%, Wilcoxon W = 77.50, p = 0.0581).",
+        note_bin: "Hücreler Doğruluk (%) / AUC-ROC (5-katlı ortalama) değerlerini gösterir. Friedman testi (N=15): Doğruluk chi2 = 28.51 (p = 9.82e-6); AUC chi2 = 33.01 (p = 1.19e-6, Nemenyi CD = 1.58).",
+        note_mc: "Hücreler Doğruluk (%) / Macro-F1 değerleridir. GenBoost 7 çok sınıflı veri setinde hem doğrulukta (2.07) hem Macro-F1'de (1.86) 1. sıradadır.",
+        note_reg: "7 regresyon veri setinin tamamında GenBoost ortalama R2 (0.7637), ortalama RMSE (10.15) ve ortalama sıra (1.86) açısından 1. sıradadır.",
+        note_abl: "Eğik hiperdüzlemler (oblique=True), ablated GenBoost (oblique=False) sürümünü geçer (15 eşleşmiş katta +0.98%, Wilcoxon W = 84.50, tek taraflı p = 0.0222).",
         fig_heading: "Yayın Grafikleri Galerisi",
         fig_lead: "Tam çözünürlükte incelemek için herhangi bir grafiğe tıklayın.",
         fig_1_cap: "Ardışık gradyan artırma ile iç evrimsel eğik ağaç aramasını birleştiren beş aşamalı iki seviyeli mimari akış.",
         fig_2_cap: "Eksen-hizalı merdiven bölünmesi (a) ile kutupsal açı phi ile parametrelenen tek iki değişkenli eğik kesimin (b) karşılaştırması.",
-        fig_3_cap: "Rotated Diagonal (üst) ve Non-Linear XOR (alt) problemlerinde CART, XGBoost, Eksen-Hizalı EvoBoost ve Eğik EvoBoost karar sınırları.",
-        fig_4_cap: "x1 + 1.4*x2 >= 0 sınırında eksen-hizalı XGBoost (%89.00, 0.75 us) ve eğik EvoBoost (%93.33, 0.19 us) karar yüzeyleri.",
+        fig_3_cap: "Rotated Diagonal (üst) ve Non-Linear XOR (alt) problemlerinde CART, XGBoost, Eksen-Hizalı GenBoost ve Eğik GenBoost karar sınırları.",
+        fig_4_cap: "x1 + 1.4*x2 >= 0 sınırında eksen-hizalı XGBoost (%89.00, 0.85 us) ve eğik GenBoost (%93.33, 0.21 us) karar yüzeyleri.",
         fig_5_cap: "Breast Cancer üzerinde evrimleşmiş m=6 ağacı: iki değişkenli kesimler, Node k=4 hibrit tek değişkenli dönüşümü, NaN yönleri ve analitik yapraklar.",
-        fig_6_cap: "Yerel post-hoc SHAP özeti (a) ve EvoBoost'un yerel Eğik Yapısal Kazanç metriği I_f ile küresel uyumu (b).",
+        fig_6_cap: "Yerel post-hoc SHAP özeti (a) ve GenBoost'un yerel Eğik Yapısal Kazanç metriği I_f ile küresel uyumu (b).",
         cit_heading: "Atıf (Citation)",
-        cit_lead: "Çalışmalarınızda EvoBoost'tan yararlanırsanız lütfen aşağıdaki yayına atıfta bulunun:",
-        footer_text: "EvoBoost — Hacettepe Üniversitesi bünyesinde geliştirilmiştir (Mustafa Can Nacak & Duygu İçen) • MIT Lisansı ile dağıtılır."
+        cit_lead: "Çalışmalarınızda GenBoost'tan yararlanırsanız lütfen aşağıdaki yayına atıfta bulunun:",
+        footer_text: "GenBoost — Hacettepe Üniversitesi bünyesinde geliştirilmiştir (Mustafa Can Nacak & Duygu İçen) • MIT Lisansı ile dağıtılır."
       }
     };
 
@@ -1182,7 +1201,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
     function setLang(lang) {
       currentLang = I18N[lang] ? lang : "en";
       document.documentElement.lang = currentLang;
-      localStorage.setItem("evoboost_lang", currentLang);
+      localStorage.setItem("genboost_lang", currentLang);
 
       document.querySelectorAll("[data-lang-btn]").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === currentLang);
@@ -1240,7 +1259,7 @@ clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
     (function initLang() {
       const params = new URLSearchParams(window.location.search);
       const qLang = params.get("lang");
-      const saved = localStorage.getItem("evoboost_lang");
+      const saved = localStorage.getItem("genboost_lang");
       if (qLang === "tr" || qLang === "en") {
         setLang(qLang);
       } else if (saved === "tr" || saved === "en") {

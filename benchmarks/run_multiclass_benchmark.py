@@ -1,8 +1,8 @@
 """
-EvoBoost Multi-Class 5-Fold Cross-Validation Benchmark Suite
+GenBoost Multi-Class 5-Fold Cross-Validation Benchmark Suite
 ============================================================
 
-Evaluates Softmax Multi-Class EvoBoost against CART, XGBoost, LightGBM,
+Evaluates Softmax Multi-Class GenBoost against CART, XGBoost, LightGBM,
 and CatBoost using 5-fold stratified CV with matched hyperparameters
 (M=30, learning_rate=0.10, population=60, generations=15, max_nodes=15).
 """
@@ -21,18 +21,18 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from catboost import CatBoostClassifier
 from lightgbm import LGBMClassifier
-from models import EvoBoostClassifier
+from models import GenBoostClassifier
 from xgboost import XGBClassifier
 
 
 def warmup_jit():
     Xi, yi = load_iris(return_X_y=True)
-    EvoBoostClassifier(n_estimators=2, population_size=10, generations=2, max_nodes=15, random_state=42).fit(Xi, yi)
+    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, max_nodes=15, random_state=42).fit(Xi, yi)
 
 
 def run_multiclass_benchmarks():
     print("=" * 80)
-    print("    EVOBOOST 5-FOLD CV MULTI-CLASS BENCHMARK (MATCHED HYPERPARAMETERS)   ")
+    print("    GENBOOST 5-FOLD CV MULTI-CLASS BENCHMARK (MATCHED HYPERPARAMETERS)   ")
     print("=" * 80)
     warmup_jit()
 
@@ -47,7 +47,7 @@ def run_multiclass_benchmarks():
         "XGBoost",
         "LightGBM",
         "CatBoost",
-        "EvoBoost (Ours)",
+        "GenBoost (Ours)",
     ]
     rows = []
     mean_acc_by_model = {m: [] for m in model_order}
@@ -70,7 +70,7 @@ def run_multiclass_benchmarks():
                 "XGBoost": XGBClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, eval_metric="mlogloss"),
                 "LightGBM": LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, verbose=-1),
                 "CatBoost": CatBoostClassifier(iterations=30, depth=4, learning_rate=0.10, random_seed=42, verbose=0),
-                "EvoBoost (Ours)": EvoBoostClassifier(
+                "GenBoost (Ours)": GenBoostClassifier(
                     n_estimators=30, learning_rate=0.10, population_size=60, generations=15,
                     max_nodes=15, oblique=True, random_state=42, verbose=False
                 ),
@@ -111,7 +111,7 @@ def run_multiclass_benchmarks():
     df_res = pd.DataFrame(rows)
     out_path = os.path.join(os.path.dirname(__file__), "multiclass_benchmark_results.md")
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("# EvoBoost 5-Fold CV Multi-Class Benchmark Results\n\n")
+        f.write("# GenBoost 5-Fold CV Multi-Class Benchmark Results\n\n")
         cols = list(df_res.columns)
         f.write("| " + " | ".join(cols) + " |\n")
         f.write("| " + " | ".join(["---"] * len(cols)) + " |\n")

@@ -1,5 +1,5 @@
-"""Backward-compatible shim re-exporting evoboost.core._encoder."""
+"""Backward-compatible shim re-exporting genboost.core._encoder."""
 
-from evoboost.core._encoder import EvoTargetEncoder, _ordered_cumsum_jit
+from genboost.core._encoder import GenTargetEncoder, _ordered_cumsum_jit
 
-__all__ = ["EvoTargetEncoder", "_ordered_cumsum_jit"]
+__all__ = ["GenTargetEncoder", "_ordered_cumsum_jit"]

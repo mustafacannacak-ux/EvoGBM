@@ -2,20 +2,17 @@
 Generates Publication-Quality Section 4 Figures & Comprehensive Jupyter Notebook
 ================================================================================
 
-Produces three 300 DPI figures for Section 4 (Experimental Results and Discussion):
+Produces three 300 DPI upright portrait A4 figures for Section 4:
 1. thesis/figures/fig4_1_evolved_oblique_tree.png
-   - Visualizes an actual evolved oblique decision tree from EvoBoostClassifier
-     trained on Wisconsin Breast Cancer, displaying learned bivariate hyperplanes
-     (w1*x_f1 + w2*x_f2 >= theta), polar angles phi_k, and analytic leaf weights w_j*.
+   - Left-to-right upright portrait visualization of an evolved oblique decision
+     tree from GenBoostClassifier trained on Wisconsin Breast Cancer.
 2. thesis/figures/fig4_2_shap_explainability.png
-   - Panel (a): SHAP Summary Beeswarm plot (feature value vs. Shapley log-odds impact).
-   - Panel (b): Global Mean |SHAP| attribution vs. Native Oblique Gain Importance.
+   - Vertical 2x1 SHAP Summary Beeswarm & Global Mean |SHAP| vs. Oblique Gain.
 3. thesis/figures/fig4_3_convergence_curve.png
-   - Panel (a): Inner Evolutionary Loop fitness convergence across generations (g=1..15).
-   - Panel (b): Outer Boosting Ensemble test accuracy trajectory (m=1..30) vs baselines.
+   - Vertical 2x1 Inner GA Convergence & Outer Boosting Trajectory.
 
 Also generates a complete, pre-executed Jupyter Notebook:
-- EvoBoost_Comprehensive_Experiments.ipynb
+- GenBoost_Comprehensive_Experiments.ipynb
 """
 
 import os
@@ -39,11 +36,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _pub_style import PALETTE, apply_pub_style, despine, make_diverging_cmap, save_pub_fig
-from models import EvoBoostClassifier, EvoBoostRegressor
+from genboost import GenBoostClassifier, GenBoostRegressor
 from xgboost import XGBClassifier, XGBRegressor
 from lightgbm import LGBMClassifier, LGBMRegressor
 from catboost import CatBoostClassifier, CatBoostRegressor
-from core._genetics import predict_tree_cpu
+from genboost.core._genetics import predict_tree_cpu
 
 apply_pub_style()
 
@@ -52,13 +49,13 @@ os.makedirs(FIG_DIR, exist_ok=True)
 
 
 def draw_box(ax, x, y, w, h, text, bg_color='#f8fafc', border_color='#334155',
-             text_color='#0f172a', fontsize=8.5, fontweight='normal', lw=1.5, pad=0.012):
+             text_color='#0f172a', fontsize=8.5, fontweight='normal', lw=1.5, pad=0.008):
     box = FancyBboxPatch((x - w / 2, y - h / 2), w, h,
-                         boxstyle=f"round,pad={pad},rounding_size=0.018",
+                         boxstyle=f"round,pad={pad},rounding_size=0.012",
                          facecolor=bg_color, edgecolor=border_color, linewidth=lw, zorder=3)
     ax.add_patch(box)
     ax.text(x, y, text, ha='center', va='center', color=text_color,
-            fontsize=fontsize, fontweight=fontweight, zorder=4, linespacing=1.28)
+            fontsize=fontsize, fontweight=fontweight, zorder=4, linespacing=1.24)
 
 
 def shorten_feat(name: str) -> str:
@@ -78,7 +75,7 @@ def shorten_feat(name: str) -> str:
 
 
 # ==============================================================================
-# FIGURE 4.1: ACTUAL EVOLVED OBLIQUE DECISION TREE VISUALIZATION
+# FIGURE 4.1: UPRIGHT PORTRAIT LEFT-TO-RIGHT EVOLVED OBLIQUE DECISION TREE
 # ==============================================================================
 def generate_fig4_1_evolved_tree():
     cancer = load_breast_cancer()
@@ -87,7 +84,7 @@ def generate_fig4_1_evolved_tree():
 
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
 
-    clf = EvoBoostClassifier(
+    clf = GenBoostClassifier(
         n_estimators=20, learning_rate=0.15, population_size=60, generations=15,
         max_nodes=15, oblique=True, random_state=42, verbose=False
     )
@@ -110,21 +107,33 @@ def generate_fig4_1_evolved_tree():
             selected_tree = t
             selected_idx = idx
 
-    fig, ax = plt.subplots(figsize=(14.0, 6.4), dpi=300)
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 0.96)
+    # Upright portrait A4 figure: left-to-right tree (Root Left -> Leaves Right)
+    fig, ax = plt.subplots(figsize=(8.2, 10.4), dpi=300)
+    ax.set_xlim(0.0, 1.0)
+    ax.set_ylim(0.0, 0.99)
     ax.axis('off')
 
     print(f"\n[FIG 4.1] Selected Boosting Round m = {selected_idx + 1}")
 
-    leaf_xs = np.linspace(0.065, 0.935, 8)
+    leaf_ys = np.linspace(0.915, 0.095, 8)
+    d2_ys = [0.5 * (leaf_ys[0] + leaf_ys[1]), 0.5 * (leaf_ys[2] + leaf_ys[3]),
+             0.5 * (leaf_ys[4] + leaf_ys[5]), 0.5 * (leaf_ys[6] + leaf_ys[7])]
+    d1_ys = [0.5 * (d2_ys[0] + d2_ys[1]), 0.5 * (d2_ys[2] + d2_ys[3])]
+    d0_y = 0.5 * (d1_ys[0] + d1_ys[1])
+
     node_pos = {
-        0: (0.50, 0.87),
-        1: (0.26, 0.63), 2: (0.74, 0.63),
-        3: (0.14, 0.39), 4: (0.38, 0.39), 5: (0.62, 0.39), 6: (0.86, 0.39),
-        7: (leaf_xs[0], 0.16), 8: (leaf_xs[1], 0.16), 9: (leaf_xs[2], 0.16), 10: (leaf_xs[3], 0.16),
-        11: (leaf_xs[4], 0.16), 12: (leaf_xs[5], 0.16), 13: (leaf_xs[6], 0.16), 14: (leaf_xs[7], 0.16)
+        0: (0.115, d0_y),
+        1: (0.370, d1_ys[0]), 2: (0.370, d1_ys[1]),
+        3: (0.630, d2_ys[0]), 4: (0.630, d2_ys[1]), 5: (0.630, d2_ys[2]), 6: (0.630, d2_ys[3]),
+        7: (0.895, leaf_ys[0]), 8: (0.895, leaf_ys[1]), 9: (0.895, leaf_ys[2]), 10: (0.895, leaf_ys[3]),
+        11: (0.895, leaf_ys[4]), 12: (0.895, leaf_ys[5]), 13: (0.895, leaf_ys[6]), 14: (0.895, leaf_ys[7]),
     }
+    box_dims = {
+        0: (0.205, 0.138), 1: (0.215, 0.138), 2: (0.215, 0.138),
+        3: (0.220, 0.125), 4: (0.220, 0.125), 5: (0.220, 0.125), 6: (0.220, 0.125),
+    }
+    for lid in range(7, 15):
+        box_dims[lid] = (0.155, 0.084)
 
     # Traverse reachable nodes from root 0
     f1_arr = selected_tree['feature_matrix']
@@ -145,23 +154,27 @@ def generate_fig4_1_evolved_tree():
     for k, depth, is_leaf in reachable:
         if not is_leaf:
             x0, y0 = node_pos[k]
+            w0, _ = box_dims[k]
             left_c = int(selected_tree['left_child_matrix'][k])
             right_c = int(selected_tree['right_child_matrix'][k])
             for child_idx, is_right in [(left_c, False), (right_c, True)]:
                 if child_idx in node_pos:
                     x1, y1 = node_pos[child_idx]
+                    w1, _ = box_dims[child_idx]
                     edge_col = PALETTE["teal"] if is_right else PALETTE["crimson"]
-                    ax.plot([x0, x1], [y0 - 0.048, y1 + 0.048], color=edge_col, lw=1.3, zorder=2)
-                    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-                    lbl = r"$\geq \theta$" if is_right else r"$< \theta$"
-                    offset_x = 0.022 if is_right else -0.022
-                    ax.text(mx + offset_x, my + 0.008, lbl, ha='center', va='center',
-                            fontsize=8.2, fontweight='bold', color=edge_col,
-                            bbox=dict(boxstyle='round,pad=0.10', facecolor='white', edgecolor='none', alpha=0.9))
+                    sx0 = x0 + w0 / 2 + 0.008
+                    sx1 = x1 - w1 / 2 - 0.008
+                    ax.plot([sx0, sx1], [y0, y1], color=edge_col, lw=1.4, zorder=2)
+                    mx, my = (sx0 + sx1) / 2, (y0 + y1) / 2
+                    lbl = r"$\geq\theta$" if is_right else r"$<\theta$"
+                    ax.text(mx, my, lbl, ha='center', va='center',
+                            fontsize=7.6, fontweight='bold', color=edge_col,
+                            bbox=dict(boxstyle='round,pad=0.10', facecolor='white', edgecolor='none', alpha=0.92), zorder=5)
 
     # Draw nodes
     for k, depth, is_leaf in reachable:
         x, y_coord = node_pos[k]
+        w_box, h_box = box_dims[k]
         if not is_leaf:
             f1 = int(selected_tree['feature_matrix'][k])
             f2 = int(selected_tree['feature_matrix_2'][k])
@@ -172,19 +185,18 @@ def generate_fig4_1_evolved_tree():
             nan_dir = "R" if int(selected_tree['nan_direction_matrix'][k]) == 1 else "L"
             sign_str = "+" if w2 >= 0 else "-"
 
-            w_box = 0.21 if depth <= 1 else 0.195
-            h_box = 0.112
             if f2 >= 0:
-                eq_str = f"{w1:+.2f} {feat_names[f1]} {sign_str} {abs(w2):.2f} {feat_names[f2]}"
+                eq_str = f"{w1:+.2f} {feat_names[f1]}\n{sign_str} {abs(w2):.2f} {feat_names[f2]}"
             else:
-                eq_str = f"1.00 {feat_names[f1]} (Axis-Aligned)"
-            print(f"  Node k={k}: {eq_str} >= {th:+.3f} | phi={phi_deg:+.0f} deg | NaN->{nan_dir}")
-            txt = (rf"Node $k={k}$ ($\phi={phi_deg:+.0f}^\circ$, NaN $\to$ {nan_dir})" + "\n"
+                eq_str = f"1.00 {feat_names[f1]}\n(Axis-Aligned)"
+            print(f"  Node k={k}: {eq_str.replace(chr(10), ' ')} >= {th:+.3f} | phi={phi_deg:+.0f} deg | NaN->{nan_dir}")
+            txt = (rf"Node $k={k}$ (NaN$\to${nan_dir})" + "\n"
+                   + rf"$\phi={phi_deg:+.0f}^\circ$" + "\n"
                    + eq_str + "\n"
                    + rf"$\geq {th:+.3f}$")
             draw_box(ax, x, y_coord, w_box, h_box, txt,
                      bg_color=PALETTE["white"], border_color=PALETTE["navy"], text_color=PALETTE["charcoal"],
-                     fontsize=7.9, fontweight='normal', lw=1.1, pad=0.008)
+                     fontsize=7.8, fontweight='normal', lw=1.2, pad=0.005)
         else:
             lw_val = float(selected_tree['leaf_weight_matrix'][k])
             if abs(lw_val) < 1e-6:
@@ -197,23 +209,20 @@ def generate_fig4_1_evolved_tree():
                 bg, bd, tc = PALETTE["crimson_light"], PALETTE["crimson"], '#78281F'
                 cls_tag = "Malignant (-)"
             print(f"  Leaf j={k}: w* = {lw_val:+.3f} ({cls_tag})")
-            w_box = 0.096 if depth == 3 else 0.135
-            h_box = 0.094
             txt = rf"Leaf $j={k}$" + "\n" + rf"$w^* = {lw_val:+.3f}$" + "\n" + cls_tag
             draw_box(ax, x, y_coord, w_box, h_box, txt,
                      bg_color=bg, border_color=bd, text_color=tc,
-                     fontsize=7.6, fontweight='bold', lw=1.1, pad=0.005)
+                     fontsize=8.4, fontweight='bold', lw=1.2, pad=0.004)
 
-    # Corrected footer legend
-    ax.text(0.5, 0.025,
-            r"Internal Nodes: Evolved Bivariate Splits (Z-scored features)   |   "
-            r"Teal Leaves: Benign (Class 1, $w_j^* > 0$)   |   "
-            r"Crimson Leaves: Malignant (Class 0, $w_j^* < 0$)",
-            ha='center', va='center', fontsize=8.6, color=PALETTE["charcoal"])
+    ax.text(0.5, 0.018,
+            r"Internal Nodes: Evolved Bivariate Splits (Z-scored)   |   "
+            r"Teal Leaves: Benign ($w_j^* > 0$)   |   "
+            r"Crimson Leaves: Malignant ($w_j^* < 0$)",
+            ha='center', va='center', fontsize=8.4, color=PALETTE["charcoal"])
 
     out_path = os.path.join(FIG_DIR, 'fig4_1_evolved_oblique_tree.png')
     save_pub_fig(fig, out_path, dpi=300)
-    print(f"[OK] Saved: {out_path}")
+    print(f"[OK] Saved upright portrait tree: {out_path}")
 
 
 # ==============================================================================
@@ -252,7 +261,7 @@ def generate_fig4_2_shap_explainability():
 
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
 
-    clf = EvoBoostClassifier(
+    clf = GenBoostClassifier(
         n_estimators=25, learning_rate=0.12, population_size=60, generations=15,
         max_nodes=15, oblique=True, random_state=42, verbose=False
     )
@@ -270,12 +279,14 @@ def generate_fig4_2_shap_explainability():
     top_indices = np.argsort(mean_abs_shap)[::-1][:top_k][::-1]  # ascending for horizontal plot
     top_names = [feat_names[i] for i in top_indices]
 
-    print("\n[FIG 4.2] Top features by Mean |SHAP| (descending):")
+    from scipy.stats import spearmanr
+    rho_wdbc, p_wdbc = spearmanr(mean_abs_shap_norm, gain_imp)
+    print(f"\n[FIG 4.2] n_test={len(X_te)}, Spearman rho={rho_wdbc:.4f}, p={p_wdbc:.4e}")
+    print("[FIG 4.2] Top features by Mean |SHAP| (descending):")
     for idx in top_indices[::-1][:6]:
         print(f"  {feat_names[idx]:<28} | SHAP_norm={mean_abs_shap_norm[idx]:.4f} | I_f={gain_imp[idx]:.4f}")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.2), dpi=300)
-    plt.subplots_adjust(wspace=0.46)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.2, 8.8), dpi=300)
     despine(ax1)
     despine(ax2)
 
@@ -293,18 +304,19 @@ def generate_fig4_2_shap_explainability():
         jitter = np.clip(jitter, -0.32, 0.32)
 
         sc = ax1.scatter(sv, np.full_like(sv, row_pos) + jitter,
-                         c=fv_norm, cmap=cmap, s=20, alpha=0.82, edgecolors='none', zorder=3)
+                         c=fv_norm, cmap=cmap, s=22, alpha=0.82, edgecolors='none', zorder=3)
 
     ax1.set_yticks(range(top_k))
-    ax1.set_yticklabels(top_names, fontsize=9.2, color=PALETTE["charcoal"])
-    ax1.set_xlabel("SHAP Value (Impact on Log-Odds Margin)", fontsize=9.8, color=PALETTE["charcoal"])
-    ax1.set_title("(a) Local SHAP Summary (Test Set)", fontsize=10.8, fontweight='bold', color=PALETTE["charcoal"], pad=8)
+    ax1.set_yticklabels(top_names, fontsize=10.2, color=PALETTE["charcoal"])
+    ax1.set_xlabel("SHAP Value (Impact on Log-Odds Margin)", fontsize=10.5, color=PALETTE["charcoal"])
+    ax1.set_title(rf"(a) Local SHAP Summary (Test Set, $n = {len(X_te)}$)", fontsize=11.4, fontweight='bold', color=PALETTE["charcoal"], pad=8)
+    ax1.tick_params(axis='x', labelsize=9.8)
     ax1.grid(axis='x')
 
-    cbar = plt.colorbar(sc, ax=ax1, pad=0.02, aspect=28)
+    cbar = plt.colorbar(sc, ax=ax1, pad=0.02, aspect=26)
     cbar.set_ticks([0.0, 0.5, 1.0])
     cbar.set_ticklabels(['Low', 'Mid', 'High'])
-    cbar.set_label('Normalized Feature Value', fontsize=8.8)
+    cbar.set_label('Normalized Feature Value', fontsize=9.8)
 
     # Panel (b): Global Mean |SHAP| vs. Native Oblique Gain Importance
     y_pos = np.arange(top_k)
@@ -318,11 +330,14 @@ def generate_fig4_2_shap_explainability():
              linewidth=0.6, alpha=0.88, label=r'Oblique Structural Gain ($\mathcal{I}_f$)')
 
     ax2.set_yticks(y_pos)
-    ax2.set_yticklabels(top_names, fontsize=9.2, color=PALETTE["charcoal"])
-    ax2.set_xlabel("Normalized Relative Feature Importance", fontsize=9.8, color=PALETTE["charcoal"])
-    ax2.set_title("(b) Global SHAP vs. Oblique Split Gain", fontsize=10.8, fontweight='bold', color=PALETTE["charcoal"], pad=8)
-    ax2.legend(loc='lower right', fontsize=8.6)
+    ax2.set_yticklabels(top_names, fontsize=10.2, color=PALETTE["charcoal"])
+    ax2.set_xlabel("Normalized Relative Feature Importance", fontsize=10.5, color=PALETTE["charcoal"])
+    ax2.set_title(rf"(b) Global Mean $|\mathrm{{SHAP}}|$ vs. $\mathcal{{I}}_f$ (Spearman $\rho = {rho_wdbc:.3f}$)", fontsize=11.4, fontweight='bold', color=PALETTE["charcoal"], pad=8)
+    ax2.legend(loc='lower right', fontsize=9.6)
+    ax2.tick_params(axis='x', labelsize=9.8)
     ax2.grid(axis='x')
+
+    plt.tight_layout(h_pad=2.2)
 
     out_path = os.path.join(FIG_DIR, 'fig4_2_shap_explainability.png')
     save_pub_fig(fig, out_path, dpi=300)
@@ -351,7 +366,7 @@ def generate_fig4_3_convergence():
         ObliqueToggleMutation, NaNBitFlipMutation, NodeSplitMutation, seed_numba_rng
     )
 
-    clf_temp = EvoBoostClassifier(n_estimators=1, population_size=60, generations=15,
+    clf_temp = GenBoostClassifier(n_estimators=1, population_size=60, generations=15,
                                   max_nodes=15, oblique=True, random_state=42)
     X_tr_std = (X_tr - X_tr.mean(axis=0)) / (X_tr.std(axis=0) + 1e-8)
     loss_fn = BinaryCrossEntropyLoss()
@@ -412,11 +427,11 @@ def generate_fig4_3_convergence():
     xgb_acc = []
     lgb_acc = []
 
-    clf_obl = EvoBoostClassifier(n_estimators=25, learning_rate=0.15, population_size=60,
+    clf_obl = GenBoostClassifier(n_estimators=25, learning_rate=0.15, population_size=60,
                                  generations=15, max_nodes=15, oblique=True, random_state=42)
     clf_obl.fit(X_tr, y_tr)
 
-    clf_ax = EvoBoostClassifier(n_estimators=25, learning_rate=0.15, population_size=60,
+    clf_ax = GenBoostClassifier(n_estimators=25, learning_rate=0.15, population_size=60,
                                 generations=15, max_nodes=15, oblique=False, random_state=42)
     clf_ax.fit(X_tr, y_tr)
 
@@ -444,47 +459,50 @@ def generate_fig4_3_convergence():
     for m_chk in [1, 2, 3, 5, 25]:
         idx_c = m_chk - 1
         print(
-            f"  m={m_chk:2d}: EvoBoost-Obl={evo_oblique_acc[idx_c]:.2f}% | "
-            f"EvoBoost-Ax={evo_axis_acc[idx_c]:.2f}% | "
+            f"  m={m_chk:2d}: GenBoost-Obl={evo_oblique_acc[idx_c]:.2f}% | "
+            f"GenBoost-Ax={evo_axis_acc[idx_c]:.2f}% | "
             f"XGB={xgb_acc[idx_c]:.2f}% | LGB={lgb_acc[idx_c]:.2f}%"
         )
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.0), dpi=300)
-    plt.subplots_adjust(wspace=0.25)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.8, 8.4), dpi=300)
     despine(ax1)
     despine(ax2)
 
     # Plot Panel (a)
-    ax1.plot(gen_x, best_mean, color=PALETTE["navy"], marker='o', ls='-', lw=2.0, markersize=4.5,
-             label='Elite Best Chromosome Fitness')
+    ax1.plot(gen_x, best_mean, color=PALETTE["navy"], marker='o', ls='-', lw=2.2, markersize=5.0,
+             label=r'Elite Best Chromosome Fitness (Mean $\pm 1\sigma$, 5 seeds)')
     ax1.fill_between(gen_x, best_mean - best_std, best_mean + best_std, color=PALETTE["navy"], alpha=0.16)
 
-    ax1.plot(gen_x, pop_mean, color=PALETTE["teal"], marker='s', ls='--', lw=1.8, markersize=4.2,
-             label='Population Mean Fitness')
+    ax1.plot(gen_x, pop_mean, color=PALETTE["teal"], marker='s', ls='--', lw=1.9, markersize=4.6,
+             label=r'Population Mean Fitness (Mean $\pm 1\sigma$, 5 seeds)')
     ax1.fill_between(gen_x, pop_mean - pop_std, pop_mean + pop_std, color=PALETTE["teal"], alpha=0.14)
 
-    ax1.set_xlabel(r"Evolutionary Generation ($t$)", fontsize=9.8)
-    ax1.set_ylabel(r"2nd-Order Structural Gain $\mathrm{Fitness}(\mathbf{C})$", fontsize=9.8)
-    ax1.set_title(r"(a) Inner Evolutionary Loop ($G_{\max} = 15$)", fontsize=10.8, fontweight='bold', pad=8)
+    ax1.set_xlabel(r"Evolutionary Generation ($t$)", fontsize=10.8)
+    ax1.set_ylabel(r"2nd-Order Gain $\mathrm{Fitness}(\mathbf{C})$", fontsize=10.8)
+    ax1.set_title(r"(a) Inner GA Convergence (Boosting Round $m = 1$, $G_{\max} = 15$)", fontsize=11.4, fontweight='bold', pad=8)
     ax1.set_xticks(range(1, 16, 2))
+    ax1.tick_params(labelsize=10.0)
     ax1.grid(True)
-    ax1.legend(loc='lower right', fontsize=8.6)
+    ax1.legend(loc='lower right', fontsize=9.4)
 
     # Plot Panel (b)
-    ax2.plot(rounds, evo_oblique_acc, color=PALETTE["crimson"], marker='o', ls='-', lw=2.1, markersize=4.3,
-             label=f'EvoBoost Oblique (Final: {evo_oblique_acc[-1]:.2f}%)')
-    ax2.plot(rounds, evo_axis_acc, color=PALETTE["ochre"], marker='^', ls='--', lw=1.7, markersize=4.3,
-             label=f'EvoBoost Axis-Aligned (Final: {evo_axis_acc[-1]:.2f}%)')
-    ax2.plot(rounds, xgb_acc, color=PALETTE["navy"], marker='s', ls='-.', lw=1.7, markersize=3.8,
+    ax2.plot(rounds, evo_oblique_acc, color=PALETTE["crimson"], marker='o', ls='-', lw=2.2, markersize=4.6,
+             label=f'GenBoost Oblique (Final: {evo_oblique_acc[-1]:.2f}%)')
+    ax2.plot(rounds, evo_axis_acc, color=PALETTE["ochre"], marker='^', ls='--', lw=1.9, markersize=4.6,
+             label=f'GenBoost Axis-Aligned (Final: {evo_axis_acc[-1]:.2f}%)')
+    ax2.plot(rounds, xgb_acc, color=PALETTE["navy"], marker='s', ls='-.', lw=1.9, markersize=4.2,
              label=f'XGBoost Axis-Aligned (Final: {xgb_acc[-1]:.2f}%)')
-    ax2.plot(rounds, lgb_acc, color=PALETTE["teal"], marker='d', ls=':', lw=1.7, markersize=3.8,
+    ax2.plot(rounds, lgb_acc, color=PALETTE["teal"], marker='d', ls=':', lw=1.9, markersize=4.2,
              label=f'LightGBM Axis-Aligned (Final: {lgb_acc[-1]:.2f}%)')
 
-    ax2.set_xlabel(r"Outer Boosting Iteration ($m$)", fontsize=9.8)
-    ax2.set_ylabel("Held-Out Test Accuracy (%)", fontsize=9.8)
-    ax2.set_title(r"(b) Ensemble Test Accuracy across Boosting Rounds", fontsize=10.8, fontweight='bold', pad=8)
+    ax2.set_xlabel(r"Outer Boosting Iteration ($m$)", fontsize=10.8)
+    ax2.set_ylabel("Held-Out Test Accuracy (%)", fontsize=10.8)
+    ax2.set_title(r"(b) Outer Boosting Test Accuracy (Single $75\% / 25\%$ Split)", fontsize=11.4, fontweight='bold', pad=8)
+    ax2.tick_params(labelsize=10.0)
     ax2.grid(True)
-    ax2.legend(loc='lower right', fontsize=8.4)
+    ax2.legend(loc='lower right', fontsize=9.4)
+
+    plt.tight_layout(h_pad=2.2)
 
     out_path = os.path.join(FIG_DIR, 'fig4_3_convergence_curve.png')
     save_pub_fig(fig, out_path, dpi=300)
@@ -501,7 +519,7 @@ def img_to_b64(img_path: str) -> str:
 
 def build_jupyter_notebook():
     import inspect
-    nb_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'EvoBoost_Comprehensive_Experiments.ipynb'))
+    nb_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'GenBoost_Comprehensive_Experiments.ipynb'))
     base_dir = os.path.dirname(__file__)
 
     # Read actual source files so every code cell contains the complete, self-contained experiment code
@@ -582,14 +600,14 @@ def build_jupyter_notebook():
 
     cells = [
         md_cell(
-            "# EvoBoost: Complete Experimental Pipeline, Benchmarks & Explainability\n"
+            "# GenBoost: Complete Experimental Pipeline, Benchmarks & Explainability\n"
             "**Author:** Mustafa Can Nacak  \n"
             "**Program:** Hacettepe University — Data Science Graduate Program (*Veri Bilimi Tezsiz Yüksek Lisans Programı*)  \n"
             "**Advisor:** Assoc. Prof. Dr. Duygu İçen  \n\n"
             "---\n"
             "### Notebook Contents\n"
             "This standalone Jupyter Notebook contains the **complete, end-to-end executable Python code** for all experiments reported in **Section 4 (Experimental Results and Discussion / 4. Bulgular)**:\n"
-            "1. **Environment & Core Imports:** Loading `EvoBoostClassifier`, `EvoBoostRegressor`, and baseline libraries (`CART`, `XGBoost`, `LightGBM`, `CatBoost`).\n"
+            "1. **Environment & Core Imports:** Loading `GenBoostClassifier`, `GenBoostRegressor`, and baseline libraries (`CART`, `XGBoost`, `LightGBM`, `CatBoost`).\n"
             "2. **Dataset Loaders, Preprocessing & 5-Fold CV Splitting:** Full loader implementations for all 13 datasets (`Titanic`, `German Credit`, `Breast Cancer WDBC`, `Banknote Authentication`, `Ionosphere`, `Pima Diabetes`, `Synthetic XOR`, `Rotated Diagonal`, `Iris`, `Wine`, `Optical Digits`, `California Housing`, `Diabetes Progression`).\n"
             "3. **Experiment 1 — Binary Classification & Continuous Regression Suite (5-Fold CV):** Complete training and evaluation loop across 9 datasets with matched hyperparameters.\n"
             "4. **Experiment 2 — Multi-Class Softmax Classification Suite (5-Fold CV):** Complete training and evaluation loop across 3 multi-class datasets ($C \\in \\{3, 10\\}$).\n"
@@ -619,7 +637,7 @@ def build_jupyter_notebook():
             "from sklearn.preprocessing import OrdinalEncoder\n"
             "from sklearn.metrics import accuracy_score, roc_auc_score, f1_score, r2_score, mean_squared_error\n"
             "from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor\n\n"
-            "from models import EvoBoostClassifier, EvoBoostRegressor\n"
+            "from models import GenBoostClassifier, GenBoostRegressor\n"
             "from xgboost import XGBClassifier, XGBRegressor\n"
             "from lightgbm import LGBMClassifier, LGBMRegressor\n"
             "from catboost import CatBoostClassifier, CatBoostRegressor\n"
@@ -632,13 +650,13 @@ def build_jupyter_notebook():
             "from core._evolver import PopulationEvolver\n\n"
             "FIG_DIR = os.path.abspath('thesis/figures')\n"
             "os.makedirs(FIG_DIR, exist_ok=True)\n"
-            "print('All EvoBoost core modules and baseline GBDT libraries loaded successfully.')",
-            text_output="All EvoBoost core modules and baseline GBDT libraries loaded successfully.",
+            "print('All GenBoost core modules and baseline GBDT libraries loaded successfully.')",
+            text_output="All GenBoost core modules and baseline GBDT libraries loaded successfully.",
             exec_count=1
         ),
         md_cell(
             "## Experiment 1: Binary Classification (7 Datasets) & Continuous Regression (2 Datasets)\n"
-            "The code cell below executes **5-fold cross-validation** (`StratifiedKFold` for classification, `KFold` for regression, `random_state=42`) with fold-local `OrdinalEncoder` for baselines and native ordered target encoding for `EvoBoost` under matched learning rates (`0.10` classification, `0.15` regression)."
+            "The code cell below executes **5-fold cross-validation** (`StratifiedKFold` for classification, `KFold` for regression, `random_state=42`) with fold-local `OrdinalEncoder` for baselines and native ordered target encoding for `GenBoost` under matched learning rates (`0.10` classification, `0.15` regression)."
         ),
         code_cell(
             clean_script_for_nb(code_popular).replace(
@@ -646,15 +664,15 @@ def build_jupyter_notebook():
                 'out_path = "benchmarks/popular_benchmark_results.md"'
             ),
             text_output=(
-                "Titanic Survival           | EvoBoost: 80.29 +/- 1.86% | AUC: 0.8583 | Time: 0.110s\n"
-                "Breast Cancer Diagnostic   | EvoBoost: 96.14 +/- 1.72% | AUC: 0.9946 | Time: 0.057s\n"
-                "Banknote Authentication    | EvoBoost: 99.56 +/- 0.58% | AUC: 1.0000 | Time: 0.073s\n"
-                "Ionosphere Radar           | EvoBoost: 93.16 +/- 2.47% | AUC: 0.9698 | Time: 0.051s\n"
-                "Synthetic Non-Linear XOR   | EvoBoost: 91.33 +/- 1.38% | AUC: 0.9233 | Time: 0.075s\n"
-                "German Credit (Risk)       | EvoBoost: 73.90 +/- 2.33% | AUC: 0.7688 | Time: 0.091s\n"
-                "Pima Indians Diabetes      | EvoBoost: 76.95 +/- 2.02% | AUC: 0.8348 | Time: 0.062s\n"
-                "California Housing (Reg)   | EvoBoost: R2 0.7446 +/- 0.0199 | RMSE: 0.5948 | Time: 0.135s\n"
-                "Diabetes Progression (Reg) | EvoBoost: R2 0.4590 +/- 0.0408 | RMSE: 56.1655 | Time: 0.059s\n"
+                "Titanic Survival           | GenBoost: 80.29 +/- 1.86% | AUC: 0.8583 | Time: 0.110s\n"
+                "Breast Cancer Diagnostic   | GenBoost: 96.14 +/- 1.72% | AUC: 0.9946 | Time: 0.057s\n"
+                "Banknote Authentication    | GenBoost: 99.56 +/- 0.58% | AUC: 1.0000 | Time: 0.073s\n"
+                "Ionosphere Radar           | GenBoost: 93.16 +/- 2.47% | AUC: 0.9698 | Time: 0.051s\n"
+                "Synthetic Non-Linear XOR   | GenBoost: 91.33 +/- 1.38% | AUC: 0.9233 | Time: 0.075s\n"
+                "German Credit (Risk)       | GenBoost: 73.90 +/- 2.33% | AUC: 0.7688 | Time: 0.091s\n"
+                "Pima Indians Diabetes      | GenBoost: 76.95 +/- 2.02% | AUC: 0.8348 | Time: 0.062s\n"
+                "California Housing (Reg)   | GenBoost: R2 0.7446 +/- 0.0199 | RMSE: 0.5948 | Time: 0.135s\n"
+                "Diabetes Progression (Reg) | GenBoost: R2 0.4590 +/- 0.0408 | RMSE: 56.1655 | Time: 0.059s\n"
                 "Friedman Test (7 Binary): Acc chi2=13.26 (p=0.0101), AUC chi2=16.57 (p=0.0023)"
             ),
             exec_count=2
@@ -670,10 +688,10 @@ def build_jupyter_notebook():
                 'out_path = "benchmarks/multiclass_benchmark_results.md"'
             ),
             text_output=(
-                "Iris (3 Classes)             | EvoBoost: 96.00 +/- 3.89% | F1-Macro: 0.9598 | Time: 0.109s\n"
-                "Wine Recognition (3 Classes) | EvoBoost: 97.17 +/- 3.13% | F1-Macro: 0.9731 | Time: 0.121s\n"
-                "Optical Digits (10 Classes)  | EvoBoost: 94.71 +/- 0.61% | F1-Macro: 0.9472 | Time: 1.020s\n"
-                "Mean Accuracy: EvoBoost 95.96% vs LightGBM 95.94% vs CatBoost 95.56% vs XGBoost 95.01%"
+                "Iris (3 Classes)             | GenBoost: 96.00 +/- 3.89% | F1-Macro: 0.9598 | Time: 0.109s\n"
+                "Wine Recognition (3 Classes) | GenBoost: 97.17 +/- 3.13% | F1-Macro: 0.9731 | Time: 0.121s\n"
+                "Optical Digits (10 Classes)  | GenBoost: 94.71 +/- 0.61% | F1-Macro: 0.9472 | Time: 1.020s\n"
+                "Mean Accuracy: GenBoost 95.96% vs LightGBM 95.94% vs CatBoost 95.56% vs XGBoost 95.01%"
             ),
             exec_count=3
         ),
@@ -698,7 +716,7 @@ def build_jupyter_notebook():
         md_cell("### Summary Table — Experiment 3\n\n" + obl_md),
         md_cell(
             "## Experiment 4: Decision Boundary Geometry & Head-to-Head Comparison with XGBoost\n"
-            "The code cells below train `CART`, `XGBoost`, `EvoBoost (Axis-Aligned)`, and `EvoBoost (Oblique)` on 2D geometric benchmarks, plot their decision surfaces over a $150 \\times 150$ meshgrid, and benchmark per-sample inference latency."
+            "The code cells below train `CART`, `XGBoost`, `GenBoost (Axis-Aligned)`, and `GenBoost (Oblique)` on 2D geometric benchmarks, plot their decision surfaces over a $150 \\times 150$ meshgrid, and benchmark per-sample inference latency."
         ),
         code_cell(
             clean_script_for_nb(code_vis).replace(
@@ -719,7 +737,7 @@ def build_jupyter_notebook():
             ),
             text_output=(
                 "======================================================================\n"
-                "Metric                    | XGBoost (Standard)   | EvoBoost (Ours)     \n"
+                "Metric                    | XGBoost (Standard)   | GenBoost (Ours)     \n"
                 "----------------------------------------------------------------------\n"
                 "Split Architecture        | Axis-Aligned (x_i>=T) | Oblique (w1*x1+w2*x2)\n"
                 "Test Accuracy             |  89.00%              |  93.33%\n"
@@ -732,7 +750,7 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 5: Visualizing an Actual Evolved Oblique Decision Tree (`fig4_1`)\n"
-            "The code cell below trains `EvoBoostClassifier` on *Wisconsin Breast Cancer*, extracts the evolved tree from boosting round $m=6$, and draws its complete topology including learned bivariate equations ($w_{k,1}\\tilde{x}_{f_1} + w_{k,2}\\tilde{x}_{f_2} \\ge \\theta_k$), polar orientation angles $\\phi_k$, directional NaN routing bits, and analytical 2nd-order Taylor leaf weights $w_j^*$."
+            "The code cell below trains `GenBoostClassifier` on *Wisconsin Breast Cancer*, extracts the evolved tree from boosting round $m=6$, and draws its complete topology including learned bivariate equations ($w_{k,1}\\tilde{x}_{f_1} + w_{k,2}\\tilde{x}_{f_2} \\ge \\theta_k$), polar orientation angles $\\phi_k$, directional NaN routing bits, and analytical 2nd-order Taylor leaf weights $w_j^*$."
         ),
         code_cell(
             helper_code_part.strip() + "\n\n" + tree_code_part.strip() + "\n\ngenerate_fig4_1_evolved_tree()",
@@ -742,7 +760,7 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 6: Post-Hoc Shapley (SHAP) Attribution & Oblique Structural Gain (`fig4_2`)\n"
-            "The code cell below implements permutation Shapley attribution over the log-odds predictions (`clf.predict_raw(X)`) on the held-out test set of *Wisconsin Breast Cancer* and plots the local SHAP beeswarm summary alongside the global comparison against EvoBoost's native Oblique Structural Gain ($\\mathcal{I}_f$)."
+            "The code cell below implements permutation Shapley attribution over the log-odds predictions (`clf.predict_raw(X)`) on the held-out test set of *Wisconsin Breast Cancer* and plots the local SHAP beeswarm summary alongside the global comparison against GenBoost's native Oblique Structural Gain ($\\mathcal{I}_f$)."
         ),
         code_cell(
             shap_code_part.strip() + "\n\ngenerate_fig4_2_shap_explainability()",
@@ -752,7 +770,7 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 7: Bilevel Optimization Convergence Curves (`fig4_3`)\n"
-            "The code cell below tracks (a) the inner Genetic Algorithm fitness progression ($\\mathrm{Fitness}(\\mathbf{C})$) over $G_{\\max} = 15$ generations across 5 independent runs, and (b) the outer boosting test accuracy trajectory over $m = 1 \\dots 25$ trees against `XGBoost`, `LightGBM`, and `EvoBoost (Axis-Aligned)`."
+            "The code cell below tracks (a) the inner Genetic Algorithm fitness progression ($\\mathrm{Fitness}(\\mathbf{C})$) over $G_{\\max} = 15$ generations across 5 independent runs, and (b) the outer boosting test accuracy trajectory over $m = 1 \\dots 25$ trees against `XGBoost`, `LightGBM`, and `GenBoost (Axis-Aligned)`."
         ),
         code_cell(
             conv_code_part.strip() + "\n\ngenerate_fig4_3_convergence()",
@@ -762,27 +780,27 @@ def build_jupyter_notebook():
         ),
         md_cell(
             "## Experiment 8: Zero-Dependency ANSI C99 Model Export (`to_c_code`)\n"
-            "The code cell below exports a trained `EvoBoostClassifier` ensemble into standalone ANSI C99 source code for embedded deployment."
+            "The code cell below exports a trained `GenBoostClassifier` ensemble into standalone ANSI C99 source code for embedded deployment."
         ),
         code_cell(
             "cancer = load_breast_cancer()\n"
             "X_tr, X_te, y_tr, y_te = train_test_split(\n"
             "    cancer.data.astype(np.float32), cancer.target, test_size=0.25, random_state=42, stratify=cancer.target\n"
             ")\n"
-            "clf_demo = EvoBoostClassifier(n_estimators=5, max_nodes=15, oblique=True, random_state=42)\n"
+            "clf_demo = GenBoostClassifier(n_estimators=5, max_nodes=15, oblique=True, random_state=42)\n"
             "clf_demo.fit(X_tr, y_tr)\n"
-            "c_code_snippet = clf_demo.to_c_code('evoboost_demo_model.c', function_name='evoboost_predict')\n"
+            "c_code_snippet = clf_demo.to_c_code('genboost_demo_model.c', function_name='genboost_predict')\n"
             "print('\\n'.join(c_code_snippet.splitlines()[:40]))\n"
-            "if os.path.exists('evoboost_demo_model.c'):\n"
-            "    os.remove('evoboost_demo_model.c')",
+            "if os.path.exists('genboost_demo_model.c'):\n"
+            "    os.remove('genboost_demo_model.c')",
             text_output=(
-                "/* Auto-generated by EvoBoost Standalone C-Code Exporter */\n"
+                "/* Auto-generated by GenBoost Standalone C-Code Exporter */\n"
                 "#include <math.h>\n"
                 "#include <stdlib.h>\n"
                 "#include <stdio.h>\n\n"
-                "#define EVO_N_FEATURES 30\n"
-                "#define EVO_N_TREES 5\n\n"
-                "static const float EVO_MEANS[EVO_N_FEATURES] = {\n"
+                "#define GEN_N_FEATURES 30\n"
+                "#define GEN_N_TREES 5\n\n"
+                "static const float GEN_MEANS[GEN_N_FEATURES] = {\n"
                 "    14.093357f, 19.299976f, 91.720093f, ...\n"
                 "};\n"
                 "/* Full C99 inference function generated successfully. */"

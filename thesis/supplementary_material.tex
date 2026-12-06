@@ -1,0 +1,1459 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+
+\pdfstringdefDisableCommands{%
+  \def\corref#1{}%
+  \def\cnotenum#1{}%
+  \def\@corref#1{}%
+}
+
+\graphicspath{{./figures/}{./thesis/figures/}}
+
+\journal{Expert Systems with Applications}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Supplementary Material for ``GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization''}
+
+\author[inst1]{Mustafa Can Nacak}
+\ead{mustafacannacak@gmail.com}
+
+\author[inst1]{Duygu \.{I}\c{c}en\corref{cor1}}
+\cortext[cor1]{Corresponding author}
+
+\affiliation[inst1]{organization={Department of Statistics / Data Science Graduate Program, Hacettepe University},
+            city={Ankara},
+            country={Turkey}}
+
+\end{frontmatter}
+
+\section{Overview of the 30-Dataset Benchmark Suite}
+
+This supplementary document provides complete feature-level descriptive statistics and per-dataset post-hoc explainability diagnostics across all 30 benchmark datasets evaluated in Section~4 of the main manuscript. Machine-readable CSV files (\texttt{dataset\_summary.csv}, \texttt{feature\_statistics.csv}, and \texttt{shap\_summary\_30.csv}) together with individual Markdown reports are also hosted in the repository's \texttt{supplementary/} directory on GitHub.
+
+\begin{center}
+\scriptsize
+\begin{longtable}{rlrrrrl}
+\caption{Summary of all 30 benchmark datasets and missingness profiles.} \label{tab:supp_datasets_30} \\
+\toprule
+\textbf{\#} & \textbf{Dataset} & \textbf{Task} & \textbf{$n$} & \textbf{$d$} & \textbf{Cat.} & \textbf{Missing ($\%$)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Dataset} & \textbf{Task} & \textbf{$n$} & \textbf{$d$} & \textbf{Cat.} & \textbf{Missing ($\%$)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Titanic Survival & binary & 1309 & 7 & 2 & 2.90\% \\
+2 & German Credit Risk & binary & 1000 & 20 & 13 & 0.00\% \\
+3 & Breast Cancer (WDBC) & binary & 569 & 30 & 0 & 0.00\% \\
+4 & Banknote Auth. & binary & 1372 & 4 & 0 & 0.00\% \\
+5 & Ionosphere Radar & binary & 351 & 34 & 0 & 0.00\% \\
+6 & Pima Diabetes & binary & 768 & 8 & 0 & 0.00\% \\
+7 & Synthetic XOR & binary & 1200 & 2 & 0 & 0.00\% \\
+8 & Credit Approval & binary & 690 & 15 & 9 & 0.65\% \\
+9 & Adult Census & binary & 3000 & 14 & 8 & 0.80\% \\
+10 & Heart Statlog & binary & 270 & 13 & 0 & 0.00\% \\
+11 & Sonar & binary & 208 & 60 & 0 & 0.00\% \\
+12 & Spambase & binary & 4601 & 57 & 0 & 0.00\% \\
+13 & QSAR Biodeg. & binary & 1055 & 41 & 0 & 0.00\% \\
+14 & Blood Transfusion & binary & 748 & 4 & 0 & 0.00\% \\
+15 & Bank Marketing & binary & 3000 & 16 & 9 & 0.00\% \\
+16 & Rotated Diagonal & ablation & 1500 & 2 & 0 & 0.00\% \\
+17 & Iris & multiclass & 150 & 4 & 0 & 0.00\% \\
+18 & Wine Recognition & multiclass & 178 & 13 & 0 & 0.00\% \\
+19 & Optical Digits & multiclass & 1797 & 64 & 0 & 0.00\% \\
+20 & Glass ID & multiclass & 214 & 9 & 0 & 0.00\% \\
+21 & Vehicle Sil. & multiclass & 846 & 18 & 0 & 0.00\% \\
+22 & Car Evaluation & multiclass & 1728 & 6 & 6 & 0.00\% \\
+23 & Contraceptive (CMC) & multiclass & 1473 & 9 & 7 & 0.00\% \\
+24 & California Housing & regression & 2500 & 8 & 0 & 0.00\% \\
+25 & Diabetes Prog. & regression & 442 & 10 & 0 & 0.00\% \\
+26 & Concrete Strength & regression & 1030 & 8 & 0 & 0.00\% \\
+27 & Energy Efficiency & regression & 768 & 8 & 0 & 0.00\% \\
+28 & Abalone Age & regression & 4177 & 8 & 1 & 0.00\% \\
+29 & Auto MPG & regression & 398 & 7 & 3 & 0.22\% \\
+30 & Airfoil Noise & regression & 1503 & 5 & 0 & 0.00\% \\
+\end{longtable}
+\end{center}
+
+\section{Per-Feature Descriptive Statistics Across All 30 Datasets}
+
+Tables below report exact non-missing descriptive statistics for every numerical feature (mean, sample standard deviation, median, interquartile range $\mathrm{IQR} = Q_3 - Q_1$, minimum, maximum, Fisher-Pearson skewness, and excess kurtosis) and every categorical feature (cardinality, mode, modal frequency share, and Shannon entropy in bits). Full high-precision tables are additionally stored in \texttt{supplementary/feature\_statistics.csv}.
+
+\subsection{Dataset 1: Titanic Survival}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 1309 \quad \textbf{Features:} 7 \quad \textbf{Target:} Binary survival indicator (0 = perished, 1 = survived) \quad \textbf{Source:} Dawson (1995) / OpenML.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Titanic Survival.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{pclass} & 0.0 & 2.295 & 0.838 & 3.000 & 1.000 & 1.00 & 3.00 & -0.60 & -1.31 \\
+\texttt{age} & 20.1 & 29.881 & 14.414 & 28.000 & 18.000 & 0.17 & 80.00 & 0.41 & 0.15 \\
+\texttt{sibsp} & 0.0 & 0.499 & 1.042 & 0.000 & 1.000 & 0.00 & 8.00 & 3.84 & 20.04 \\
+\texttt{parch} & 0.0 & 0.385 & 0.866 & 0.000 & 0.000 & 0.00 & 9.00 & 3.67 & 21.54 \\
+\texttt{fare} & 0.1 & 33.295 & 51.759 & 14.454 & 23.379 & 0.00 & 512.33 & 4.37 & 27.03 \\
+\end{longtable}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrlrr}
+\caption{Categorical feature statistics for Titanic Survival.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Card.} & \textbf{Mode} & \textbf{Mode\%} & \textbf{Entropy} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\texttt{sex} & 0.0 & 2 & \texttt{male} & 64.4 & 0.939 \\
+\texttt{embarked} & 0.1 & 3 & \texttt{S} & 69.9 & 1.152 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 2: German Credit Risk}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 1000 \quad \textbf{Features:} 20 \quad \textbf{Target:} Creditworthiness classification (0 = bad, 1 = good) \quad \textbf{Source:} Hofmann (1994) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for German Credit Risk.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{duration} & 0.0 & 20.903 & 12.059 & 18.000 & 12.000 & 4.00 & 72.00 & 1.09 & 0.92 \\
+\texttt{credit\_amount} & 0.0 & 3271.258 & 2822.737 & 2319.500 & 2606.750 & 250.00 & 18424.00 & 1.95 & 4.29 \\
+\texttt{installment\_commitment} & 0.0 & 2.973 & 1.119 & 3.000 & 2.000 & 1.00 & 4.00 & -0.53 & -1.21 \\
+\texttt{residence\_since} & 0.0 & 2.845 & 1.104 & 3.000 & 2.000 & 1.00 & 4.00 & -0.27 & -1.38 \\
+\texttt{age} & 0.0 & 35.546 & 11.376 & 33.000 & 15.000 & 19.00 & 75.00 & 1.02 & 0.60 \\
+\texttt{existing\_credits} & 0.0 & 1.407 & 0.578 & 1.000 & 1.000 & 1.00 & 4.00 & 1.27 & 1.60 \\
+\texttt{num\_dependents} & 0.0 & 1.155 & 0.362 & 1.000 & 0.000 & 1.00 & 2.00 & 1.91 & 1.65 \\
+\end{longtable}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrlrr}
+\caption{Categorical feature statistics for German Credit Risk.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Card.} & \textbf{Mode} & \textbf{Mode\%} & \textbf{Entropy} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\texttt{checking\_status} & 0.0 & 4 & \texttt{no checking} & 39.4 & 1.802 \\
+\texttt{credit\_history} & 0.0 & 5 & \texttt{existing paid} & 53.0 & 1.712 \\
+\texttt{purpose} & 0.0 & 10 & \texttt{radio/tv} & 28.0 & 2.667 \\
+\texttt{savings\_status} & 0.0 & 5 & \texttt{<100} & 60.3 & 1.688 \\
+\texttt{employment} & 0.0 & 5 & \texttt{1<=X<4} & 33.9 & 2.155 \\
+\texttt{personal\_status} & 0.0 & 4 & \texttt{male single} & 54.8 & 1.532 \\
+\texttt{other\_parties} & 0.0 & 3 & \texttt{none} & 90.7 & 0.538 \\
+\texttt{property\_magnitude} & 0.0 & 4 & \texttt{car} & 33.2 & 1.948 \\
+\texttt{other\_payment\_plans} & 0.0 & 3 & \texttt{none} & 81.4 & 0.845 \\
+\texttt{housing} & 0.0 & 3 & \texttt{own} & 71.3 & 1.139 \\
+\texttt{job} & 0.0 & 4 & \texttt{skilled} & 63.0 & 1.413 \\
+\texttt{own\_telephone} & 0.0 & 2 & \texttt{none} & 59.6 & 0.973 \\
+\texttt{foreign\_worker} & 0.0 & 2 & \texttt{yes} & 96.3 & 0.228 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 3: Breast Cancer (WDBC)}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 569 \quad \textbf{Features:} 30 \quad \textbf{Target:} Breast mass diagnosis (0 = malignant, 1 = benign) \quad \textbf{Source:} Street et al. (1993) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Breast Cancer (WDBC).} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{mean radius} & 0.0 & 14.127 & 3.524 & 13.370 & 4.080 & 6.98 & 28.11 & 0.94 & 0.85 \\
+\texttt{mean texture} & 0.0 & 19.290 & 4.301 & 18.840 & 5.630 & 9.71 & 39.28 & 0.65 & 0.76 \\
+\texttt{mean perimeter} & 0.0 & 91.969 & 24.299 & 86.240 & 28.930 & 43.79 & 188.50 & 0.99 & 0.97 \\
+\texttt{mean area} & 0.0 & 654.889 & 351.914 & 551.100 & 362.400 & 143.50 & 2501.00 & 1.65 & 3.65 \\
+\texttt{mean smoothness} & 0.0 & 0.096 & 0.014 & 0.096 & 0.019 & 0.05 & 0.16 & 0.46 & 0.86 \\
+\texttt{mean compactness} & 0.0 & 0.104 & 0.053 & 0.093 & 0.066 & 0.02 & 0.35 & 1.19 & 1.65 \\
+\texttt{mean concavity} & 0.0 & 0.089 & 0.080 & 0.061 & 0.101 & 0.00 & 0.43 & 1.40 & 2.00 \\
+\texttt{mean concave points} & 0.0 & 0.049 & 0.039 & 0.034 & 0.054 & 0.00 & 0.20 & 1.17 & 1.07 \\
+\texttt{mean symmetry} & 0.0 & 0.181 & 0.027 & 0.179 & 0.034 & 0.11 & 0.30 & 0.73 & 1.29 \\
+\texttt{mean fractal dimension} & 0.0 & 0.063 & 0.007 & 0.061 & 0.008 & 0.05 & 0.10 & 1.30 & 3.01 \\
+\texttt{radius error} & 0.0 & 0.405 & 0.277 & 0.324 & 0.246 & 0.11 & 2.87 & 3.09 & 17.69 \\
+\texttt{texture error} & 0.0 & 1.217 & 0.552 & 1.108 & 0.640 & 0.36 & 4.88 & 1.65 & 5.35 \\
+\texttt{perimeter error} & 0.0 & 2.866 & 2.022 & 2.287 & 1.751 & 0.76 & 21.98 & 3.44 & 21.40 \\
+\texttt{area error} & 0.0 & 40.337 & 45.491 & 24.530 & 27.340 & 6.80 & 542.20 & 5.45 & 49.21 \\
+\texttt{smoothness error} & 0.0 & 0.007 & 0.003 & 0.006 & 0.003 & 0.00 & 0.03 & 2.31 & 10.47 \\
+\texttt{compactness error} & 0.0 & 0.025 & 0.018 & 0.020 & 0.019 & 0.00 & 0.14 & 1.90 & 5.11 \\
+\texttt{concavity error} & 0.0 & 0.032 & 0.030 & 0.026 & 0.027 & 0.00 & 0.40 & 5.11 & 48.86 \\
+\texttt{concave points error} & 0.0 & 0.012 & 0.006 & 0.011 & 0.007 & 0.00 & 0.05 & 1.45 & 5.13 \\
+\texttt{symmetry error} & 0.0 & 0.021 & 0.008 & 0.019 & 0.008 & 0.01 & 0.08 & 2.19 & 7.90 \\
+\texttt{fractal dimension error} & 0.0 & 0.004 & 0.003 & 0.003 & 0.002 & 0.00 & 0.03 & 3.92 & 26.28 \\
+\texttt{worst radius} & 0.0 & 16.269 & 4.833 & 14.970 & 5.780 & 7.93 & 36.04 & 1.10 & 0.94 \\
+\texttt{worst texture} & 0.0 & 25.677 & 6.146 & 25.410 & 8.640 & 12.02 & 49.54 & 0.50 & 0.22 \\
+\texttt{worst perimeter} & 0.0 & 107.261 & 33.602 & 97.660 & 41.290 & 50.41 & 251.20 & 1.13 & 1.07 \\
+\texttt{worst area} & 0.0 & 880.583 & 569.357 & 686.500 & 568.700 & 185.20 & 4254.00 & 1.86 & 4.40 \\
+\texttt{worst smoothness} & 0.0 & 0.132 & 0.023 & 0.131 & 0.029 & 0.07 & 0.22 & 0.41 & 0.52 \\
+\texttt{worst compactness} & 0.0 & 0.254 & 0.157 & 0.212 & 0.192 & 0.03 & 1.06 & 1.47 & 3.04 \\
+\texttt{worst concavity} & 0.0 & 0.272 & 0.209 & 0.227 & 0.268 & 0.00 & 1.25 & 1.15 & 1.61 \\
+\texttt{worst concave points} & 0.0 & 0.115 & 0.066 & 0.100 & 0.097 & 0.00 & 0.29 & 0.49 & -0.54 \\
+\texttt{worst symmetry} & 0.0 & 0.290 & 0.062 & 0.282 & 0.068 & 0.16 & 0.66 & 1.43 & 4.45 \\
+\texttt{worst fractal dimension} & 0.0 & 0.084 & 0.018 & 0.080 & 0.021 & 0.06 & 0.21 & 1.66 & 5.25 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 4: Banknote Authentication}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 1372 \quad \textbf{Features:} 4 \quad \textbf{Target:} Banknote authenticity (0 = genuine, 1 = forged) \quad \textbf{Source:} Lohweg (2012) / OpenML.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Banknote Auth..} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{V1} & 0.0 & 0.434 & 2.843 & 0.496 & 4.595 & -7.04 & 6.82 & -0.15 & -0.75 \\
+\texttt{V2} & 0.0 & 1.922 & 5.869 & 2.320 & 8.523 & -13.77 & 12.95 & -0.39 & -0.44 \\
+\texttt{V3} & 0.0 & 1.398 & 4.310 & 0.617 & 4.754 & -5.29 & 17.93 & 1.09 & 1.27 \\
+\texttt{V4} & 0.0 & -1.192 & 2.101 & -0.587 & 2.808 & -8.55 & 2.45 & -1.02 & 0.50 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 5: Ionosphere Radar}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 351 \quad \textbf{Features:} 34 \quad \textbf{Target:} Radar return structure (0 = bad, 1 = good) \quad \textbf{Source:} Sigillito et al. (1989) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Ionosphere Radar.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{a01} & 0.0 & 0.892 & 0.311 & 1.000 & 0.000 & 0.00 & 1.00 & -2.53 & 4.44 \\
+\texttt{a02} & 0.0 & 0.000 & 0.000 & 0.000 & 0.000 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\texttt{a03} & 0.0 & 0.641 & 0.498 & 0.871 & 0.528 & -1.00 & 1.00 & -1.85 & 3.09 \\
+\texttt{a04} & 0.0 & 0.044 & 0.441 & 0.016 & 0.259 & -1.00 & 1.00 & -0.23 & 1.29 \\
+\texttt{a05} & 0.0 & 0.601 & 0.520 & 0.809 & 0.587 & -1.00 & 1.00 & -1.63 & 2.13 \\
+\texttt{a06} & 0.0 & 0.116 & 0.461 & 0.023 & 0.359 & -1.00 & 1.00 & -0.28 & 0.86 \\
+\texttt{a07} & 0.0 & 0.550 & 0.493 & 0.729 & 0.758 & -1.00 & 1.00 & -1.31 & 1.50 \\
+\texttt{a08} & 0.0 & 0.119 & 0.521 & 0.015 & 0.500 & -1.00 & 1.00 & -0.22 & 0.04 \\
+\texttt{a09} & 0.0 & 0.512 & 0.507 & 0.684 & 0.866 & -1.00 & 1.00 & -1.09 & 0.69 \\
+\texttt{a10} & 0.0 & 0.181 & 0.484 & 0.018 & 0.582 & -1.00 & 1.00 & -0.03 & 0.14 \\
+\texttt{a11} & 0.0 & 0.476 & 0.564 & 0.668 & 0.937 & -1.00 & 1.00 & -1.04 & 0.17 \\
+\texttt{a12} & 0.0 & 0.155 & 0.495 & 0.028 & 0.548 & -1.00 & 1.00 & -0.08 & 0.05 \\
+\texttt{a13} & 0.0 & 0.401 & 0.622 & 0.644 & 0.956 & -1.00 & 1.00 & -0.88 & -0.40 \\
+\texttt{a14} & 0.0 & 0.093 & 0.495 & 0.030 & 0.449 & -1.00 & 1.00 & -0.22 & 0.21 \\
+\texttt{a15} & 0.0 & 0.344 & 0.653 & 0.602 & 0.919 & -1.00 & 1.00 & -0.78 & -0.66 \\
+\texttt{a16} & 0.0 & 0.071 & 0.458 & 0.000 & 0.391 & -1.00 & 1.00 & -0.10 & 0.55 \\
+\texttt{a17} & 0.0 & 0.382 & 0.618 & 0.591 & 0.936 & -1.00 & 1.00 & -0.82 & -0.53 \\
+\texttt{a18} & 0.0 & -0.004 & 0.497 & 0.000 & 0.421 & -1.00 & 1.00 & 0.01 & 0.01 \\
+\texttt{a19} & 0.0 & 0.359 & 0.626 & 0.576 & 0.899 & -1.00 & 1.00 & -0.83 & -0.49 \\
+\texttt{a20} & 0.0 & -0.024 & 0.519 & 0.000 & 0.369 & -1.00 & 1.00 & 0.06 & -0.10 \\
+\texttt{a21} & 0.0 & 0.337 & 0.610 & 0.499 & 0.895 & -1.00 & 1.00 & -0.67 & -0.67 \\
+\texttt{a22} & 0.0 & 0.008 & 0.518 & 0.000 & 0.433 & -1.00 & 1.00 & 0.07 & -0.13 \\
+\texttt{a23} & 0.0 & 0.362 & 0.604 & 0.532 & 0.911 & -1.00 & 1.00 & -0.74 & -0.52 \\
+\texttt{a24} & 0.0 & -0.057 & 0.527 & 0.000 & 0.531 & -1.00 & 1.00 & 0.04 & -0.24 \\
+\texttt{a25} & 0.0 & 0.396 & 0.579 & 0.554 & 0.905 & -1.00 & 1.00 & -0.88 & -0.14 \\
+\texttt{a26} & 0.0 & -0.071 & 0.508 & -0.015 & 0.489 & -1.00 & 1.00 & 0.05 & -0.12 \\
+\texttt{a27} & 0.0 & 0.542 & 0.516 & 0.708 & 0.714 & -1.00 & 1.00 & -1.29 & 1.02 \\
+\texttt{a28} & 0.0 & -0.070 & 0.550 & -0.018 & 0.597 & -1.00 & 1.00 & 0.07 & -0.34 \\
+\texttt{a29} & 0.0 & 0.378 & 0.576 & 0.497 & 0.883 & -1.00 & 1.00 & -0.89 & 0.01 \\
+\texttt{a30} & 0.0 & -0.028 & 0.508 & 0.000 & 0.391 & -1.00 & 1.00 & 0.03 & 0.02 \\
+\texttt{a31} & 0.0 & 0.352 & 0.572 & 0.443 & 0.858 & -1.00 & 1.00 & -0.81 & -0.05 \\
+\texttt{a32} & 0.0 & -0.004 & 0.514 & 0.000 & 0.443 & -1.00 & 1.00 & 0.07 & -0.05 \\
+\texttt{a33} & 0.0 & 0.349 & 0.523 & 0.410 & 0.814 & -1.00 & 1.00 & -0.61 & -0.17 \\
+\texttt{a34} & 0.0 & 0.015 & 0.468 & 0.000 & 0.337 & -1.00 & 1.00 & 0.11 & 0.34 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 6: Pima Indians Diabetes}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 768 \quad \textbf{Features:} 8 \quad \textbf{Target:} Diabetes onset within 5 years (0 = negative, 1 = positive) \quad \textbf{Source:} Smith et al. (1988) / OpenML.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Pima Diabetes.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{preg} & 0.0 & 3.845 & 3.370 & 3.000 & 5.000 & 0.00 & 17.00 & 0.90 & 0.16 \\
+\texttt{plas} & 0.0 & 120.894 & 31.973 & 117.000 & 41.250 & 0.00 & 199.00 & 0.17 & 0.64 \\
+\texttt{pres} & 0.0 & 69.106 & 19.356 & 72.000 & 18.000 & 0.00 & 122.00 & -1.84 & 5.18 \\
+\texttt{skin} & 0.0 & 20.537 & 15.952 & 23.000 & 32.000 & 0.00 & 99.00 & 0.11 & -0.52 \\
+\texttt{insu} & 0.0 & 79.799 & 115.244 & 30.500 & 127.250 & 0.00 & 846.00 & 2.27 & 7.21 \\
+\texttt{mass} & 0.0 & 31.993 & 7.884 & 32.000 & 9.300 & 0.00 & 67.10 & -0.43 & 3.29 \\
+\texttt{pedi} & 0.0 & 0.472 & 0.331 & 0.372 & 0.383 & 0.08 & 2.42 & 1.92 & 5.59 \\
+\texttt{age} & 0.0 & 33.241 & 11.760 & 29.000 & 17.000 & 21.00 & 81.00 & 1.13 & 0.64 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 7: Synthetic Non-Linear XOR}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 1200 \quad \textbf{Features:} 2 \quad \textbf{Target:} Quadrant XOR indicator (x1 * x2 > 0) with 8\% label noise \quad \textbf{Source:} Synthetic.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Synthetic XOR.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{x1} & 0.0 & -0.006 & 1.468 & -0.089 & 2.587 & -2.50 & 2.50 & 0.03 & -1.25 \\
+\texttt{x2} & 0.0 & -0.015 & 1.444 & -0.044 & 2.559 & -2.50 & 2.50 & 0.03 & -1.19 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 8: Credit Approval (CRX)}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 690 \quad \textbf{Features:} 15 \quad \textbf{Target:} Credit card application approval (0 = rejected, 1 = approved) \quad \textbf{Source:} Quinlan (1987) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Credit Approval.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{A2} & 1.7 & 31.568 & 11.958 & 28.460 & 15.627 & 13.75 & 80.25 & 1.15 & 1.12 \\
+\texttt{A3} & 0.0 & 4.759 & 4.978 & 2.750 & 6.207 & 0.00 & 28.00 & 1.49 & 2.27 \\
+\texttt{A8} & 0.0 & 2.223 & 3.346 & 1.000 & 2.460 & 0.00 & 28.50 & 2.89 & 11.20 \\
+\texttt{A11} & 0.0 & 2.400 & 4.863 & 0.000 & 3.000 & 0.00 & 67.00 & 5.15 & 50.83 \\
+\texttt{A14} & 1.9 & 184.015 & 173.807 & 160.000 & 201.000 & 0.00 & 2000.00 & 2.72 & 19.50 \\
+\texttt{A15} & 0.0 & 1017.385 & 5210.103 & 5.000 & 395.500 & 0.00 & 100000.00 & 13.14 & 214.67 \\
+\end{longtable}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrlrr}
+\caption{Categorical feature statistics for Credit Approval.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Card.} & \textbf{Mode} & \textbf{Mode\%} & \textbf{Entropy} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\texttt{A1} & 1.7 & 2 & \texttt{b} & 69.0 & 0.893 \\
+\texttt{A4} & 0.9 & 3 & \texttt{u} & 75.9 & 0.820 \\
+\texttt{A5} & 0.9 & 3 & \texttt{g} & 75.9 & 0.820 \\
+\texttt{A6} & 1.3 & 14 & \texttt{c} & 20.1 & 3.513 \\
+\texttt{A7} & 1.3 & 9 & \texttt{v} & 58.6 & 1.803 \\
+\texttt{A9} & 0.0 & 2 & \texttt{t} & 52.3 & 0.998 \\
+\texttt{A10} & 0.0 & 2 & \texttt{f} & 57.2 & 0.985 \\
+\texttt{A12} & 0.0 & 2 & \texttt{f} & 54.2 & 0.995 \\
+\texttt{A13} & 0.0 & 3 & \texttt{g} & 90.6 & 0.501 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 9: Adult Census Income}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 3000 \quad \textbf{Features:} 14 \quad \textbf{Target:} Annual income > USD 50K indicator (stratified subsample n=3,000, seed=42) \quad \textbf{Source:} Kohavi (1996) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Adult Census.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{age} & 0.0 & 38.646 & 13.697 & 37.000 & 21.000 & 17.00 & 90.00 & 0.52 & -0.32 \\
+\texttt{fnlwgt} & 0.0 & 189369.818 & 100762.554 & 180207.500 & 119667.500 & 13769.00 & 910398.00 & 1.07 & 2.63 \\
+\texttt{education-num} & 0.0 & 10.083 & 2.577 & 10.000 & 4.000 & 1.00 & 16.00 & -0.35 & 0.64 \\
+\texttt{capital-gain} & 0.0 & 903.796 & 6253.790 & 0.000 & 0.000 & 0.00 & 99999.00 & 13.62 & 208.71 \\
+\texttt{capital-loss} & 0.0 & 85.566 & 402.631 & 0.000 & 0.000 & 0.00 & 3900.00 & 4.70 & 21.53 \\
+\texttt{hours-per-week} & 0.0 & 40.524 & 12.882 & 40.000 & 5.000 & 1.00 & 99.00 & 0.34 & 2.83 \\
+\end{longtable}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrlrr}
+\caption{Categorical feature statistics for Adult Census.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Card.} & \textbf{Mode} & \textbf{Mode\%} & \textbf{Entropy} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\texttt{workclass} & 4.6 & 6 & \texttt{Private} & 72.8 & 1.455 \\
+\texttt{education} & 0.0 & 16 & \texttt{HS-grad} & 33.8 & 2.895 \\
+\texttt{marital-status} & 0.0 & 7 & \texttt{Married-civ-spouse} & 46.3 & 1.830 \\
+\texttt{occupation} & 4.6 & 14 & \texttt{Prof-specialty} & 13.8 & 3.407 \\
+\texttt{relationship} & 0.0 & 6 & \texttt{Husband} & 41.4 & 2.150 \\
+\texttt{race} & 0.0 & 5 & \texttt{White} & 85.7 & 0.784 \\
+\texttt{sex} & 0.0 & 2 & \texttt{Male} & 68.2 & 0.902 \\
+\texttt{native-country} & 2.1 & 39 & \texttt{United-States} & 90.5 & 0.881 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 10: Heart Disease (Statlog)}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 270 \quad \textbf{Features:} 13 \quad \textbf{Target:} Presence of heart disease (0 = absent, 1 = present) \quad \textbf{Source:} Detrano et al. (1989) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Heart Statlog.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{age} & 0.0 & 54.433 & 9.109 & 55.000 & 13.000 & 29.00 & 77.00 & -0.16 & -0.55 \\
+\texttt{sex} & 0.0 & 0.678 & 0.468 & 1.000 & 1.000 & 0.00 & 1.00 & -0.77 & -1.43 \\
+\texttt{chest} & 0.0 & 3.174 & 0.950 & 3.000 & 1.000 & 1.00 & 4.00 & -0.88 & -0.30 \\
+\texttt{resting\_blood\_pressure} & 0.0 & 131.344 & 17.862 & 130.000 & 20.000 & 94.00 & 200.00 & 0.72 & 0.92 \\
+\texttt{serum\_cholestoral} & 0.0 & 249.659 & 51.686 & 245.000 & 67.000 & 126.00 & 564.00 & 1.18 & 4.90 \\
+\texttt{fasting\_blood\_sugar} & 0.0 & 0.148 & 0.356 & 0.000 & 0.000 & 0.00 & 1.00 & 1.99 & 1.98 \\
+\texttt{resting\_electrocardiograph} & 0.0 & 1.022 & 0.998 & 2.000 & 2.000 & 0.00 & 2.00 & -0.04 & -2.00 \\
+\texttt{maximum\_heart\_rate\_achieve} & 0.0 & 149.678 & 23.166 & 153.500 & 33.000 & 71.00 & 202.00 & -0.53 & -0.10 \\
+\texttt{exercise\_induced\_angina} & 0.0 & 0.330 & 0.471 & 0.000 & 1.000 & 0.00 & 1.00 & 0.73 & -1.48 \\
+\texttt{oldpeak} & 0.0 & 1.050 & 1.145 & 0.800 & 1.600 & 0.00 & 6.20 & 1.26 & 1.76 \\
+\texttt{slope} & 0.0 & 1.585 & 0.614 & 2.000 & 1.000 & 1.00 & 3.00 & 0.54 & -0.61 \\
+\texttt{number\_of\_major\_vessels} & 0.0 & 0.670 & 0.944 & 0.000 & 1.000 & 0.00 & 3.00 & 1.21 & 0.30 \\
+\texttt{thal} & 0.0 & 4.696 & 1.941 & 3.000 & 4.000 & 3.00 & 7.00 & 0.29 & -1.90 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 11: Sonar (Mines vs. Rocks)}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 208 \quad \textbf{Features:} 60 \quad \textbf{Target:} Sonar reflection object (0 = rock cylinder, 1 = metal mine) \quad \textbf{Source:} Gorman \& Sejnowski (1988) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Sonar.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{attribute\_1} & 0.0 & 0.029 & 0.023 & 0.023 & 0.022 & 0.00 & 0.14 & 2.13 & 5.59 \\
+\texttt{attribute\_2} & 0.0 & 0.038 & 0.033 & 0.031 & 0.032 & 0.00 & 0.23 & 2.16 & 7.09 \\
+\texttt{attribute\_3} & 0.0 & 0.044 & 0.038 & 0.034 & 0.039 & 0.00 & 0.31 & 2.65 & 11.67 \\
+\texttt{attribute\_4} & 0.0 & 0.054 & 0.046 & 0.044 & 0.040 & 0.01 & 0.43 & 3.40 & 20.74 \\
+\texttt{attribute\_5} & 0.0 & 0.075 & 0.056 & 0.062 & 0.062 & 0.01 & 0.40 & 2.02 & 7.04 \\
+\texttt{attribute\_6} & 0.0 & 0.105 & 0.059 & 0.092 & 0.067 & 0.01 & 0.38 & 1.25 & 2.57 \\
+\texttt{attribute\_7} & 0.0 & 0.122 & 0.062 & 0.107 & 0.073 & 0.00 & 0.37 & 0.97 & 1.46 \\
+\texttt{attribute\_8} & 0.0 & 0.135 & 0.085 & 0.112 & 0.089 & 0.01 & 0.46 & 1.48 & 2.80 \\
+\texttt{attribute\_9} & 0.0 & 0.178 & 0.118 & 0.152 & 0.136 & 0.01 & 0.68 & 1.63 & 3.59 \\
+\texttt{attribute\_10} & 0.0 & 0.208 & 0.134 & 0.182 & 0.157 & 0.01 & 0.71 & 1.28 & 1.82 \\
+\texttt{attribute\_11} & 0.0 & 0.236 & 0.133 & 0.225 & 0.172 & 0.03 & 0.73 & 0.99 & 1.19 \\
+\texttt{attribute\_12} & 0.0 & 0.250 & 0.140 & 0.249 & 0.198 & 0.02 & 0.71 & 0.59 & 0.04 \\
+\texttt{attribute\_13} & 0.0 & 0.273 & 0.141 & 0.264 & 0.185 & 0.02 & 0.71 & 0.74 & 0.40 \\
+\texttt{attribute\_14} & 0.0 & 0.297 & 0.165 & 0.281 & 0.211 & 0.03 & 1.00 & 1.02 & 1.58 \\
+\texttt{attribute\_15} & 0.0 & 0.320 & 0.205 & 0.282 & 0.288 & 0.00 & 1.00 & 0.76 & 0.03 \\
+\texttt{attribute\_16} & 0.0 & 0.379 & 0.233 & 0.305 & 0.339 & 0.02 & 1.00 & 0.69 & -0.51 \\
+\texttt{attribute\_17} & 0.0 & 0.416 & 0.264 & 0.308 & 0.454 & 0.03 & 1.00 & 0.65 & -0.82 \\
+\texttt{attribute\_18} & 0.0 & 0.452 & 0.262 & 0.368 & 0.437 & 0.04 & 1.00 & 0.53 & -1.04 \\
+\texttt{attribute\_19} & 0.0 & 0.505 & 0.258 & 0.435 & 0.432 & 0.05 & 1.00 & 0.28 & -1.17 \\
+\texttt{attribute\_20} & 0.0 & 0.563 & 0.263 & 0.542 & 0.459 & 0.07 & 1.00 & -0.09 & -1.21 \\
+\texttt{attribute\_21} & 0.0 & 0.609 & 0.258 & 0.618 & 0.417 & 0.05 & 1.00 & -0.25 & -1.03 \\
+\texttt{attribute\_22} & 0.0 & 0.624 & 0.256 & 0.665 & 0.425 & 0.02 & 1.00 & -0.39 & -0.95 \\
+\texttt{attribute\_23} & 0.0 & 0.647 & 0.250 & 0.700 & 0.398 & 0.06 & 1.00 & -0.59 & -0.61 \\
+\texttt{attribute\_24} & 0.0 & 0.673 & 0.239 & 0.699 & 0.331 & 0.02 & 1.00 & -0.69 & -0.25 \\
+\texttt{attribute\_25} & 0.0 & 0.675 & 0.245 & 0.721 & 0.348 & 0.02 & 1.00 & -0.79 & -0.20 \\
+\texttt{attribute\_26} & 0.0 & 0.700 & 0.237 & 0.754 & 0.350 & 0.09 & 1.00 & -0.67 & -0.55 \\
+\texttt{attribute\_27} & 0.0 & 0.702 & 0.246 & 0.746 & 0.385 & 0.05 & 1.00 & -0.63 & -0.53 \\
+\texttt{attribute\_28} & 0.0 & 0.694 & 0.237 & 0.732 & 0.365 & 0.03 & 1.00 & -0.61 & -0.42 \\
+\texttt{attribute\_29} & 0.0 & 0.642 & 0.240 & 0.681 & 0.388 & 0.01 & 1.00 & -0.44 & -0.70 \\
+\texttt{attribute\_30} & 0.0 & 0.581 & 0.221 & 0.607 & 0.324 & 0.06 & 1.00 & -0.13 & -0.69 \\
+\texttt{attribute\_31} & 0.0 & 0.504 & 0.214 & 0.490 & 0.296 & 0.05 & 0.97 & 0.26 & -0.64 \\
+\texttt{attribute\_32} & 0.0 & 0.439 & 0.213 & 0.430 & 0.299 & 0.04 & 0.93 & 0.31 & -0.66 \\
+\texttt{attribute\_33} & 0.0 & 0.417 & 0.206 & 0.391 & 0.298 & 0.05 & 1.00 & 0.42 & -0.52 \\
+\texttt{attribute\_34} & 0.0 & 0.403 & 0.231 & 0.351 & 0.379 & 0.02 & 0.96 & 0.56 & -0.56 \\
+\texttt{attribute\_35} & 0.0 & 0.393 & 0.259 & 0.313 & 0.414 & 0.02 & 1.00 & 0.59 & -0.71 \\
+\texttt{attribute\_36} & 0.0 & 0.385 & 0.264 & 0.321 & 0.402 & 0.01 & 1.00 & 0.62 & -0.66 \\
+\texttt{attribute\_37} & 0.0 & 0.364 & 0.240 & 0.306 & 0.359 & 0.04 & 0.95 & 0.68 & -0.55 \\
+\texttt{attribute\_38} & 0.0 & 0.340 & 0.213 & 0.313 & 0.266 & 0.04 & 1.00 & 1.03 & 0.62 \\
+\texttt{attribute\_39} & 0.0 & 0.326 & 0.199 & 0.283 & 0.261 & 0.04 & 0.99 & 0.91 & 0.46 \\
+\texttt{attribute\_40} & 0.0 & 0.311 & 0.179 & 0.278 & 0.238 & 0.01 & 0.93 & 0.86 & 0.76 \\
+\texttt{attribute\_41} & 0.0 & 0.289 & 0.171 & 0.260 & 0.224 & 0.04 & 0.90 & 0.86 & 0.45 \\
+\texttt{attribute\_42} & 0.0 & 0.278 & 0.169 & 0.245 & 0.225 & 0.01 & 0.82 & 0.86 & 0.53 \\
+\texttt{attribute\_43} & 0.0 & 0.246 & 0.139 & 0.223 & 0.169 & 0.00 & 0.77 & 0.91 & 1.07 \\
+\texttt{attribute\_44} & 0.0 & 0.214 & 0.133 & 0.178 & 0.145 & 0.00 & 0.78 & 1.24 & 1.42 \\
+\texttt{attribute\_45} & 0.0 & 0.197 & 0.152 & 0.148 & 0.137 & 0.00 & 0.70 & 1.37 & 1.08 \\
+\texttt{attribute\_46} & 0.0 & 0.161 & 0.134 & 0.121 & 0.132 & 0.00 & 0.73 & 1.71 & 3.07 \\
+\texttt{attribute\_47} & 0.0 & 0.122 & 0.087 & 0.102 & 0.090 & 0.00 & 0.55 & 1.79 & 4.22 \\
+\texttt{attribute\_48} & 0.0 & 0.091 & 0.062 & 0.078 & 0.075 & 0.00 & 0.33 & 1.28 & 1.85 \\
+\texttt{attribute\_49} & 0.0 & 0.052 & 0.036 & 0.045 & 0.042 & 0.00 & 0.20 & 1.27 & 1.78 \\
+\texttt{attribute\_50} & 0.0 & 0.020 & 0.014 & 0.018 & 0.014 & 0.00 & 0.08 & 1.76 & 4.40 \\
+\texttt{attribute\_51} & 0.0 & 0.016 & 0.012 & 0.014 & 0.012 & 0.00 & 0.10 & 2.72 & 14.32 \\
+\texttt{attribute\_52} & 0.0 & 0.013 & 0.010 & 0.011 & 0.009 & 0.00 & 0.07 & 2.09 & 7.01 \\
+\texttt{attribute\_53} & 0.0 & 0.011 & 0.007 & 0.010 & 0.010 & 0.00 & 0.04 & 1.06 & 1.25 \\
+\texttt{attribute\_54} & 0.0 & 0.011 & 0.007 & 0.009 & 0.009 & 0.00 & 0.04 & 1.09 & 0.94 \\
+\texttt{attribute\_55} & 0.0 & 0.009 & 0.007 & 0.007 & 0.008 & 0.00 & 0.04 & 1.79 & 4.53 \\
+\texttt{attribute\_56} & 0.0 & 0.008 & 0.006 & 0.007 & 0.006 & 0.00 & 0.04 & 1.78 & 5.37 \\
+\texttt{attribute\_57} & 0.0 & 0.008 & 0.006 & 0.006 & 0.007 & 0.00 & 0.04 & 1.65 & 3.61 \\
+\texttt{attribute\_58} & 0.0 & 0.008 & 0.006 & 0.006 & 0.007 & 0.00 & 0.04 & 2.10 & 6.76 \\
+\texttt{attribute\_59} & 0.0 & 0.008 & 0.006 & 0.006 & 0.007 & 0.00 & 0.04 & 1.74 & 3.74 \\
+\texttt{attribute\_60} & 0.0 & 0.006 & 0.005 & 0.005 & 0.005 & 0.00 & 0.04 & 2.78 & 14.74 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 12: Spambase Email Classification}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 4601 \quad \textbf{Features:} 57 \quad \textbf{Target:} Unsolicited commercial e-mail flag (0 = non-spam, 1 = spam) \quad \textbf{Source:} Hopkins et al. (1999) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Spambase.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{word\_freq\_make} & 0.0 & 0.105 & 0.305 & 0.000 & 0.000 & 0.00 & 4.54 & 5.68 & 49.30 \\
+\texttt{word\_freq\_address} & 0.0 & 0.213 & 1.291 & 0.000 & 0.000 & 0.00 & 14.28 & 10.09 & 105.65 \\
+\texttt{word\_freq\_all} & 0.0 & 0.281 & 0.504 & 0.000 & 0.420 & 0.00 & 5.10 & 3.01 & 13.31 \\
+\texttt{word\_freq\_3d} & 0.0 & 0.065 & 1.395 & 0.000 & 0.000 & 0.00 & 42.81 & 26.23 & 726.45 \\
+\texttt{word\_freq\_our} & 0.0 & 0.312 & 0.672 & 0.000 & 0.380 & 0.00 & 10.00 & 4.75 & 37.94 \\
+\texttt{word\_freq\_over} & 0.0 & 0.096 & 0.274 & 0.000 & 0.000 & 0.00 & 5.88 & 5.96 & 68.44 \\
+\texttt{word\_freq\_remove} & 0.0 & 0.114 & 0.391 & 0.000 & 0.000 & 0.00 & 7.27 & 6.77 & 75.41 \\
+\texttt{word\_freq\_internet} & 0.0 & 0.105 & 0.401 & 0.000 & 0.000 & 0.00 & 11.11 & 9.72 & 169.16 \\
+\texttt{word\_freq\_order} & 0.0 & 0.090 & 0.279 & 0.000 & 0.000 & 0.00 & 5.26 & 5.23 & 46.94 \\
+\texttt{word\_freq\_mail} & 0.0 & 0.239 & 0.645 & 0.000 & 0.160 & 0.00 & 18.18 & 8.49 & 161.22 \\
+\texttt{word\_freq\_receive} & 0.0 & 0.060 & 0.202 & 0.000 & 0.000 & 0.00 & 2.61 & 5.51 & 39.65 \\
+\texttt{word\_freq\_will} & 0.0 & 0.542 & 0.862 & 0.100 & 0.800 & 0.00 & 9.67 & 2.87 & 12.55 \\
+\texttt{word\_freq\_people} & 0.0 & 0.094 & 0.301 & 0.000 & 0.000 & 0.00 & 5.55 & 6.96 & 84.94 \\
+\texttt{word\_freq\_report} & 0.0 & 0.059 & 0.335 & 0.000 & 0.000 & 0.00 & 10.00 & 11.76 & 229.20 \\
+\texttt{word\_freq\_addresses} & 0.0 & 0.049 & 0.259 & 0.000 & 0.000 & 0.00 & 4.41 & 6.97 & 57.73 \\
+\texttt{word\_freq\_free} & 0.0 & 0.249 & 0.826 & 0.000 & 0.100 & 0.00 & 20.00 & 10.76 & 196.43 \\
+\texttt{word\_freq\_business} & 0.0 & 0.143 & 0.444 & 0.000 & 0.000 & 0.00 & 7.14 & 5.69 & 45.67 \\
+\texttt{word\_freq\_email} & 0.0 & 0.185 & 0.531 & 0.000 & 0.000 & 0.00 & 9.09 & 5.41 & 47.96 \\
+\texttt{word\_freq\_you} & 0.0 & 1.662 & 1.776 & 1.310 & 2.640 & 0.00 & 18.75 & 1.59 & 5.26 \\
+\texttt{word\_freq\_credit} & 0.0 & 0.086 & 0.510 & 0.000 & 0.000 & 0.00 & 18.18 & 14.60 & 383.00 \\
+\texttt{word\_freq\_your} & 0.0 & 0.810 & 1.201 & 0.220 & 1.270 & 0.00 & 11.11 & 2.44 & 9.01 \\
+\texttt{word\_freq\_font} & 0.0 & 0.121 & 1.026 & 0.000 & 0.000 & 0.00 & 17.10 & 9.97 & 109.14 \\
+\texttt{word\_freq\_000} & 0.0 & 0.102 & 0.350 & 0.000 & 0.000 & 0.00 & 5.45 & 5.71 & 46.81 \\
+\texttt{word\_freq\_money} & 0.0 & 0.094 & 0.443 & 0.000 & 0.000 & 0.00 & 12.50 & 14.69 & 302.06 \\
+\texttt{word\_freq\_hp} & 0.0 & 0.549 & 1.671 & 0.000 & 0.000 & 0.00 & 20.83 & 5.72 & 43.60 \\
+\texttt{word\_freq\_hpl} & 0.0 & 0.265 & 0.887 & 0.000 & 0.000 & 0.00 & 16.66 & 6.35 & 63.90 \\
+\texttt{word\_freq\_george} & 0.0 & 0.767 & 3.367 & 0.000 & 0.000 & 0.00 & 33.33 & 5.74 & 34.20 \\
+\texttt{word\_freq\_650} & 0.0 & 0.125 & 0.539 & 0.000 & 0.000 & 0.00 & 9.09 & 6.61 & 58.37 \\
+\texttt{word\_freq\_lab} & 0.0 & 0.099 & 0.593 & 0.000 & 0.000 & 0.00 & 14.28 & 11.37 & 175.25 \\
+\texttt{word\_freq\_labs} & 0.0 & 0.103 & 0.457 & 0.000 & 0.000 & 0.00 & 5.88 & 6.64 & 52.01 \\
+\texttt{word\_freq\_telnet} & 0.0 & 0.065 & 0.403 & 0.000 & 0.000 & 0.00 & 12.50 & 12.67 & 254.23 \\
+\texttt{word\_freq\_857} & 0.0 & 0.047 & 0.329 & 0.000 & 0.000 & 0.00 & 4.76 & 10.55 & 127.38 \\
+\texttt{word\_freq\_data} & 0.0 & 0.097 & 0.556 & 0.000 & 0.000 & 0.00 & 18.18 & 13.19 & 296.09 \\
+\texttt{word\_freq\_415} & 0.0 & 0.048 & 0.329 & 0.000 & 0.000 & 0.00 & 4.76 & 10.47 & 125.94 \\
+\texttt{word\_freq\_85} & 0.0 & 0.105 & 0.532 & 0.000 & 0.000 & 0.00 & 20.00 & 15.23 & 449.37 \\
+\texttt{word\_freq\_technology} & 0.0 & 0.098 & 0.403 & 0.000 & 0.000 & 0.00 & 7.69 & 7.67 & 81.21 \\
+\texttt{word\_freq\_1999} & 0.0 & 0.137 & 0.423 & 0.000 & 0.000 & 0.00 & 6.89 & 5.32 & 42.62 \\
+\texttt{word\_freq\_parts} & 0.0 & 0.013 & 0.221 & 0.000 & 0.000 & 0.00 & 8.33 & 28.26 & 912.05 \\
+\texttt{word\_freq\_pm} & 0.0 & 0.079 & 0.435 & 0.000 & 0.000 & 0.00 & 11.11 & 12.06 & 215.72 \\
+\texttt{word\_freq\_direct} & 0.0 & 0.065 & 0.350 & 0.000 & 0.000 & 0.00 & 4.76 & 9.15 & 99.39 \\
+\texttt{word\_freq\_cs} & 0.0 & 0.044 & 0.361 & 0.000 & 0.000 & 0.00 & 7.14 & 12.59 & 193.62 \\
+\texttt{word\_freq\_meeting} & 0.0 & 0.132 & 0.767 & 0.000 & 0.000 & 0.00 & 14.28 & 9.46 & 115.71 \\
+\texttt{word\_freq\_original} & 0.0 & 0.046 & 0.224 & 0.000 & 0.000 & 0.00 & 3.57 & 7.63 & 78.57 \\
+\texttt{word\_freq\_project} & 0.0 & 0.079 & 0.622 & 0.000 & 0.000 & 0.00 & 20.00 & 18.77 & 479.83 \\
+\texttt{word\_freq\_re} & 0.0 & 0.301 & 1.012 & 0.000 & 0.110 & 0.00 & 21.42 & 9.15 & 128.87 \\
+\texttt{word\_freq\_edu} & 0.0 & 0.180 & 0.911 & 0.000 & 0.000 & 0.00 & 22.05 & 10.12 & 150.90 \\
+\texttt{word\_freq\_table} & 0.0 & 0.005 & 0.076 & 0.000 & 0.000 & 0.00 & 2.17 & 19.87 & 459.43 \\
+\texttt{word\_freq\_conference} & 0.0 & 0.032 & 0.286 & 0.000 & 0.000 & 0.00 & 10.00 & 19.72 & 537.49 \\
+\texttt{char\_freq\_\%3B} & 0.0 & 0.039 & 0.243 & 0.000 & 0.000 & 0.00 & 4.38 & 13.71 & 213.07 \\
+\texttt{char\_freq\_\%28} & 0.0 & 0.139 & 0.270 & 0.065 & 0.188 & 0.00 & 9.75 & 13.58 & 393.42 \\
+\texttt{char\_freq\_\%5B} & 0.0 & 0.017 & 0.109 & 0.000 & 0.000 & 0.00 & 4.08 & 21.08 & 618.48 \\
+\texttt{char\_freq\_\%21} & 0.0 & 0.269 & 0.816 & 0.000 & 0.315 & 0.00 & 32.48 & 18.66 & 607.46 \\
+\texttt{char\_freq\_\%24} & 0.0 & 0.076 & 0.246 & 0.000 & 0.052 & 0.00 & 6.00 & 11.16 & 199.95 \\
+\texttt{char\_freq\_\%23} & 0.0 & 0.044 & 0.429 & 0.000 & 0.000 & 0.00 & 19.83 & 31.06 & 1218.49 \\
+\texttt{capital\_run\_length\_average} & 0.0 & 5.191 & 31.729 & 2.276 & 2.118 & 1.00 & 1102.50 & 23.76 & 670.37 \\
+\texttt{capital\_run\_length\_longest} & 0.0 & 52.173 & 194.891 & 15.000 & 37.000 & 1.00 & 9989.00 & 30.77 & 1480.64 \\
+\texttt{capital\_run\_length\_total} & 0.0 & 283.289 & 606.348 & 95.000 & 231.000 & 1.00 & 15841.00 & 8.71 & 145.83 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 13: QSAR Biodegradation}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 1055 \quad \textbf{Features:} 41 \quad \textbf{Target:} Chemical biodegradability (0 = non-ready, 1 = ready biodegradable) \quad \textbf{Source:} Mansouri et al. (2013) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for QSAR Biodeg..} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{V1} & 0.0 & 4.783 & 0.547 & 4.828 & 0.644 & 2.00 & 6.50 & -0.67 & 1.79 \\
+\texttt{V2} & 0.0 & 3.070 & 0.831 & 3.046 & 0.935 & 0.80 & 9.18 & 1.54 & 6.78 \\
+\texttt{V3} & 0.0 & 0.717 & 1.462 & 0.000 & 1.000 & 0.00 & 12.00 & 3.03 & 11.77 \\
+\texttt{V4} & 0.0 & 0.043 & 0.256 & 0.000 & 0.000 & 0.00 & 3.00 & 6.80 & 50.69 \\
+\texttt{V5} & 0.0 & 0.980 & 2.333 & 0.000 & 1.000 & 0.00 & 36.00 & 5.53 & 55.80 \\
+\texttt{V6} & 0.0 & 0.290 & 1.074 & 0.000 & 0.000 & 0.00 & 13.00 & 6.73 & 57.57 \\
+\texttt{V7} & 0.0 & 1.646 & 2.225 & 1.000 & 3.000 & 0.00 & 18.00 & 2.12 & 7.37 \\
+\texttt{V8} & 0.0 & 37.056 & 9.145 & 37.500 & 12.950 & 0.00 & 60.70 & -0.04 & -0.22 \\
+\texttt{V9} & 0.0 & 1.376 & 1.964 & 1.000 & 2.000 & 0.00 & 24.00 & 4.08 & 32.39 \\
+\texttt{V10} & 0.0 & 1.804 & 1.775 & 2.000 & 3.000 & 0.00 & 12.00 & 1.31 & 2.85 \\
+\texttt{V11} & 0.0 & 1.437 & 3.117 & 0.000 & 2.000 & 0.00 & 44.00 & 4.92 & 43.08 \\
+\texttt{V12} & 0.0 & -0.197 & 0.770 & 0.000 & 0.191 & -5.26 & 4.72 & -1.76 & 12.61 \\
+\texttt{V13} & 0.0 & 3.477 & 0.584 & 3.442 & 0.721 & 1.54 & 5.70 & 0.32 & 0.72 \\
+\texttt{V14} & 0.0 & 1.351 & 0.786 & 1.187 & 0.830 & 0.00 & 4.49 & 1.14 & 1.92 \\
+\texttt{V15} & 0.0 & 9.937 & 0.929 & 10.039 & 0.982 & 4.17 & 12.61 & -1.06 & 3.77 \\
+\texttt{V16} & 0.0 & 3.630 & 4.457 & 2.000 & 6.000 & 0.00 & 40.00 & 2.06 & 7.54 \\
+\texttt{V17} & 0.0 & 1.013 & 0.046 & 1.003 & 0.046 & 0.96 & 1.31 & 2.62 & 10.67 \\
+\texttt{V18} & 0.0 & 1.131 & 0.030 & 1.130 & 0.027 & 1.02 & 1.38 & 2.92 & 19.80 \\
+\texttt{V19} & 0.0 & 0.009 & 0.102 & 0.000 & 0.000 & 0.00 & 2.00 & 13.26 & 196.82 \\
+\texttt{V20} & 0.0 & 0.074 & 0.318 & 0.000 & 0.000 & 0.00 & 3.00 & 4.99 & 28.44 \\
+\texttt{V21} & 0.0 & 0.029 & 0.218 & 0.000 & 0.000 & 0.00 & 3.00 & 8.49 & 79.74 \\
+\texttt{V22} & 0.0 & 1.239 & 0.097 & 1.243 & 0.114 & 0.86 & 1.64 & -0.11 & 1.58 \\
+\texttt{V23} & 0.0 & 1.406 & 4.788 & 1.000 & 2.000 & 0.00 & 147.00 & 26.85 & 812.72 \\
+\texttt{V24} & 0.0 & 0.040 & 0.196 & 0.000 & 0.000 & 0.00 & 1.00 & 4.71 & 20.26 \\
+\texttt{V25} & 0.0 & 0.148 & 0.355 & 0.000 & 0.000 & 0.00 & 1.00 & 1.99 & 1.95 \\
+\texttt{V26} & 0.0 & 0.031 & 0.200 & 0.000 & 0.000 & 0.00 & 3.00 & 7.78 & 75.60 \\
+\texttt{V27} & 0.0 & 2.216 & 0.226 & 2.247 & 0.257 & 1.00 & 2.86 & -0.91 & 2.43 \\
+\texttt{V28} & 0.0 & -0.001 & 0.159 & 0.000 & 0.013 & -1.10 & 1.07 & 0.18 & 15.76 \\
+\texttt{V29} & 0.0 & 0.026 & 0.161 & 0.000 & 0.000 & 0.00 & 1.00 & 5.90 & 32.87 \\
+\texttt{V30} & 0.0 & 8.780 & 11.896 & 0.000 & 12.465 & 0.00 & 71.17 & 1.58 & 2.81 \\
+\texttt{V31} & 0.0 & 2.668 & 2.097 & 2.052 & 1.700 & 0.44 & 17.54 & 2.74 & 10.24 \\
+\texttt{V32} & 0.0 & 0.130 & 0.644 & 0.000 & 0.000 & 0.00 & 8.00 & 6.68 & 53.41 \\
+\texttt{V33} & 0.0 & 0.883 & 1.520 & 0.000 & 1.000 & 0.00 & 12.00 & 2.60 & 9.87 \\
+\texttt{V34} & 0.0 & 1.275 & 2.274 & 0.000 & 2.000 & 0.00 & 18.00 & 3.04 & 13.76 \\
+\texttt{V35} & 0.0 & 0.961 & 1.257 & 1.000 & 2.000 & 0.00 & 7.00 & 1.65 & 2.99 \\
+\texttt{V36} & 0.0 & 3.918 & 1.000 & 3.726 & 0.499 & 2.27 & 10.70 & 3.86 & 19.03 \\
+\texttt{V37} & 0.0 & 2.558 & 0.643 & 2.458 & 0.767 & 1.47 & 5.83 & 1.52 & 4.14 \\
+\texttt{V38} & 0.0 & 0.686 & 1.090 & 0.000 & 1.000 & 0.00 & 8.00 & 2.21 & 6.45 \\
+\texttt{V39} & 0.0 & 8.630 & 1.242 & 8.499 & 1.030 & 4.92 & 14.70 & 1.80 & 5.78 \\
+\texttt{V40} & 0.0 & 0.051 & 0.319 & 0.000 & 0.000 & 0.00 & 4.00 & 6.89 & 52.31 \\
+\texttt{V41} & 0.0 & 0.723 & 2.239 & 0.000 & 0.000 & 0.00 & 27.00 & 6.47 & 57.36 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 14: Blood Transfusion Service}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 748 \quad \textbf{Features:} 4 \quad \textbf{Target:} Blood donation in March 2007 (0 = no, 1 = yes) \quad \textbf{Source:} Yeh et al. (2009) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Blood Transfusion.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{V1} & 0.0 & 9.507 & 8.095 & 7.000 & 11.250 & 0.00 & 74.00 & 1.88 & 9.39 \\
+\texttt{V2} & 0.0 & 5.515 & 5.839 & 4.000 & 5.000 & 1.00 & 50.00 & 3.21 & 15.88 \\
+\texttt{V3} & 0.0 & 1378.677 & 1459.827 & 1000.000 & 1250.000 & 250.00 & 12500.00 & 3.21 & 15.88 \\
+\texttt{V4} & 0.0 & 34.282 & 24.377 & 28.000 & 34.000 & 2.00 & 98.00 & 0.75 & -0.25 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 15: Bank Marketing (Direct)}
+\noindent\textbf{Task:} binary \quad \textbf{Samples:} 3000 \quad \textbf{Features:} 16 \quad \textbf{Target:} Term deposit subscription (stratified subsample n=3,000, ~11.7\% positive) \quad \textbf{Source:} Moro et al. (2014) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Bank Marketing.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{V1} & 0.0 & 40.648 & 10.806 & 38.000 & 16.000 & 18.00 & 90.00 & 0.82 & 0.68 \\
+\texttt{V6} & 0.0 & 1320.379 & 2710.365 & 422.000 & 1305.250 & -2082.00 & 34646.00 & 4.95 & 35.92 \\
+\texttt{V10} & 0.0 & 15.707 & 8.329 & 16.000 & 13.000 & 1.00 & 31.00 & 0.14 & -1.08 \\
+\texttt{V12} & 0.0 & 259.072 & 266.791 & 176.000 & 214.000 & 5.00 & 3881.00 & 3.59 & 25.36 \\
+\texttt{V13} & 0.0 & 2.761 & 3.133 & 2.000 & 2.000 & 1.00 & 63.00 & 5.73 & 63.67 \\
+\texttt{V14} & 0.0 & 38.969 & 100.208 & -1.000 & 0.000 & -1.00 & 842.00 & 2.67 & 7.18 \\
+\texttt{V15} & 0.0 & 0.591 & 2.463 & 0.000 & 0.000 & 0.00 & 58.00 & 11.70 & 204.00 \\
+\end{longtable}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrlrr}
+\caption{Categorical feature statistics for Bank Marketing.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Card.} & \textbf{Mode} & \textbf{Mode\%} & \textbf{Entropy} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\texttt{V2} & 0.0 & 12 & \texttt{blue-collar} & 22.0 & 3.069 \\
+\texttt{V3} & 0.0 & 3 & \texttt{married} & 59.9 & 1.315 \\
+\texttt{V4} & 0.0 & 4 & \texttt{secondary} & 52.6 & 1.605 \\
+\texttt{V5} & 0.0 & 2 & \texttt{no} & 98.2 & 0.130 \\
+\texttt{V7} & 0.0 & 2 & \texttt{yes} & 55.0 & 0.993 \\
+\texttt{V8} & 0.0 & 2 & \texttt{no} & 83.8 & 0.638 \\
+\texttt{V9} & 0.0 & 3 & \texttt{cellular} & 63.1 & 1.212 \\
+\texttt{V11} & 0.0 & 12 & \texttt{may} & 29.8 & 2.955 \\
+\texttt{V16} & 0.0 & 4 & \texttt{unknown} & 82.9 & 0.898 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 16: Rotated Diagonal (x1 + 1.5x2 > 0)}
+\noindent\textbf{Task:} ablation \quad \textbf{Samples:} 1500 \quad \textbf{Features:} 2 \quad \textbf{Target:} Tilted linear boundary (x1 + 1.5*x2 > 0) with 4\% label noise \quad \textbf{Source:} Synthetic.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Rotated Diagonal.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{x1} & 0.0 & -0.036 & 1.000 & -0.021 & 1.331 & -2.96 & 3.18 & 0.03 & -0.10 \\
+\texttt{x2} & 0.0 & -0.015 & 1.016 & 0.017 & 1.327 & -3.65 & 3.06 & -0.10 & 0.09 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 17: Iris}
+\noindent\textbf{Task:} multiclass \quad \textbf{Samples:} 150 \quad \textbf{Features:} 4 \quad \textbf{Target:} 3 Iris botanical species (Setosa, Versicolor, Virginica) \quad \textbf{Source:} Fisher (1936) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Iris.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{sepal length (cm)} & 0.0 & 5.843 & 0.828 & 5.800 & 1.300 & 4.30 & 7.90 & 0.32 & -0.55 \\
+\texttt{sepal width (cm)} & 0.0 & 3.057 & 0.436 & 3.000 & 0.500 & 2.00 & 4.40 & 0.32 & 0.23 \\
+\texttt{petal length (cm)} & 0.0 & 3.758 & 1.765 & 4.350 & 3.500 & 1.00 & 6.90 & -0.28 & -1.40 \\
+\texttt{petal width (cm)} & 0.0 & 1.199 & 0.762 & 1.300 & 1.500 & 0.10 & 2.50 & -0.10 & -1.34 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 18: Wine Recognition}
+\noindent\textbf{Task:} multiclass \quad \textbf{Samples:} 178 \quad \textbf{Features:} 13 \quad \textbf{Target:} 3 Italian wine cultivar classes \quad \textbf{Source:} Aeberhard et al. (1992) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Wine Recognition.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{alcohol} & 0.0 & 13.001 & 0.812 & 13.050 & 1.315 & 11.03 & 14.83 & -0.05 & -0.85 \\
+\texttt{malic\_acid} & 0.0 & 2.336 & 1.117 & 1.865 & 1.480 & 0.74 & 5.80 & 1.04 & 0.30 \\
+\texttt{ash} & 0.0 & 2.366 & 0.274 & 2.360 & 0.347 & 1.36 & 3.23 & -0.18 & 1.14 \\
+\texttt{alcalinity\_of\_ash} & 0.0 & 19.495 & 3.340 & 19.500 & 4.300 & 10.60 & 30.00 & 0.21 & 0.49 \\
+\texttt{magnesium} & 0.0 & 99.742 & 14.283 & 98.000 & 19.000 & 70.00 & 162.00 & 1.10 & 2.10 \\
+\texttt{total\_phenols} & 0.0 & 2.295 & 0.626 & 2.355 & 1.058 & 0.98 & 3.88 & 0.09 & -0.84 \\
+\texttt{flavanoids} & 0.0 & 2.029 & 0.999 & 2.135 & 1.670 & 0.34 & 5.08 & 0.03 & -0.88 \\
+\texttt{nonflavanoid\_phenols} & 0.0 & 0.362 & 0.124 & 0.340 & 0.168 & 0.13 & 0.66 & 0.45 & -0.64 \\
+\texttt{proanthocyanins} & 0.0 & 1.591 & 0.572 & 1.555 & 0.700 & 0.41 & 3.58 & 0.52 & 0.56 \\
+\texttt{color\_intensity} & 0.0 & 5.058 & 2.318 & 4.690 & 2.980 & 1.28 & 13.00 & 0.87 & 0.38 \\
+\texttt{hue} & 0.0 & 0.957 & 0.229 & 0.965 & 0.338 & 0.48 & 1.71 & 0.02 & -0.34 \\
+\texttt{od280/od315\_of\_diluted\_win} & 0.0 & 2.612 & 0.710 & 2.780 & 1.232 & 1.27 & 4.00 & -0.31 & -1.09 \\
+\texttt{proline} & 0.0 & 746.893 & 314.908 & 673.500 & 484.500 & 278.00 & 1680.00 & 0.77 & -0.25 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 19: Optical Handwritten Digits}
+\noindent\textbf{Task:} multiclass \quad \textbf{Samples:} 1797 \quad \textbf{Features:} 64 \quad \textbf{Target:} 10 handwritten digit classes (0..9) from 8x8 pixel intensities \quad \textbf{Source:} Alpaydin \& Kaynak (1998) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Optical Digits.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{pixel\_0\_0} & 0.0 & 0.000 & 0.000 & 0.000 & 0.000 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\texttt{pixel\_0\_1} & 0.0 & 0.304 & 0.907 & 0.000 & 0.000 & 0.00 & 8.00 & 4.00 & 19.25 \\
+\texttt{pixel\_0\_2} & 0.0 & 5.205 & 4.755 & 4.000 & 8.000 & 0.00 & 16.00 & 0.60 & -0.81 \\
+\texttt{pixel\_0\_3} & 0.0 & 11.836 & 4.249 & 13.000 & 5.000 & 0.00 & 16.00 & -1.25 & 0.84 \\
+\texttt{pixel\_0\_4} & 0.0 & 11.848 & 4.287 & 13.000 & 5.000 & 0.00 & 16.00 & -1.14 & 0.45 \\
+\texttt{pixel\_0\_5} & 0.0 & 5.782 & 5.666 & 4.000 & 11.000 & 0.00 & 16.00 & 0.55 & -1.17 \\
+\texttt{pixel\_0\_6} & 0.0 & 1.362 & 3.326 & 0.000 & 0.000 & 0.00 & 16.00 & 2.85 & 7.61 \\
+\texttt{pixel\_0\_7} & 0.0 & 0.130 & 1.037 & 0.000 & 0.000 & 0.00 & 15.00 & 9.93 & 107.03 \\
+\texttt{pixel\_1\_0} & 0.0 & 0.006 & 0.094 & 0.000 & 0.000 & 0.00 & 2.00 & 18.48 & 361.19 \\
+\texttt{pixel\_1\_1} & 0.0 & 1.994 & 3.196 & 0.000 & 3.000 & 0.00 & 16.00 & 1.72 & 2.28 \\
+\texttt{pixel\_1\_2} & 0.0 & 10.382 & 5.421 & 12.000 & 9.000 & 0.00 & 16.00 & -0.68 & -0.90 \\
+\texttt{pixel\_1\_3} & 0.0 & 11.979 & 3.978 & 13.000 & 7.000 & 0.00 & 16.00 & -0.89 & -0.10 \\
+\texttt{pixel\_1\_4} & 0.0 & 10.279 & 4.783 & 11.000 & 8.000 & 0.00 & 16.00 & -0.48 & -0.86 \\
+\texttt{pixel\_1\_5} & 0.0 & 8.176 & 6.053 & 9.000 & 12.000 & 0.00 & 16.00 & -0.12 & -1.54 \\
+\texttt{pixel\_1\_6} & 0.0 & 1.846 & 3.586 & 0.000 & 2.000 & 0.00 & 16.00 & 2.25 & 4.48 \\
+\texttt{pixel\_1\_7} & 0.0 & 0.108 & 0.828 & 0.000 & 0.000 & 0.00 & 12.00 & 9.54 & 100.37 \\
+\texttt{pixel\_2\_0} & 0.0 & 0.003 & 0.062 & 0.000 & 0.000 & 0.00 & 2.00 & 25.14 & 694.01 \\
+\texttt{pixel\_2\_1} & 0.0 & 2.602 & 3.576 & 1.000 & 4.000 & 0.00 & 16.00 & 1.43 & 1.33 \\
+\texttt{pixel\_2\_2} & 0.0 & 9.903 & 5.691 & 12.000 & 10.000 & 0.00 & 16.00 & -0.58 & -1.10 \\
+\texttt{pixel\_2\_3} & 0.0 & 6.993 & 5.803 & 6.000 & 11.000 & 0.00 & 16.00 & 0.27 & -1.38 \\
+\texttt{pixel\_2\_4} & 0.0 & 7.098 & 6.176 & 6.000 & 12.000 & 0.00 & 16.00 & 0.21 & -1.54 \\
+\texttt{pixel\_2\_5} & 0.0 & 7.806 & 6.197 & 8.000 & 14.000 & 0.00 & 16.00 & -0.07 & -1.59 \\
+\texttt{pixel\_2\_6} & 0.0 & 1.788 & 3.260 & 0.000 & 3.000 & 0.00 & 16.00 & 2.23 & 4.98 \\
+\texttt{pixel\_2\_7} & 0.0 & 0.050 & 0.439 & 0.000 & 0.000 & 0.00 & 8.00 & 10.87 & 135.27 \\
+\texttt{pixel\_3\_0} & 0.0 & 0.001 & 0.033 & 0.000 & 0.000 & 0.00 & 1.00 & 29.95 & 896.00 \\
+\texttt{pixel\_3\_1} & 0.0 & 2.470 & 3.147 & 1.000 & 4.000 & 0.00 & 15.00 & 1.16 & 0.51 \\
+\texttt{pixel\_3\_2} & 0.0 & 9.091 & 6.192 & 11.000 & 12.000 & 0.00 & 16.00 & -0.33 & -1.49 \\
+\texttt{pixel\_3\_3} & 0.0 & 8.821 & 5.883 & 10.000 & 12.000 & 0.00 & 16.00 & -0.23 & -1.43 \\
+\texttt{pixel\_3\_4} & 0.0 & 9.927 & 6.152 & 12.000 & 12.000 & 0.00 & 16.00 & -0.59 & -1.26 \\
+\texttt{pixel\_3\_5} & 0.0 & 7.551 & 5.873 & 7.000 & 12.000 & 0.00 & 16.00 & 0.08 & -1.47 \\
+\texttt{pixel\_3\_6} & 0.0 & 2.318 & 3.687 & 0.000 & 4.000 & 0.00 & 15.00 & 1.54 & 1.39 \\
+\texttt{pixel\_3\_7} & 0.0 & 0.002 & 0.047 & 0.000 & 0.000 & 0.00 & 1.00 & 21.14 & 445.49 \\
+\texttt{pixel\_4\_0} & 0.0 & 0.000 & 0.000 & 0.000 & 0.000 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\texttt{pixel\_4\_1} & 0.0 & 2.340 & 3.480 & 0.000 & 4.000 & 0.00 & 14.00 & 1.41 & 0.99 \\
+\texttt{pixel\_4\_2} & 0.0 & 7.667 & 6.325 & 8.000 & 14.000 & 0.00 & 16.00 & 0.04 & -1.61 \\
+\texttt{pixel\_4\_3} & 0.0 & 9.072 & 6.268 & 10.000 & 13.000 & 0.00 & 16.00 & -0.29 & -1.50 \\
+\texttt{pixel\_4\_4} & 0.0 & 10.302 & 5.934 & 13.000 & 10.000 & 0.00 & 16.00 & -0.69 & -1.04 \\
+\texttt{pixel\_4\_5} & 0.0 & 8.744 & 5.871 & 10.000 & 11.000 & 0.00 & 16.00 & -0.27 & -1.39 \\
+\texttt{pixel\_4\_6} & 0.0 & 2.909 & 3.537 & 1.000 & 6.000 & 0.00 & 14.00 & 0.86 & -0.61 \\
+\texttt{pixel\_4\_7} & 0.0 & 0.000 & 0.000 & 0.000 & 0.000 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\texttt{pixel\_5\_0} & 0.0 & 0.009 & 0.145 & 0.000 & 0.000 & 0.00 & 4.00 & 20.21 & 462.25 \\
+\texttt{pixel\_5\_1} & 0.0 & 1.584 & 2.982 & 0.000 & 2.000 & 0.00 & 16.00 & 2.40 & 6.08 \\
+\texttt{pixel\_5\_2} & 0.0 & 6.881 & 6.538 & 6.000 & 14.000 & 0.00 & 16.00 & 0.21 & -1.66 \\
+\texttt{pixel\_5\_3} & 0.0 & 7.228 & 6.441 & 7.000 & 14.000 & 0.00 & 16.00 & 0.13 & -1.64 \\
+\texttt{pixel\_5\_4} & 0.0 & 7.672 & 6.260 & 8.000 & 13.000 & 0.00 & 16.00 & 0.05 & -1.60 \\
+\texttt{pixel\_5\_5} & 0.0 & 8.236 & 5.696 & 9.000 & 10.000 & 0.00 & 16.00 & -0.20 & -1.38 \\
+\texttt{pixel\_5\_6} & 0.0 & 3.456 & 4.331 & 1.000 & 7.000 & 0.00 & 16.00 & 1.00 & -0.20 \\
+\texttt{pixel\_5\_7} & 0.0 & 0.027 & 0.307 & 0.000 & 0.000 & 0.00 & 6.00 & 14.61 & 239.09 \\
+\texttt{pixel\_6\_0} & 0.0 & 0.007 & 0.204 & 0.000 & 0.000 & 0.00 & 8.00 & 35.30 & 1334.11 \\
+\texttt{pixel\_6\_1} & 0.0 & 0.705 & 1.746 & 0.000 & 0.000 & 0.00 & 16.00 & 3.73 & 18.39 \\
+\texttt{pixel\_6\_2} & 0.0 & 7.507 & 5.644 & 8.000 & 11.000 & 0.00 & 16.00 & 0.01 & -1.42 \\
+\texttt{pixel\_6\_3} & 0.0 & 9.539 & 5.227 & 10.000 & 9.000 & 0.00 & 16.00 & -0.36 & -1.12 \\
+\texttt{pixel\_6\_4} & 0.0 & 9.416 & 5.302 & 10.000 & 10.000 & 0.00 & 16.00 & -0.30 & -1.21 \\
+\texttt{pixel\_6\_5} & 0.0 & 8.758 & 6.031 & 10.000 & 13.000 & 0.00 & 16.00 & -0.30 & -1.45 \\
+\texttt{pixel\_6\_6} & 0.0 & 3.725 & 4.919 & 1.000 & 7.000 & 0.00 & 16.00 & 1.10 & -0.11 \\
+\texttt{pixel\_6\_7} & 0.0 & 0.206 & 0.984 & 0.000 & 0.000 & 0.00 & 13.00 & 6.38 & 49.30 \\
+\texttt{pixel\_7\_0} & 0.0 & 0.001 & 0.024 & 0.000 & 0.000 & 0.00 & 1.00 & 42.39 & 1797.00 \\
+\texttt{pixel\_7\_1} & 0.0 & 0.279 & 0.934 & 0.000 & 0.000 & 0.00 & 9.00 & 4.56 & 25.77 \\
+\texttt{pixel\_7\_2} & 0.0 & 5.558 & 5.103 & 4.000 & 9.000 & 0.00 & 16.00 & 0.57 & -0.95 \\
+\texttt{pixel\_7\_3} & 0.0 & 12.089 & 4.375 & 13.000 & 5.000 & 0.00 & 16.00 & -1.34 & 0.98 \\
+\texttt{pixel\_7\_4} & 0.0 & 11.809 & 4.934 & 14.000 & 6.000 & 0.00 & 16.00 & -1.21 & 0.29 \\
+\texttt{pixel\_7\_5} & 0.0 & 6.764 & 5.901 & 6.000 & 12.000 & 0.00 & 16.00 & 0.24 & -1.44 \\
+\texttt{pixel\_7\_6} & 0.0 & 2.068 & 4.090 & 0.000 & 2.000 & 0.00 & 16.00 & 2.18 & 3.78 \\
+\texttt{pixel\_7\_7} & 0.0 & 0.364 & 1.860 & 0.000 & 0.000 & 0.00 & 16.00 & 6.08 & 38.97 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 20: Glass Identification}
+\noindent\textbf{Task:} multiclass \quad \textbf{Samples:} 214 \quad \textbf{Features:} 9 \quad \textbf{Target:} 6 forensic glass types from oxide composition \quad \textbf{Source:} Evett \& Spiehler (1987) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Glass ID.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{RI} & 0.0 & 1.518 & 0.003 & 1.518 & 0.003 & 1.51 & 1.53 & 1.62 & 4.93 \\
+\texttt{Na} & 0.0 & 13.408 & 0.817 & 13.300 & 0.917 & 10.73 & 17.38 & 0.45 & 3.05 \\
+\texttt{Mg} & 0.0 & 2.684 & 1.442 & 3.480 & 1.485 & 0.00 & 4.49 & -1.15 & -0.41 \\
+\texttt{Al} & 0.0 & 1.445 & 0.499 & 1.360 & 0.440 & 0.29 & 3.50 & 0.91 & 2.06 \\
+\texttt{Si} & 0.0 & 72.651 & 0.774 & 72.790 & 0.807 & 69.81 & 75.41 & -0.73 & 2.97 \\
+\texttt{K} & 0.0 & 0.497 & 0.652 & 0.555 & 0.487 & 0.00 & 6.21 & 6.55 & 54.69 \\
+\texttt{Ca} & 0.0 & 8.957 & 1.423 & 8.600 & 0.932 & 5.43 & 16.19 & 2.05 & 6.68 \\
+\texttt{Ba} & 0.0 & 0.175 & 0.497 & 0.000 & 0.000 & 0.00 & 3.15 & 3.42 & 12.54 \\
+\texttt{Fe} & 0.0 & 0.057 & 0.097 & 0.000 & 0.100 & 0.00 & 0.51 & 1.75 & 2.66 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 21: Vehicle Silhouettes}
+\noindent\textbf{Task:} multiclass \quad \textbf{Samples:} 846 \quad \textbf{Features:} 18 \quad \textbf{Target:} 4 vehicle classes (bus, opel, saab, van) from 18 geometric moments \quad \textbf{Source:} Siebert (1987) / Statlog.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Vehicle Sil..} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{COMPACTNESS} & 0.0 & 93.678 & 8.235 & 93.000 & 13.000 & 73.00 & 119.00 & 0.38 & -0.54 \\
+\texttt{CIRCULARITY} & 0.0 & 44.862 & 6.170 & 44.000 & 9.000 & 33.00 & 59.00 & 0.26 & -0.93 \\
+\texttt{DISTANCE\_CIRCULARITY} & 0.0 & 82.089 & 15.771 & 80.000 & 28.000 & 40.00 & 112.00 & 0.11 & -0.98 \\
+\texttt{RADIUS\_RATIO} & 0.0 & 168.941 & 33.472 & 167.000 & 54.000 & 104.00 & 333.00 & 0.39 & 0.30 \\
+\texttt{PR.AXIS\_ASPECT\_RATIO} & 0.0 & 61.694 & 7.888 & 61.000 & 8.000 & 47.00 & 138.00 & 3.82 & 29.84 \\
+\texttt{MAX.LENGTH\_ASPECT\_RATIO} & 0.0 & 8.567 & 4.601 & 8.000 & 3.000 & 2.00 & 55.00 & 6.78 & 58.38 \\
+\texttt{SCATTER\_RATIO} & 0.0 & 168.839 & 33.245 & 157.000 & 51.750 & 112.00 & 265.00 & 0.61 & -0.62 \\
+\texttt{ELONGATEDNESS} & 0.0 & 40.934 & 7.812 & 43.000 & 13.000 & 26.00 & 61.00 & 0.05 & -0.86 \\
+\texttt{PR.AXIS\_RECTANGULARITY} & 0.0 & 20.583 & 2.592 & 20.000 & 4.000 & 17.00 & 29.00 & 0.77 & -0.39 \\
+\texttt{MAX.LENGTH\_RECTANGULARITY} & 0.0 & 147.999 & 14.516 & 146.000 & 22.000 & 118.00 & 188.00 & 0.26 & -0.77 \\
+\texttt{SCALED\_VARIANCE\_MAJOR} & 0.0 & 188.625 & 31.395 & 178.500 & 50.000 & 130.00 & 320.00 & 0.65 & 0.12 \\
+\texttt{SCALED\_VARIANCE\_MINOR} & 0.0 & 439.911 & 176.693 & 364.000 & 268.750 & 184.00 & 1018.00 & 0.84 & -0.22 \\
+\texttt{SCALED\_RADIUS\_OF\_GYRATION} & 0.0 & 174.703 & 32.547 & 173.000 & 49.000 & 109.00 & 268.00 & 0.28 & -0.49 \\
+\texttt{SKEWNESS\_ABOUT\_MAJOR} & 0.0 & 72.462 & 7.487 & 71.500 & 8.000 & 59.00 & 135.00 & 2.07 & 11.37 \\
+\texttt{SKEWNESS\_ABOUT\_MINOR} & 0.0 & 6.377 & 4.918 & 6.000 & 7.000 & 0.00 & 22.00 & 0.77 & 0.09 \\
+\texttt{KURTOSIS\_ABOUT\_MAJOR} & 0.0 & 12.599 & 8.931 & 11.000 & 14.000 & 0.00 & 41.00 & 0.69 & -0.14 \\
+\texttt{KURTOSIS\_ABOUT\_MINOR} & 0.0 & 188.933 & 6.164 & 188.000 & 9.000 & 176.00 & 206.00 & 0.25 & -0.59 \\
+\texttt{HOLLOWS\_RATIO} & 0.0 & 195.632 & 7.439 & 197.000 & 10.750 & 181.00 & 211.00 & -0.23 & -0.81 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 22: Car Evaluation}
+\noindent\textbf{Task:} multiclass \quad \textbf{Samples:} 1728 \quad \textbf{Features:} 6 \quad \textbf{Target:} 4 acceptability classes (unacc, acc, good, vgood); 100\% categorical \quad \textbf{Source:} Bohanec \& Rajkovic (1988) / UCI.
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrlrr}
+\caption{Categorical feature statistics for Car Evaluation.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Card.} & \textbf{Mode} & \textbf{Mode\%} & \textbf{Entropy} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\texttt{buying} & 0.0 & 4 & \texttt{vhigh} & 25.0 & 2.000 \\
+\texttt{maint} & 0.0 & 4 & \texttt{vhigh} & 25.0 & 2.000 \\
+\texttt{doors} & 0.0 & 4 & \texttt{2} & 25.0 & 2.000 \\
+\texttt{persons} & 0.0 & 3 & \texttt{2} & 33.3 & 1.585 \\
+\texttt{lug\_boot} & 0.0 & 3 & \texttt{small} & 33.3 & 1.585 \\
+\texttt{safety} & 0.0 & 3 & \texttt{low} & 33.3 & 1.585 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 23: Contraceptive Method Choice}
+\noindent\textbf{Task:} multiclass \quad \textbf{Samples:} 1473 \quad \textbf{Features:} 9 \quad \textbf{Target:} 3 contraceptive method choices (none, long-term, short-term) \quad \textbf{Source:} Lim et al. (2000) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Contraceptive (CMC).} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{Wifes\_age} & 0.0 & 32.538 & 8.227 & 32.000 & 13.000 & 16.00 & 49.00 & 0.26 & -0.94 \\
+\texttt{Number\_of\_children\_ever\_bo} & 0.0 & 3.261 & 2.358 & 3.000 & 3.000 & 0.00 & 16.00 & 1.10 & 1.53 \\
+\end{longtable}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrlrr}
+\caption{Categorical feature statistics for Contraceptive (CMC).} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Card.} & \textbf{Mode} & \textbf{Mode\%} & \textbf{Entropy} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\texttt{Wifes\_education} & 0.0 & 4 & \texttt{4} & 39.2 & 1.867 \\
+\texttt{Husbands\_education} & 0.0 & 4 & \texttt{4} & 61.0 & 1.448 \\
+\texttt{Wifes\_religion} & 0.0 & 2 & \texttt{1} & 85.1 & 0.608 \\
+\texttt{Wifes\_now\_working\%3F} & 0.0 & 2 & \texttt{1} & 75.0 & 0.812 \\
+\texttt{Husbands\_occupation} & 0.0 & 4 & \texttt{3} & 39.7 & 1.672 \\
+\texttt{Standard-of-living\_index} & 0.0 & 4 & \texttt{4} & 46.4 & 1.758 \\
+\texttt{Media\_exposure} & 0.0 & 2 & \texttt{0} & 92.6 & 0.381 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 24: California Housing}
+\noindent\textbf{Task:} regression \quad \textbf{Samples:} 2500 \quad \textbf{Features:} 8 \quad \textbf{Target:} Median district house value (100k USD); random subsample n=2,500 \quad \textbf{Source:} Pace \& Barry (1997).
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for California Housing.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{MedInc} & 0.0 & 3.910 & 1.925 & 3.539 & 2.247 & 0.50 & 15.00 & 1.49 & 3.77 \\
+\texttt{HouseAge} & 0.0 & 28.435 & 12.705 & 28.000 & 19.000 & 1.00 & 52.00 & 0.10 & -0.79 \\
+\texttt{AveRooms} & 0.0 & 5.596 & 4.361 & 5.271 & 1.660 & 1.68 & 141.91 & 23.35 & 677.57 \\
+\texttt{AveBedrms} & 0.0 & 1.128 & 0.929 & 1.052 & 0.099 & 0.60 & 34.07 & 26.55 & 836.38 \\
+\texttt{Population} & 0.0 & 1448.092 & 1267.608 & 1170.500 & 965.250 & 8.00 & 28566.00 & 6.77 & 102.61 \\
+\texttt{AveOccup} & 0.0 & 2.943 & 1.289 & 2.811 & 0.826 & 0.97 & 51.40 & 22.07 & 802.25 \\
+\texttt{Latitude} & 0.0 & 35.655 & 2.136 & 34.280 & 3.810 & 32.55 & 41.95 & 0.45 & -1.13 \\
+\texttt{Longitude} & 0.0 & -119.588 & 2.022 & -118.540 & 3.820 & -124.18 & -114.55 & -0.30 & -1.32 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 25: Diabetes Disease Progression}
+\noindent\textbf{Task:} regression \quad \textbf{Samples:} 442 \quad \textbf{Features:} 10 \quad \textbf{Target:} Quantitative diabetes progression measure after one year \quad \textbf{Source:} Efron et al. (2004).
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Diabetes Prog..} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{age} & 0.0 & -0.000 & 0.048 & 0.005 & 0.075 & -0.11 & 0.11 & -0.23 & -0.67 \\
+\texttt{sex} & 0.0 & 0.000 & 0.048 & -0.045 & 0.095 & -0.04 & 0.05 & 0.13 & -1.99 \\
+\texttt{bmi} & 0.0 & 0.000 & 0.048 & -0.007 & 0.066 & -0.09 & 0.17 & 0.60 & 0.10 \\
+\texttt{bp} & 0.0 & 0.000 & 0.048 & -0.006 & 0.072 & -0.11 & 0.13 & 0.29 & -0.53 \\
+\texttt{s1} & 0.0 & -0.000 & 0.048 & -0.004 & 0.063 & -0.13 & 0.15 & 0.38 & 0.23 \\
+\texttt{s2} & 0.0 & 0.000 & 0.048 & -0.004 & 0.060 & -0.12 & 0.20 & 0.44 & 0.60 \\
+\texttt{s3} & 0.0 & 0.000 & 0.048 & -0.007 & 0.064 & -0.10 & 0.18 & 0.80 & 0.98 \\
+\texttt{s4} & 0.0 & 0.000 & 0.048 & -0.003 & 0.074 & -0.08 & 0.19 & 0.73 & 0.44 \\
+\texttt{s5} & 0.0 & -0.000 & 0.048 & -0.002 & 0.066 & -0.13 & 0.13 & 0.29 & -0.13 \\
+\texttt{s6} & 0.0 & 0.000 & 0.048 & -0.001 & 0.061 & -0.14 & 0.14 & 0.21 & 0.24 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 26: Concrete Compressive Strength}
+\noindent\textbf{Task:} regression \quad \textbf{Samples:} 1030 \quad \textbf{Features:} 8 \quad \textbf{Target:} Concrete compressive strength (MPa) \quad \textbf{Source:} Yeh (1998) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Concrete Strength.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{cement} & 0.0 & 281.166 & 104.507 & 272.900 & 157.625 & 102.00 & 540.00 & 0.51 & -0.52 \\
+\texttt{blast\_furnace\_slag} & 0.0 & 73.895 & 86.279 & 22.000 & 142.950 & 0.00 & 359.40 & 0.80 & -0.51 \\
+\texttt{fly\_ash} & 0.0 & 54.187 & 63.996 & 0.000 & 118.270 & 0.00 & 200.10 & 0.54 & -1.33 \\
+\texttt{water} & 0.0 & 181.566 & 21.356 & 185.000 & 27.100 & 121.75 & 247.00 & 0.07 & 0.12 \\
+\texttt{superplasticizer} & 0.0 & 6.203 & 5.973 & 6.350 & 10.160 & 0.00 & 32.20 & 0.91 & 1.41 \\
+\texttt{coarse\_aggregate} & 0.0 & 972.919 & 77.754 & 968.000 & 97.400 & 801.00 & 1145.00 & -0.04 & -0.60 \\
+\texttt{fine\_aggregate} & 0.0 & 773.579 & 80.175 & 779.510 & 93.050 & 594.00 & 992.60 & -0.25 & -0.10 \\
+\texttt{age} & 0.0 & 45.662 & 63.170 & 28.000 & 49.000 & 1.00 & 365.00 & 3.27 & 12.17 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 27: Energy Efficiency (Heating Load)}
+\noindent\textbf{Task:} regression \quad \textbf{Samples:} 768 \quad \textbf{Features:} 8 \quad \textbf{Target:} Residential building heating load (kWh/m$^2$) \quad \textbf{Source:} Tsanas \& Xifara (2012) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Energy Efficiency.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{relative\_compactness} & 0.0 & 0.764 & 0.106 & 0.750 & 0.147 & 0.62 & 0.98 & 0.50 & -0.71 \\
+\texttt{surface\_area} & 0.0 & 671.708 & 88.086 & 673.750 & 134.750 & 514.50 & 808.50 & -0.12 & -1.06 \\
+\texttt{wall\_area} & 0.0 & 318.500 & 43.627 & 318.500 & 49.000 & 245.00 & 416.50 & 0.53 & 0.12 \\
+\texttt{roof\_area} & 0.0 & 176.604 & 45.166 & 183.750 & 79.625 & 110.25 & 220.50 & -0.16 & -1.78 \\
+\texttt{overall\_height} & 0.0 & 5.250 & 1.751 & 5.250 & 3.500 & 3.50 & 7.00 & 0.00 & -2.00 \\
+\texttt{orientation} & 0.0 & 3.500 & 1.119 & 3.500 & 1.500 & 2.00 & 5.00 & 0.00 & -1.36 \\
+\texttt{glazing\_area} & 0.0 & 0.234 & 0.133 & 0.250 & 0.300 & 0.00 & 0.40 & -0.06 & -1.33 \\
+\texttt{glazing\_area\_distribution} & 0.0 & 2.812 & 1.551 & 3.000 & 2.250 & 0.00 & 5.00 & -0.09 & -1.15 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 28: Abalone Age Prediction}
+\noindent\textbf{Task:} regression \quad \textbf{Samples:} 4177 \quad \textbf{Features:} 8 \quad \textbf{Target:} Number of shell rings (age proxy = rings + 1.5 years) \quad \textbf{Source:} Nash et al. (1994) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Abalone Age.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{Length} & 0.0 & 0.524 & 0.120 & 0.545 & 0.165 & 0.07 & 0.81 & -0.64 & 0.07 \\
+\texttt{Diameter} & 0.0 & 0.408 & 0.099 & 0.425 & 0.130 & 0.06 & 0.65 & -0.61 & -0.04 \\
+\texttt{Height} & 0.0 & 0.140 & 0.042 & 0.140 & 0.050 & 0.00 & 1.13 & 3.13 & 76.03 \\
+\texttt{Whole\_weight} & 0.0 & 0.829 & 0.490 & 0.799 & 0.712 & 0.00 & 2.83 & 0.53 & -0.02 \\
+\texttt{Shucked\_weight} & 0.0 & 0.359 & 0.222 & 0.336 & 0.316 & 0.00 & 1.49 & 0.72 & 0.59 \\
+\texttt{Viscera\_weight} & 0.0 & 0.181 & 0.110 & 0.171 & 0.160 & 0.00 & 0.76 & 0.59 & 0.08 \\
+\texttt{Shell\_weight} & 0.0 & 0.239 & 0.139 & 0.234 & 0.199 & 0.00 & 1.00 & 0.62 & 0.53 \\
+\end{longtable}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrlrr}
+\caption{Categorical feature statistics for Abalone Age.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Card.} & \textbf{Mode} & \textbf{Mode\%} & \textbf{Entropy} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\texttt{Sex} & 0.0 & 3 & \texttt{M} & 36.6 & 1.582 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 29: Auto MPG Fuel Consumption}
+\noindent\textbf{Task:} regression \quad \textbf{Samples:} 398 \quad \textbf{Features:} 7 \quad \textbf{Target:} City-cycle fuel consumption (miles per gallon) \quad \textbf{Source:} Quinlan (1993) / UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Auto MPG.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{displacement} & 0.0 & 193.426 & 104.270 & 148.500 & 157.750 & 68.00 & 455.00 & 0.72 & -0.75 \\
+\texttt{horsepower} & 1.5 & 104.469 & 38.491 & 93.500 & 51.000 & 46.00 & 230.00 & 1.09 & 0.70 \\
+\texttt{weight} & 0.0 & 2970.425 & 846.842 & 2803.500 & 1384.250 & 1613.00 & 5140.00 & 0.53 & -0.79 \\
+\texttt{acceleration} & 0.0 & 15.568 & 2.758 & 15.500 & 3.350 & 8.00 & 24.80 & 0.28 & 0.42 \\
+\end{longtable}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrlrr}
+\caption{Categorical feature statistics for Auto MPG.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Card.} & \textbf{Mode} & \textbf{Mode\%} & \textbf{Entropy} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\texttt{cylinders} & 0.0 & 5 & \texttt{4} & 51.3 & 1.592 \\
+\texttt{model} & 0.0 & 13 & \texttt{73} & 10.1 & 3.691 \\
+\texttt{origin} & 0.0 & 3 & \texttt{1} & 62.6 & 1.327 \\
+\end{longtable}
+\end{center}
+\subsection{Dataset 30: Airfoil Self-Noise}
+\noindent\textbf{Task:} regression \quad \textbf{Samples:} 1503 \quad \textbf{Features:} 5 \quad \textbf{Target:} Scaled sound pressure level (dB) \quad \textbf{Source:} Brooks et al. (1989) / NASA-UCI.
+\begin{center}
+\tiny
+\begin{longtable}{lrrrrrrrrr}
+\caption{Numeric feature statistics for Airfoil Noise.} \\
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Miss\%} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{IQR} & \textbf{Min} & \textbf{Max} & \textbf{Skew} & \textbf{Kurt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{frequency} & 0.0 & 2886.381 & 3152.573 & 1600.000 & 3200.000 & 200.00 & 20000.00 & 2.14 & 5.71 \\
+\texttt{angle\_of\_attack} & 0.0 & 6.782 & 5.918 & 5.400 & 7.900 & 0.00 & 22.20 & 0.69 & -0.41 \\
+\texttt{chord\_length} & 0.0 & 0.137 & 0.093 & 0.102 & 0.178 & 0.03 & 0.30 & 0.46 & -1.04 \\
+\texttt{free\_stream\_velocity} & 0.0 & 50.861 & 15.573 & 39.600 & 31.700 & 31.70 & 71.30 & 0.24 & -1.56 \\
+\texttt{displacement\_thickness} & 0.0 & 0.011 & 0.013 & 0.005 & 0.013 & 0.00 & 0.06 & 1.70 & 2.22 \\
+\end{longtable}
+\end{center}
+
+\section{SHAP vs. Native Oblique Structural Gain Across All 30 Datasets}
+
+Monte Carlo permutation Shapley values were estimated over raw model margins (\texttt{predict\_raw}) using up to $80$ training background samples and $20$ random feature permutations per held-out test instance ($75\%/25\%$ split, $M=30$).
+
+\begin{center}
+\scriptsize
+\begin{longtable}{llrrrrl}
+\caption{SHAP vs.\ $\mathcal{I}_f$ rank correlation across all 30 datasets.} \label{tab:supp_shap_30} \\
+\toprule
+\textbf{Dataset} & \textbf{Task} & \textbf{$d$} & \textbf{$n_{\text{test}}$} & \textbf{Spearman $\rho$} & \textbf{$p$-value} & \textbf{Top-$k$} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+Titanic Survival & binary & 7 & 328 & $0.821$ & $2.34 \times 10^{-2}$ & 3/3 \\
+German Credit Risk & binary & 20 & 250 & $0.630$ & $2.90 \times 10^{-3}$ & 2/3 \\
+Breast Cancer (WDBC) & binary & 30 & 143 & $0.931$ & $9.62 \times 10^{-14}$ & 2/3 \\
+Banknote Auth. & binary & 4 & 343 & $1.000$ & $<10^{-15}$ & 3/3 \\
+Ionosphere Radar & binary & 34 & 88 & $0.880$ & $7.18 \times 10^{-12}$ & 1/3 \\
+Pima Diabetes & binary & 8 & 192 & $0.952$ & $2.60 \times 10^{-4}$ & 2/3 \\
+Synthetic XOR & binary & 2 & 300 & $1.000$ & -- & 2/2 \\
+Credit Approval & binary & 15 & 173 & $0.893$ & $7.49 \times 10^{-6}$ & 2/3 \\
+Adult Census & binary & 14 & 750 & $0.833$ & $2.17 \times 10^{-4}$ & 1/3 \\
+Heart Statlog & binary & 13 & 68 & $0.989$ & $1.75 \times 10^{-10}$ & 3/3 \\
+Sonar & binary & 60 & 52 & $0.926$ & $<10^{-15}$ & 3/3 \\
+Spambase & binary & 57 & 1151 & $0.868$ & $<10^{-15}$ & 3/3 \\
+QSAR Biodeg. & binary & 41 & 264 & $0.849$ & $2.19 \times 10^{-12}$ & 2/3 \\
+Blood Transfusion & binary & 4 & 187 & $0.800$ & $2.00 \times 10^{-1}$ & 3/3 \\
+Bank Marketing & binary & 16 & 750 & $0.803$ & $1.81 \times 10^{-4}$ & 2/3 \\
+Rotated Diagonal & ablation & 2 & 375 & $1.000$ & -- & 2/2 \\
+Iris & multiclass & 4 & 38 & $1.000$ & $<10^{-15}$ & 3/3 \\
+Wine Recognition & multiclass & 13 & 45 & $0.967$ & $7.06 \times 10^{-8}$ & 3/3 \\
+Optical Digits & multiclass & 64 & 450 & $0.889$ & $<10^{-15}$ & 3/3 \\
+Glass ID & multiclass & 9 & 54 & $0.883$ & $1.59 \times 10^{-3}$ & 2/3 \\
+Vehicle Sil. & multiclass & 18 & 212 & $0.955$ & $7.88 \times 10^{-10}$ & 2/3 \\
+Car Evaluation & multiclass & 6 & 432 & $1.000$ & $<10^{-15}$ & 3/3 \\
+Contraceptive (CMC) & multiclass & 9 & 369 & $0.850$ & $3.70 \times 10^{-3}$ & 3/3 \\
+California Housing & regression & 8 & 625 & $0.929$ & $8.63 \times 10^{-4}$ & 3/3 \\
+Diabetes Prog. & regression & 10 & 111 & $0.709$ & $2.17 \times 10^{-2}$ & 3/3 \\
+Concrete Strength & regression & 8 & 258 & $0.952$ & $2.60 \times 10^{-4}$ & 3/3 \\
+Energy Efficiency & regression & 8 & 192 & $0.357$ & $3.85 \times 10^{-1}$ & 1/3 \\
+Abalone Age & regression & 8 & 1045 & $0.929$ & $8.63 \times 10^{-4}$ & 3/3 \\
+Auto MPG & regression & 7 & 100 & $0.893$ & $6.81 \times 10^{-3}$ & 2/3 \\
+Airfoil Noise & regression & 5 & 376 & $1.000$ & $<10^{-15}$ & 3/3 \\
+\end{longtable}
+\end{center}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_titanic.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Titanic Survival} ($d=7$, $n_{\text{test}}=328$, $\rho = 0.821$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_german_credit.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{German Credit Risk} ($d=20$, $n_{\text{test}}=250$, $\rho = 0.630$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_wdbc.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Breast Cancer (WDBC)} ($d=30$, $n_{\text{test}}=143$, $\rho = 0.931$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_banknote.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Banknote Auth.} ($d=4$, $n_{\text{test}}=343$, $\rho = 1.000$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_ionosphere.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Ionosphere Radar} ($d=34$, $n_{\text{test}}=88$, $\rho = 0.880$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_pima.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Pima Diabetes} ($d=8$, $n_{\text{test}}=192$, $\rho = 0.952$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_synthetic_xor.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Synthetic XOR} ($d=2$, $n_{\text{test}}=300$, $\rho = 1.000$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_credit_approval.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Credit Approval} ($d=15$, $n_{\text{test}}=173$, $\rho = 0.893$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_adult.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Adult Census} ($d=14$, $n_{\text{test}}=750$, $\rho = 0.833$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_heart_statlog.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Heart Statlog} ($d=13$, $n_{\text{test}}=68$, $\rho = 0.989$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_sonar.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Sonar} ($d=60$, $n_{\text{test}}=52$, $\rho = 0.926$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_spambase.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Spambase} ($d=57$, $n_{\text{test}}=1151$, $\rho = 0.868$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_qsar_biodeg.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{QSAR Biodeg.} ($d=41$, $n_{\text{test}}=264$, $\rho = 0.849$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_blood_transfusion.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Blood Transfusion} ($d=4$, $n_{\text{test}}=187$, $\rho = 0.800$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_bank_marketing.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Bank Marketing} ($d=16$, $n_{\text{test}}=750$, $\rho = 0.803$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_rotated_diagonal.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Rotated Diagonal} ($d=2$, $n_{\text{test}}=375$, $\rho = 1.000$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_iris.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Iris} ($d=4$, $n_{\text{test}}=38$, $\rho = 1.000$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_wine.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Wine Recognition} ($d=13$, $n_{\text{test}}=45$, $\rho = 0.967$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_digits.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Optical Digits} ($d=64$, $n_{\text{test}}=450$, $\rho = 0.889$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_glass.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Glass ID} ($d=9$, $n_{\text{test}}=54$, $\rho = 0.883$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_vehicle.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Vehicle Sil.} ($d=18$, $n_{\text{test}}=212$, $\rho = 0.955$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_car_eval.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Car Evaluation} ($d=6$, $n_{\text{test}}=432$, $\rho = 1.000$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_cmc.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Contraceptive (CMC)} ($d=9$, $n_{\text{test}}=369$, $\rho = 0.850$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_california_housing.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{California Housing} ($d=8$, $n_{\text{test}}=625$, $\rho = 0.929$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_diabetes_reg.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Diabetes Prog.} ($d=10$, $n_{\text{test}}=111$, $\rho = 0.709$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_concrete.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Concrete Strength} ($d=8$, $n_{\text{test}}=258$, $\rho = 0.952$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_energy_heat.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Energy Efficiency} ($d=8$, $n_{\text{test}}=192$, $\rho = 0.357$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_abalone.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Abalone Age} ($d=8$, $n_{\text{test}}=1045$, $\rho = 0.929$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_auto_mpg.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Auto MPG} ($d=7$, $n_{\text{test}}=100$, $\rho = 0.893$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{supp_shap_airfoil.png}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Airfoil Noise} ($d=5$, $n_{\text{test}}=376$, $\rho = 1.000$).}
+\end{figure}
+
+\end{document}

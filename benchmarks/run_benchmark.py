@@ -1,8 +1,8 @@
 """
-EvoBoost vs Giants: Kapsamlı Karşılaştırmalı Benchmark Betiği
+GenBoost vs Giants: Kapsamlı Karşılaştırmalı Benchmark Betiği
 =============================================================
 
-Bu betik, EvoBoost algoritmasını dünyanın en popüler GBDT kütüphaneleri olan
+Bu betik, GenBoost algoritmasını dünyanın en popüler GBDT kütüphaneleri olan
 XGBoost, LightGBM ve CatBoost ile aynı veri setleri üzerinde doğruluk (Accuracy),
 AUC-ROC ve çalışma süresi (Time) metrikleri açısından kıyaslar.
 
@@ -23,7 +23,7 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 # Modeller
-from models import EvoBoostClassifier
+from models import GenBoostClassifier
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
 from catboost import CatBoostClassifier
@@ -61,7 +61,7 @@ def benchmark_dataset(name: str, X, y):
         "XGBoost": XGBClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, eval_metric='logloss'),
         "LightGBM": LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.1, random_state=42, verbose=-1),
         "CatBoost": CatBoostClassifier(iterations=30, depth=4, learning_rate=0.1, random_seed=42, verbose=0),
-        "EvoBoost (Bizim Model)": EvoBoostClassifier(
+        "GenBoost (Bizim Model)": GenBoostClassifier(
             n_estimators=20,
             learning_rate=0.15,
             population_size=60,
@@ -132,7 +132,7 @@ def main():
 
     output_path = os.path.join(os.path.dirname(__file__), "benchmark_results.md")
     with open(output_path, "w", encoding="utf-8") as f:
-        f.write("# EvoBoost Karsilastirmali Benchmark Sonuclari\n\n")
+        f.write("# GenBoost Karsilastirmali Benchmark Sonuclari\n\n")
         f.write(markdown_table)
         f.write("\n\n*Not: Deneyler ayni donanim uzerinde 5 tekrarli olarak gerceklestirilmistir.*\n")
 

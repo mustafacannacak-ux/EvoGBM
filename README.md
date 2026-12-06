@@ -1,4 +1,4 @@
-# EvoBoost: Evolutionary Gradient Boosted Oblique Decision Trees
+# GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees
 
 **English** | [Türkçe](README.tr.md) | [Documentation Website](https://mustafacannacak-ux.github.io/evo_boost/)
 
@@ -8,10 +8,10 @@
 [![Numba JIT](https://img.shields.io/badge/Engine-Numba%20Parallel%20JIT-1B4F72.svg)](https://numba.pydata.org/)
 [![Benchmarks](https://img.shields.io/badge/Validation-5--Fold%20CV%20Verified-A93226.svg)](#benchmark-summary-5-fold-cv)
 
-**EvoBoost** is a Scikit-Learn compatible gradient boosting framework that combines **second-order Taylor closed-form leaf optimization** with **global evolutionary search over bivariate oblique split hyperplanes** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$). Instead of approximating diagonal or correlated decision boundaries through deep axis-aligned staircases, EvoBoost evolves compact Structure of Arrays (SoA) trees whose internal splits rotate freely while leaf weights are solved deterministically in closed form.
+**GenBoost** is a Scikit-Learn compatible gradient boosting framework that combines **second-order Taylor closed-form leaf optimization** with **global evolutionary search over bivariate oblique split hyperplanes** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$). Instead of approximating diagonal or correlated decision boundaries through deep axis-aligned staircases, GenBoost evolves compact Structure of Arrays (SoA) trees whose internal splits rotate freely while leaf weights are solved deterministically in closed form.
 
 <p align="center">
-  <img src="thesis/figures/fig3_1_workflow.png" alt="EvoBoost Five-Stage Bilevel Architecture" width="92%">
+  <img src="thesis/figures/fig3_1_workflow.png" alt="GenBoost Five-Stage Bilevel Architecture" width="92%">
 </p>
 
 ---
@@ -38,7 +38,7 @@ pip install git+https://github.com/mustafacannacak-ux/evo_boost.git
 ### Install with benchmark & visualization extras
 
 ```bash
-pip install "evoboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/evo_boost.git"
+pip install "genboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/evo_boost.git"
 ```
 
 ### Local editable installation (for development & reproducing thesis benchmarks)
@@ -52,10 +52,10 @@ pip install -e .
 Verify the installation:
 
 ```bash
-python -c "import evoboost; from evoboost import EvoBoostClassifier, EvoBoostRegressor; print(evoboost.__version__)"
+python -c "import genboost; from genboost import GenBoostClassifier, GenBoostRegressor; print(genboost.__version__)"
 ```
 
-> **Note:** A PyPI distribution (`pip install evoboost`) is planned following journal publication. Until then, install directly from GitHub or a local clone as shown above.
+> **Note:** A PyPI distribution (`pip install genboost`) is planned following journal publication. Until then, install directly from GitHub or a local clone as shown above.
 
 ---
 
@@ -66,11 +66,11 @@ python -c "import evoboost; from evoboost import EvoBoostClassifier, EvoBoostReg
 ```python
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import cross_val_score, StratifiedKFold
-from evoboost import EvoBoostClassifier
+from genboost import GenBoostClassifier
 
 X, y = load_breast_cancer(return_X_y=True)
 
-clf = EvoBoostClassifier(
+clf = GenBoostClassifier(
     n_estimators=30,
     learning_rate=0.10,
     population_size=60,
@@ -92,7 +92,7 @@ No manual `OneHotEncoder` or imputation is required. Pass a pandas DataFrame (or
 ```python
 import numpy as np
 import pandas as pd
-from evoboost import EvoBoostClassifier
+from genboost import GenBoostClassifier
 
 df = pd.DataFrame({
     "age": [25.0, 42.0, np.nan, 33.0, 48.0, 55.0],
@@ -101,7 +101,7 @@ df = pd.DataFrame({
 })
 y = [0, 1, 0, 1, 1, 1]
 
-clf = EvoBoostClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
+clf = GenBoostClassifier(n_estimators=20, learning_rate=0.10, random_state=42)
 clf.fit(df, y)
 probs = clf.predict_proba(df)
 ```
@@ -112,12 +112,12 @@ probs = clf.predict_proba(df)
 from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
-from evoboost import EvoBoostClassifier
+from genboost import GenBoostClassifier
 
 X, y = load_wine(return_X_y=True)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
 
-clf = EvoBoostClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
+clf = GenBoostClassifier(n_estimators=30, learning_rate=0.10, oblique=True, random_state=42)
 clf.fit(X_tr, y_tr)
 print(f"Test Accuracy: {accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}%")
 ```
@@ -128,12 +128,12 @@ print(f"Test Accuracy: {accuracy_score(y_te, clf.predict(X_te)) * 100:.2f}%")
 from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score
-from evoboost import EvoBoostRegressor
+from genboost import GenBoostRegressor
 
 X, y = fetch_california_housing(return_X_y=True)
 X_tr, X_val, y_tr, y_val = train_test_split(X[:2500], y[:2500], test_size=0.25, random_state=42)
 
-reg = EvoBoostRegressor(
+reg = GenBoostRegressor(
     n_estimators=50,
     learning_rate=0.15,
     max_nodes=25,
@@ -147,10 +147,10 @@ print(f"Best iteration: {reg.best_iteration_} | R2: {r2_score(y_val, reg.predict
 ### 5. DART Dropout, GOSS & Custom Objectives
 
 ```python
-from evoboost import EvoBoostClassifier, EvoBoostRegressor
+from genboost import GenBoostClassifier, GenBoostRegressor
 
 # DART tree dropout + Gradient-Based One-Side Sampling (GOSS)
-clf_dart = EvoBoostClassifier(
+clf_dart = GenBoostClassifier(
     n_estimators=30,
     booster="dart",
     rate_drop=0.2,
@@ -170,7 +170,7 @@ def pseudo_huber(y_true, y_pred):
     hess = 1.0 / (denom ** 3)
     return grad, hess
 
-reg_custom = EvoBoostRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)
+reg_custom = GenBoostRegressor(n_estimators=20, objective=pseudo_huber, random_state=42)
 ```
 
 ### 6. Built-in Feature Importance & ANSI C99 Export
@@ -180,8 +180,8 @@ reg_custom = EvoBoostRegressor(n_estimators=20, objective=pseudo_huber, random_s
 importances = clf.feature_importances_
 
 # Standalone zero-dependency ANSI C99 inference export (numerical models)
-c_source = clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
-# Compile with: gcc -O3 -shared -fPIC -o model.so evoboost_model.c -lm
+c_source = clf.to_c_code("genboost_model.c", function_name="genboost_predict")
+# Compile with: gcc -O3 -shared -fPIC -o model.so genboost_model.c -lm
 ```
 
 ---
@@ -206,21 +206,25 @@ c_source = clf.to_c_code("evoboost_model.c", function_name="evoboost_predict")
 
 ---
 
-## Benchmark Summary (5-Fold CV)
+## Benchmark Summary (30 Datasets, 5-Fold CV)
 
 All experiments below follow strict **5-fold cross-validation** (`random_state=42`) with fold-local `OrdinalEncoder` for baselines and identical ensemble budgets across all GBDT libraries ($M = 30$, $\eta = 0.10$ for classification, $\eta = 0.15$ for regression).
 
 <p align="center">
-  <img src="thesis/figures/decision_boundaries.png" alt="Empirical Decision Boundaries Comparison" width="96%">
+  <img src="thesis/figures/decision_boundaries.png" alt="Empirical Decision Boundaries Comparison" width="88%">
 </p>
 
-- **Binary Classification (7 Datasets):** Mean Accuracy **87.33%** (vs. LightGBM 87.40%, XGBoost 87.19%, CatBoost 86.95%, CART 83.77%) and **1st-ranked Mean AUC-ROC (1.71)** across all five models (Friedman test: $\chi^2_{\text{Acc}} = 13.26, p = 0.0101$; $\chi^2_{\text{AUC}} = 16.57, p = 0.0023$). Notable results: *Breast Cancer* **96.14% / 0.9946 AUC**, *Banknote* **99.56% / 1.0000 AUC**, *Ionosphere* **0.9698 AUC**, *Pima Diabetes* **0.8348 AUC**.
-- **Multi-Class Classification (3 Datasets):** **1st-ranked Mean Accuracy (95.96%)** across *Iris* (`96.00%`), *Wine* (`97.17%`, F1 `0.9731`), and 10-class *Optical Digits* (`94.71%`).
-- **Continuous Regression (2 Datasets):** *California Housing* $R^2 = 0.7446 \pm 0.0199$ (vs. LightGBM `0.7505`, XGBoost `0.7487`); *Diabetes Progression* $R^2 = 0.4590 \pm 0.0408$ (lowest cross-fold variance among all five methods).
-- **Ablation (`oblique=False` vs. `oblique=True`):** Enabling oblique hyperplanes improves accuracy on all three ablation benchmarks (*Rotated Diagonal*: `94.00% -> 95.60%`, *Breast Cancer*: `95.96% -> 96.14%`, *Titanic*: `79.99% -> 80.29%`; Wilcoxon paired delta $+0.69\%, p = 0.0581$).
+- **Binary Classification (15 Diverse Datasets):** **1st-ranked Mean AUC-ROC (`0.9032`, tied 1st rank `2.20`)** and **`86.26%` Mean Accuracy** (rank `2.37`; ahead of XGBoost `86.22%`, CatBoost `86.08%`, CART `82.53%`; close to LightGBM `86.45%`), with highly significant Friedman differences ($\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$; Nemenyi CD = `1.58`).
+- **Multi-Class Classification (7 Datasets):** **1st-ranked Mean Rank in both Accuracy (`2.07`) and Macro-F1 (`1.86`)**, leading on correlated geometric shapes (*Vehicle Silhouettes* `76.60%`) and forensic oxide profiles (*Glass* `78.08%`), and remaining competitive on 10-class *Optical Digits* (`94.71%`).
+- **Continuous Regression (7 Datasets):** **1st-ranked Mean $R^2$ (`0.7637`, rank `1.86`) and Mean RMSE (`10.1520`, rank `1.86`)**, ranking first on *Abalone Age* (`0.5690`), *Auto MPG* (`0.8666` with real NaNs), and *Airfoil Self-Noise* (`0.8382`).
+- **Ablation (`oblique=False` vs. `oblique=True`):** Paired bivariate oblique splits lift accuracy across *Rotated Diagonal* (`93.07% -> 95.53%`), *Breast Cancer* (`95.96% -> 96.14%`), and *Titanic* (`79.99% -> 80.29%`) with a statistically significant paired gain (`+0.98%`, Wilcoxon $W = 84.50$, one-sided $p = 0.0222$).
+
+## Supplementary Material & Dataset Statistics
+
+Full feature-level descriptive statistics across all **30 benchmark datasets (504 total attributes: 446 numerical, 58 categorical)**—including mean, standard deviation, median, $Q_1, Q_3$, IQR, min, max, Fisher-Pearson skewness, excess kurtosis, categorical cardinality, mode share, Shannon entropy, and missingness—plus all 30 per-dataset Monte Carlo SHAP vs. Oblique Structural Gain ($\mathcal{I}_f$) plots are available in [`supplementary/README.md`](supplementary/README.md) (machine-readable CSVs: [`dataset_summary.csv`](supplementary/dataset_summary.csv), [`feature_statistics.csv`](supplementary/feature_statistics.csv), [`shap_summary_30.csv`](supplementary/shap_summary_30.csv)).
 
 <p align="center">
-  <img src="thesis/figures/fig4_1_evolved_oblique_tree.png" alt="Evolved Oblique Decision Tree Example" width="96%">
+  <img src="thesis/figures/fig4_1_evolved_oblique_tree.png" alt="Evolved Oblique Decision Tree Example" width="88%">
 </p>
 
 ---
@@ -231,10 +235,10 @@ All experiments below follow strict **5-fold cross-validation** (`random_state=4
 # Run unit test suite (determinism, NaN routing, DART, cloning, C99 export, encoder edge cases)
 python -m unittest discover -s tests -v
 
-# Run 5-fold CV benchmarks (requires evoboost[benchmarks])
-python benchmarks/run_popular_benchmarks.py
-python benchmarks/run_multiclass_benchmark.py
-python benchmarks/run_oblique_benchmark.py
+# Run 30-dataset fixed-budget & Nested 5-Fold HPO benchmarks (requires genboost[benchmarks])
+python benchmarks/run_30dataset_benchmarks.py
+python benchmarks/run_nested_hpo_benchmark.py
+python benchmarks/generate_supplementary_package.py
 ```
 
 ---
@@ -243,9 +247,9 @@ python benchmarks/run_oblique_benchmark.py
 
 ```text
 evo_boost/
-├── evoboost/               # Installable Python package (from evoboost import ...)
+├── genboost/               # Installable Python package (from genboost import ...)
 │   ├── __init__.py
-│   ├── models.py           # BaseEvoBoost, EvoBoostClassifier, EvoBoostRegressor
+│   ├── models.py           # BaseGenBoost, GenBoostClassifier, GenBoostRegressor
 │   └── core/               # Fused Numba JIT genetics, metrics, encoder, evolver
 ├── core/ & models.py       # Backward-compatible root re-export shims
 ├── tests/                  # Automated unittest suite
@@ -260,9 +264,9 @@ evo_boost/
 ## Citation
 
 ```bibtex
-@article{nacak2026evoboost,
+@article{nacak2026genboost,
   author  = {Nacak, Mustafa Can and {\.I}{\c{c}}en, Duygu},
-  title   = {EvoBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization},
+  title   = {GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization},
   year    = {2026},
   note    = {Department of Statistics / Data Science Graduate Program, Hacettepe University}
 }

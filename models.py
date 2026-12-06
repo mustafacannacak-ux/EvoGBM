@@ -1,5 +1,5 @@
-"""Backward-compatible root shim re-exporting EvoBoost estimators."""
+"""Backward-compatible root shim re-exporting GenBoost estimators."""
 
-from evoboost.models import BaseEvoBoost, EvoBoostClassifier, EvoBoostRegressor
+from genboost.models import BaseGenBoost, GenBoostClassifier, GenBoostRegressor
 
-__all__ = ["BaseEvoBoost", "EvoBoostClassifier", "EvoBoostRegressor"]
+__all__ = ["BaseGenBoost", "GenBoostClassifier", "GenBoostRegressor"]

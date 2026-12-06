@@ -1,5 +1,5 @@
 """
-EvoBoost Oblique vs. Axis-Aligned 5-Fold CV Ablation Study
+GenBoost Oblique vs. Axis-Aligned 5-Fold CV Ablation Study
 ==========================================================
 
 Isolates evolutionary topology induction (oblique=False) from bivariate oblique
@@ -22,7 +22,7 @@ from sklearn.tree import DecisionTreeClassifier
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from lightgbm import LGBMClassifier
-from models import EvoBoostClassifier
+from models import GenBoostClassifier
 from xgboost import XGBClassifier
 
 
@@ -57,13 +57,13 @@ def encode_fold_numeric(X_tr, X_te, cat_cols):
 
 def warmup_jit():
     Xc, yc = load_breast_cancer(return_X_y=True)
-    EvoBoostClassifier(n_estimators=2, population_size=10, generations=2, oblique=False, random_state=42).fit(Xc[:60], yc[:60])
-    EvoBoostClassifier(n_estimators=2, population_size=10, generations=2, oblique=True, random_state=42).fit(Xc[:60], yc[:60])
+    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, oblique=False, random_state=42).fit(Xc[:60], yc[:60])
+    GenBoostClassifier(n_estimators=2, population_size=10, generations=2, oblique=True, random_state=42).fit(Xc[:60], yc[:60])
 
 
 def run_oblique_experiment():
     print("\n" + "=" * 80)
-    print("      EVOBOOST 5-FOLD CV ABLATION STUDY (OBLIQUE=FALSE VS OBLIQUE=TRUE)     ")
+    print("      GENBOOST 5-FOLD CV ABLATION STUDY (OBLIQUE=FALSE VS OBLIQUE=TRUE)     ")
     print("=" * 80)
     warmup_jit()
 
@@ -86,8 +86,8 @@ def run_oblique_experiment():
         "Baseline CART",
         "XGBoost (Axis-Aligned)",
         "LightGBM (Axis-Aligned)",
-        "EvoBoost (Ablated, oblique=False)",
-        "EvoBoost (Full, oblique=True)",
+        "GenBoost (Ablated, oblique=False)",
+        "GenBoost (Full, oblique=True)",
     ]
     rows = []
     paired_ax_accs = []
@@ -107,11 +107,11 @@ def run_oblique_experiment():
                 "Baseline CART": (DecisionTreeClassifier(max_depth=5, random_state=42), "num"),
                 "XGBoost (Axis-Aligned)": (XGBClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, eval_metric="logloss"), "num"),
                 "LightGBM (Axis-Aligned)": (LGBMClassifier(n_estimators=30, max_depth=4, learning_rate=0.10, random_state=42, verbose=-1), "num"),
-                "EvoBoost (Ablated, oblique=False)": (EvoBoostClassifier(
+                "GenBoost (Ablated, oblique=False)": (GenBoostClassifier(
                     n_estimators=30, learning_rate=0.10, population_size=60, generations=15,
                     max_nodes=15, oblique=False, cat_features=cat_cols, random_state=42, verbose=False
                 ), "raw"),
-                "EvoBoost (Full, oblique=True)": (EvoBoostClassifier(
+                "GenBoost (Full, oblique=True)": (GenBoostClassifier(
                     n_estimators=30, learning_rate=0.10, population_size=60, generations=15,
                     max_nodes=15, oblique=True, cat_features=cat_cols, random_state=42, verbose=False
                 ), "raw"),
@@ -129,8 +129,8 @@ def run_oblique_experiment():
                 fold_stats[m_name]["auc"].append(roc_auc_score(y_te, probs))
                 fold_stats[m_name]["time"].append(fit_s)
 
-        paired_ax_accs.extend(fold_stats["EvoBoost (Ablated, oblique=False)"]["acc"])
-        paired_obl_accs.extend(fold_stats["EvoBoost (Full, oblique=True)"]["acc"])
+        paired_ax_accs.extend(fold_stats["GenBoost (Ablated, oblique=False)"]["acc"])
+        paired_obl_accs.extend(fold_stats["GenBoost (Full, oblique=True)"]["acc"])
 
         for m_name in model_order:
             acc_a = np.array(fold_stats[m_name]["acc"])
@@ -154,7 +154,7 @@ def run_oblique_experiment():
     df_res = pd.DataFrame(rows)
     out_path = os.path.join(os.path.dirname(__file__), "oblique_benchmark_results.md")
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("# EvoBoost 5-Fold CV Ablation Study Results\n\n")
+        f.write("# GenBoost 5-Fold CV Ablation Study Results\n\n")
         cols = list(df_res.columns)
         f.write("| " + " | ".join(cols) + " |\n")
         f.write("| " + " | ".join(["---"] * len(cols)) + " |\n")

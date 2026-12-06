@@ -1,0 +1,748 @@
+{
+  "models": [
+    "CART",
+    "XGBoost",
+    "LightGBM",
+    "CatBoost",
+    "GenBoost"
+  ],
+  "datasets": [
+    {
+      "slug": "titanic",
+      "name": "Titanic Survival",
+      "short_name": "Titanic Survival",
+      "results": {
+        "CART": {
+          "acc_mean": 79.53,
+          "acc_std": 2.72,
+          "auc_mean": 0.8441,
+          "auc_std": 0.0309,
+          "time_mean": 0.17
+        },
+        "XGBoost": {
+          "acc_mean": 80.06,
+          "acc_std": 2.31,
+          "auc_mean": 0.8574,
+          "auc_std": 0.0339,
+          "time_mean": 0.54
+        },
+        "LightGBM": {
+          "acc_mean": 80.29,
+          "acc_std": 2.62,
+          "auc_mean": 0.8544,
+          "auc_std": 0.0309,
+          "time_mean": 0.56
+        },
+        "CatBoost": {
+          "acc_mean": 79.98,
+          "acc_std": 2.57,
+          "auc_mean": 0.8573,
+          "auc_std": 0.0244,
+          "time_mean": 1.57
+        },
+        "GenBoost": {
+          "acc_mean": 80.37,
+          "acc_std": 1.69,
+          "auc_mean": 0.8557,
+          "auc_std": 0.0233,
+          "time_mean": 4.44
+        }
+      }
+    },
+    {
+      "slug": "german_credit",
+      "name": "German Credit Risk",
+      "short_name": "German Credit Risk",
+      "results": {
+        "CART": {
+          "acc_mean": 71.2,
+          "acc_std": 3.8,
+          "auc_mean": 0.7024,
+          "auc_std": 0.0476,
+          "time_mean": 0.37
+        },
+        "XGBoost": {
+          "acc_mean": 75.2,
+          "acc_std": 2.52,
+          "auc_mean": 0.7804,
+          "auc_std": 0.0243,
+          "time_mean": 0.81
+        },
+        "LightGBM": {
+          "acc_mean": 76.4,
+          "acc_std": 2.44,
+          "auc_mean": 0.7684,
+          "auc_std": 0.0295,
+          "time_mean": 0.57
+        },
+        "CatBoost": {
+          "acc_mean": 75.4,
+          "acc_std": 1.24,
+          "auc_mean": 0.7845,
+          "auc_std": 0.0217,
+          "time_mean": 2.14
+        },
+        "GenBoost": {
+          "acc_mean": 74.4,
+          "acc_std": 2.22,
+          "auc_mean": 0.7754,
+          "auc_std": 0.0311,
+          "time_mean": 4.47
+        }
+      }
+    },
+    {
+      "slug": "wdbc",
+      "name": "Breast Cancer (WDBC)",
+      "short_name": "Breast Cancer (WDBC)",
+      "results": {
+        "CART": {
+          "acc_mean": 92.09,
+          "acc_std": 2.47,
+          "auc_mean": 0.9329,
+          "auc_std": 0.0235,
+          "time_mean": 0.21
+        },
+        "XGBoost": {
+          "acc_mean": 96.13,
+          "acc_std": 1.81,
+          "auc_mean": 0.9919,
+          "auc_std": 0.0061,
+          "time_mean": 0.77
+        },
+        "LightGBM": {
+          "acc_mean": 95.78,
+          "acc_std": 1.29,
+          "auc_mean": 0.9925,
+          "auc_std": 0.0062,
+          "time_mean": 0.32
+        },
+        "CatBoost": {
+          "acc_mean": 96.49,
+          "acc_std": 1.47,
+          "auc_mean": 0.9935,
+          "auc_std": 0.005,
+          "time_mean": 2.51
+        },
+        "GenBoost": {
+          "acc_mean": 96.49,
+          "acc_std": 1.24,
+          "auc_mean": 0.9935,
+          "auc_std": 0.0085,
+          "time_mean": 3.38
+        }
+      }
+    },
+    {
+      "slug": "banknote",
+      "name": "Banknote Authentication",
+      "short_name": "Banknote Auth.",
+      "results": {
+        "CART": {
+          "acc_mean": 96.87,
+          "acc_std": 0.75,
+          "auc_mean": 0.9916,
+          "auc_std": 0.0056,
+          "time_mean": 0.11
+        },
+        "XGBoost": {
+          "acc_mean": 99.49,
+          "acc_std": 0.55,
+          "auc_mean": 1.0,
+          "auc_std": 0.0,
+          "time_mean": 0.47
+        },
+        "LightGBM": {
+          "acc_mean": 99.42,
+          "acc_std": 0.5,
+          "auc_mean": 0.9999,
+          "auc_std": 0.0001,
+          "time_mean": 0.27
+        },
+        "CatBoost": {
+          "acc_mean": 99.56,
+          "acc_std": 0.71,
+          "auc_mean": 1.0,
+          "auc_std": 0.0001,
+          "time_mean": 1.6
+        },
+        "GenBoost": {
+          "acc_mean": 99.71,
+          "acc_std": 0.27,
+          "auc_mean": 0.9999,
+          "auc_std": 0.0001,
+          "time_mean": 4.58
+        }
+      }
+    },
+    {
+      "slug": "ionosphere",
+      "name": "Ionosphere Radar",
+      "short_name": "Ionosphere Radar",
+      "results": {
+        "CART": {
+          "acc_mean": 88.03,
+          "acc_std": 2.67,
+          "auc_mean": 0.9064,
+          "auc_std": 0.0266,
+          "time_mean": 0.2
+        },
+        "XGBoost": {
+          "acc_mean": 92.59,
+          "acc_std": 2.46,
+          "auc_mean": 0.9592,
+          "auc_std": 0.0302,
+          "time_mean": 0.66
+        },
+        "LightGBM": {
+          "acc_mean": 94.01,
+          "acc_std": 1.68,
+          "auc_mean": 0.9637,
+          "auc_std": 0.0154,
+          "time_mean": 0.31
+        },
+        "CatBoost": {
+          "acc_mean": 93.16,
+          "acc_std": 2.78,
+          "auc_mean": 0.9707,
+          "auc_std": 0.0166,
+          "time_mean": 2.22
+        },
+        "GenBoost": {
+          "acc_mean": 92.88,
+          "acc_std": 2.71,
+          "auc_mean": 0.9713,
+          "auc_std": 0.0193,
+          "time_mean": 2.95
+        }
+      }
+    },
+    {
+      "slug": "pima",
+      "name": "Pima Indians Diabetes",
+      "short_name": "Pima Diabetes",
+      "results": {
+        "CART": {
+          "acc_mean": 73.56,
+          "acc_std": 3.22,
+          "auc_mean": 0.7907,
+          "auc_std": 0.0381,
+          "time_mean": 0.11
+        },
+        "XGBoost": {
+          "acc_mean": 77.59,
+          "acc_std": 3.58,
+          "auc_mean": 0.8267,
+          "auc_std": 0.0334,
+          "time_mean": 0.45
+        },
+        "LightGBM": {
+          "acc_mean": 76.43,
+          "acc_std": 1.88,
+          "auc_mean": 0.8215,
+          "auc_std": 0.0305,
+          "time_mean": 0.22
+        },
+        "CatBoost": {
+          "acc_mean": 76.3,
+          "acc_std": 1.41,
+          "auc_mean": 0.8339,
+          "auc_std": 0.0248,
+          "time_mean": 1.45
+        },
+        "GenBoost": {
+          "acc_mean": 77.34,
+          "acc_std": 2.51,
+          "auc_mean": 0.8356,
+          "auc_std": 0.0248,
+          "time_mean": 3.2
+        }
+      }
+    },
+    {
+      "slug": "synthetic_xor",
+      "name": "Synthetic Non-Linear XOR",
+      "short_name": "Synthetic XOR",
+      "results": {
+        "CART": {
+          "acc_mean": 89.5,
+          "acc_std": 1.16,
+          "auc_mean": 0.9157,
+          "auc_std": 0.0156,
+          "time_mean": 0.09
+        },
+        "XGBoost": {
+          "acc_mean": 90.5,
+          "acc_std": 2.11,
+          "auc_mean": 0.9245,
+          "auc_std": 0.0098,
+          "time_mean": 0.43
+        },
+        "LightGBM": {
+          "acc_mean": 91.33,
+          "acc_std": 1.3,
+          "auc_mean": 0.9225,
+          "auc_std": 0.0132,
+          "time_mean": 0.21
+        },
+        "CatBoost": {
+          "acc_mean": 91.42,
+          "acc_std": 1.46,
+          "auc_mean": 0.9213,
+          "auc_std": 0.0105,
+          "time_mean": 1.46
+        },
+        "GenBoost": {
+          "acc_mean": 91.5,
+          "acc_std": 1.59,
+          "auc_mean": 0.9236,
+          "auc_std": 0.0095,
+          "time_mean": 4.04
+        }
+      }
+    },
+    {
+      "slug": "credit_approval",
+      "name": "Credit Approval (CRX)",
+      "short_name": "Credit Approval",
+      "results": {
+        "CART": {
+          "acc_mean": 83.33,
+          "acc_std": 4.0,
+          "auc_mean": 0.9127,
+          "auc_std": 0.0207,
+          "time_mean": 0.36
+        },
+        "XGBoost": {
+          "acc_mean": 85.65,
+          "acc_std": 3.59,
+          "auc_mean": 0.9351,
+          "auc_std": 0.0202,
+          "time_mean": 1.08
+        },
+        "LightGBM": {
+          "acc_mean": 86.23,
+          "acc_std": 2.55,
+          "auc_mean": 0.9377,
+          "auc_std": 0.0216,
+          "time_mean": 0.53
+        },
+        "CatBoost": {
+          "acc_mean": 87.25,
+          "acc_std": 3.63,
+          "auc_mean": 0.9411,
+          "auc_std": 0.0237,
+          "time_mean": 1.8
+        },
+        "GenBoost": {
+          "acc_mean": 85.8,
+          "acc_std": 2.99,
+          "auc_mean": 0.9366,
+          "auc_std": 0.0182,
+          "time_mean": 4.95
+        }
+      }
+    },
+    {
+      "slug": "adult",
+      "name": "Adult Census Income",
+      "short_name": "Adult Census",
+      "results": {
+        "CART": {
+          "acc_mean": 83.23,
+          "acc_std": 1.09,
+          "auc_mean": 0.8723,
+          "auc_std": 0.0136,
+          "time_mean": 0.41
+        },
+        "XGBoost": {
+          "acc_mean": 84.73,
+          "acc_std": 1.1,
+          "auc_mean": 0.909,
+          "auc_std": 0.0107,
+          "time_mean": 0.9
+        },
+        "LightGBM": {
+          "acc_mean": 84.83,
+          "acc_std": 0.67,
+          "auc_mean": 0.9099,
+          "auc_std": 0.0117,
+          "time_mean": 0.67
+        },
+        "CatBoost": {
+          "acc_mean": 85.07,
+          "acc_std": 0.71,
+          "auc_mean": 0.9116,
+          "auc_std": 0.0093,
+          "time_mean": 2.05
+        },
+        "GenBoost": {
+          "acc_mean": 84.43,
+          "acc_std": 0.9,
+          "auc_mean": 0.9079,
+          "auc_std": 0.0091,
+          "time_mean": 8.7
+        }
+      }
+    },
+    {
+      "slug": "heart_statlog",
+      "name": "Heart Disease (Statlog)",
+      "short_name": "Heart Statlog",
+      "results": {
+        "CART": {
+          "acc_mean": 74.07,
+          "acc_std": 10.67,
+          "auc_mean": 0.789,
+          "auc_std": 0.0738,
+          "time_mean": 0.11
+        },
+        "XGBoost": {
+          "acc_mean": 79.63,
+          "acc_std": 5.62,
+          "auc_mean": 0.8661,
+          "auc_std": 0.0371,
+          "time_mean": 0.37
+        },
+        "LightGBM": {
+          "acc_mean": 80.74,
+          "acc_std": 5.44,
+          "auc_mean": 0.8656,
+          "auc_std": 0.026,
+          "time_mean": 0.19
+        },
+        "CatBoost": {
+          "acc_mean": 84.07,
+          "acc_std": 3.01,
+          "auc_mean": 0.8931,
+          "auc_std": 0.0282,
+          "time_mean": 1.25
+        },
+        "GenBoost": {
+          "acc_mean": 81.11,
+          "acc_std": 5.16,
+          "auc_mean": 0.8744,
+          "auc_std": 0.0412,
+          "time_mean": 2.44
+        }
+      }
+    },
+    {
+      "slug": "sonar",
+      "name": "Sonar (Mines vs. Rocks)",
+      "short_name": "Sonar",
+      "results": {
+        "CART": {
+          "acc_mean": 72.11,
+          "acc_std": 4.9,
+          "auc_mean": 0.7643,
+          "auc_std": 0.059,
+          "time_mean": 0.26
+        },
+        "XGBoost": {
+          "acc_mean": 85.1,
+          "acc_std": 7.73,
+          "auc_mean": 0.9177,
+          "auc_std": 0.0397,
+          "time_mean": 0.76
+        },
+        "LightGBM": {
+          "acc_mean": 85.59,
+          "acc_std": 5.41,
+          "auc_mean": 0.9465,
+          "auc_std": 0.0472,
+          "time_mean": 0.34
+        },
+        "CatBoost": {
+          "acc_mean": 84.67,
+          "acc_std": 7.25,
+          "auc_mean": 0.9463,
+          "auc_std": 0.06,
+          "time_mean": 2.45
+        },
+        "GenBoost": {
+          "acc_mean": 86.09,
+          "acc_std": 6.6,
+          "auc_mean": 0.9439,
+          "auc_std": 0.038,
+          "time_mean": 2.59
+        }
+      }
+    },
+    {
+      "slug": "spambase",
+      "name": "Spambase Email Classification",
+      "short_name": "Spambase",
+      "results": {
+        "CART": {
+          "acc_mean": 91.52,
+          "acc_std": 0.88,
+          "auc_mean": 0.9365,
+          "auc_std": 0.0048,
+          "time_mean": 0.62
+        },
+        "XGBoost": {
+          "acc_mean": 95.15,
+          "acc_std": 0.62,
+          "auc_mean": 0.9868,
+          "auc_std": 0.0026,
+          "time_mean": 1.28
+        },
+        "LightGBM": {
+          "acc_mean": 95.11,
+          "acc_std": 0.76,
+          "auc_mean": 0.9876,
+          "auc_std": 0.0026,
+          "time_mean": 0.78
+        },
+        "CatBoost": {
+          "acc_mean": 94.89,
+          "acc_std": 0.37,
+          "auc_mean": 0.9862,
+          "auc_std": 0.0034,
+          "time_mean": 3.42
+        },
+        "GenBoost": {
+          "acc_mean": 94.63,
+          "acc_std": 0.4,
+          "auc_mean": 0.985,
+          "auc_std": 0.0026,
+          "time_mean": 8.0
+        }
+      }
+    },
+    {
+      "slug": "qsar_biodeg",
+      "name": "QSAR Biodegradation",
+      "short_name": "QSAR Biodeg.",
+      "results": {
+        "CART": {
+          "acc_mean": 81.99,
+          "acc_std": 1.08,
+          "auc_mean": 0.854,
+          "auc_std": 0.0167,
+          "time_mean": 0.29
+        },
+        "XGBoost": {
+          "acc_mean": 86.73,
+          "acc_std": 0.67,
+          "auc_mean": 0.9295,
+          "auc_std": 0.0144,
+          "time_mean": 0.9
+        },
+        "LightGBM": {
+          "acc_mean": 87.3,
+          "acc_std": 1.25,
+          "auc_mean": 0.9314,
+          "auc_std": 0.0117,
+          "time_mean": 0.57
+        },
+        "CatBoost": {
+          "acc_mean": 87.68,
+          "acc_std": 1.16,
+          "auc_mean": 0.9335,
+          "auc_std": 0.0129,
+          "time_mean": 2.58
+        },
+        "GenBoost": {
+          "acc_mean": 87.58,
+          "acc_std": 1.51,
+          "auc_mean": 0.9377,
+          "auc_std": 0.0113,
+          "time_mean": 4.39
+        }
+      }
+    },
+    {
+      "slug": "blood_transfusion",
+      "name": "Blood Transfusion Service",
+      "short_name": "Blood Transfusion",
+      "results": {
+        "CART": {
+          "acc_mean": 79.68,
+          "acc_std": 1.22,
+          "auc_mean": 0.719,
+          "auc_std": 0.0145,
+          "time_mean": 0.09
+        },
+        "XGBoost": {
+          "acc_mean": 77.14,
+          "acc_std": 1.9,
+          "auc_mean": 0.7311,
+          "auc_std": 0.0215,
+          "time_mean": 0.52
+        },
+        "LightGBM": {
+          "acc_mean": 77.01,
+          "acc_std": 0.63,
+          "auc_mean": 0.7363,
+          "auc_std": 0.0232,
+          "time_mean": 0.28
+        },
+        "CatBoost": {
+          "acc_mean": 77.54,
+          "acc_std": 2.77,
+          "auc_mean": 0.755,
+          "auc_std": 0.0214,
+          "time_mean": 1.29
+        },
+        "GenBoost": {
+          "acc_mean": 78.61,
+          "acc_std": 1.2,
+          "auc_mean": 0.757,
+          "auc_std": 0.0248,
+          "time_mean": 3.12
+        }
+      }
+    },
+    {
+      "slug": "bank_marketing",
+      "name": "Bank Marketing (Direct)",
+      "short_name": "Bank Marketing",
+      "results": {
+        "CART": {
+          "acc_mean": 88.43,
+          "acc_std": 1.11,
+          "auc_mean": 0.7598,
+          "auc_std": 0.0125,
+          "time_mean": 0.4
+        },
+        "XGBoost": {
+          "acc_mean": 89.53,
+          "acc_std": 1.36,
+          "auc_mean": 0.8973,
+          "auc_std": 0.0192,
+          "time_mean": 0.83
+        },
+        "LightGBM": {
+          "acc_mean": 89.7,
+          "acc_std": 1.86,
+          "auc_mean": 0.8999,
+          "auc_std": 0.0221,
+          "time_mean": 0.6
+        },
+        "CatBoost": {
+          "acc_mean": 89.6,
+          "acc_std": 1.33,
+          "auc_mean": 0.8994,
+          "auc_std": 0.0206,
+          "time_mean": 1.97
+        },
+        "GenBoost": {
+          "acc_mean": 89.53,
+          "acc_std": 1.1,
+          "auc_mean": 0.9003,
+          "auc_std": 0.0152,
+          "time_mean": 7.76
+        }
+      }
+    }
+  ],
+  "mean_accs": [
+    83.00933333333334,
+    86.34800000000001,
+    86.67800000000001,
+    86.87199999999999,
+    86.698
+  ],
+  "mean_aucs": [
+    0.8460933333333334,
+    0.9008466666666666,
+    0.9025200000000002,
+    0.9084933333333336,
+    0.9065199999999999
+  ],
+  "acc_ranks": [
+    4.733333333333333,
+    3.1666666666666665,
+    2.533333333333333,
+    2.2333333333333334,
+    2.3333333333333335
+  ],
+  "auc_ranks": [
+    5.0,
+    2.966666666666667,
+    2.8333333333333335,
+    1.9333333333333333,
+    2.2666666666666666
+  ],
+  "friedman_acc": [
+    25.86577181208053,
+    3.3679070474809115e-05
+  ],
+  "friedman_auc": [
+    34.572390572390596,
+    5.686226141074397e-07
+  ],
+  "nemenyi_cd": 1.5750115343492992,
+  "posthoc": {
+    "Accuracy": [
+      {
+        "baseline": "CART",
+        "rank_diff": 2.4,
+        "nemenyi_sig": true,
+        "wilcoxon_W": 2.0,
+        "raw_p": 0.00018310546875,
+        "holm_p": 0.000732421875
+      },
+      {
+        "baseline": "XGBoost",
+        "rank_diff": 0.833333333333333,
+        "nemenyi_sig": false,
+        "wilcoxon_W": 25.0,
+        "raw_p": 0.08428387967828298,
+        "holm_p": 0.2528516390348489
+      },
+      {
+        "baseline": "LightGBM",
+        "rank_diff": 0.19999999999999973,
+        "nemenyi_sig": false,
+        "wilcoxon_W": 54.5,
+        "raw_p": 0.7547046296894806,
+        "holm_p": 1.0
+      },
+      {
+        "baseline": "CatBoost",
+        "rank_diff": -0.10000000000000009,
+        "nemenyi_sig": false,
+        "wilcoxon_W": 46.0,
+        "raw_p": 0.683239071626591,
+        "holm_p": 1.0
+      }
+    ],
+    "AUC-ROC": [
+      {
+        "baseline": "CART",
+        "rank_diff": 2.7333333333333334,
+        "nemenyi_sig": true,
+        "wilcoxon_W": 0.0,
+        "raw_p": 6.103515625e-05,
+        "holm_p": 0.000244140625
+      },
+      {
+        "baseline": "XGBoost",
+        "rank_diff": 0.7000000000000002,
+        "nemenyi_sig": false,
+        "wilcoxon_W": 28.0,
+        "raw_p": 0.072998046875,
+        "holm_p": 0.218994140625
+      },
+      {
+        "baseline": "LightGBM",
+        "rank_diff": 0.5666666666666669,
+        "nemenyi_sig": false,
+        "wilcoxon_W": 24.5,
+        "raw_p": 0.07864410975908659,
+        "holm_p": 0.218994140625
+      },
+      {
+        "baseline": "CatBoost",
+        "rank_diff": -0.33333333333333326,
+        "nemenyi_sig": false,
+        "wilcoxon_W": 37.0,
+        "raw_p": 0.33053567270784123,
+        "holm_p": 0.33053567270784123
+      }
+    ]
+  }
+}
