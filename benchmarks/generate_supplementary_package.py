@@ -196,16 +196,16 @@ def compute_permutation_shap_raw(model, X_bg_df, X_test_df, n_permutations=20, s
 def plot_shap_pair(b, X_tr, X_te, clf, shap_local, mean_abs_shap):
     n_feats = X_te.shape[1]
     feat_names = [str(c) for c in X_te.columns]
-    evo_imp = clf.feature_importances_
+    gen_imp = clf.feature_importances_
 
-    if np.std(mean_abs_shap) > 1e-12 and np.std(evo_imp) > 1e-12:
-        rho, pval = spearmanr(mean_abs_shap, evo_imp)
+    if np.std(mean_abs_shap) > 1e-12 and np.std(gen_imp) > 1e-12:
+        rho, pval = spearmanr(mean_abs_shap, gen_imp)
     else:
         rho, pval = 1.0, 0.0
 
     k_top = min(3, n_feats)
     top_shap = set(np.argsort(mean_abs_shap)[::-1][:k_top])
-    top_gain = set(np.argsort(evo_imp)[::-1][:k_top])
+    top_gain = set(np.argsort(gen_imp)[::-1][:k_top])
     top_overlap = f"{len(top_shap & top_gain)}/{k_top}"
 
     n_show = min(10, n_feats)
@@ -246,7 +246,7 @@ def plot_shap_pair(b, X_tr, X_te, clf, shap_local, mean_abs_shap):
 
     # Panel (b)
     norm_shap = mean_abs_shap / (np.sum(mean_abs_shap) + 1e-12)
-    norm_gain = evo_imp / (np.sum(evo_imp) + 1e-12)
+    norm_gain = gen_imp / (np.sum(gen_imp) + 1e-12)
     h_bar = 0.36
     ax2.barh(y_pos + h_bar / 2, norm_shap[top_idx], height=h_bar, color=PALETTE["navy"], alpha=0.88, label=r"Normalized Mean $|\mathrm{SHAP}|$")
     ax2.barh(y_pos - h_bar / 2, norm_gain[top_idx], height=h_bar, color=PALETTE["teal"], alpha=0.88, label=r"Oblique Structural Gain ($\mathcal{I}_f$)")

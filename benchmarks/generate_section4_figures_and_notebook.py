@@ -422,8 +422,8 @@ def generate_fig4_3_convergence():
 
     # Panel (b): Outer Boosting Round test accuracy across m = 1..25
     rounds = list(range(1, 26))
-    evo_oblique_acc = []
-    evo_axis_acc = []
+    gen_oblique_acc = []
+    gen_axis_acc = []
     xgb_acc = []
     lgb_acc = []
 
@@ -440,10 +440,10 @@ def generate_fig4_3_convergence():
 
     for m_idx in range(25):
         clf_obl.trees_ = all_trees_obl[:m_idx + 1]
-        evo_oblique_acc.append(accuracy_score(y_te, clf_obl.predict(X_te)) * 100.0)
+        gen_oblique_acc.append(accuracy_score(y_te, clf_obl.predict(X_te)) * 100.0)
 
         clf_ax.trees_ = all_trees_ax[:m_idx + 1]
-        evo_axis_acc.append(accuracy_score(y_te, clf_ax.predict(X_te)) * 100.0)
+        gen_axis_acc.append(accuracy_score(y_te, clf_ax.predict(X_te)) * 100.0)
 
         xgb_m = XGBClassifier(n_estimators=m_idx + 1, max_depth=4, learning_rate=0.15,
                               random_state=42, eval_metric='logloss')
@@ -459,8 +459,8 @@ def generate_fig4_3_convergence():
     for m_chk in [1, 2, 3, 5, 25]:
         idx_c = m_chk - 1
         print(
-            f"  m={m_chk:2d}: GenBoost-Obl={evo_oblique_acc[idx_c]:.2f}% | "
-            f"GenBoost-Ax={evo_axis_acc[idx_c]:.2f}% | "
+            f"  m={m_chk:2d}: GenBoost-Obl={gen_oblique_acc[idx_c]:.2f}% | "
+            f"GenBoost-Ax={gen_axis_acc[idx_c]:.2f}% | "
             f"XGB={xgb_acc[idx_c]:.2f}% | LGB={lgb_acc[idx_c]:.2f}%"
         )
 
@@ -486,10 +486,10 @@ def generate_fig4_3_convergence():
     ax1.legend(loc='lower right', fontsize=9.4)
 
     # Plot Panel (b)
-    ax2.plot(rounds, evo_oblique_acc, color=PALETTE["crimson"], marker='o', ls='-', lw=2.2, markersize=4.6,
-             label=f'GenBoost Oblique (Final: {evo_oblique_acc[-1]:.2f}%)')
-    ax2.plot(rounds, evo_axis_acc, color=PALETTE["ochre"], marker='^', ls='--', lw=1.9, markersize=4.6,
-             label=f'GenBoost Axis-Aligned (Final: {evo_axis_acc[-1]:.2f}%)')
+    ax2.plot(rounds, gen_oblique_acc, color=PALETTE["crimson"], marker='o', ls='-', lw=2.2, markersize=4.6,
+             label=f'GenBoost Oblique (Final: {gen_oblique_acc[-1]:.2f}%)')
+    ax2.plot(rounds, gen_axis_acc, color=PALETTE["ochre"], marker='^', ls='--', lw=1.9, markersize=4.6,
+             label=f'GenBoost Axis-Aligned (Final: {gen_axis_acc[-1]:.2f}%)')
     ax2.plot(rounds, xgb_acc, color=PALETTE["navy"], marker='s', ls='-.', lw=1.9, markersize=4.2,
              label=f'XGBoost Axis-Aligned (Final: {xgb_acc[-1]:.2f}%)')
     ax2.plot(rounds, lgb_acc, color=PALETTE["teal"], marker='d', ls=':', lw=1.9, markersize=4.2,

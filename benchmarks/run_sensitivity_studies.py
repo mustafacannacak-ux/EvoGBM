@@ -76,7 +76,7 @@ def count_active_leaves(tree, max_nodes):
     return len(leaves)
 
 
-def eval_5fold_classifier(X, y, cat_cols, **evo_kwargs):
+def eval_5fold_classifier(X, y, cat_cols, **gen_kwargs):
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     accs, aucs, leaf_counts = [], [], []
     for tr_idx, te_idx in skf.split(X, y):
@@ -90,7 +90,7 @@ def eval_5fold_classifier(X, y, cat_cols, **evo_kwargs):
             cat_features=cat_cols,
             random_state=42,
             verbose=False,
-            **evo_kwargs,
+            **gen_kwargs,
         )
         clf.fit(X[tr_idx], y[tr_idx])
         preds = clf.predict(X[te_idx])

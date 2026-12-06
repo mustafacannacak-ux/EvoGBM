@@ -1,7 +1,7 @@
 # CHAPTER 3: METHODOLOGY AND MATHEMATICAL FORMULATION
 
 ## 3.1. Architectural Overview
-EvoBoost is a hybrid ensemble framework founded on the theoretical synthesis of Gradient Boosted Decision Trees (GBDT) and Genetic Algorithms (GA). Instead of employing greedy, top-down recursive binary splitting (CART), EvoBoost identifies at each boosting iteration the decision tree chromosome that maximizes the reduction of the loss function's pseudo-residuals through population-based evolutionary search.
+GenBoost is a hybrid ensemble framework founded on the theoretical synthesis of Gradient Boosted Decision Trees (GBDT) and Genetic Algorithms (GA). Instead of employing greedy, top-down recursive binary splitting (CART), GenBoost identifies at each boosting iteration the decision tree chromosome that maximizes the reduction of the loss function's pseudo-residuals through population-based evolutionary search.
 
 The following flowchart outlines the construction of an ensemble of $M$ sequential trees:
 
@@ -69,7 +69,7 @@ $$\text{Fitness}(h_m) = \frac{1}{2} \sum_{j=1}^T \frac{\left(\sum_{i \in I_j} g_
 ### 3.3.1. Structure of Arrays (SoA) Matrix Chromosome Layout
 Traditional genetic programming represents decision trees as recursively linked pointer nodes. In modern parallel computing environments, this pointer-chasing paradigm induces severe CPU cache invalidation and massive GPU warp divergence.
 
-EvoBoost represents an entire population of $P$ trees as contiguous Structure of Arrays (SoA) memory blocks:
+GenBoost represents an entire population of $P$ trees as contiguous Structure of Arrays (SoA) memory blocks:
 * `feature_matrix` $[P \times N_{\text{nodes}}]$: Primary feature indices for decision nodes ($-1$ for leaves).
 * `threshold_matrix` $[P \times N_{\text{nodes}}]$: Continuous split thresholds ($s \in \mathbb{R}$).
 * `left_child_matrix`, `right_child_matrix` $[P \times N_{\text{nodes}}]$: Topological child indices.
@@ -90,7 +90,7 @@ EvoBoost represents an entire population of $P$ trees as contiguous Structure of
 ### 3.4.1. Beyond Axis-Parallel Partitions
 Standard CART and GBDT formulations evaluate univariate predicates of the form $x_j \ge \theta$. This restricts partition boundaries to orthogonal hyperplanes. In domains characterized by correlated features, axis-aligned trees are forced to approximate smooth linear boundaries with deep staircase topologies.
 
-EvoBoost formulates a sparse bivariate oblique split rule:
+GenBoost formulates a sparse bivariate oblique split rule:
 $$\mathbf{w}^T \mathbf{x} = w_1 \cdot x_{f_1} + w_2 \cdot x_{f_2} \ge \theta$$
 
 where:
@@ -99,7 +99,7 @@ where:
 * $\theta \in \mathbb{R}$: Split threshold.
 
 ### 3.4.2. Evolutionary Search in Oblique Continuous Space
-Optimizing the tuple $(f_1, f_2, w_1, w_2, \theta)$ across high-dimensional feature spaces is a non-differentiable NP-hard problem. EvoBoost navigates this landscape via two specialized operators:
+Optimizing the tuple $(f_1, f_2, w_1, w_2, \theta)$ across high-dimensional feature spaces is a non-differentiable NP-hard problem. GenBoost navigates this landscape via two specialized operators:
 1. **Weight Gaussian Mutation:** Perturbs the weight vector $\mathbf{w}' = \mathbf{w} + \mathcal{N}(0, \sigma^2)$ and normalizes it onto the unit circle, smoothly rotating the separating hyperplane.
 2. **Oblique Toggle Mutation:** Stochastically introduces or removes a second feature at decision nodes, allowing the evolutionary process to autonomously balance model sparsity with oblique expressive capacity.
 
@@ -113,7 +113,7 @@ Standard gradient boosting builds trees additively: $F_m(x) = F_{m-1}(x) + \eta 
 2. Heightened vulnerability to overfitting on training noise.
 
 ### 3.5.2. Evolutionary DART Mechanism
-EvoBoost incorporates the DART regularization framework (Rashmi & Gilad-Bachrach, 2016). At boosting iteration $m$:
+GenBoost incorporates the DART regularization framework (Rashmi & Gilad-Bachrach, 2016). At boosting iteration $m$:
 1. **Stochastic Tree Dropout:** A random subset $\mathcal{D} \subset \{0, \dots, m-1\}$ of size $k$ is temporarily dropped from the current ensemble.
 2. **Sub-Ensemble Residual Calculation:** Gradients and Hessians are calculated against the predictions of the retained sub-ensemble:
    $$\hat{F}_{\setminus \mathcal{D}}(x) = F_0 + \eta \sum_{j \notin \mathcal{D}} a_j \cdot h_j(x)$$
@@ -128,7 +128,7 @@ This mechanism prevents individual trees from dominating the ensemble, ensuring 
 
 ## 3.6. Multi-Class Classification via Vectorized Softmax Cross-Entropy
 
-For datasets comprising $K \ge 3$ discrete classes, EvoBoost formulates a multi-channel boosting architecture maintaining $K$ independent logit margins: $\mathbf{F}(x) = [F_0(x), F_1(x), \dots, F_{K-1}(x)]^T \in \mathbb{R}^K$.
+For datasets comprising $K \ge 3$ discrete classes, GenBoost formulates a multi-channel boosting architecture maintaining $K$ independent logit margins: $\mathbf{F}(x) = [F_0(x), F_1(x), \dots, F_{K-1}(x)]^T \in \mathbb{R}^K$.
 
 ### 3.6.1. Probability Calibration and Loss Formulation
 Calibrated class probabilities are obtained via a numerically stabilized Softmax link:
@@ -148,7 +148,7 @@ At each boosting iteration $m$, the population evolver executes $K$ distinct evo
 
 ## 3.7. Gradient-Based One-Side Sampling (GOSS)
 
-To accelerate evolutionary fitness evaluation over large-scale datasets while preserving mathematical unbiasedness, EvoBoost implements Gradient-Based One-Side Sampling (GOSS; Ke et al., 2017).
+To accelerate evolutionary fitness evaluation over large-scale datasets while preserving mathematical unbiasedness, GenBoost implements Gradient-Based One-Side Sampling (GOSS; Ke et al., 2017).
 
 ### 3.7.1. Theoretical Rationale
 Observations with large absolute gradients $|g_i|$ represent under-fitted instances contributing substantially to information gain. Conversely, observations with small gradients are already well-trained. Uniform subsampling degrades training signal, whereas purely greedy gradient selection distorts the empirical data distribution.
@@ -167,7 +167,7 @@ This preserves unbiased variance while reducing sample traversal volume by $(1 -
 
 ## 3.8. Standalone Zero-Dependency C-Code Compilation Architecture
 
-To support ultra-low-latency edge scoring, high-frequency inference, and bare-metal embedded execution, EvoBoost features a direct ANSI C99 transpiler (`to_c_code`).
+To support ultra-low-latency edge scoring, high-frequency inference, and bare-metal embedded execution, GenBoost features a direct ANSI C99 transpiler (`to_c_code`).
 
 The transpiler parses the trained ensemble topology, inlining:
 1. Feature normalization coefficients (Z-score mean and scale vectors).

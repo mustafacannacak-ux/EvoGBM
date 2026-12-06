@@ -29,12 +29,12 @@ However, existing literature on evolutionary decision trees has suffered from tw
 1. **Computational Bottleneck:** Evaluating an entire population across full datasets over dozens of generations on standard CPUs often demands hours or days.
 2. **Single-Tree Focus:** Prior investigations have focused almost exclusively on evolving a single monolithic tree; employing evolutionary trees sequentially as weak base learners within a 2nd-order GBDT framework has remained unexplored.
 
-## 2.4. Identified Research Gap and the EvoBoost Paradigm
+## 2.4. Identified Research Gap and the GenBoost Paradigm
 A critical synthesis of the state-of-the-art reveals:
 * GBDT algorithms are computationally swift and highly accurate, yet structurally constrained by greedy, axis-parallel splitting heuristics.
 * Evolutionary decision tree frameworks offer global exploratory power, yet remain computationally sluggish and disconnected from modern Newton-Raphson boosting dynamics.
 
-**EvoBoost** resolves this dichotomy. By exploiting the massively parallel capabilities of modern GPUs (CUDA) through a specialized Structure of Arrays (SoA) layout, EvoBoost removes the computational bottleneck of evolutionary search, synthesizing optimal weak decision trees globally at each boosting step.
+**GenBoost** resolves this dichotomy. By exploiting the massively parallel capabilities of modern GPUs (CUDA) through a specialized Structure of Arrays (SoA) layout, GenBoost removes the computational bottleneck of evolutionary search, synthesizing optimal weak decision trees globally at each boosting step.
 
 ---
 
@@ -55,4 +55,4 @@ When an oblique linear combination ($w_1 x_1 + w_2 x_2 \ge \theta$) is introduce
 2. Greedy induction heuristics cannot compute directional derivatives across non-differentiable split boundaries.
 3. Consequently, XGBoost and LightGBM remain architecturally restricted to univariate, axis-aligned cuts.
 
-EvoBoost circumvents this architectural barrier through population-based evolutionary search and GPU SoA parallelism, delivering the **first framework in literature to unify Oblique Decision Tree Induction with 2nd-order Taylor Newton-Raphson Gradient Boosting**.
+GenBoost circumvents this architectural barrier through population-based evolutionary search and GPU SoA parallelism, delivering the **first framework in literature to unify Oblique Decision Tree Induction with 2nd-order Taylor Newton-Raphson Gradient Boosting**.

@@ -19,7 +19,7 @@ from _pub_style import PALETTE, apply_pub_style, despine, save_pub_fig
 apply_pub_style()
 
 # Output directory
-out_dir = r"d:\Yedek\evoboost\thesis\figures"
+out_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "thesis", "figures"))
 os.makedirs(out_dir, exist_ok=True)
 
 

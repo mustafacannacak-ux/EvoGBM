@@ -11,7 +11,7 @@ However, the fundamental building block of these mainstream frameworks—the Cla
 Conversely, population-based evolutionary heuristics such as **Genetic Algorithms (GA)** explore high-dimensional search spaces globally, possessing the inherent capacity to escape local minima. Nonetheless, evolving standalone decision trees with genetic algorithms has historically suffered from prohibitive computational costs and, in isolation, cannot rival the predictive accuracy achieved by ensemble gradient boosting.
 
 ## 1.2. Objective of the Thesis
-The primary objective of this thesis is to design, implement, and empirically validate **EvoBoost**: an innovative, GPU-accelerated machine learning framework that seamlessly fuses the **additive residual-correction power** of Gradient Boosting with the **global search robustness** of Genetic Algorithms.
+The primary objective of this thesis is to design, implement, and empirically validate **GenBoost**: an innovative, GPU-accelerated machine learning framework that seamlessly fuses the **additive residual-correction power** of Gradient Boosting with the **global search robustness** of Genetic Algorithms.
 
 ## 1.3. Research Questions and Hypotheses
 This investigation addresses the following core research questions:
@@ -21,9 +21,9 @@ This investigation addresses the following core research questions:
 
 ## 1.4. Novelty and Core Contributions
 The core scientific and engineering contributions of this work include:
-1. **Sequential Evolutionary Gradient Boosting Architecture (EvoBoost):** At each sequential boosting iteration, a population of decision trees is evolved using customized genetic operators (crossover, Gaussian threshold/weight mutation, and elitism) guided by pseudo-residuals.
+1. **Sequential Evolutionary Gradient Boosting Architecture (GenBoost):** At each sequential boosting iteration, a population of decision trees is evolved using customized genetic operators (crossover, Gaussian threshold/weight mutation, and elitism) guided by pseudo-residuals.
 2. **Analytic 2nd-Order Taylor Leaf Weight Solver:** Evolutionary search is liberated from the burden of searching continuous leaf values. While genetic operators navigate the combinatorial space of split features and thresholds, leaf weights are analytically solved in closed-form:
    $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$
 3. **GPU-Accelerated Structure of Arrays (SoA) Substrate:** Tree populations are represented not as pointer-chasing object graphs, but as contiguous 2D memory arrays. Custom 2D-grid CUDA kernels evaluate population inferences across datasets in microseconds with zero dynamic allocations.
-4. **Oblique (Bivariate Linear Hyperplane) Tree Evolution:** EvoBoost natively evolves oblique linear decision rules ($w_1 x_{f_1} + w_2 x_{f_2} \ge \theta$), enabling single-cut separations of diagonal boundaries that require deep staircase approximations in standard GBDT frameworks.
+4. **Oblique (Bivariate Linear Hyperplane) Tree Evolution:** GenBoost natively evolves oblique linear decision rules ($w_1 x_{f_1} + w_2 x_{f_2} \ge \theta$), enabling single-cut separations of diagonal boundaries that require deep staircase approximations in standard GBDT frameworks.
 5. **Production-Ready Scikit-Learn Compatibility:** The resulting library adheres strictly to SOLID and OOP principles, providing standard `fit`, `predict`, and `predict_proba` interfaces compatible with the broader Python data science ecosystem.

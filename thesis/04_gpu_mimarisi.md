@@ -5,10 +5,10 @@ The primary impediment that historically hindered the adoption of Genetic Algori
 For instance, in a boosting ensemble of $M = 50$ trees where each tree evolves a population of $P = 100$ chromosomes across $G = 25$ generations:
 $$\text{Total Tree Inferences} = 50 \times 100 \times 25 = 125,000$$
 
-On a dataset of $N = 10,000$ samples, this workload represents $1.25 \times 10^9$ discrete internal node branch traversals. While traditional Python object-oriented tree structures require hours to execute this volume of operations, EvoBoost's **CUDA + Structure of Arrays (SoA) architecture** condenses the execution time into seconds.
+On a dataset of $N = 10,000$ samples, this workload represents $1.25 \times 10^9$ discrete internal node branch traversals. While traditional Python object-oriented tree structures require hours to execute this volume of operations, GenBoost's **CUDA + Structure of Arrays (SoA) architecture** condenses the execution time into seconds.
 
 ## 4.2. 2D CUDA Thread Grid Design
-In the EvoBoost CUDA execution kernel, computation is organized across a two-dimensional execution grid:
+In the GenBoost CUDA execution kernel, computation is organized across a two-dimensional execution grid:
 * **X Dimension (Tree Parallelism):** Maps to candidate tree chromosomes within the population.
 * **Y Dimension (Sample Parallelism):** Maps to individual data sample rows in the dataset.
 
@@ -28,7 +28,7 @@ Thread blocks are configured with dimensions $(16 \times 16) = 256$ threads. Thi
 ## 4.3. Zero Global Allocation in Evolution Loops
 A pervasive source of performance degradation in GPU computing is the repetitive invocation of device memory allocators (`malloc`/`free` or dynamic `cuda.device_array()` allocations) inside iterative loops.
 
-In EvoBoost, the `EvoCudaEngine` implements a zero-allocation lifecycle:
+In GenBoost, the `GenCudaEngine` implements a zero-allocation lifecycle:
 1. The training dataset ($X$) and target statistic tensors are pinned and transferred to GPU global memory **exactly once** at initialization.
 2. Contiguous device arrays are pre-allocated for all population matrices (`feature`, `threshold`, `left`, `right`, `weights`).
 3. Across evolutionary generations, no new memory is allocated on the device; updated chromosomes are transferred into pre-allocated memory buffers via asynchronous memory copies (`copy_to_device`).
@@ -43,4 +43,4 @@ To guarantee execution integrity, the CUDA kernel enforces three layers of hardw
 3. **Topological Node Index Guard:** Constrains node indices within $[0, N_{\text{nodes}})$, completely eliminating memory segmentation faults.
 
 ## 4.5. Hybrid Multi-Core CPU Fallback
-To ensure universal deployment across environments lacking dedicated NVIDIA GPUs, EvoBoost incorporates a parallel CPU fallback engine built with Numba's `@njit(parallel=True, fastmath=True)`. This engine distributes population inferences across all available CPU cores using multi-threaded OpenMP-style work-stealing, ensuring platform-agnostic portability without operational failure.
+To ensure universal deployment across environments lacking dedicated NVIDIA GPUs, GenBoost incorporates a parallel CPU fallback engine built with Numba's `@njit(parallel=True, fastmath=True)`. This engine distributes population inferences across all available CPU cores using multi-threaded OpenMP-style work-stealing, ensuring platform-agnostic portability without operational failure.
