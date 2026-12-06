@@ -1265,7 +1265,7 @@ Optical Digits & multiclass & 64 & 450 & $0.889$ & $<10^{-15}$ & 3/3 \\
 Glass ID & multiclass & 9 & 54 & $0.883$ & $1.59 \times 10^{-3}$ & 2/3 \\
 Vehicle Sil. & multiclass & 18 & 212 & $0.955$ & $7.88 \times 10^{-10}$ & 2/3 \\
 Car Evaluation & multiclass & 6 & 432 & $1.000$ & $<10^{-15}$ & 3/3 \\
-Contraceptive (CMC) & multiclass & 9 & 369 & $0.850$ & $3.70 \times 10^{-3}$ & 3/3 \\
+Contraceptive (CMC) & multiclass & 9 & 369 & $0.867$ & $2.50 \times 10^{-3}$ & 3/3 \\
 California Housing & regression & 8 & 625 & $0.929$ & $8.63 \times 10^{-4}$ & 3/3 \\
 Diabetes Prog. & regression & 10 & 111 & $0.709$ & $2.17 \times 10^{-2}$ & 3/3 \\
 Concrete Strength & regression & 8 & 258 & $0.952$ & $2.60 \times 10^{-4}$ & 3/3 \\
@@ -1411,7 +1411,7 @@ Airfoil Noise & regression & 5 & 376 & $1.000$ & $<10^{-15}$ & 3/3 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.76\textwidth]{supp_shap_cmc.png}
-    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Contraceptive (CMC)} ($d=9$, $n_{\text{test}}=369$, $\rho = 0.850$).}
+    \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Contraceptive (CMC)} ($d=9$, $n_{\text{test}}=369$, $\rho = 0.867$).}
 \end{figure}
 
 \begin{figure}[H]
@@ -1475,37 +1475,37 @@ All benchmarks (CART, XGBoost, LightGBM, CatBoost, and EvoGBM) were run strictly
 \endhead
 \bottomrule
 \endfoot
-Titanic Survival & Binary & 0.001 & 0.033 & 0.257 & 0.066 & 0.110 \\
-German Credit Risk & Binary & 0.002 & 0.007 & 0.006 & 0.041 & 0.084 \\
-Breast Cancer (WDBC) & Binary & 0.004 & 0.011 & 0.006 & 0.049 & 0.081 \\
-Banknote Auth. & Binary & 0.002 & 0.008 & 0.006 & 0.035 & 0.078 \\
-Ionosphere Radar & Binary & 0.002 & 0.009 & 0.005 & 0.042 & 0.045 \\
-Pima Diabetes & Binary & 0.001 & 0.007 & 0.006 & 0.032 & 0.061 \\
-Synthetic XOR & Binary & 0.001 & 0.007 & 0.005 & 0.031 & 0.083 \\
-Credit Approval (CRX) & Binary & 0.002 & 0.007 & 0.006 & 0.031 & 0.062 \\
-Adult Census & Binary & 0.003 & 0.008 & 0.007 & 0.040 & 0.214 \\
-Heart Statlog & Binary & 0.001 & 0.006 & 0.005 & 0.029 & 0.044 \\
-Sonar (Mines/Rocks) & Binary & 0.002 & 0.012 & 0.005 & 0.047 & 0.047 \\
-Spambase Email & Binary & 0.014 & 0.019 & 0.013 & 0.064 & 0.166 \\
-QSAR Biodeg. & Binary & 0.004 & 0.011 & 0.008 & 0.048 & 0.070 \\
-Blood Transfusion & Binary & 0.001 & 0.006 & 0.005 & 0.028 & 0.058 \\
-Bank Marketing & Binary & 0.004 & 0.007 & 0.007 & 0.038 & 0.197 \\
+Titanic Survival & Binary & 0.001 & 0.024 & 0.269 & 0.080 & 0.130 \\
+German Credit Risk & Binary & 0.002 & 0.011 & 0.007 & 0.052 & 0.134 \\
+Breast Cancer (WDBC) & Binary & 0.004 & 0.022 & 0.008 & 0.057 & 0.072 \\
+Banknote Auth. & Binary & 0.002 & 0.010 & 0.007 & 0.040 & 0.120 \\
+Ionosphere Radar & Binary & 0.002 & 0.013 & 0.006 & 0.052 & 0.065 \\
+Pima Diabetes & Binary & 0.002 & 0.011 & 0.009 & 0.040 & 0.100 \\
+Synthetic XOR & Binary & 0.001 & 0.014 & 0.007 & 0.043 & 0.114 \\
+Credit Approval & Binary & 0.002 & 0.011 & 0.008 & 0.039 & 0.096 \\
+Adult Census & Binary & 0.003 & 0.009 & 0.008 & 0.045 & 0.248 \\
+Heart Statlog & Binary & 0.001 & 0.008 & 0.006 & 0.033 & 0.056 \\
+Sonar & Binary & 0.003 & 0.015 & 0.006 & 0.054 & 0.054 \\
+Spambase & Binary & 0.015 & 0.022 & 0.015 & 0.071 & 0.209 \\
+QSAR Biodeg. & Binary & 0.005 & 0.013 & 0.009 & 0.051 & 0.087 \\
+Blood Transfusion & Binary & 0.001 & 0.007 & 0.006 & 0.033 & 0.072 \\
+Bank Marketing & Binary & 0.004 & 0.010 & 0.008 & 0.043 & 0.223 \\
 \midrule
-Iris & Multi-Class & 0.001 & 0.008 & 0.006 & 0.028 & 0.351 \\
-Wine Recognition & Multi-Class & 0.001 & 0.009 & 0.006 & 0.031 & 0.114 \\
-Optical Digits & Multi-Class & 0.007 & 0.071 & 0.033 & 0.063 & 0.950 \\
-Glass Identification & Multi-Class & 0.001 & 0.020 & 0.010 & 0.038 & 0.240 \\
-Vehicle Silhouettes & Multi-Class & 0.002 & 0.020 & 0.010 & 0.043 & 0.260 \\
-Car Evaluation & Multi-Class & 0.001 & 0.017 & 0.011 & 0.037 & 0.445 \\
-Contraceptive (CMC) & Multi-Class & 0.001 & 0.014 & 0.009 & 0.036 & 0.326 \\
+Iris & Multi-Class & 0.001 & 0.013 & 0.007 & 0.032 & 0.504 \\
+Wine Recognition & Multi-Class & 0.001 & 0.023 & 0.007 & 0.037 & 0.137 \\
+Optical Digits & Multi-Class & 0.007 & 0.082 & 0.039 & 0.071 & 1.214 \\
+Glass ID & Multi-Class & 0.001 & 0.027 & 0.011 & 0.042 & 0.289 \\
+Vehicle Sil. & Multi-Class & 0.003 & 0.027 & 0.012 & 0.048 & 0.317 \\
+Car Evaluation & Multi-Class & 0.001 & 0.022 & 0.013 & 0.042 & 0.590 \\
+Contraceptive (CMC) & Multi-Class & 0.001 & 0.020 & 0.011 & 0.042 & 0.426 \\
 \midrule
-California Housing & Regression & 0.004 & 0.008 & 0.006 & 0.036 & 0.133 \\
-Diabetes Progression & Regression & 0.001 & 0.006 & 0.005 & 0.032 & 0.073 \\
-Concrete Strength & Regression & 0.002 & 0.006 & 0.005 & 0.031 & 0.072 \\
-Energy Efficiency & Regression & 0.001 & 0.006 & 0.005 & 0.031 & 0.066 \\
-Abalone Age & Regression & 0.005 & 0.008 & 0.006 & 0.039 & 0.210 \\
-Auto MPG & Regression & 0.001 & 0.006 & 0.005 & 0.031 & 0.069 \\
-Airfoil Self-Noise & Regression & 0.001 & 0.006 & 0.005 & 0.031 & 0.096 \\
+California Housing & Regression & 0.004 & 0.010 & 0.007 & 0.042 & 0.184 \\
+Diabetes Prog. & Regression & 0.001 & 0.009 & 0.005 & 0.037 & 0.083 \\
+Concrete Strength & Regression & 0.002 & 0.010 & 0.006 & 0.038 & 0.101 \\
+Energy Efficiency & Regression & 0.001 & 0.008 & 0.006 & 0.034 & 0.083 \\
+Abalone Age & Regression & 0.005 & 0.011 & 0.007 & 0.048 & 0.283 \\
+Auto MPG & Regression & 0.001 & 0.009 & 0.006 & 0.036 & 0.086 \\
+Airfoil Noise & Regression & 0.001 & 0.008 & 0.006 & 0.038 & 0.114 \\
 \end{longtable}
 \end{center}
 

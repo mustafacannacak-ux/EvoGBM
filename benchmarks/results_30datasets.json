@@ -22,35 +22,35 @@
           "primary_std": 1.6858267992829938,
           "secondary_mean": 0.8250878383559543,
           "secondary_std": 0.01896038414399394,
-          "time_mean": 0.0013288200001625229
+          "time_mean": 0.0014190600020810961
         },
         "XGBoost": {
           "primary_mean": 80.7493199964903,
           "primary_std": 1.8880155859604022,
           "secondary_mean": 0.859728931830381,
           "secondary_std": 0.031104801807426762,
-          "time_mean": 0.03341877999973804
+          "time_mean": 0.023974440000893084
         },
         "LightGBM": {
           "primary_mean": 80.52001988827469,
           "primary_std": 2.8217298806877533,
           "secondary_mean": 0.8582456099992333,
           "secondary_std": 0.030324576203120377,
-          "time_mean": 0.2568686000000525
+          "time_mean": 0.2692445399996359
         },
         "CatBoost": {
           "primary_mean": 79.14509666286449,
           "primary_std": 1.9476552845795554,
           "secondary_mean": 0.8398316463461392,
           "secondary_std": 0.027754123209236828,
-          "time_mean": 0.06561381999963486
+          "time_mean": 0.08033658000058494
         },
         "EvoGBM": {
           "primary_mean": 80.29042730543127,
           "primary_std": 1.862001398269762,
           "secondary_mean": 0.8583424967410475,
           "secondary_std": 0.019313603648028962,
-          "time_mean": 0.11012691999985691
+          "time_mean": 0.13036929999943822
         }
       }
     },
@@ -69,35 +69,35 @@
           "primary_std": 4.049691346263317,
           "secondary_mean": 0.7045357142857143,
           "secondary_std": 0.032529582733789725,
-          "time_mean": 0.0017557199998918804
+          "time_mean": 0.0018667000011191703
         },
         "XGBoost": {
           "primary_mean": 75.5,
           "primary_std": 0.7071067811865476,
           "secondary_mean": 0.7765952380952381,
           "secondary_std": 0.02383776301539702,
-          "time_mean": 0.006995699999970384
+          "time_mean": 0.011276500001258682
         },
         "LightGBM": {
           "primary_mean": 74.9,
           "primary_std": 1.1575836902790226,
           "secondary_mean": 0.7730238095238097,
           "secondary_std": 0.031507080872792935,
-          "time_mean": 0.005830760000208102
+          "time_mean": 0.007411040000442881
         },
         "CatBoost": {
           "primary_mean": 74.7,
           "primary_std": 0.6,
           "secondary_mean": 0.7685238095238096,
           "secondary_std": 0.02823187115217185,
-          "time_mean": 0.040989919999992706
+          "time_mean": 0.05165641999919899
         },
         "EvoGBM": {
           "primary_mean": 73.9,
           "primary_std": 2.33238075793812,
           "secondary_mean": 0.7688095238095238,
           "secondary_std": 0.034361028391316245,
-          "time_mean": 0.08353945999988355
+          "time_mean": 0.13369060000113678
         }
       }
     },
@@ -116,35 +116,35 @@
           "primary_std": 2.304811180713284,
           "secondary_mean": 0.9068445340431912,
           "secondary_std": 0.03304005383242556,
-          "time_mean": 0.0037084600000525823
+          "time_mean": 0.003958159999456257
         },
         "XGBoost": {
           "primary_mean": 95.25694767893185,
           "primary_std": 1.3070992193665067,
           "secondary_mean": 0.9888481188595831,
           "secondary_std": 0.006673781846362685,
-          "time_mean": 0.010587820000000647
+          "time_mean": 0.02194132000004174
         },
         "LightGBM": {
           "primary_mean": 95.60782487191429,
           "primary_std": 1.565744309515115,
           "secondary_mean": 0.9908109509771809,
           "secondary_std": 0.007063155233308885,
-          "time_mean": 0.0062323999994987386
+          "time_mean": 0.008200039999792352
         },
         "CatBoost": {
           "primary_mean": 95.78481602235676,
           "primary_std": 1.1574287103357828,
           "secondary_mean": 0.9918824965295648,
           "secondary_std": 0.005805372620064959,
-          "time_mean": 0.04917812000003323
+          "time_mean": 0.05666952000028687
         },
         "EvoGBM": {
           "primary_mean": 96.13879832324173,
           "primary_std": 1.7162470984362277,
           "secondary_mean": 0.9946464532240817,
           "secondary_std": 0.0041321808585786735,
-          "time_mean": 0.08115581999991264
+          "time_mean": 0.07208859999955167
         }
       }
     },
@@ -163,35 +163,35 @@
           "primary_std": 0.7629148834354367,
           "secondary_mean": 0.988203361586222,
           "secondary_std": 0.004870814471515093,
-          "time_mean": 0.001836399999956484
+          "time_mean": 0.001941500001703389
         },
         "XGBoost": {
           "primary_mean": 98.54253483742534,
           "primary_std": 0.5144542501285231,
           "secondary_mean": 0.999516359606828,
           "secondary_std": 0.00030133676588978993,
-          "time_mean": 0.00756284000017331
+          "time_mean": 0.010079499999119435
         },
         "LightGBM": {
           "primary_mean": 99.05242203052424,
           "primary_std": 0.5923452731312785,
           "secondary_mean": 0.9995802951609175,
           "secondary_std": 0.00037399428471520367,
-          "time_mean": 0.006047259999832022
+          "time_mean": 0.006838139999308624
         },
         "CatBoost": {
           "primary_mean": 97.44923689449237,
           "primary_std": 0.5146559308312187,
           "secondary_mean": 0.9980640286025253,
           "secondary_std": 0.0008912233735136083,
-          "time_mean": 0.03496799999975338
+          "time_mean": 0.03975425999960862
         },
         "EvoGBM": {
           "primary_mean": 99.56204379562044,
           "primary_std": 0.5839416058394136,
           "secondary_mean": 0.9999784296807593,
           "secondary_std": 4.314063848144256e-05,
-          "time_mean": 0.07762078000032488
+          "time_mean": 0.11954884000151651
         }
       }
     },
@@ -210,35 +210,35 @@
           "primary_std": 4.6514658674163245,
           "secondary_mean": 0.892625641025641,
           "secondary_std": 0.049789809760277755,
-          "time_mean": 0.0022710799996275453
+          "time_mean": 0.002418779999425169
         },
         "XGBoost": {
           "primary_mean": 92.87323943661973,
           "primary_std": 3.2648539821130402,
           "secondary_mean": 0.9597811965811965,
           "secondary_std": 0.025807646437714965,
-          "time_mean": 0.009354100000018661
+          "time_mean": 0.0133631200005766
         },
         "LightGBM": {
           "primary_mean": 94.02414486921529,
           "primary_std": 2.2589041771728264,
           "secondary_mean": 0.9629196581196581,
           "secondary_std": 0.01825581611760897,
-          "time_mean": 0.005213739999817335
+          "time_mean": 0.006303020000632387
         },
         "CatBoost": {
           "primary_mean": 93.44869215291752,
           "primary_std": 2.6455684500537453,
           "secondary_mean": 0.9687521367521368,
           "secondary_std": 0.019988419468525604,
-          "time_mean": 0.04196574000034161
+          "time_mean": 0.05225296000135131
         },
         "EvoGBM": {
           "primary_mean": 93.158953722334,
           "primary_std": 2.4654908046219592,
           "secondary_mean": 0.9698256410256411,
           "secondary_std": 0.01498296751344016,
-          "time_mean": 0.0454786399997829
+          "time_mean": 0.06479452000203309
         }
       }
     },
@@ -257,35 +257,35 @@
           "primary_std": 6.430075440377833,
           "secondary_mean": 0.7574486373165618,
           "secondary_std": 0.07270321503774567,
-          "time_mean": 0.001480500000070606
+          "time_mean": 0.0016273400004138238
         },
         "XGBoost": {
           "primary_mean": 76.29318394024276,
           "primary_std": 2.8278930351261096,
           "secondary_mean": 0.8231886792452832,
           "secondary_std": 0.024143766221862303,
-          "time_mean": 0.007373259999803849
+          "time_mean": 0.010556960001122207
         },
         "LightGBM": {
           "primary_mean": 77.0808929632459,
           "primary_std": 1.3672750736663437,
           "secondary_mean": 0.824777428371768,
           "secondary_std": 0.023188613750648714,
-          "time_mean": 0.00562151999984053
+          "time_mean": 0.009430540002358611
         },
         "CatBoost": {
           "primary_mean": 76.815210932858,
           "primary_std": 2.564536280652234,
           "secondary_mean": 0.8269909154437457,
           "secondary_std": 0.028269847745012847,
-          "time_mean": 0.03175947999989148
+          "time_mean": 0.03999327999918023
         },
         "EvoGBM": {
           "primary_mean": 76.94762753586284,
           "primary_std": 2.0203635756932083,
           "secondary_mean": 0.8348385744234801,
           "secondary_std": 0.022449495783447685,
-          "time_mean": 0.061245040000176235
+          "time_mean": 0.09973300000128801
         }
       }
     },
@@ -304,35 +304,35 @@
           "primary_std": 15.092308563562364,
           "secondary_mean": 0.8377717868323918,
           "secondary_std": 0.138028941081447,
-          "time_mean": 0.0013108400000419352
+          "time_mean": 0.0014266600017435848
         },
         "XGBoost": {
           "primary_mean": 90.91666666666667,
           "primary_std": 1.567907310185566,
           "secondary_mean": 0.917772555714319,
           "secondary_std": 0.012404864651281804,
-          "time_mean": 0.007294379999984812
+          "time_mean": 0.013907260000996758
         },
         "LightGBM": {
           "primary_mean": 90.75,
           "primary_std": 1.715938356831169,
           "secondary_mean": 0.9252465762562894,
           "secondary_std": 0.008797592181077353,
-          "time_mean": 0.005074480000257608
+          "time_mean": 0.0068023400017409585
         },
         "CatBoost": {
           "primary_mean": 91.33333333333334,
           "primary_std": 1.3794121131038999,
           "secondary_mean": 0.9257257240993069,
           "secondary_std": 0.009177419769818717,
-          "time_mean": 0.031139200000143318
+          "time_mean": 0.04298217999894405
         },
         "EvoGBM": {
           "primary_mean": 91.33333333333333,
           "primary_std": 1.3794121131038999,
           "secondary_mean": 0.9233290456113418,
           "secondary_std": 0.00939591568335491,
-          "time_mean": 0.08333431999999448
+          "time_mean": 0.11352922000078251
         }
       }
     },
@@ -351,35 +351,35 @@
           "primary_std": 3.5321906107112877,
           "secondary_mean": 0.8875895886656693,
           "secondary_std": 0.030109995187659333,
-          "time_mean": 0.0015064999999594875
+          "time_mean": 0.0016618200010270812
         },
         "XGBoost": {
           "primary_mean": 85.94202898550725,
           "primary_std": 3.8508203639380887,
           "secondary_mean": 0.934246577756347,
           "secondary_std": 0.02520916214543537,
-          "time_mean": 0.007129039999745146
+          "time_mean": 0.011110460000054445
         },
         "LightGBM": {
           "primary_mean": 86.23188405797103,
           "primary_std": 2.9701306567998813,
           "secondary_mean": 0.9406051590564797,
           "secondary_std": 0.022246279453272805,
-          "time_mean": 0.005641300000024785
+          "time_mean": 0.007540679999510758
         },
         "CatBoost": {
           "primary_mean": 86.52173913043478,
           "primary_std": 3.8234510023979467,
           "secondary_mean": 0.936320604164129,
           "secondary_std": 0.023796716493707352,
-          "time_mean": 0.030526259999714967
+          "time_mean": 0.0390536200007773
         },
         "EvoGBM": {
           "primary_mean": 85.94202898550725,
           "primary_std": 3.2600643128121694,
           "secondary_mean": 0.9329427843441594,
           "secondary_std": 0.02271463045042314,
-          "time_mean": 0.06181609999985085
+          "time_mean": 0.0964944799998193
         }
       }
     },
@@ -398,35 +398,35 @@
           "primary_std": 1.0033277962194929,
           "secondary_mean": 0.8730156174734482,
           "secondary_std": 0.013582531846760334,
-          "time_mean": 0.00319050000016432
+          "time_mean": 0.003224779998708982
         },
         "XGBoost": {
           "primary_mean": 84.36666666666667,
           "primary_std": 0.4876246279442595,
           "secondary_mean": 0.9059169189937466,
           "secondary_std": 0.009995045569949993,
-          "time_mean": 0.007895559999997203
+          "time_mean": 0.009469179996813182
         },
         "LightGBM": {
           "primary_mean": 84.33333333333334,
           "primary_std": 0.5962847939999418,
           "secondary_mean": 0.9072719012768895,
           "secondary_std": 0.009431654442230961,
-          "time_mean": 0.007021520000307646
+          "time_mean": 0.008052840000891593
         },
         "CatBoost": {
           "primary_mean": 83.86666666666667,
           "primary_std": 0.6531972647421824,
           "secondary_mean": 0.898210612656045,
           "secondary_std": 0.005695970910683581,
-          "time_mean": 0.039814320000004955
+          "time_mean": 0.04470730000030017
         },
         "EvoGBM": {
           "primary_mean": 84.66666666666667,
           "primary_std": 1.105541596785132,
           "secondary_mean": 0.9050470034724467,
           "secondary_std": 0.009429121484915775,
-          "time_mean": 0.2144458000000668
+          "time_mean": 0.24809796000190545
         }
       }
     },
@@ -445,35 +445,35 @@
           "primary_std": 5.023948135648349,
           "secondary_mean": 0.7586111111111112,
           "secondary_std": 0.07917105251009084,
-          "time_mean": 0.0008886599998731981
+          "time_mean": 0.000983279997308273
         },
         "XGBoost": {
           "primary_mean": 82.22222222222223,
           "primary_std": 6.478835438717,
           "secondary_mean": 0.8734722222222222,
           "secondary_std": 0.03496139846625201,
-          "time_mean": 0.005525959999795304
+          "time_mean": 0.0077550200003315695
         },
         "LightGBM": {
           "primary_mean": 80.37037037037037,
           "primary_std": 5.567887547545522,
           "secondary_mean": 0.8733333333333334,
           "secondary_std": 0.02601934228299222,
-          "time_mean": 0.004734739999912562
+          "time_mean": 0.005551799999375362
         },
         "CatBoost": {
           "primary_mean": 82.96296296296296,
           "primary_std": 3.9544734266782657,
           "secondary_mean": 0.8933333333333333,
           "secondary_std": 0.030774468333905774,
-          "time_mean": 0.029176080000070215
+          "time_mean": 0.03343727999890689
         },
         "EvoGBM": {
           "primary_mean": 82.22222222222221,
           "primary_std": 5.8090322745770795,
           "secondary_mean": 0.8850000000000001,
           "secondary_std": 0.023869501176600926,
-          "time_mean": 0.04357491999980993
+          "time_mean": 0.055707440002879596
         }
       }
     },
@@ -492,35 +492,35 @@
           "primary_std": 5.070667487054688,
           "secondary_mean": 0.7261977324734762,
           "secondary_std": 0.0536029527754531,
-          "time_mean": 0.0024946399997133996
+          "time_mean": 0.0026046999992104247
         },
         "XGBoost": {
           "primary_mean": 81.75377468060395,
           "primary_std": 4.358481295361849,
           "secondary_mean": 0.9061722488038277,
           "secondary_std": 0.034317312508064315,
-          "time_mean": 0.011819459999969695
+          "time_mean": 0.015278059997945093
         },
         "LightGBM": {
           "primary_mean": 84.63414634146342,
           "primary_std": 6.798305373220482,
           "secondary_mean": 0.9361930517994592,
           "secondary_std": 0.04889133286302828,
-          "time_mean": 0.005358420000266051
+          "time_mean": 0.006455599999753758
         },
         "CatBoost": {
           "primary_mean": 83.2171893147503,
           "primary_std": 6.6868096832131885,
           "secondary_mean": 0.930947576451009,
           "secondary_std": 0.030265592934165468,
-          "time_mean": 0.04713370000026771
+          "time_mean": 0.05444062000169651
         },
         "EvoGBM": {
           "primary_mean": 80.7781649245064,
           "primary_std": 6.58895980686986,
           "secondary_mean": 0.922061576867069,
           "secondary_std": 0.04532456116479241,
-          "time_mean": 0.04658478000019386
+          "time_mean": 0.05428495999949519
         }
       }
     },
@@ -539,35 +539,35 @@
           "primary_std": 0.6294817143847208,
           "secondary_mean": 0.9247668730702514,
           "secondary_std": 0.008327779634060492,
-          "time_mean": 0.014177939999717637
+          "time_mean": 0.01514690000039991
         },
         "XGBoost": {
           "primary_mean": 93.56675164046642,
           "primary_std": 0.38271153930219237,
           "secondary_mean": 0.9797514329649367,
           "secondary_std": 0.0024476781218611687,
-          "time_mean": 0.01866680000021006
+          "time_mean": 0.021973199999774807
         },
         "LightGBM": {
           "primary_mean": 93.58849077090119,
           "primary_std": 0.4485775648745314,
           "secondary_mean": 0.9801730577509247,
           "secondary_std": 0.0031772734149515106,
-          "time_mean": 0.012957640000240644
+          "time_mean": 0.014593039998726454
         },
         "CatBoost": {
           "primary_mean": 93.87098144738705,
           "primary_std": 0.27811791456489965,
           "secondary_mean": 0.9808292045603484,
           "secondary_std": 0.00415577552365495,
-          "time_mean": 0.06359499999980471
+          "time_mean": 0.07079363999946509
         },
         "EvoGBM": {
           "primary_mean": 93.11030071283577,
           "primary_std": 0.46758110239534806,
           "secondary_mean": 0.9741571391207458,
           "secondary_std": 0.0039825217540514265,
-          "time_mean": 0.16649613999998109
+          "time_mean": 0.20908540000091308
         }
       }
     },
@@ -586,35 +586,35 @@
           "primary_std": 1.0208843236273968,
           "secondary_mean": 0.856049956815232,
           "secondary_std": 0.01629456058224864,
-          "time_mean": 0.0044310199997198655
+          "time_mean": 0.004850780000560917
         },
         "XGBoost": {
           "primary_mean": 86.16113744075828,
           "primary_std": 1.137440758293836,
           "secondary_mean": 0.923617391800845,
           "secondary_std": 0.01218222359371049,
-          "time_mean": 0.010855160000028263
+          "time_mean": 0.01291145999712171
         },
         "LightGBM": {
           "primary_mean": 86.82464454976302,
           "primary_std": 0.6965373676160683,
           "secondary_mean": 0.926683751590277,
           "secondary_std": 0.013556968434084965,
-          "time_mean": 0.008077680000133114
+          "time_mean": 0.009056880002026447
         },
         "CatBoost": {
           "primary_mean": 85.78199052132702,
           "primary_std": 2.0981937081685893,
           "secondary_mean": 0.9204137414414545,
           "secondary_std": 0.01373427814732403,
-          "time_mean": 0.04758878000011464
+          "time_mean": 0.0508531999978004
         },
         "EvoGBM": {
           "primary_mean": 86.35071090047393,
           "primary_std": 1.5973743645831922,
           "secondary_mean": 0.9251836197038346,
           "secondary_std": 0.009391656140054484,
-          "time_mean": 0.0698910999999498
+          "time_mean": 0.08687336000002688
         }
       }
     },
@@ -633,35 +633,35 @@
           "primary_std": 3.878097220847085,
           "secondary_mean": 0.7092606516290727,
           "secondary_std": 0.022377399299378216,
-          "time_mean": 0.0009173399999781396
+          "time_mean": 0.0009571800022968091
         },
         "XGBoost": {
           "primary_mean": 79.81208053691276,
           "primary_std": 1.3748298440281743,
           "secondary_mean": 0.7379225842383736,
           "secondary_std": 0.02616046628930576,
-          "time_mean": 0.006021459999828949
+          "time_mean": 0.007276939999428578
         },
         "LightGBM": {
           "primary_mean": 79.27785234899329,
           "primary_std": 1.1985059773867726,
           "secondary_mean": 0.7425438596491228,
           "secondary_std": 0.027107874878803586,
-          "time_mean": 0.005390259999876435
+          "time_mean": 0.00609108000062406
         },
         "CatBoost": {
           "primary_mean": 77.8076062639821,
           "primary_std": 0.4906790513813988,
           "secondary_mean": 0.7568233082706766,
           "secondary_std": 0.029261368212052566,
-          "time_mean": 0.028186380000079225
+          "time_mean": 0.032787179999286306
         },
         "EvoGBM": {
           "primary_mean": 79.94809843400448,
           "primary_std": 1.2398519497822291,
           "secondary_mean": 0.753464216095795,
           "secondary_std": 0.022207030231023554,
-          "time_mean": 0.05783436000019719
+          "time_mean": 0.07224518000148236
         }
       }
     },
@@ -680,35 +680,35 @@
           "primary_std": 1.0413666234542212,
           "secondary_mean": 0.7567507926612355,
           "secondary_std": 0.018909890858594812,
-          "time_mean": 0.0038157399998453912
+          "time_mean": 0.0041735999984666705
         },
         "XGBoost": {
           "primary_mean": 89.3,
           "primary_std": 1.0821788720498606,
           "secondary_mean": 0.8876725629663419,
           "secondary_std": 0.025017515781041808,
-          "time_mean": 0.007306839999910153
+          "time_mean": 0.010181880001618992
         },
         "LightGBM": {
           "primary_mean": 89.56666666666666,
           "primary_std": 1.3482498944104455,
           "secondary_mean": 0.888306788047901,
           "secondary_std": 0.025049572391290804,
-          "time_mean": 0.007347699999809265
+          "time_mean": 0.008184499999333638
         },
         "CatBoost": {
           "primary_mean": 88.53333333333333,
           "primary_std": 0.7180219742846031,
           "secondary_mean": 0.8775497593041216,
           "secondary_std": 0.02228662418061268,
-          "time_mean": 0.03818499999997584
+          "time_mean": 0.04334301999915624
         },
         "EvoGBM": {
           "primary_mean": 89.53333333333333,
           "primary_std": 0.903081145609603,
           "secondary_mean": 0.9006592130447917,
           "secondary_std": 0.01624732147071963,
-          "time_mean": 0.19688158000008116
+          "time_mean": 0.22293989999889163
         }
       }
     }
@@ -729,35 +729,35 @@
           "primary_std": 2.6666666666666696,
           "secondary_mean": 0.9464317359054201,
           "secondary_std": 0.02678484987740963,
-          "time_mean": 0.0007294200002434081
+          "time_mean": 0.0008263600029749796
         },
         "XGBoost": {
           "primary_mean": 96.0,
           "primary_std": 3.8873012632302015,
           "secondary_mean": 0.9589833764446768,
           "secondary_std": 0.04043321864094296,
-          "time_mean": 0.007983239999884973
+          "time_mean": 0.013143399999535177
         },
         "LightGBM": {
           "primary_mean": 96.0,
           "primary_std": 2.4944382578492967,
           "secondary_mean": 0.9598319029897977,
           "secondary_std": 0.025080367485459113,
-          "time_mean": 0.005550599999696715
+          "time_mean": 0.006737340000108815
         },
         "CatBoost": {
           "primary_mean": 96.0,
           "primary_std": 3.887301263230201,
           "secondary_mean": 0.9597984861142755,
           "secondary_std": 0.03904036826789792,
-          "time_mean": 0.027599079999890818
+          "time_mean": 0.032333959999959916
         },
         "EvoGBM": {
           "primary_mean": 96.0,
           "primary_std": 3.887301263230201,
           "secondary_mean": 0.9597984861142755,
           "secondary_std": 0.03904036826789792,
-          "time_mean": 0.35114944000015386
+          "time_mean": 0.5041393399995286
         }
       }
     },
@@ -776,35 +776,35 @@
           "primary_std": 3.802771794128086,
           "secondary_mean": 0.8959569048032316,
           "secondary_std": 0.03613867524712922,
-          "time_mean": 0.0009412200000951998
+          "time_mean": 0.0010697799996705725
         },
         "XGBoost": {
           "primary_mean": 94.92063492063491,
           "primary_std": 3.3487925720477456,
           "secondary_mean": 0.9506929714154989,
           "secondary_std": 0.02961311064085442,
-          "time_mean": 0.00911794000021473
+          "time_mean": 0.022646840001107192
         },
         "LightGBM": {
           "primary_mean": 96.04761904761904,
           "primary_std": 3.8898281988383108,
           "secondary_mean": 0.9593551159915347,
           "secondary_std": 0.04010131197773913,
-          "time_mean": 0.006241199999931268
+          "time_mean": 0.007455140001547988
         },
         "CatBoost": {
           "primary_mean": 97.19047619047619,
           "primary_std": 2.5205629512735523,
           "secondary_mean": 0.9720831423287564,
           "secondary_std": 0.02490816570472778,
-          "time_mean": 0.030741800000032526
+          "time_mean": 0.03681698000145843
         },
         "EvoGBM": {
           "primary_mean": 97.17460317460318,
           "primary_std": 3.130084676673199,
           "secondary_mean": 0.9731203181478044,
           "secondary_std": 0.028488325888510538,
-          "time_mean": 0.11365557999997691
+          "time_mean": 0.13677808000211372
         }
       }
     },
@@ -823,35 +823,35 @@
           "primary_std": 2.9968718527194733,
           "secondary_mean": 0.6606469269216995,
           "secondary_std": 0.036132117230685004,
-          "time_mean": 0.007047380000221893
+          "time_mean": 0.007406999997328967
         },
         "XGBoost": {
           "primary_mean": 94.10089755493655,
           "primary_std": 0.5433681203214147,
           "secondary_mean": 0.9412063478295478,
           "secondary_std": 0.005668097090391709,
-          "time_mean": 0.0714860599999156
+          "time_mean": 0.08212856000172905
         },
         "LightGBM": {
           "primary_mean": 95.77050448777467,
           "primary_std": 0.5962818380896552,
           "secondary_mean": 0.957731422134591,
           "secondary_std": 0.0058640207344762794,
-          "time_mean": 0.032950080000046
+          "time_mean": 0.038685359999362845
         },
         "CatBoost": {
           "primary_mean": 93.49025069637882,
           "primary_std": 0.981093839189821,
           "secondary_mean": 0.9349215503548909,
           "secondary_std": 0.00981818022048324,
-          "time_mean": 0.06253582000008465
+          "time_mean": 0.0713452200012398
         },
         "EvoGBM": {
           "primary_mean": 94.71355617455896,
           "primary_std": 0.6086235884536425,
           "secondary_mean": 0.947156705842208,
           "secondary_std": 0.006076585098172305,
-          "time_mean": 0.949938640000255
+          "time_mean": 1.2143224800005554
         }
       }
     },
@@ -870,35 +870,35 @@
           "primary_std": 2.1030480567830296,
           "secondary_mean": 0.5617400220047932,
           "secondary_std": 0.059474887451695345,
-          "time_mean": 0.0009607800000594579
+          "time_mean": 0.0011199399988981896
         },
         "XGBoost": {
           "primary_mean": 74.77297895902548,
           "primary_std": 0.708748615725358,
           "secondary_mean": 0.6862894684906069,
           "secondary_std": 0.04432008772932403,
-          "time_mean": 0.0203453800000716
+          "time_mean": 0.027487200000905432
         },
         "LightGBM": {
           "primary_mean": 76.66666666666667,
           "primary_std": 3.753090988189215,
           "secondary_mean": 0.7047276020793709,
           "secondary_std": 0.07498933713793411,
-          "time_mean": 0.009746219999942695
+          "time_mean": 0.010712999998941087
         },
         "CatBoost": {
           "primary_mean": 69.18050941306754,
           "primary_std": 4.121268075167401,
           "secondary_mean": 0.5803126983938998,
           "secondary_std": 0.07433188922260905,
-          "time_mean": 0.03793601999987004
+          "time_mean": 0.04174959999945713
         },
         "EvoGBM": {
           "primary_mean": 78.08416389811738,
           "primary_std": 6.078957563853184,
           "secondary_mean": 0.7330160146439673,
           "secondary_std": 0.06856877131210236,
-          "time_mean": 0.23979046000004017
+          "time_mean": 0.2889207400017767
         }
       }
     },
@@ -917,35 +917,35 @@
           "primary_std": 1.934420760515669,
           "secondary_mean": 0.6667915986064407,
           "secondary_std": 0.019033928540455713,
-          "time_mean": 0.0024036599999817552
+          "time_mean": 0.002595060001476668
         },
         "XGBoost": {
           "primary_mean": 74.82352941176471,
           "primary_std": 1.5549612670668882,
           "secondary_mean": 0.7409919523885146,
           "secondary_std": 0.017928534938930835,
-          "time_mean": 0.01979810000029829
+          "time_mean": 0.026752680001663975
         },
         "LightGBM": {
           "primary_mean": 74.23042116254786,
           "primary_std": 2.337681317705156,
           "secondary_mean": 0.7381464945323633,
           "secondary_std": 0.027749505763844027,
-          "time_mean": 0.010332819999894128
+          "time_mean": 0.012134379998315126
         },
         "CatBoost": {
           "primary_mean": 69.73686042464323,
           "primary_std": 2.1690002965287385,
           "secondary_mean": 0.6740886942895067,
           "secondary_std": 0.027143566722473637,
-          "time_mean": 0.04311115999989852
+          "time_mean": 0.04835822000022745
         },
         "EvoGBM": {
           "primary_mean": 76.59658893143056,
           "primary_std": 1.0772234041964557,
           "secondary_mean": 0.7574976821503965,
           "secondary_std": 0.011655865423408114,
-          "time_mean": 0.26041699999987034
+          "time_mean": 0.3172487999981968
         }
       }
     },
@@ -964,35 +964,35 @@
           "primary_std": 1.5665449850053694,
           "secondary_mean": 0.5762104304948161,
           "secondary_std": 0.012573099658429126,
-          "time_mean": 0.001017140000112704
+          "time_mean": 0.0010499199997866526
         },
         "XGBoost": {
           "primary_mean": 91.6654100695317,
           "primary_std": 1.5842315002705367,
           "secondary_mean": 0.6781139136353158,
           "secondary_std": 0.017493913101308822,
-          "time_mean": 0.017149640000207002
+          "time_mean": 0.022289639999507928
         },
         "LightGBM": {
           "primary_mean": 94.15514785959621,
           "primary_std": 1.3240870274070755,
           "secondary_mean": 0.830071958360929,
           "secondary_std": 0.029704266593881205,
-          "time_mean": 0.010760239999945043
+          "time_mean": 0.012953820000984707
         },
         "CatBoost": {
           "primary_mean": 89.17785038116781,
           "primary_std": 2.1462610790853067,
           "secondary_mean": 0.568227281512739,
           "secondary_std": 0.042830407992397894,
-          "time_mean": 0.03743844000000536
+          "time_mean": 0.04247849999956088
         },
         "EvoGBM": {
-          "primary_mean": 81.13663399514117,
-          "primary_std": 1.8819613882432358,
-          "secondary_mean": 0.40053663882900936,
-          "secondary_std": 0.010115415444651367,
-          "time_mean": 0.4445669399996405
+          "primary_mean": 90.45086705202313,
+          "primary_std": 0.7381539413492203,
+          "secondary_mean": 0.6960936052505515,
+          "secondary_std": 0.05378002329781883,
+          "time_mean": 0.5895815400028368
         }
       }
     },
@@ -1011,35 +1011,35 @@
           "primary_std": 1.7156470022315344,
           "secondary_mean": 0.5234809091001453,
           "secondary_std": 0.02061953903444412,
-          "time_mean": 0.0012057800000548013
+          "time_mean": 0.0013366399987717159
         },
         "XGBoost": {
           "primary_mean": 55.39628732849072,
           "primary_std": 2.3404782492256357,
           "secondary_mean": 0.5298269482412028,
           "secondary_std": 0.025917454892823384,
-          "time_mean": 0.013908140000239655
+          "time_mean": 0.01951721999939764
         },
         "LightGBM": {
           "primary_mean": 54.854375648564506,
           "primary_std": 1.9910774550718573,
           "secondary_mean": 0.5266357616917607,
           "secondary_std": 0.025205376769397686,
-          "time_mean": 0.00871740000002319
+          "time_mean": 0.010651840000355151
         },
         "CatBoost": {
           "primary_mean": 55.25931050386257,
           "primary_std": 2.3335769885484194,
           "secondary_mean": 0.5204389465606549,
           "secondary_std": 0.026544668557043648,
-          "time_mean": 0.03601421999992453
+          "time_mean": 0.042023940000217405
         },
         "EvoGBM": {
-          "primary_mean": 55.53049694454053,
-          "primary_std": 2.4624695581979292,
-          "secondary_mean": 0.5308944812779182,
-          "secondary_std": 0.031073543234191446,
-          "time_mean": 0.3259146000000328
+          "primary_mean": 56.20938544909488,
+          "primary_std": 1.9507465174055394,
+          "secondary_mean": 0.5312094904314442,
+          "secondary_std": 0.028076893308552148,
+          "time_mean": 0.42588641999755056
         }
       }
     }
@@ -1059,35 +1059,35 @@
           "primary_std": 0.01964009081714019,
           "secondary_mean": 0.7793220961822349,
           "secondary_std": 0.02817680147242326,
-          "time_mean": 0.004018639999958396
+          "time_mean": 0.004345919999468606
         },
         "XGBoost": {
           "primary_mean": 0.7486957788467408,
           "primary_std": 0.011513404001238951,
           "secondary_mean": 0.5903326805917744,
           "secondary_std": 0.02112266207182315,
-          "time_mean": 0.008354099999996834
+          "time_mean": 0.010481900001468602
         },
         "LightGBM": {
           "primary_mean": 0.750453600666174,
           "primary_std": 0.014943817994618889,
           "secondary_mean": 0.5880954390579652,
           "secondary_std": 0.02237366846607536,
-          "time_mean": 0.005673299999943993
+          "time_mean": 0.006774680002126843
         },
         "CatBoost": {
           "primary_mean": 0.7063623226700596,
           "primary_std": 0.01853666382336042,
           "secondary_mean": 0.6381692219338049,
           "secondary_std": 0.03082511618878783,
-          "time_mean": 0.03621555999998236
+          "time_mean": 0.042424940000637436
         },
         "EvoGBM": {
           "primary_mean": 0.7446013450622558,
           "primary_std": 0.019871130385104418,
           "secondary_mean": 0.5947939949591825,
           "secondary_std": 0.027525229776355714,
-          "time_mean": 0.1334625399998913
+          "time_mean": 0.1837496000007377
         }
       },
       "active_leaves": {
@@ -1112,35 +1112,35 @@
           "primary_std": 0.11292375085765703,
           "secondary_mean": 65.76599833193221,
           "secondary_std": 4.067041561021557,
-          "time_mean": 0.0011219999998502317
+          "time_mean": 0.0011999200010905041
         },
         "XGBoost": {
           "primary_mean": 0.4135706305503845,
           "primary_std": 0.08990283673222108,
           "secondary_mean": 58.267221131559836,
           "secondary_std": 3.3890526602625024,
-          "time_mean": 0.00627864000016416
+          "time_mean": 0.008912279999640305
         },
         "LightGBM": {
           "primary_mean": 0.4493349184785934,
           "primary_std": 0.09690634280857653,
           "secondary_mean": 56.393617325227545,
           "secondary_std": 3.6008419958703644,
-          "time_mean": 0.004729319999751169
+          "time_mean": 0.005468559998553247
         },
         "CatBoost": {
           "primary_mean": 0.4743039819532708,
           "primary_std": 0.07863287838572834,
           "secondary_mean": 55.175762207842375,
           "secondary_std": 3.001534739937788,
-          "time_mean": 0.03244221999993897
+          "time_mean": 0.036637740000151096
         },
         "EvoGBM": {
           "primary_mean": 0.4590421080589294,
           "primary_std": 0.04084908283031545,
           "secondary_mean": 56.165472080076334,
           "secondary_std": 2.5646618028096775,
-          "time_mean": 0.07293833999992785
+          "time_mean": 0.0826606400005403
         }
       }
     },
@@ -1158,35 +1158,35 @@
           "primary_std": 0.05150861391976391,
           "secondary_mean": 8.443560018222692,
           "secondary_std": 0.7980827362375111,
-          "time_mean": 0.0015005199997176534
+          "time_mean": 0.0016086599993286655
         },
         "XGBoost": {
           "primary_mean": 0.8928515553474426,
           "primary_std": 0.011819596073004826,
           "secondary_mean": 5.456327175153577,
           "secondary_std": 0.5448993597408811,
-          "time_mean": 0.006301480000001902
+          "time_mean": 0.009878639997623395
         },
         "LightGBM": {
           "primary_mean": 0.8815570410310556,
           "primary_std": 0.010887761095201866,
           "secondary_mean": 5.738320100112875,
           "secondary_std": 0.5324708989181267,
-          "time_mean": 0.004902819999915664
+          "time_mean": 0.005937879999692086
         },
         "CatBoost": {
           "primary_mean": 0.8499972591461388,
           "primary_std": 0.020071590255012962,
           "secondary_mean": 6.455333464302503,
           "secondary_std": 0.7400590887996603,
-          "time_mean": 0.031218020000051184
+          "time_mean": 0.03784778000117513
         },
         "EvoGBM": {
           "primary_mean": 0.8727214932441711,
           "primary_std": 0.009402221985686215,
           "secondary_mean": 5.940079574126374,
           "secondary_std": 0.38960190515668836,
-          "time_mean": 0.07249658000018826
+          "time_mean": 0.10108253999787849
         }
       }
     },
@@ -1204,35 +1204,35 @@
           "primary_std": 0.0011982408251247022,
           "secondary_mean": 1.0222261796731738,
           "secondary_std": 0.06262115276345674,
-          "time_mean": 0.000832079999963753
+          "time_mean": 0.0008546600016416051
         },
         "XGBoost": {
           "primary_mean": 0.9970267415046692,
           "primary_std": 0.0003771398955288764,
           "secondary_mean": 0.5470888856048669,
           "secondary_std": 0.0468085546242181,
-          "time_mean": 0.006079120000140392
+          "time_mean": 0.007861979998415336
         },
         "LightGBM": {
           "primary_mean": 0.994588901912507,
           "primary_std": 0.0011185649055594838,
           "secondary_mean": 0.7338118740103228,
           "secondary_std": 0.0767662733669142,
-          "time_mean": 0.004736299999967742
+          "time_mean": 0.005626719999418129
         },
         "CatBoost": {
           "primary_mean": 0.9930035921693218,
           "primary_std": 0.000678294003835294,
           "secondary_mean": 0.8390195757342166,
           "secondary_std": 0.050237201960708924,
-          "time_mean": 0.03086378000007244
+          "time_mean": 0.033667679999780376
         },
         "EvoGBM": {
           "primary_mean": 0.9955847263336182,
           "primary_std": 0.00043869623667233936,
           "secondary_mean": 0.6662614174235181,
           "secondary_std": 0.03863988952261599,
-          "time_mean": 0.06596597999996448
+          "time_mean": 0.0828603000001749
         }
       }
     },
@@ -1250,35 +1250,35 @@
           "primary_std": 0.03286907333015298,
           "secondary_mean": 2.312604861796209,
           "secondary_std": 0.12674456962635577,
-          "time_mean": 0.004886259999875619
+          "time_mean": 0.005366920000233222
         },
         "XGBoost": {
           "primary_mean": 0.5434214830398559,
           "primary_std": 0.012099488842791774,
           "secondary_mean": 2.1703255179034104,
           "secondary_std": 0.12890657980313064,
-          "time_mean": 0.008400580000125047
+          "time_mean": 0.010712459997739643
         },
         "LightGBM": {
           "primary_mean": 0.546219241922405,
           "primary_std": 0.011719867081151698,
           "secondary_mean": 2.1637529866255623,
           "secondary_std": 0.12953121180146687,
-          "time_mean": 0.006128660000103992
+          "time_mean": 0.0072933800009195695
         },
         "CatBoost": {
           "primary_mean": 0.5099705460898591,
           "primary_std": 0.007467643934064411,
           "secondary_mean": 2.248763058556512,
           "secondary_std": 0.13550328713875787,
-          "time_mean": 0.03944926000021951
+          "time_mean": 0.04803589999937685
         },
         "EvoGBM": {
           "primary_mean": 0.5690271377563476,
           "primary_std": 0.016136217369703845,
           "secondary_mean": 2.1075863727500814,
           "secondary_std": 0.11429999722788275,
-          "time_mean": 0.2095024399997783
+          "time_mean": 0.2828741400007857
         }
       }
     },
@@ -1296,35 +1296,35 @@
           "primary_std": 0.09195573809466612,
           "secondary_mean": 3.7227961490852124,
           "secondary_std": 0.6173840797875985,
-          "time_mean": 0.0008677800000441493
+          "time_mean": 0.0009333199981483631
         },
         "XGBoost": {
           "primary_mean": 0.8576764345169068,
           "primary_std": 0.02492972355395672,
           "secondary_mean": 2.9295046925823556,
           "secondary_std": 0.3669776267787606,
-          "time_mean": 0.00606735999990633
+          "time_mean": 0.008774160000029951
         },
         "LightGBM": {
           "primary_mean": 0.8637361005356883,
           "primary_std": 0.03646798663655698,
           "secondary_mean": 2.857415412053857,
           "secondary_std": 0.4970123208323693,
-          "time_mean": 0.004815899999994144
+          "time_mean": 0.005736379999143537
         },
         "CatBoost": {
           "primary_mean": 0.8659035301148892,
           "primary_std": 0.028404841483925556,
           "secondary_mean": 2.8398136499347295,
           "secondary_std": 0.40102636464099667,
-          "time_mean": 0.03075143999994907
+          "time_mean": 0.035591700000804846
         },
         "EvoGBM": {
           "primary_mean": 0.8665890574455262,
           "primary_std": 0.03313797355521104,
           "secondary_mean": 2.8308547247951776,
           "secondary_std": 0.4798487359813878,
-          "time_mean": 0.06890599999969708
+          "time_mean": 0.0858280200016452
         }
       }
     },
@@ -1342,35 +1342,35 @@
           "primary_std": 0.07072448119443998,
           "secondary_mean": 4.2876993741995015,
           "secondary_std": 0.27024856700089933,
-          "time_mean": 0.0011438600002293242
+          "time_mean": 0.0012269400001969188
         },
         "XGBoost": {
           "primary_mean": 0.8368613243103027,
           "primary_std": 0.02293901626290814,
           "secondary_mean": 2.770496962770319,
           "secondary_std": 0.1370633864804603,
-          "time_mean": 0.006201820000205771
+          "time_mean": 0.008377680002013221
         },
         "LightGBM": {
           "primary_mean": 0.83480352187876,
           "primary_std": 0.02120080627920665,
           "secondary_mean": 2.788675413712296,
           "secondary_std": 0.11205357782355985,
-          "time_mean": 0.004995880000024044
+          "time_mean": 0.005771419998200145
         },
         "CatBoost": {
           "primary_mean": 0.7770145822742177,
           "primary_std": 0.03443718579506156,
           "secondary_mean": 3.239386084067386,
           "secondary_std": 0.21100197496650822,
-          "time_mean": 0.03134812000007514
+          "time_mean": 0.03753253999893787
         },
         "EvoGBM": {
           "primary_mean": 0.8381665110588074,
           "primary_std": 0.026654191338731245,
           "secondary_mean": 2.7588985981494822,
           "secondary_std": 0.1929818411409964,
-          "time_mean": 0.09587142000000312
+          "time_mean": 0.11442375999904471
         }
       }
     }
@@ -1606,50 +1606,50 @@
         83.09714285714286,
         83.96142857142857,
         81.4342857142857,
-        82.74714285714285
+        84.17428571428572
       ],
       "mean_ranks": [
-        4.857142857142857,
+        5.0,
         2.642857142857143,
         2.357142857142857,
-        3.0714285714285716,
-        2.0714285714285716
+        3.2142857142857144,
+        1.7857142857142858
       ],
-      "friedman_chi2": 14.64615384615384,
-      "friedman_p": 0.005494295459787709,
+      "friedman_chi2": 18.276923076923065,
+      "friedman_p": 0.0010894031801375855,
       "nemenyi_cd": 2.3055808068993935,
       "pairwise_vs_evogbm": [
         {
           "baseline": "CART",
-          "rank_diff": 2.785714285714285,
+          "rank_diff": 3.2142857142857144,
           "nemenyi_sig": true,
-          "wilcoxon_W": 3.0,
-          "raw_p": 0.078125,
-          "holm_p": 0.3125
+          "wilcoxon_W": 0.0,
+          "raw_p": 0.015625,
+          "holm_p": 0.0625
         },
         {
           "baseline": "XGBoost",
-          "rank_diff": 0.5714285714285712,
+          "rank_diff": 0.857142857142857,
           "nemenyi_sig": false,
-          "wilcoxon_W": 6.0,
-          "raw_p": 0.4375,
-          "holm_p": 1.0
+          "wilcoxon_W": 3.0,
+          "raw_p": 0.15625,
+          "holm_p": 0.3125
         },
         {
           "baseline": "LightGBM",
-          "rank_diff": 0.2857142857142856,
+          "rank_diff": 0.5714285714285714,
           "nemenyi_sig": false,
-          "wilcoxon_W": 8.0,
-          "raw_p": 0.6875,
-          "holm_p": 1.0
+          "wilcoxon_W": 7.0,
+          "raw_p": 0.5625,
+          "holm_p": 0.5625
         },
         {
           "baseline": "CatBoost",
-          "rank_diff": 1.0,
+          "rank_diff": 1.4285714285714286,
           "nemenyi_sig": false,
-          "wilcoxon_W": 6.0,
-          "raw_p": 0.4375,
-          "holm_p": 1.0
+          "wilcoxon_W": 1.0,
+          "raw_p": 0.0625,
+          "holm_p": 0.1875
         }
       ]
     },
@@ -1660,50 +1660,50 @@
         0.7837285714285713,
         0.8109142857142857,
         0.7442571428571428,
-        0.7574285714285715
+        0.7997000000000002
       ],
       "mean_ranks": [
-        4.571428571428571,
-        2.857142857142857,
+        4.714285714285714,
+        3.0,
         2.142857142857143,
-        3.5714285714285716,
-        1.8571428571428572
+        3.7142857142857144,
+        1.4285714285714286
       ],
-      "friedman_chi2": 13.999999999999995,
-      "friedman_p": 0.007295055724436148,
+      "friedman_chi2": 19.1764705882353,
+      "friedman_p": 0.0007256144191791718,
       "nemenyi_cd": 2.3055808068993935,
       "pairwise_vs_evogbm": [
         {
           "baseline": "CART",
-          "rank_diff": 2.714285714285714,
+          "rank_diff": 3.2857142857142856,
           "nemenyi_sig": true,
-          "wilcoxon_W": 6.0,
-          "raw_p": 0.21875,
-          "holm_p": 0.875
+          "wilcoxon_W": 0.0,
+          "raw_p": 0.015625,
+          "holm_p": 0.0625
         },
         {
           "baseline": "XGBoost",
-          "rank_diff": 1.0,
+          "rank_diff": 1.5714285714285714,
           "nemenyi_sig": false,
-          "wilcoxon_W": 7.0,
-          "raw_p": 0.296875,
-          "holm_p": 0.890625
+          "wilcoxon_W": 0.0,
+          "raw_p": 0.015625,
+          "holm_p": 0.0625
         },
         {
           "baseline": "LightGBM",
-          "rank_diff": 0.2857142857142856,
+          "rank_diff": 0.7142857142857142,
           "nemenyi_sig": false,
           "wilcoxon_W": 8.0,
           "raw_p": 0.6875,
-          "holm_p": 0.890625
+          "holm_p": 0.6875
         },
         {
           "baseline": "CatBoost",
-          "rank_diff": 1.7142857142857144,
+          "rank_diff": 2.2857142857142856,
           "nemenyi_sig": false,
-          "wilcoxon_W": 6.0,
-          "raw_p": 0.4375,
-          "holm_p": 0.890625
+          "wilcoxon_W": 0.0,
+          "raw_p": 0.03125,
+          "holm_p": 0.0625
         }
       ]
     },

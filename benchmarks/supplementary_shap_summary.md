@@ -24,7 +24,7 @@
 | Glass ID | glass | multiclass | 9 | 54 | 0.883 | 1.5905e-03 | 2/3 |
 | Vehicle Sil. | vehicle | multiclass | 18 | 212 | 0.955 | 7.8784e-10 | 2/3 |
 | Car Evaluation | car_eval | multiclass | 6 | 432 | 1.000 | <1e-15 | 3/3 |
-| Contraceptive (CMC) | cmc | multiclass | 9 | 369 | 0.850 | 3.7048e-03 | 3/3 |
+| Contraceptive (CMC) | cmc | multiclass | 9 | 369 | 0.867 | 2.4954e-03 | 3/3 |
 | California Housing | california_housing | regression | 8 | 625 | 0.929 | 8.6297e-04 | 3/3 |
 | Diabetes Prog. | diabetes_reg | regression | 10 | 111 | 0.709 | 2.1666e-02 | 3/3 |
 | Concrete Strength | concrete | regression | 8 | 258 | 0.952 | 2.6040e-04 | 3/3 |

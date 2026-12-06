@@ -243,6 +243,82 @@ class TestEvoGBMSuite(unittest.TestCase):
         self.assertIs(PkgClf, EvoGBMClassifier)
         self.assertIs(PkgReg, EvoGBMRegressor)
 
+    def test_multiclass_ovr_target_encoding(self):
+        """Multi-class EvoTargetEncoder must build 3D one-vs-rest target_sums and agree with predict_raw."""
+        from sklearn.metrics import f1_score
+
+        rng = np.random.default_rng(42)
+        n_rows = 320
+        df = pd.DataFrame({
+            "a": rng.choice(["x0", "x1", "x2", "x3"], size=n_rows),
+            "b": rng.choice(["y0", "y1", "y2"], size=n_rows),
+            "c": rng.choice(["z0", "z1"], size=n_rows),
+        })
+        # Rule mapping categorical combinations to 4 classes where class 3 collides if scalarized
+        y = np.zeros(n_rows, dtype=int)
+        for i in range(n_rows):
+            a_val, b_val, c_val = df.iloc[i]["a"], df.iloc[i]["b"], df.iloc[i]["c"]
+            if a_val == "x0" and b_val == "y0":
+                y[i] = 2
+            elif a_val in ("x1", "x2") and c_val == "z1":
+                y[i] = 3
+            elif b_val == "y2":
+                y[i] = 1
+            else:
+                y[i] = 0
+
+        enc = EvoTargetEncoder()
+        X_e, ts, ct = enc.fit_transform(df, y, random_state=42, n_classes=4)
+        self.assertEqual(ts.shape, (4, n_rows, 3))
+        self.assertEqual(ct.shape, (n_rows, 3))
+
+        df_oov = pd.DataFrame({"a": ["x0", "unseen"], "b": ["y0", "y1"], "c": ["z0", "z1"]})
+        X_te_e, ts_te, ct_te = enc.transform(df_oov)
+        self.assertEqual(ts_te.shape, (4, 2, 3))
+        self.assertEqual(float(X_te_e[1, 0]), -1.0)
+        self.assertTrue(np.all(ts_te[:, 1, 0] == 0.0))
+        self.assertEqual(int(ct_te[1, 0]), 0)
+
+        X_tr, X_te, y_tr, y_te = train_test_split(df, y, test_size=0.25, stratify=y, random_state=42)
+        X_tr_sub, X_val, y_tr_sub, y_val = train_test_split(X_tr, y_tr, test_size=0.2, stratify=y_tr, random_state=42)
+
+        clf1 = EvoGBMClassifier(
+            n_estimators=12, learning_rate=0.15, max_nodes=15, population_size=30,
+            generations=8, cat_features=["a", "b", "c"], random_state=42
+        ).fit(X_tr_sub, y_tr_sub, eval_set=(X_val, y_val), early_stopping_rounds=5)
+        clf2 = EvoGBMClassifier(
+            n_estimators=12, learning_rate=0.15, max_nodes=15, population_size=30,
+            generations=8, cat_features=["a", "b", "c"], random_state=42
+        ).fit(X_tr_sub, y_tr_sub, eval_set=(X_val, y_val), early_stopping_rounds=5)
+
+        p1 = clf1.predict_proba(X_te)
+        p2 = clf2.predict_proba(X_te)
+        self.assertTrue(np.array_equal(p1, p2))
+
+        macro_f1 = f1_score(y_te, clf1.predict(X_te), average="macro")
+        self.assertGreater(macro_f1, 0.70)
+
+        # Cross-check predict_raw vs manual predict_tree_cpu with channel slice target_sums[ch]
+        raw_ens = clf1.predict_raw(X_te)
+        X_te_enc2, ts_te2, ct_te2 = clf1.encoder_.transform(X_te)
+        manual_raw = np.zeros((len(X_te), 4), dtype=np.float32) + clf1.base_pred_
+        for idx, t in enumerate(clf1.trees_):
+            ch = t["class_idx"]
+            tw = clf1.tree_weights_[idx]
+            tp = predict_tree_cpu(
+                X_te_enc2, 0,
+                t["feature_matrix"].reshape(1, -1), t["threshold_matrix"].reshape(1, -1),
+                t["left_child_matrix"].reshape(1, -1), t["right_child_matrix"].reshape(1, -1),
+                t["leaf_weight_matrix"].reshape(1, -1), t["nan_direction_matrix"].reshape(1, -1),
+                ts_te2[ch], ct_te2, t["smoothing_matrix"].reshape(1, -1),
+                clf1.prior_, clf1.cat_indices_arr_,
+                feature_matrix_2=t["feature_matrix_2"].reshape(1, -1),
+                weight_matrix_1=t["weight_matrix_1"].reshape(1, -1),
+                weight_matrix_2=t["weight_matrix_2"].reshape(1, -1),
+            )
+            manual_raw[:, ch] += np.float32(clf1.learning_rate * tw) * tp
+        self.assertTrue(np.allclose(raw_ens, manual_raw, atol=1e-4))
+
 
 if __name__ == "__main__":
     unittest.main()

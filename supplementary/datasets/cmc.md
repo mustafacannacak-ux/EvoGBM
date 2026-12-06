@@ -27,6 +27,6 @@
 
 ## SHAP vs. EvoGBM Oblique Structural Gain ($\mathcal{I}_f$)
 
-- **Held-out Test Split ($25\%$):** $n_{\text{test}} = 369$ | **Spearman $\rho$:** `0.850` ($p = 3.7048e-03$) | **Top-$k$ Overlap:** `3/3`
+- **Held-out Test Split ($25\%$):** $n_{\text{test}} = 369$ | **Spearman $\rho$:** `0.867` ($p = 2.4954e-03$) | **Top-$k$ Overlap:** `3/3`
 
 ![Contraceptive Method Choice SHAP Summary](../figures/supp_shap_cmc.png)

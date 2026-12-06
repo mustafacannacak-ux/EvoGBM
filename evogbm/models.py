@@ -286,8 +286,11 @@ class BaseEvoGBM(BaseEstimator, ABC):
 
         # 2. CatBoost-style Native Categorical Support & Z-score Numerical Standardization
         self.encoder_ = EvoTargetEncoder(categorical_features=self.cat_features, scale_numeric=True)
-        enc_target = y_processed if not self.is_multiclass_ else y_processed.astype(np.float32)
-        X_enc, target_sums, counts = self.encoder_.fit_transform(X, enc_target, random_state=seed_int)
+        enc_n_classes = self.n_classes_ if self.is_multiclass_ else None
+        enc_target = y_processed.astype(np.int64) if self.is_multiclass_ else y_processed
+        X_enc, target_sums, counts = self.encoder_.fit_transform(
+            X, enc_target, random_state=seed_int, n_classes=enc_n_classes
+        )
         self.prior_ = np.float32(self.encoder_.prior)
         self.cat_indices_arr_ = np.array(self.encoder_.categorical_indices_, dtype=np.int32)
         self.is_cat_mask_ = self.encoder_.is_cat_mask_
@@ -393,12 +396,14 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     gradients = all_gradients
                     hessians = all_hessians
 
+                tsum_ch = target_sums[ch] if (has_categoricals and target_sums.ndim == 3) else target_sums
+
                 # D. Subsampling (GOSS, Permutation-Prefix Ordered Subsampling, or Uniform Stochastic)
                 sample_weights = None
                 if self.goss and n_samples > 20:
                     row_indices, sample_weights = self._apply_goss(gradients, rng)
                     X_sub = X_enc[row_indices]
-                    tsum_sub = target_sums[row_indices] if has_categoricals else target_sums
+                    tsum_sub = tsum_ch[row_indices] if has_categoricals else tsum_ch
                     cnt_sub = counts[row_indices] if has_categoricals else counts
                     grad_sub = gradients[row_indices]
                     hess_sub = hessians[row_indices]
@@ -407,7 +412,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     cutoff = int(rng.integers(max(10, n_samples // 2), n_samples + 1))
                     row_indices = perm[:cutoff]
                     X_sub = X_enc[row_indices]
-                    tsum_sub = target_sums[row_indices] if has_categoricals else target_sums
+                    tsum_sub = tsum_ch[row_indices] if has_categoricals else tsum_ch
                     cnt_sub = counts[row_indices] if has_categoricals else counts
                     grad_sub = gradients[row_indices]
                     hess_sub = hessians[row_indices]
@@ -415,14 +420,14 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     sub_size = max(10, int(n_samples * self.subsample))
                     row_indices = rng.choice(n_samples, size=sub_size, replace=False)
                     X_sub = X_enc[row_indices]
-                    tsum_sub = target_sums[row_indices] if has_categoricals else target_sums
+                    tsum_sub = tsum_ch[row_indices] if has_categoricals else tsum_ch
                     cnt_sub = counts[row_indices] if has_categoricals else counts
                     grad_sub = gradients[row_indices]
                     hess_sub = hessians[row_indices]
                 else:
                     # Zero-copy fast path when using all samples
                     X_sub = X_enc
-                    tsum_sub = target_sums
+                    tsum_sub = tsum_ch
                     cnt_sub = counts
                     grad_sub = gradients
                     hess_sub = hessians
@@ -522,7 +527,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     winning_tree["right_child_matrix"].reshape(1, -1),
                     winning_tree["leaf_weight_matrix"].reshape(1, -1),
                     winning_tree["nan_direction_matrix"].reshape(1, -1),
-                    target_sums, counts,
+                    tsum_ch, counts,
                     winning_tree["smoothing_matrix"].reshape(1, -1),
                     self.prior_, self.cat_indices_arr_,
                     feature_matrix_2=f2_val,
@@ -538,6 +543,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     f_accum += np.float32(self.learning_rate) * tree_pred
 
                 if has_eval:
+                    val_tsum_ch = val_tsums[ch] if (has_categoricals and val_tsums.ndim == 3) else val_tsums
                     val_pred = predict_tree_cpu(
                         X_val_enc, 0,
                         winning_tree["feature_matrix"].reshape(1, -1),
@@ -546,7 +552,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                         winning_tree["right_child_matrix"].reshape(1, -1),
                         winning_tree["leaf_weight_matrix"].reshape(1, -1),
                         winning_tree["nan_direction_matrix"].reshape(1, -1),
-                        val_tsums, val_counts,
+                        val_tsum_ch, val_counts,
                         winning_tree["smoothing_matrix"].reshape(1, -1),
                         self.prior_, self.cat_indices_arr_,
                         feature_matrix_2=f2_val,

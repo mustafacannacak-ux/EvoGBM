@@ -217,7 +217,7 @@ Tüm deneyler kat-içi (`fold-local`) `OrdinalEncoder` ve tüm GBDT çerçeveler
 </p>
 
 - **İkili Sınıflandırma (15 Farklı Veri Seti):** **1. sıra ortalama AUC-ROC (`0.9032`, ortak 1. sıra `2.20`)** ve **`%86.26` ortalama doğruluk** (sıra `2.37`; XGBoost `%86.22`, CatBoost `%86.08`, CART `%82.53`, LightGBM `%86.45`; Friedman $\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$).
-- **Çok Sınıflı Sınıflandırma (7 Veri Seti):** Hem **doğrulukta (`2.07`) hem Macro-F1'de (`1.86`) 1. ortalama sıra** (*Vehicle Silhouettes* `%76.60`, *Glass* `%78.08`, *Optical Digits* `%94.71`).
+- **Çok Sınıflı Sınıflandırma (7 Veri Seti):** **Genel ortalama doğrulukta (`%84.17`, sıra `1.79`) ve Macro-F1 ortalama sırasında (`1.43`, ortalama `0.7997`) 1. sıra**; sınıf-özel *one-vs-rest* sıralı hedef kodlama sayesinde tamamen kategorik *Car Evaluation* veri setinde (`%90.45` / `0.6961`) CART, CatBoost ve XGBoost'u Macro-F1'de geride bırakır, *Vehicle Silhouettes* (`%76.60`) ve *Glass* (`%78.08`) üzerinde liderdir.
 - **Sürekli Regresyon (7 Veri Seti):** Hem **ortalama $R^2$ (`0.7637`, sıra `1.86`) hem RMSE (`10.1520`, sıra `1.86`) değerlerinde 1. sıra** (*Abalone* `0.5690`, *Auto MPG* `0.8666`, *Airfoil* `0.8382`).
 - **Ablasyon Çalışması (`oblique=False` vs. `oblique=True`):** Eğik hiperdüzlemler *Rotated Diagonal* (`%93.07 -> %95.53`), *Breast Cancer* (`%95.96 -> %96.14`) ve *Titanic* (`%79.99 -> %80.29`) üzerinde anlamlı eşleştirilmiş kazanç sağlar (Wilcoxon $\Delta = +0.98\%, W = 84.50, p = 0.0222$).
 

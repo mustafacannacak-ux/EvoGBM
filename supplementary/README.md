@@ -35,7 +35,7 @@ Complete descriptive statistics (mean, standard deviation, median, quartiles, IQ
 | 20 | Glass Identification | `multiclass` | 214 | 9 | 0 | 0.00% | 0.883 | [glass.md](datasets/glass.md) |
 | 21 | Vehicle Silhouettes | `multiclass` | 846 | 18 | 0 | 0.00% | 0.955 | [vehicle.md](datasets/vehicle.md) |
 | 22 | Car Evaluation | `multiclass` | 1728 | 6 | 6 | 0.00% | 1.000 | [car_eval.md](datasets/car_eval.md) |
-| 23 | Contraceptive Method Choice | `multiclass` | 1473 | 9 | 7 | 0.00% | 0.850 | [cmc.md](datasets/cmc.md) |
+| 23 | Contraceptive Method Choice | `multiclass` | 1473 | 9 | 7 | 0.00% | 0.867 | [cmc.md](datasets/cmc.md) |
 | 24 | California Housing | `regression` | 2500 | 8 | 0 | 0.00% | 0.929 | [california_housing.md](datasets/california_housing.md) |
 | 25 | Diabetes Disease Progression | `regression` | 442 | 10 | 0 | 0.00% | 0.709 | [diabetes_reg.md](datasets/diabetes_reg.md) |
 | 26 | Concrete Compressive Strength | `regression` | 1030 | 8 | 0 | 0.00% | 0.952 | [concrete.md](datasets/concrete.md) |

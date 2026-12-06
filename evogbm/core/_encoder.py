@@ -55,6 +55,7 @@ class EvoTargetEncoder:
         self.prior: float = 0.0
         self.category_mappings_: Dict[int, Dict[str, int]] = {}
         self.global_category_stats_: Dict[int, Dict[str, np.ndarray]] = {}
+        self.n_target_channels_: int = 1
         self.is_fitted_: bool = False
 
     def _detect_categorical_columns(
@@ -121,7 +122,11 @@ class EvoTargetEncoder:
             return pd.to_numeric(pd.Series(col_vals), errors="coerce").to_numpy(dtype=np.float32)
 
     def fit_transform(
-        self, X: Union[pd.DataFrame, np.ndarray], y: np.ndarray, random_state: Optional[int] = None
+        self,
+        X: Union[pd.DataFrame, np.ndarray],
+        y: np.ndarray,
+        random_state: Optional[int] = None,
+        n_classes: Optional[int] = None,
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Fits encoder, calculates Ordered Target Statistics, and formats matrices."""
         rng = np.random.default_rng(random_state)
@@ -136,12 +141,9 @@ class EvoTargetEncoder:
         self.numeric_stds_ = {}
         self.category_mappings_ = {}
         self.global_category_stats_ = {}
+        is_multiclass_ovr = n_classes is not None and int(n_classes) >= 3
+        self.n_target_channels_ = int(n_classes) if is_multiclass_ovr else 1
 
-        y_arr = np.asarray(y, dtype=np.float32)
-        y_mean = float(np.mean(y_arr))
-        y_std = float(np.std(y_arr))
-        if y_std < 1e-6:
-            y_std = 1.0
         self.prior = 0.0
 
         X_encoded = np.empty((n_samples, n_features), dtype=np.float32)
@@ -173,40 +175,93 @@ class EvoTargetEncoder:
             dummy_counts = np.zeros((1, 1), dtype=np.int32)
             return X_encoded, dummy_sums, dummy_counts
 
-        target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
         counts = np.zeros((n_samples, n_features), dtype=np.int32)
 
         # 2. CatBoost Ordered Target Encoding on Categorical Columns
         permutation = rng.permutation(n_samples)
         inverse_perm = np.argsort(permutation)
         X_permuted = X_raw[permutation]
-        y_permuted = ((y_arr[permutation] - y_mean) / y_std).astype(np.float32)
 
-        for cat_idx in self.categorical_indices_:
-            raw_col_perm = X_permuted[:, cat_idx]
-            str_col = np.where(pd.isna(raw_col_perm), "__MISSING__", raw_col_perm.astype(str))
-            unique_cats, mapped_col_perm = np.unique(str_col, return_inverse=True)
-            self.category_mappings_[cat_idx] = {cat: int(code) for code, cat in enumerate(unique_cats)}
+        if is_multiclass_ovr:
+            n_ch = self.n_target_channels_
+            y_int = np.asarray(y, dtype=np.int64)
+            y_perm_channels = []
+            for c in range(n_ch):
+                y_c = (y_int == c).astype(np.float32)
+                yc_mean = float(np.mean(y_c))
+                yc_std = float(np.std(y_c))
+                if yc_std < 1e-6:
+                    yc_std = 1.0
+                y_perm_channels.append(((y_c[permutation] - yc_mean) / yc_std).astype(np.float32))
 
-            n_unique = len(unique_cats)
-            col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_jit(
-                mapped_col_perm.astype(np.int32), y_permuted, n_unique
-            )
+            target_sums = np.zeros((n_ch, n_samples, n_features), dtype=np.float32)
 
-            smoothed_est = col_tsum_perm / (col_cnt_perm + 1.0)
-            est_std = float(np.std(smoothed_est))
-            if est_std > 1e-6:
-                col_tsum_perm /= est_std
-                running_sums /= est_std
+            for cat_idx in self.categorical_indices_:
+                raw_col_perm = X_permuted[:, cat_idx]
+                str_col = np.where(pd.isna(raw_col_perm), "__MISSING__", raw_col_perm.astype(str))
+                unique_cats, mapped_col_perm = np.unique(str_col, return_inverse=True)
+                self.category_mappings_[cat_idx] = {cat: int(code) for code, cat in enumerate(unique_cats)}
 
-            X_encoded[:, cat_idx] = mapped_col_perm[inverse_perm].astype(np.float32)
-            target_sums[:, cat_idx] = col_tsum_perm[inverse_perm]
-            counts[:, cat_idx] = col_cnt_perm[inverse_perm]
+                n_unique = len(unique_cats)
+                mapped_i32 = mapped_col_perm.astype(np.int32)
+                global_sums_mat = np.zeros((n_ch, n_unique), dtype=np.float32)
+                global_counts = None
 
-            self.global_category_stats_[cat_idx] = {
-                "sums": running_sums,
-                "counts": running_counts,
-            }
+                for c in range(n_ch):
+                    col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_jit(
+                        mapped_i32, y_perm_channels[c], n_unique
+                    )
+                    smoothed_est = col_tsum_perm / (col_cnt_perm + 1.0)
+                    est_std = float(np.std(smoothed_est))
+                    if est_std > 1e-6:
+                        col_tsum_perm /= est_std
+                        running_sums /= est_std
+
+                    target_sums[c, :, cat_idx] = col_tsum_perm[inverse_perm]
+                    global_sums_mat[c] = running_sums
+                    if c == 0:
+                        counts[:, cat_idx] = col_cnt_perm[inverse_perm]
+                        global_counts = running_counts
+
+                X_encoded[:, cat_idx] = mapped_col_perm[inverse_perm].astype(np.float32)
+                self.global_category_stats_[cat_idx] = {
+                    "sums": global_sums_mat,
+                    "counts": global_counts,
+                }
+        else:
+            y_arr = np.asarray(y, dtype=np.float32)
+            y_mean = float(np.mean(y_arr))
+            y_std = float(np.std(y_arr))
+            if y_std < 1e-6:
+                y_std = 1.0
+            y_permuted = ((y_arr[permutation] - y_mean) / y_std).astype(np.float32)
+            target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
+
+            for cat_idx in self.categorical_indices_:
+                raw_col_perm = X_permuted[:, cat_idx]
+                str_col = np.where(pd.isna(raw_col_perm), "__MISSING__", raw_col_perm.astype(str))
+                unique_cats, mapped_col_perm = np.unique(str_col, return_inverse=True)
+                self.category_mappings_[cat_idx] = {cat: int(code) for code, cat in enumerate(unique_cats)}
+
+                n_unique = len(unique_cats)
+                col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_jit(
+                    mapped_col_perm.astype(np.int32), y_permuted, n_unique
+                )
+
+                smoothed_est = col_tsum_perm / (col_cnt_perm + 1.0)
+                est_std = float(np.std(smoothed_est))
+                if est_std > 1e-6:
+                    col_tsum_perm /= est_std
+                    running_sums /= est_std
+
+                X_encoded[:, cat_idx] = mapped_col_perm[inverse_perm].astype(np.float32)
+                target_sums[:, cat_idx] = col_tsum_perm[inverse_perm]
+                counts[:, cat_idx] = col_cnt_perm[inverse_perm]
+
+                self.global_category_stats_[cat_idx] = {
+                    "sums": running_sums,
+                    "counts": running_counts,
+                }
 
         self.is_fitted_ = True
         return X_encoded, target_sums, counts
@@ -243,7 +298,11 @@ class EvoTargetEncoder:
             dummy_counts = np.zeros((1, 1), dtype=np.int32)
             return X_encoded, dummy_sums, dummy_counts
 
-        target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
+        n_ch = getattr(self, "n_target_channels_", 1)
+        if n_ch > 1:
+            target_sums = np.zeros((n_ch, n_samples, n_features), dtype=np.float32)
+        else:
+            target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
         counts = np.zeros((n_samples, n_features), dtype=np.int32)
 
         # Vectorized Categorical Columns Mapping
@@ -261,7 +320,11 @@ class EvoTargetEncoder:
             safe_codes = np.where(valid, codes, 0)
 
             X_encoded[:, cat_idx] = codes.astype(np.float32)
-            target_sums[:, cat_idx] = np.where(valid, g_sums[safe_codes], np.float32(0.0))
+            if n_ch > 1:
+                for c in range(n_ch):
+                    target_sums[c, :, cat_idx] = np.where(valid, g_sums[c, safe_codes], np.float32(0.0))
+            else:
+                target_sums[:, cat_idx] = np.where(valid, g_sums[safe_codes], np.float32(0.0))
             counts[:, cat_idx] = np.where(valid, g_counts[safe_codes], np.int32(0))
 
         return X_encoded, target_sums, counts

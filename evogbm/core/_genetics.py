@@ -114,7 +114,7 @@ def predict_tree_cpu(
 
 
 @njit(parallel=True)
-def predict_ensemble_cpu(
+def _predict_ensemble_cpu_jit(
     X, f1_mat, thresh_mat, lc_mat, rc_mat, lw_mat, nan_mat, smooth_mat,
     f2_mat, w1_mat, w2_mat, tree_mults, tree_classes,
     base_preds, learning_rate_unused, is_multiclass, n_classes,
@@ -122,13 +122,14 @@ def predict_ensemble_cpu(
 ):
     """
     Packed single-dispatch parallel CPU ensemble predictor across all M trees
-    and all samples in a single Numba invocation.
+    and all samples in a single Numba invocation (supports 3D channel-aware target_sums).
     Returns (n_samples, n_classes) if is_multiclass else (n_samples, 1).
     """
     n_samples = X.shape[0]
     n_features = X.shape[1]
     n_trees = f1_mat.shape[0]
     max_nodes = f1_mat.shape[1]
+    n_ts_channels = target_sums.shape[0]
     out_cols = n_classes if is_multiclass else 1
     out = np.empty((n_samples, out_cols), dtype=np.float32)
 
@@ -137,6 +138,8 @@ def predict_ensemble_cpu(
             out[i, c] = base_preds[c]
 
         for t_idx in range(n_trees):
+            ch = tree_classes[t_idx] if is_multiclass else 0
+            ts_ch = ch if (is_multiclass and n_ts_channels > 1) else 0
             node_idx = 0
             f1 = f1_mat[t_idx, node_idx]
             step = 0
@@ -147,7 +150,7 @@ def predict_ensemble_cpu(
 
                 if has_categoricals and is_cat_mask[f1]:
                     alpha1 = smooth_mat[t_idx, node_idx]
-                    node_val1 = (target_sums[i, f1] + alpha1 * prior) / (counts[i, f1] + alpha1)
+                    node_val1 = (target_sums[ts_ch, i, f1] + alpha1 * prior) / (counts[i, f1] + alpha1)
                 else:
                     node_val1 = X[i, f1]
 
@@ -155,7 +158,7 @@ def predict_ensemble_cpu(
                     f2 = f2_mat[t_idx, node_idx]
                     if has_categoricals and is_cat_mask[f2]:
                         alpha2 = smooth_mat[t_idx, node_idx]
-                        node_val2 = (target_sums[i, f2] + alpha2 * prior) / (counts[i, f2] + alpha2)
+                        node_val2 = (target_sums[ts_ch, i, f2] + alpha2 * prior) / (counts[i, f2] + alpha2)
                     else:
                         node_val2 = X[i, f2]
                     node_val = w1_mat[t_idx, node_idx] * node_val1 + w2_mat[t_idx, node_idx] * node_val2
@@ -179,10 +182,27 @@ def predict_ensemble_cpu(
                 step += 1
 
             if 0 <= node_idx < max_nodes:
-                ch = tree_classes[t_idx] if is_multiclass else 0
                 out[i, ch] += tree_mults[t_idx] * lw_mat[t_idx, node_idx]
 
     return out
+
+
+def predict_ensemble_cpu(
+    X, f1_mat, thresh_mat, lc_mat, rc_mat, lw_mat, nan_mat, smooth_mat,
+    f2_mat, w1_mat, w2_mat, tree_mults, tree_classes,
+    base_preds, learning_rate_unused, is_multiclass, n_classes,
+    target_sums, counts, prior, is_cat_mask, has_categoricals, is_oblique
+):
+    """
+    Wrapper dispatching 2D or 3D channel-aware target_sums into the Numba ensemble kernel.
+    """
+    ts_3d = target_sums[np.newaxis, :, :] if target_sums.ndim == 2 else target_sums
+    return _predict_ensemble_cpu_jit(
+        X, f1_mat, thresh_mat, lc_mat, rc_mat, lw_mat, nan_mat, smooth_mat,
+        f2_mat, w1_mat, w2_mat, tree_mults, tree_classes,
+        base_preds, learning_rate_unused, is_multiclass, n_classes,
+        ts_3d, counts, prior, is_cat_mask, has_categoricals, is_oblique
+    )
 
 
 # =====================================================================
