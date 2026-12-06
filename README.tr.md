@@ -1,6 +1,6 @@
 # GenBoost: Evrimsel Eğik Karar Ağaçları ile Gradyan Artırma
 
-[English](README.md) | **Türkçe** | [Dokümantasyon Sitesi](https://mustafacannacak-ux.github.io/evo_boost/?lang=tr)
+[English](README.md) | **Türkçe** | [Dokümantasyon Sitesi](https://mustafacannacak-ux.github.io/genboost/?lang=tr)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-1B4F72.svg)](https://www.python.org/)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-117A65.svg)](LICENSE)
@@ -32,20 +32,20 @@
 ### GitHub üzerinden doğrudan kurulum
 
 ```bash
-pip install git+https://github.com/mustafacannacak-ux/evo_boost.git
+pip install git+https://github.com/mustafacannacak-ux/genboost.git
 ```
 
 ### Benchmark ve görselleştirme eklentileri ile kurulum
 
 ```bash
-pip install "genboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/evo_boost.git"
+pip install "genboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/genboost.git"
 ```
 
 ### Yerel geliştirici kurulumu (kod üzerinde çalışma ve deneyleri tekrarlama için)
 
 ```bash
-git clone https://github.com/mustafacannacak-ux/evo_boost.git
-cd evo_boost
+git clone https://github.com/mustafacannacak-ux/genboost.git
+cd genboost
 pip install -e .
 ```
 

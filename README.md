@@ -1,6 +1,6 @@
 # GenBoost: Evolutionary Gradient Boosted Oblique Decision Trees
 
-**English** | [Türkçe](README.tr.md) | [Documentation Website](https://mustafacannacak-ux.github.io/evo_boost/)
+**English** | [Türkçe](README.tr.md) | [Documentation Website](https://mustafacannacak-ux.github.io/genboost/)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-1B4F72.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-117A65.svg)](LICENSE)
@@ -32,20 +32,20 @@
 ### Install directly from GitHub (`pip`)
 
 ```bash
-pip install git+https://github.com/mustafacannacak-ux/evo_boost.git
+pip install git+https://github.com/mustafacannacak-ux/genboost.git
 ```
 
 ### Install with benchmark & visualization extras
 
 ```bash
-pip install "genboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/evo_boost.git"
+pip install "genboost[benchmarks] @ git+https://github.com/mustafacannacak-ux/genboost.git"
 ```
 
 ### Local editable installation (for development & reproducing thesis benchmarks)
 
 ```bash
-git clone https://github.com/mustafacannacak-ux/evo_boost.git
-cd evo_boost
+git clone https://github.com/mustafacannacak-ux/genboost.git
+cd genboost
 pip install -e .
 ```
 
@@ -246,7 +246,7 @@ python benchmarks/generate_supplementary_package.py
 ## Repository Layout
 
 ```text
-evo_boost/
+genboost/
 ├── genboost/               # Installable Python package (from genboost import ...)
 │   ├── __init__.py
 │   ├── models.py           # BaseGenBoost, GenBoostClassifier, GenBoostRegressor
