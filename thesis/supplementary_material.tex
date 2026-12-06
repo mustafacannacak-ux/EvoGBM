@@ -1456,4 +1456,89 @@ Airfoil Noise & regression & 5 & 376 & $1.000$ & $<10^{-15}$ & 3/3 \\
     \caption{Vertical $2 \times 1$ local SHAP beeswarm (a) and global Mean $|\mathrm{SHAP}|$ vs.\ $\mathcal{I}_f$ (b) on \textit{Airfoil Noise} ($d=5$, $n_{\text{test}}=376$, $\rho = 1.000$).}
 \end{figure}
 
+
+\section{Hardware Environment and Per-Dataset Training Runtimes}
+
+All benchmarks (CART, XGBoost, LightGBM, CatBoost, and GenBoost) were run strictly on CPU with GPU acceleration disabled across all libraries on a Windows~11 workstation equipped with an 8-core / 16-thread AMD Ryzen~7 9700X processor and 64\,GB RAM (61.6\,GB usable), running Python~3.14.6, NumPy~2.5.1, Numba~0.67.0, Scikit-Learn~1.9.0, XGBoost~3.3.0, LightGBM~4.6.0, and CatBoost~1.2.10. Table~\ref{tab:supp_runtime_fixed} lists single-fold mean training times across all 29 fixed-budget tasks, and Table~\ref{tab:supp_runtime_hpo} reports per-fold Nested HPO-plus-refit runtimes across all 15 binary tasks.
+
+\begin{center}
+\scriptsize
+\begin{longtable}{llrrrrr}
+\caption{Fixed-budget mean single-fold CPU training times in seconds ($M=30$; $\eta=0.10$ classification, $\eta=0.15$ regression).} \label{tab:supp_runtime_fixed} \\
+\toprule
+\textbf{Dataset} & \textbf{Task} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{GenBoost} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Dataset} & \textbf{Task} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{GenBoost} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Titanic Survival & Binary & 0.001 & 0.033 & 0.257 & 0.066 & 0.110 \\
+German Credit Risk & Binary & 0.002 & 0.007 & 0.006 & 0.041 & 0.084 \\
+Breast Cancer (WDBC) & Binary & 0.004 & 0.011 & 0.006 & 0.049 & 0.081 \\
+Banknote Auth. & Binary & 0.002 & 0.008 & 0.006 & 0.035 & 0.078 \\
+Ionosphere Radar & Binary & 0.002 & 0.009 & 0.005 & 0.042 & 0.045 \\
+Pima Diabetes & Binary & 0.001 & 0.007 & 0.006 & 0.032 & 0.061 \\
+Synthetic XOR & Binary & 0.001 & 0.007 & 0.005 & 0.031 & 0.083 \\
+Credit Approval (CRX) & Binary & 0.002 & 0.007 & 0.006 & 0.031 & 0.062 \\
+Adult Census & Binary & 0.003 & 0.008 & 0.007 & 0.040 & 0.214 \\
+Heart Statlog & Binary & 0.001 & 0.006 & 0.005 & 0.029 & 0.044 \\
+Sonar (Mines/Rocks) & Binary & 0.002 & 0.012 & 0.005 & 0.047 & 0.047 \\
+Spambase Email & Binary & 0.014 & 0.019 & 0.013 & 0.064 & 0.166 \\
+QSAR Biodeg. & Binary & 0.004 & 0.011 & 0.008 & 0.048 & 0.070 \\
+Blood Transfusion & Binary & 0.001 & 0.006 & 0.005 & 0.028 & 0.058 \\
+Bank Marketing & Binary & 0.004 & 0.007 & 0.007 & 0.038 & 0.197 \\
+\midrule
+Iris & Multi-Class & 0.001 & 0.008 & 0.006 & 0.028 & 0.351 \\
+Wine Recognition & Multi-Class & 0.001 & 0.009 & 0.006 & 0.031 & 0.114 \\
+Optical Digits & Multi-Class & 0.007 & 0.071 & 0.033 & 0.063 & 0.950 \\
+Glass Identification & Multi-Class & 0.001 & 0.020 & 0.010 & 0.038 & 0.240 \\
+Vehicle Silhouettes & Multi-Class & 0.002 & 0.020 & 0.010 & 0.043 & 0.260 \\
+Car Evaluation & Multi-Class & 0.001 & 0.017 & 0.011 & 0.037 & 0.445 \\
+Contraceptive (CMC) & Multi-Class & 0.001 & 0.014 & 0.009 & 0.036 & 0.326 \\
+\midrule
+California Housing & Regression & 0.004 & 0.008 & 0.006 & 0.036 & 0.133 \\
+Diabetes Progression & Regression & 0.001 & 0.006 & 0.005 & 0.032 & 0.073 \\
+Concrete Strength & Regression & 0.002 & 0.006 & 0.005 & 0.031 & 0.072 \\
+Energy Efficiency & Regression & 0.001 & 0.006 & 0.005 & 0.031 & 0.066 \\
+Abalone Age & Regression & 0.005 & 0.008 & 0.006 & 0.039 & 0.210 \\
+Auto MPG & Regression & 0.001 & 0.006 & 0.005 & 0.031 & 0.069 \\
+Airfoil Self-Noise & Regression & 0.001 & 0.006 & 0.005 & 0.031 & 0.096 \\
+\end{longtable}
+\end{center}
+
+\begin{center}
+\scriptsize
+\begin{longtable}{lrrrrr}
+\caption{Equal-budget Nested 5-Fold CV HPO mean per-fold wall-clock times in seconds ($12$ candidates per model family across 15 binary datasets).} \label{tab:supp_runtime_hpo} \\
+\toprule
+\textbf{Dataset} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{GenBoost} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Dataset} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{GenBoost} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Titanic Survival & 0.17 & 0.54 & 0.56 & 1.57 & 4.44 \\
+German Credit Risk & 0.37 & 0.81 & 0.57 & 2.14 & 4.47 \\
+Breast Cancer (WDBC) & 0.21 & 0.77 & 0.32 & 2.51 & 3.38 \\
+Banknote Auth. & 0.11 & 0.47 & 0.27 & 1.60 & 4.58 \\
+Ionosphere Radar & 0.20 & 0.66 & 0.31 & 2.22 & 2.95 \\
+Pima Diabetes & 0.11 & 0.45 & 0.22 & 1.45 & 3.20 \\
+Synthetic XOR & 0.09 & 0.43 & 0.21 & 1.46 & 4.04 \\
+Credit Approval (CRX) & 0.36 & 1.08 & 0.53 & 1.80 & 4.95 \\
+Adult Census & 0.41 & 0.90 & 0.67 & 2.05 & 8.70 \\
+Heart Statlog & 0.11 & 0.37 & 0.19 & 1.25 & 2.44 \\
+Sonar (Mines/Rocks) & 0.26 & 0.76 & 0.34 & 2.45 & 2.59 \\
+Spambase Email & 0.62 & 1.28 & 0.78 & 3.42 & 8.00 \\
+QSAR Biodeg. & 0.29 & 0.90 & 0.57 & 2.58 & 4.39 \\
+Blood Transfusion & 0.09 & 0.52 & 0.28 & 1.29 & 3.12 \\
+Bank Marketing & 0.40 & 0.83 & 0.60 & 1.97 & 7.76 \\
+\end{longtable}
+\end{center}
+
 \end{document}

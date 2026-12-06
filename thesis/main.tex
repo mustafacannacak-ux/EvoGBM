@@ -457,6 +457,8 @@ GenBoost (Proposed) & Boosting iterations ($M$) & $30$ \\
 
 All models were evaluated on identical 5-fold cross-validation splits (\texttt{StratifiedKFold} with 5 splits for classification and 5-fold \texttt{KFold} for regression, shuffled with \texttt{random\_state=42}), reporting mean and standard deviation ($\text{Mean} \pm \text{Std}$) across the five held-out folds. To prevent preprocessing leakage on mixed-type and incomplete datasets (\textit{Titanic Survival}, \textit{German Credit Risk}, \textit{Credit Approval}, \textit{Adult Census}, \textit{Bank Marketing}, \textit{Car Evaluation}, \textit{Contraceptive Method Choice}, \textit{Abalone Age}, and \textit{Auto MPG}), an \texttt{OrdinalEncoder} was fitted strictly inside each training fold for CART, XGBoost, LightGBM, and CatBoost. GenBoost received raw attributes through its fold-local ordered target encoder (\texttt{GenTargetEncoder}), Z-score standardization, and evolved missing-value routing ($b_{k,\text{nan}}$). We report accuracy ($\%$) and Area Under the ROC Curve (AUC-ROC) for binary classification, accuracy ($\%$) and macro-averaged F1-score for multi-class classification, and $R^2$ with Root Mean Squared Error (RMSE) for regression, together with non-parametric Friedman tests \cite{friedman1937use}, Nemenyi critical difference post-hoc tests \cite{demsar2006statistical}, and Holm-Bonferroni corrected pairwise Wilcoxon signed-rank tests \cite{wilcoxon1945individual,holm1979simple}.
 
+\paragraph{Hardware and Software Environment.} To ensure a controlled hardware comparison, all five model families (CART, XGBoost, LightGBM, CatBoost, and GenBoost) were executed strictly on CPU with GPU acceleration disabled across all libraries. Experiments ran on a Windows~11 workstation equipped with an 8-core / 16-thread AMD Ryzen~7 9700X processor and 64\,GB RAM (61.6\,GB usable), using Python~3.14.6, NumPy~2.5.1, Numba~0.67.0 (multithreaded \texttt{prange} CPU JIT), Scikit-Learn~1.9.0, XGBoost~3.3.0, LightGBM~4.6.0, and CatBoost~1.2.10.
+
 \subsection{Binary and Multi-Class Classification Performance}
 \label{subsec:classification_results}
 
@@ -798,7 +800,32 @@ Figure~\ref{fig:convergence} shows convergence at both levels of training on the
 
 Panel~(b) of Figure~\ref{fig:convergence} tracks an illustrative outer boosting test-accuracy trajectory on the same $75\% / 25\%$ stratified split across $m \in \{1, \dots, 25\}$ (complementing the 5-fold cross-validation averages reported in Table~\ref{tab:ablation_results}). Because a single shallow oblique tree already approximates the diagonal boundary, GenBoost Oblique reaches $94.13\%$ test accuracy at round $m = 1$, peaks at $95.20\%$ from $m = 7$ to $m = 22$, and finishes at $94.93\%$ at $m = 25$, outperforming the axis-aligned runs on this split (XGBoost $90.13\% \to 92.80\%$, LightGBM $90.13\% \to 93.07\%$, GenBoost Axis $89.60\% \to 92.53\%$).
 
-Evaluating $N_p = 60$ chromosomes over $G_{\max} = 15$ generations entails $900$ candidate tree evaluations per boosting round, making GenBoost slower to train than histogram-based GBDT libraries. Across the 30-dataset fixed-budget benchmark ($M=30$), single-fold training runtimes span $0.001$ to $0.014\,\text{s}$ (median $0.002\,\text{s}$) for CART, $0.006$ to $0.071\,\text{s}$ (median $0.008\,\text{s}$) for XGBoost, $0.005$ to $0.257\,\text{s}$ (median $0.006\,\text{s}$) for LightGBM, and $0.028$ to $0.066\,\text{s}$ (median $0.036\,\text{s}$) for CatBoost. By packing chromosomes into contiguous SoA matrices, fusing tournament selection, subtree crossover, and all mutations inside a single Numba JIT kernel \cite{lam2015numba}, and solving Equation~(\ref{eq:optimal_leaf_weight}) in parallel across all $N_p$ trees, warm-JIT training of a 30-tree GenBoost ensemble completes in $0.044$ to $0.214\,\text{s}$ on binary classification, $0.066$ to $0.210\,\text{s}$ on regression, and $0.114$ to $0.950\,\text{s}$ on multi-class tasks (overall median $0.084\,\text{s}$). Once trained, packed Numba CPU inference requires only $0.21\,\mu\text{s}$ per sample on the 25-tree head-to-head benchmark (versus $0.85\,\mu\text{s}$ for XGBoost), and \texttt{to\_c\_code()} exports numerical models to standalone ANSI C99 code for embedded deployment without Python.
+Evaluating $N_p = 60$ chromosomes over $G_{\max} = 15$ generations entails $900$ candidate tree evaluations per boosting round, making GenBoost slower to train than histogram-based GBDT libraries. Across the 30-dataset fixed-budget benchmark ($M=30$), single-fold training runtimes span $0.001$ to $0.014\,\text{s}$ (median $0.002\,\text{s}$) for CART, $0.006$ to $0.071\,\text{s}$ (median $0.008\,\text{s}$) for XGBoost, $0.005$ to $0.257\,\text{s}$ (median $0.006\,\text{s}$) for LightGBM, and $0.028$ to $0.066\,\text{s}$ (median $0.036\,\text{s}$) for CatBoost. By packing chromosomes into contiguous SoA matrices, fusing tournament selection, subtree crossover, and all mutations inside a single Numba JIT kernel \cite{lam2015numba}, and solving Equation~(\ref{eq:optimal_leaf_weight}) in parallel across all $N_p$ trees, warm-JIT training of a 30-tree GenBoost ensemble completes in $0.044$ to $0.214\,\text{s}$ on binary classification, $0.066$ to $0.210\,\text{s}$ on regression, and $0.114$ to $0.950\,\text{s}$ on multi-class tasks (overall median $0.084\,\text{s}$). Once trained, packed Numba CPU inference requires only $0.21\,\mu\text{s}$ per sample on the 25-tree head-to-head benchmark (versus $0.85\,\mu\text{s}$ for XGBoost), and \texttt{to\_c\_code()} exports numerical models to standalone ANSI C99 code for embedded deployment without Python, while Table~\ref{tab:runtime_summary} summarizes the group-level CPU runtimes across both fixed-budget and Nested 5-Fold HPO protocols (with complete per-dataset timings provided in \texttt{supplementary/runtime\_breakdown\_30.csv} and \texttt{supplementary\_material.tex}).
+
+\begin{table}[tbp]
+\centering
+\caption{Comparative CPU wall-clock training times across benchmark suites on the AMD Ryzen 7 9700X (CPU-only, GPU disabled). Each suite reports mean single-fold duration with min--max range in seconds per fold (top row) and aggregate 5-fold runtime across all datasets in that group (bottom row).}
+\label{tab:runtime_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Benchmark Suite} & \textbf{CART} & \textbf{XGBoost} & \textbf{LightGBM} & \textbf{CatBoost} & \textbf{GenBoost (Prop.)} \\
+\midrule
+Binary Fixed-Budget & $0.003$ ($0.001$--$0.014$) & $0.011$ ($0.006$--$0.033$) & $0.023$ ($0.005$--$0.257$) & $0.041$ ($0.028$--$0.066$) & $0.093$ ($0.044$--$0.214$) \\
+{\scriptsize ($15$ datasets, $M=30$)} & {\scriptsize Total: $0.23$s} & {\scriptsize Total: $0.79$s} & {\scriptsize Total: $1.74$s} & {\scriptsize Total: $3.10$s} & {\scriptsize Total: $7.00$s} \\
+\midrule
+Multi-Class Fixed-Budget & $0.002$ ($0.001$--$0.007$) & $0.023$ ($0.008$--$0.071$) & $0.012$ ($0.006$--$0.033$) & $0.039$ ($0.028$--$0.063$) & $0.384$ ($0.114$--$0.950$) \\
+{\scriptsize ($7$ datasets, $M=30$)} & {\scriptsize Total: $0.07$s} & {\scriptsize Total: $0.80$s} & {\scriptsize Total: $0.42$s} & {\scriptsize Total: $1.38$s} & {\scriptsize Total: $13.43$s} \\
+\midrule
+Regression Fixed-Budget & $0.002$ ($0.001$--$0.005$) & $0.007$ ($0.006$--$0.008$) & $0.005$ ($0.005$--$0.006$) & $0.033$ ($0.031$--$0.039$) & $0.103$ ($0.066$--$0.210$) \\
+{\scriptsize ($7$ datasets, $M=30$)} & {\scriptsize Total: $0.07$s} & {\scriptsize Total: $0.24$s} & {\scriptsize Total: $0.18$s} & {\scriptsize Total: $1.16$s} & {\scriptsize Total: $3.60$s} \\
+\midrule
+Binary Nested 5-Fold HPO & $0.25$ ($0.09$--$0.62$) & $0.72$ ($0.37$--$1.28$) & $0.43$ ($0.19$--$0.78$) & $1.98$ ($1.25$--$3.42$) & $4.60$ ($2.44$--$8.70$) \\
+{\scriptsize ($15$ datasets, $12$ cand.)} & {\scriptsize Total: $19.0$s} & {\scriptsize Total: $53.8$s} & {\scriptsize Total: $32.1$s} & {\scriptsize Total: $148.8$s} & {\scriptsize Total: $345.1$s} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \subsection{Structural Interpretability and Post-Hoc SHAP Analysis}
 \label{subsec:interpretability_shap}

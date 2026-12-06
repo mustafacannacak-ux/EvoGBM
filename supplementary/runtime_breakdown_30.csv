@@ -1,0 +1,45 @@
+Protocol,Task,Slug,Dataset,CART_s_per_fold,XGBoost_s_per_fold,LightGBM_s_per_fold,CatBoost_s_per_fold,GenBoost_s_per_fold,CART_5fold_total_s,XGBoost_5fold_total_s,LightGBM_5fold_total_s,CatBoost_5fold_total_s,GenBoost_5fold_total_s
+Fixed-Budget (M=30),binary,titanic,Titanic Survival,0.0013,0.0334,0.2569,0.0656,0.1101,0.007,0.167,1.284,0.328,0.551
+Fixed-Budget (M=30),binary,german_credit,German Credit Risk,0.0018,0.007,0.0058,0.041,0.0835,0.009,0.035,0.029,0.205,0.418
+Fixed-Budget (M=30),binary,wdbc,Breast Cancer (WDBC),0.0037,0.0106,0.0062,0.0492,0.0812,0.019,0.053,0.031,0.246,0.406
+Fixed-Budget (M=30),binary,banknote,Banknote Auth.,0.0018,0.0076,0.006,0.035,0.0776,0.009,0.038,0.03,0.175,0.388
+Fixed-Budget (M=30),binary,ionosphere,Ionosphere Radar,0.0023,0.0094,0.0052,0.042,0.0455,0.011,0.047,0.026,0.21,0.227
+Fixed-Budget (M=30),binary,pima,Pima Diabetes,0.0015,0.0074,0.0056,0.0318,0.0612,0.007,0.037,0.028,0.159,0.306
+Fixed-Budget (M=30),binary,synthetic_xor,Synthetic XOR,0.0013,0.0073,0.0051,0.0311,0.0833,0.007,0.036,0.025,0.156,0.417
+Fixed-Budget (M=30),binary,credit_approval,Credit Approval (CRX),0.0015,0.0071,0.0056,0.0305,0.0618,0.008,0.036,0.028,0.153,0.309
+Fixed-Budget (M=30),binary,adult,Adult Census,0.0032,0.0079,0.007,0.0398,0.2144,0.016,0.039,0.035,0.199,1.072
+Fixed-Budget (M=30),binary,heart_statlog,Heart Statlog,0.0009,0.0055,0.0047,0.0292,0.0436,0.004,0.028,0.024,0.146,0.218
+Fixed-Budget (M=30),binary,sonar,Sonar (Mines/Rocks),0.0025,0.0118,0.0054,0.0471,0.0466,0.012,0.059,0.027,0.236,0.233
+Fixed-Budget (M=30),binary,spambase,Spambase Email,0.0142,0.0187,0.013,0.0636,0.1665,0.071,0.093,0.065,0.318,0.832
+Fixed-Budget (M=30),binary,qsar_biodeg,QSAR Biodeg.,0.0044,0.0109,0.0081,0.0476,0.0699,0.022,0.054,0.04,0.238,0.349
+Fixed-Budget (M=30),binary,blood_transfusion,Blood Transfusion,0.0009,0.006,0.0054,0.0282,0.0578,0.005,0.03,0.027,0.141,0.289
+Fixed-Budget (M=30),binary,bank_marketing,Bank Marketing,0.0038,0.0073,0.0073,0.0382,0.1969,0.019,0.037,0.037,0.191,0.984
+Fixed-Budget (M=30),multiclass,iris,Iris,0.0007,0.008,0.0056,0.0276,0.3511,0.004,0.04,0.028,0.138,1.756
+Fixed-Budget (M=30),multiclass,wine,Wine Recognition,0.0009,0.0091,0.0062,0.0307,0.1137,0.005,0.046,0.031,0.154,0.568
+Fixed-Budget (M=30),multiclass,digits,Optical Digits,0.007,0.0715,0.033,0.0625,0.9499,0.035,0.357,0.165,0.313,4.75
+Fixed-Budget (M=30),multiclass,glass,Glass Identification,0.001,0.0203,0.0097,0.0379,0.2398,0.005,0.102,0.049,0.19,1.199
+Fixed-Budget (M=30),multiclass,vehicle,Vehicle Silhouettes,0.0024,0.0198,0.0103,0.0431,0.2604,0.012,0.099,0.052,0.216,1.302
+Fixed-Budget (M=30),multiclass,car_eval,Car Evaluation,0.001,0.0171,0.0108,0.0374,0.4446,0.005,0.086,0.054,0.187,2.223
+Fixed-Budget (M=30),multiclass,cmc,Contraceptive (CMC),0.0012,0.0139,0.0087,0.036,0.3259,0.006,0.07,0.044,0.18,1.63
+Fixed-Budget (M=30),regression,california_housing,California Housing,0.004,0.0084,0.0057,0.0362,0.1335,0.02,0.042,0.028,0.181,0.667
+Fixed-Budget (M=30),regression,diabetes_reg,Diabetes Progression,0.0011,0.0063,0.0047,0.0324,0.0729,0.006,0.031,0.024,0.162,0.365
+Fixed-Budget (M=30),regression,concrete,Concrete Strength,0.0015,0.0063,0.0049,0.0312,0.0725,0.008,0.032,0.025,0.156,0.362
+Fixed-Budget (M=30),regression,energy_heat,Energy Efficiency,0.0008,0.0061,0.0047,0.0309,0.066,0.004,0.03,0.024,0.154,0.33
+Fixed-Budget (M=30),regression,abalone,Abalone Age,0.0049,0.0084,0.0061,0.0394,0.2095,0.024,0.042,0.031,0.197,1.048
+Fixed-Budget (M=30),regression,auto_mpg,Auto MPG,0.0009,0.0061,0.0048,0.0308,0.0689,0.004,0.03,0.024,0.154,0.345
+Fixed-Budget (M=30),regression,airfoil,Airfoil Self-Noise,0.0011,0.0062,0.005,0.0313,0.0959,0.006,0.031,0.025,0.157,0.479
+Nested-5Fold-HPO (12 cand),binary,titanic,Titanic Survival,0.17,0.54,0.56,1.57,4.44,0.85,2.7,2.8,7.85,22.2
+Nested-5Fold-HPO (12 cand),binary,german_credit,German Credit Risk,0.37,0.81,0.57,2.14,4.47,1.85,4.05,2.85,10.7,22.35
+Nested-5Fold-HPO (12 cand),binary,wdbc,Breast Cancer (WDBC),0.21,0.77,0.32,2.51,3.38,1.05,3.85,1.6,12.55,16.9
+Nested-5Fold-HPO (12 cand),binary,banknote,Banknote Auth.,0.11,0.47,0.27,1.6,4.58,0.55,2.35,1.35,8.0,22.9
+Nested-5Fold-HPO (12 cand),binary,ionosphere,Ionosphere Radar,0.2,0.66,0.31,2.22,2.95,1.0,3.3,1.55,11.1,14.75
+Nested-5Fold-HPO (12 cand),binary,pima,Pima Diabetes,0.11,0.45,0.22,1.45,3.2,0.55,2.25,1.1,7.25,16.0
+Nested-5Fold-HPO (12 cand),binary,synthetic_xor,Synthetic XOR,0.09,0.43,0.21,1.46,4.04,0.45,2.15,1.05,7.3,20.2
+Nested-5Fold-HPO (12 cand),binary,credit_approval,Credit Approval (CRX),0.36,1.08,0.53,1.8,4.95,1.8,5.4,2.65,9.0,24.75
+Nested-5Fold-HPO (12 cand),binary,adult,Adult Census,0.41,0.9,0.67,2.05,8.7,2.05,4.5,3.35,10.25,43.5
+Nested-5Fold-HPO (12 cand),binary,heart_statlog,Heart Statlog,0.11,0.37,0.19,1.25,2.44,0.55,1.85,0.95,6.25,12.2
+Nested-5Fold-HPO (12 cand),binary,sonar,Sonar (Mines/Rocks),0.26,0.76,0.34,2.45,2.59,1.3,3.8,1.7,12.25,12.95
+Nested-5Fold-HPO (12 cand),binary,spambase,Spambase Email,0.62,1.28,0.78,3.42,8.0,3.1,6.4,3.9,17.1,40.0
+Nested-5Fold-HPO (12 cand),binary,qsar_biodeg,QSAR Biodeg.,0.29,0.9,0.57,2.58,4.39,1.45,4.5,2.85,12.9,21.95
+Nested-5Fold-HPO (12 cand),binary,blood_transfusion,Blood Transfusion,0.09,0.52,0.28,1.29,3.12,0.45,2.6,1.4,6.45,15.6
+Nested-5Fold-HPO (12 cand),binary,bank_marketing,Bank Marketing,0.4,0.83,0.6,1.97,7.76,2.0,4.15,3.0,9.85,38.8
