@@ -18,10 +18,10 @@ from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from core._encoder import EvoTargetEncoder
-from core._genetics import predict_ensemble_cpu, predict_tree_cpu
-from core._metrics import optimize_tree_leaves_jit
-from models import EvoGBMClassifier, EvoGBMRegressor
+from evogbm.core._encoder import EvoTargetEncoder
+from evogbm.core._genetics import predict_ensemble_cpu, predict_tree_cpu
+from evogbm.core._metrics import optimize_tree_leaves_jit
+from evogbm import EvoGBMClassifier, EvoGBMRegressor
 
 
 class TestEvoGBMSuite(unittest.TestCase):

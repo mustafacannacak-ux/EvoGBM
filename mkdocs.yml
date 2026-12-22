@@ -3,12 +3,12 @@ site_description: Evolutionary Oblique Gradient Boosting Machine with Second-Ord
 site_url: https://evogbm.readthedocs.io/en/stable/
 repo_url: https://github.com/mustafacannacak-ux/EvoGBM
 repo_name: mustafacannacak-ux/EvoGBM
-docs_dir: docs_site
-edit_uri: edit/main/docs_site/
+docs_dir: docs
+edit_uri: edit/main/docs/
 
 theme:
   name: material
-  logo: assets/evogbm_logo.png
+  logo: assets/evogbm_icon.png
   favicon: assets/evogbm_icon.png
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -28,10 +28,13 @@ theme:
   features:
     - navigation.tabs
     - navigation.sections
+    - navigation.expand
     - navigation.top
+    - navigation.footer
     - search.suggest
     - search.highlight
     - content.code.copy
+    - content.tabs.link
     - toc.follow
 
 extra_css:
@@ -46,13 +49,21 @@ plugins:
           paths: [.]
           options:
             docstring_style: numpy
+            docstring_section_style: table
+            heading_level: 2
             show_root_heading: true
-            show_source: true
+            show_root_full_path: false
+            merge_init_into_class: true
             show_signature_annotations: true
             separate_signature: true
+            signature_crossrefs: true
+            line_length: 68
+            show_source: false
             members_order: source
 
 markdown_extensions:
+  - attr_list
+  - md_in_html
   - admonition
   - tables
   - pymdownx.details
@@ -64,6 +75,9 @@ markdown_extensions:
       alternate_style: true
   - pymdownx.arithmatex:
       generic: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - toc:
       permalink: true
 
@@ -73,15 +87,17 @@ extra_javascript:
 
 nav:
   - Home: index.md
-  - Installation: installation.md
-  - User Guide:
+  - Guide:
+      - Installation: installation.md
       - Quickstart: user-guide/quickstart.md
       - Categoricals & Missing Values: user-guide/categoricals-and-nan.md
       - Advanced Features: user-guide/advanced.md
-  - Theory & Algorithm: theory.md
-  - Benchmarks: benchmarks.md
+  - Science:
+      - Theory & Algorithm: theory.md
+      - 30-Dataset Benchmarks: benchmarks.md
   - API Reference:
       - Estimators: api/estimators.md
       - Encoder & Losses: api/encoder-and-losses.md
-  - Changelog: changelog.md
-  - Citation: citation.md
+  - Project:
+      - Changelog: changelog.md
+      - Citation & Versioning: citation.md

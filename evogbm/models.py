@@ -82,6 +82,76 @@ class BaseEvoGBM(BaseEstimator, ABC):
         random_state: Optional[int] = None,  # Seed for reproducibility
         verbose: bool = False,               # Verbosity flag for training progress
     ):
+        """Initialize an EvoGBM estimator.
+
+        Parameters
+        ----------
+        n_estimators : int, default=30
+            Number of outer boosting rounds (`M`).
+        learning_rate : float, default=0.15
+            Shrinkage factor applied to each evolved tree's contribution.
+        booster : {"gbtree", "dart"}, default="gbtree"
+            Boosting strategy: standard additive boosting (`"gbtree"`) or
+            stochastic tree dropout (`"dart"`).
+        rate_drop : float, default=0.1
+            Fraction of previously fitted trees dropped per DART step.
+        skip_drop : float, default=0.5
+            Probability of skipping dropout during a DART round.
+        ordered_boosting : bool, default=False
+            Enable permutation-prefix stochastic subsampling per round.
+        goss : bool, default=False
+            Enable Gradient-Based One-Side Sampling (GOSS).
+        top_rate : float, default=0.2
+            Fraction of largest-gradient samples retained when `goss=True`.
+        other_rate : float, default=0.1
+            Fraction of small-gradient samples retained when `goss=True`.
+        population_size : int, default=60
+            Number of candidate chromosomes evaluated per boosting round.
+        generations : int, default=15
+            Number of inner evolutionary generations per boosting round.
+        max_nodes : int, default=15
+            Fixed Structure-of-Arrays (SoA) node slot capacity per tree
+            (`15` gives max depth 3 / 8 leaves; `25` gives up to depth 4).
+        oblique : bool, default=True
+            If `True`, evolve unit-circle bivariate oblique splits.
+            If `False`, restrict splits to axis-aligned cuts.
+        subsample : float, default=1.0
+            Row subsampling ratio per boosting round.
+        colsample_bytree : float, default=1.0
+            Feature subsampling ratio per tree.
+        elitism_ratio : float, default=0.1
+            Fraction of top-fitness chromosomes copied unchanged to the next
+            generation.
+        mutation_rate : float, default=0.08
+            Base mutation probability applied to offspring nodes.
+        gamma : float, default=0.05
+            Leaf-count complexity penalty suppressing tree bloat.
+        lambda_reg : float, default=1.0
+            L2 regularization weight in the closed-form leaf solver.
+        cat_features : list of (int or str) or None, default=None
+            Explicit categorical column indices or DataFrame names.
+            Auto-detected when `None`.
+        objective : callable or None, default=None
+            Optional custom objective `objective(y_true, y_pred) -> (grad, hess)`.
+        use_cuda : bool, default=True
+            Device hint (fused CPU Numba parallel JIT runs by default).
+        tournament_size : int, default=3
+            Pool size for tournament parent selection.
+        angle_mutation_scale : float, default=0.15
+            Gaussian standard deviation (radians) for polar-angle mutations.
+        threshold_mutation_scale : float, default=0.10
+            Gaussian standard deviation for split-threshold mutations.
+        smoothing_mutation_scale : float, default=0.50
+            Gaussian standard deviation for categorical smoothing mutations.
+        smoothing_bounds : tuple of (float, float), default=(0.5, 8.0)
+            Lower and upper bounds for per-node categorical smoothing.
+        prune_prob : float, default=0.50
+            Probability of pruning rather than expanding in structural mutation.
+        random_state : int or None, default=None
+            Seed for bit-exact deterministic NumPy and Numba RNG execution.
+        verbose : bool, default=False
+            Print per-round training progress when `True`.
+        """
         self.n_estimators = n_estimators
         self.learning_rate = learning_rate
         self.booster = booster
@@ -639,10 +709,18 @@ class BaseEvoGBM(BaseEstimator, ABC):
 
     @property
     def feature_importances_(self) -> np.ndarray:
-        """
-        Oblique Structural Gain-based Feature Importance (Eq. 18).
-        Distributes each reachable internal node's cumulative subtree leaf magnitude
-        proportionally across directional squared projection weights (w1^2, w2^2).
+        """Oblique Structural Gain feature importance (normalized to sum to 1.0).
+
+        Each reachable internal node distributes its cumulative subtree leaf
+        weight magnitude proportionally across its squared directional
+        projection weights (`w1**2` and `w2**2`). Computed directly from the
+        fitted ensemble with zero post-hoc permutation overhead.
+
+        Returns
+        -------
+        importances : ndarray of shape (n_features_in_,)
+            Non-negative feature importance shares summing to `1.0` (or all
+            zeros if the ensemble contains no active splits).
         """
         check_is_fitted(self, "is_fitted_")
         importances = np.zeros(self.n_features_in_, dtype=np.float64)
@@ -710,7 +788,19 @@ class BaseEvoGBM(BaseEstimator, ABC):
         return importances
 
     def predict_raw(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
-        """Computes raw ensemble predictions via a single packed Numba dispatch."""
+        """Compute raw ensemble margins via a single packed Numba dispatch.
+
+        Parameters
+        ----------
+        X : pandas.DataFrame or ndarray of shape (n_samples, n_features)
+            Input feature matrix.
+
+        Returns
+        -------
+        raw_predictions : ndarray
+            Shape `(n_samples,)` for regression and binary classification,
+            or `(n_samples, n_classes)` for multi-class Softmax models.
+        """
         check_is_fitted(self, "is_fitted_")
         X_enc, target_sums, counts = self.encoder_.transform(X)
         n_samples = X_enc.shape[0]
@@ -752,8 +842,27 @@ class BaseEvoGBM(BaseEstimator, ABC):
         return out if is_mc else out[:, 0]
 
     def to_c_code(self, filepath: str, function_name: str = "evogbm_predict") -> str:
-        """
-        Exports trained numeric ensemble to standalone, zero-dependency ANSI C99 code.
+        """Export a trained numerical ensemble to standalone ANSI C99 code.
+
+        Generates a self-contained `.c` file with zero Python or runtime
+        library dependencies (only standard `math.h`).
+
+        Parameters
+        ----------
+        filepath : str
+            Destination path where the generated C99 source file is written.
+        function_name : str, default="evogbm_predict"
+            Name of the exported C inference function.
+
+        Returns
+        -------
+        c_source : str
+            Complete generated ANSI C99 source code.
+
+        Raises
+        ------
+        NotImplementedError
+            If the estimator was fitted with categorical features.
         """
         check_is_fitted(self, "is_fitted_")
         if len(self.cat_indices_arr_) > 0:
@@ -893,7 +1002,39 @@ class BaseEvoGBM(BaseEstimator, ABC):
 # 2. EVOGBM CLASSIFIER (BINARY & MULTI-CLASS CLASSIFICATION)
 # =====================================================================
 class EvoGBMClassifier(BaseEvoGBM, ClassifierMixin):
-    """EvoGBM Classifier supporting Binary and Multi-Class classification."""
+    """Evolutionary Oblique Gradient Boosting classifier.
+
+    Supports binary classification (`BinaryCrossEntropyLoss`), multi-class
+    classification (`SoftmaxCrossEntropyLoss` with class-specific one-vs-rest
+    ordered target encoding for categorical features), and custom objectives.
+
+    Attributes
+    ----------
+    classes_ : ndarray of shape (n_classes,)
+        Unique class labels observed during `fit`.
+    n_classes_ : int
+        Number of target classes.
+    n_features_in_ : int
+        Number of features seen during `fit`.
+    is_multiclass_ : bool
+        `True` when fitted on three or more classes without a custom objective.
+    best_iteration_ : int or None
+        Best boosting iteration selected when `early_stopping_rounds` is set.
+    feature_importances_ : ndarray of shape (n_features_in_,)
+        Normalized Oblique Structural Gain importance shares.
+
+    Examples
+    --------
+    ```python
+    from sklearn.datasets import load_breast_cancer
+    from evogbm import EvoGBMClassifier
+
+    X, y = load_breast_cancer(return_X_y=True)
+    clf = EvoGBMClassifier(n_estimators=30, learning_rate=0.10, random_state=42)
+    clf.fit(X, y)
+    probs = clf.predict_proba(X)
+    ```
+    """
 
     def _init_loss_and_target(self, y: np.ndarray) -> Tuple[BaseLoss, np.ndarray, Any]:
         self.classes_ = unique_labels(y)
@@ -932,11 +1073,40 @@ class EvoGBMClassifier(BaseEvoGBM, ClassifierMixin):
         eval_set: Optional[Tuple[Any, Any]] = None,
         early_stopping_rounds: Optional[int] = None,
     ):
-        """Fits the classification ensemble (Binary or Multi-Class)."""
+        """Fit the classification ensemble on training data.
+
+        Parameters
+        ----------
+        X : pandas.DataFrame or ndarray of shape (n_samples, n_features)
+            Training features (numeric, categorical, and `NaN` values supported).
+        y : array-like of shape (n_samples,)
+            Target class labels.
+        eval_set : tuple of (X_val, y_val) or None, default=None
+            Optional validation pair monitored for early stopping.
+        early_stopping_rounds : int or None, default=None
+            Stop training and restore the best snapshot if validation loss
+            does not improve for this many consecutive rounds.
+
+        Returns
+        -------
+        self : EvoGBMClassifier
+            Fitted estimator.
+        """
         return self._fit_ensemble(X, y, eval_set=eval_set, early_stopping_rounds=early_stopping_rounds)
 
     def predict_proba(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
-        """Predicts class probabilities for input samples."""
+        """Predict class probabilities for input samples.
+
+        Parameters
+        ----------
+        X : pandas.DataFrame or ndarray of shape (n_samples, n_features)
+            Input samples.
+
+        Returns
+        -------
+        probabilities : ndarray of shape (n_samples, n_classes)
+            Estimated class probabilities summing to 1 along each row.
+        """
         raw_pred = self.predict_raw(X)
         if self.is_multiclass_:
             return self.loss_fn_.transform_raw(raw_pred)
@@ -945,7 +1115,18 @@ class EvoGBMClassifier(BaseEvoGBM, ClassifierMixin):
         return np.column_stack([p0, p1])
 
     def predict(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
-        """Predicts class labels for input samples."""
+        """Predict class labels for input samples.
+
+        Parameters
+        ----------
+        X : pandas.DataFrame or ndarray of shape (n_samples, n_features)
+            Input samples.
+
+        Returns
+        -------
+        y_pred : ndarray of shape (n_samples,)
+            Predicted class labels from `classes_`.
+        """
         probs = self.predict_proba(X)
         class_indices = np.argmax(probs, axis=1)
         return self.classes_[class_indices]
@@ -955,7 +1136,32 @@ class EvoGBMClassifier(BaseEvoGBM, ClassifierMixin):
 # 3. EVOGBM REGRESSOR (CONTINUOUS REGRESSION)
 # =====================================================================
 class EvoGBMRegressor(BaseEvoGBM, RegressorMixin):
-    """EvoGBM Continuous Regressor with Squared Error Loss or custom objective."""
+    """Evolutionary Oblique Gradient Boosting regressor.
+
+    Optimizes squared-error loss (`SquaredErrorLoss`) by default or a
+    user-supplied differentiable objective callable.
+
+    Attributes
+    ----------
+    n_features_in_ : int
+        Number of features seen during `fit`.
+    best_iteration_ : int or None
+        Best boosting iteration selected when `early_stopping_rounds` is set.
+    feature_importances_ : ndarray of shape (n_features_in_,)
+        Normalized Oblique Structural Gain importance shares.
+
+    Examples
+    --------
+    ```python
+    from sklearn.datasets import load_diabetes
+    from evogbm import EvoGBMRegressor
+
+    X, y = load_diabetes(return_X_y=True)
+    reg = EvoGBMRegressor(n_estimators=30, learning_rate=0.15, random_state=42)
+    reg.fit(X, y)
+    preds = reg.predict(X)
+    ```
+    """
 
     def _init_loss_and_target(self, y: np.ndarray) -> Tuple[BaseLoss, np.ndarray, Any]:
         y_continuous = np.asarray(y, dtype=np.float32)
@@ -972,9 +1178,38 @@ class EvoGBMRegressor(BaseEvoGBM, RegressorMixin):
         eval_set: Optional[Tuple[Any, Any]] = None,
         early_stopping_rounds: Optional[int] = None,
     ):
-        """Fits the continuous regression ensemble."""
+        """Fit the continuous regression ensemble on training data.
+
+        Parameters
+        ----------
+        X : pandas.DataFrame or ndarray of shape (n_samples, n_features)
+            Training features (numeric, categorical, and `NaN` values supported).
+        y : array-like of shape (n_samples,)
+            Continuous target values.
+        eval_set : tuple of (X_val, y_val) or None, default=None
+            Optional validation pair monitored for early stopping.
+        early_stopping_rounds : int or None, default=None
+            Stop training and restore the best snapshot if validation loss
+            does not improve for this many consecutive rounds.
+
+        Returns
+        -------
+        self : EvoGBMRegressor
+            Fitted estimator.
+        """
         return self._fit_ensemble(X, y, eval_set=eval_set, early_stopping_rounds=early_stopping_rounds)
 
     def predict(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
-        """Predicts continuous numeric values for input samples."""
+        """Predict continuous target values for input samples.
+
+        Parameters
+        ----------
+        X : pandas.DataFrame or ndarray of shape (n_samples, n_features)
+            Input samples.
+
+        Returns
+        -------
+        y_pred : ndarray of shape (n_samples,)
+            Predicted numeric values.
+        """
         return self.predict_raw(X)

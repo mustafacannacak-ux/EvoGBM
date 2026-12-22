@@ -22,7 +22,7 @@ from sklearn.tree import DecisionTreeClassifier
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from lightgbm import LGBMClassifier
-from models import EvoGBMClassifier
+from evogbm import EvoGBMClassifier
 from xgboost import XGBClassifier
 
 

@@ -33,15 +33,26 @@ def _ordered_cumsum_jit(mapped_col: np.ndarray, y_perm: np.ndarray, n_unique: in
 
 
 class EvoTargetEncoder:
-    """
-    CatBoost-style Ordered Target Encoding and Native Categorical Support engine.
+    """Fold-local ordered target encoder with native categorical support.
 
-    Features:
+    Key features:
+
     - Automatic categorical detection for pandas DataFrames and NumPy arrays
-      (including columns with leading NaNs).
-    - Permutation-based ordered target statistics preventing target leakage.
-    - Z-score standardization of numerical features matching Eq. (7).
-    - Safe Out-of-Vocabulary (OOV) and missing value (NaN) handling.
+      (including columns with leading `NaN` values).
+    - Permutation-ordered target statistics preventing target leakage.
+    - Class-specific one-vs-rest 3D target statistics for multi-class Softmax
+      boosting (`n_classes >= 3`).
+    - Z-score standardization of continuous numerical columns.
+    - Safe out-of-vocabulary (OOV) fallback and missing-value (`NaN`) handling.
+
+    Parameters
+    ----------
+    categorical_features : list of (int or str) or None, default=None
+        Explicit categorical column indices or DataFrame names. Auto-detected
+        when `None`.
+    scale_numeric : bool, default=True
+        Standardize numerical columns to zero mean and unit variance using
+        training-fold statistics.
     """
 
     def __init__(self, categorical_features: Optional[List[Union[int, str]]] = None, scale_numeric: bool = True):
@@ -128,7 +139,30 @@ class EvoTargetEncoder:
         random_state: Optional[int] = None,
         n_classes: Optional[int] = None,
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Fits encoder, calculates Ordered Target Statistics, and formats matrices."""
+        """Fit the encoder on training data and compute ordered statistics.
+
+        Parameters
+        ----------
+        X : pandas.DataFrame or ndarray of shape (n_samples, n_features)
+            Raw training features.
+        y : array-like of shape (n_samples,)
+            Training targets (integer class indices for classification or
+            continuous values for regression).
+        random_state : int or None, default=None
+            Seed controlling the random ordering permutation.
+        n_classes : int or None, default=None
+            When `n_classes >= 3` and categorical columns exist, builds a 3D
+            one-vs-rest tensor of shape `(n_classes, n_samples, n_features)`.
+
+        Returns
+        -------
+        X_encoded : ndarray of shape (n_samples, n_features)
+            Encoded `float32` feature matrix.
+        target_sums : ndarray
+            Running ordered target sums (`2D` or `3D` for multi-class OvR).
+        counts : ndarray of shape (n_samples, n_features)
+            Running ordered category occurrence counts.
+        """
         rng = np.random.default_rng(random_state)
         X_raw, self.feature_names_, self.categorical_indices_ = self._detect_categorical_columns(X)
         n_samples, n_features = X_raw.shape
@@ -267,7 +301,27 @@ class EvoTargetEncoder:
         return X_encoded, target_sums, counts
 
     def transform(self, X: Union[pd.DataFrame, np.ndarray]) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Transforms unseen data using learned standardization and global category statistics."""
+        """Transform unseen samples using fitted statistics.
+
+        Parameters
+        ----------
+        X : pandas.DataFrame or ndarray of shape (n_samples, n_features)
+            Validation or test features.
+
+        Returns
+        -------
+        X_encoded : ndarray of shape (n_samples, n_features)
+            Standardized numerical and integer-mapped categorical matrix.
+        target_sums : ndarray
+            Global training category target sums aligned to `X`.
+        counts : ndarray of shape (n_samples, n_features)
+            Global training category occurrence counts aligned to `X`.
+
+        Raises
+        ------
+        RuntimeError
+            If called before `fit_transform`.
+        """
         if not self.is_fitted_:
             raise RuntimeError("Encoder must be fitted via fit_transform before calling transform.")
 

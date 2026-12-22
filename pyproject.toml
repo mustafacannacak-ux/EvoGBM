@@ -61,12 +61,12 @@ docs = [
     "mkdocs-material>=9.5,<10.0",
     "mkdocstrings[python]>=0.26",
     "pymdown-extensions>=10.7",
+    "ruff>=0.6",
 ]
 
 [project.urls]
 Homepage = "https://github.com/mustafacannacak-ux/EvoGBM"
 Documentation = "https://evogbm.readthedocs.io/en/stable/"
-Showcase = "https://mustafacannacak-ux.github.io/EvoGBM/"
 Repository = "https://github.com/mustafacannacak-ux/EvoGBM"
 Issues = "https://github.com/mustafacannacak-ux/EvoGBM/issues"
 Changelog = "https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CHANGELOG.md"

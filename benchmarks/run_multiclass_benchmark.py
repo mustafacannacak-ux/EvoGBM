@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from catboost import CatBoostClassifier
 from lightgbm import LGBMClassifier
-from models import EvoGBMClassifier
+from evogbm import EvoGBMClassifier
 from xgboost import XGBClassifier
 
 

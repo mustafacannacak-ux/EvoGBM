@@ -1,0 +1,224 @@
+:root {
+  --md-primary-fg-color: #1B4F72;
+  --md-primary-fg-color--light: #2E6F9E;
+  --md-primary-fg-color--dark: #10324A;
+  --md-accent-fg-color: #117A65;
+  --evogbm-hero-bg: linear-gradient(135deg, #0D2137 0%, #1B4F72 55%, #117A65 100%);
+  --evogbm-card-bg: #FFFFFF;
+  --evogbm-card-border: rgba(27, 79, 114, 0.12);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #143A54;
+  --md-primary-fg-color--light: #1F5B84;
+  --md-primary-fg-color--dark: #0D2137;
+  --md-accent-fg-color: #2DD4BF;
+  --md-typeset-a-color: #63B3ED;
+  --evogbm-card-bg: #1B2430;
+  --evogbm-card-border: rgba(99, 179, 237, 0.18);
+}
+
+/* Navbar square icon logo */
+.md-header__button.md-logo {
+  padding: 0.2rem;
+}
+
+.md-header__button.md-logo img {
+  height: 1.75rem;
+  width: 1.75rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* Hide redundant plain title when landing hero is visible? Keep clean spacing */
+.md-typeset .evogbm-hero {
+  background: var(--evogbm-hero-bg);
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 2.8rem 2.4rem;
+  margin: 0 0 2rem 0;
+  box-shadow: 0 16px 36px rgba(13, 33, 55, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2rem;
+}
+
+.evogbm-hero-badge-icon {
+  width: 108px;
+  height: 108px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  flex-shrink: 0;
+}
+
+.evogbm-hero-body {
+  flex: 1 1 360px;
+  min-width: 260px;
+}
+
+.evogbm-hero-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(45, 212, 191, 0.18);
+  color: #99F6E4;
+  border: 1px solid rgba(153, 246, 228, 0.35);
+  margin-bottom: 0.75rem;
+}
+
+.md-typeset .evogbm-hero h1 {
+  color: #FFFFFF;
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.45rem 0;
+  line-height: 1.1;
+}
+
+.evogbm-hero-subtitle {
+  color: rgba(255, 255, 255, 0.90);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  margin: 0 0 1.25rem 0;
+  max-width: 64ch;
+}
+
+.evogbm-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.md-typeset .evogbm-btn-primary,
+.md-typeset .evogbm-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.58rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none !important;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.md-typeset .evogbm-btn-primary {
+  background: #FFFFFF;
+  color: #0D2137 !important;
+}
+
+.md-typeset .evogbm-btn-secondary {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.md-typeset .evogbm-btn-primary:hover,
+.md-typeset .evogbm-btn-secondary:hover {
+  transform: translateY(-1px);
+  opacity: 0.94;
+}
+
+.evogbm-install-cmd {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  background: rgba(10, 18, 28, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-family: var(--md-code-font-family);
+  font-size: 0.86rem;
+  color: #E2E8F0;
+}
+
+/* KPI row */
+.evogbm-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.95rem;
+  margin: 0 0 2rem 0;
+}
+
+.evogbm-stat-card {
+  background: var(--evogbm-card-bg);
+  border: 1px solid var(--evogbm-card-border);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.evogbm-stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--md-accent-fg-color);
+  line-height: 1.2;
+}
+
+.evogbm-stat-label {
+  font-size: 0.78rem;
+  opacity: 0.78;
+  margin-top: 0.25rem;
+}
+
+/* Publication figure card adapting cleanly to dark mode */
+.md-typeset figure.fig-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(27, 79, 114, 0.14);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1.4rem auto;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+}
+
+.md-typeset figure.fig-card img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.md-typeset figure.fig-card figcaption {
+  margin-top: 0.65rem;
+  font-size: 0.78rem;
+  color: #475569;
+  font-style: italic;
+}
+
+/* Prevent mkdocstrings signature text colliding with copy icon */
+.md-typeset .doc-signature pre > code {
+  padding-right: 3rem !important;
+}
+
+/* Compact readable tables with no cramped overflow */
+.md-typeset table:not([class]) {
+  font-size: 0.78rem;
+}
+
+.md-typeset table:not([class]) th,
+.md-typeset table:not([class]) td {
+  padding: 0.5rem 0.65rem;
+}
+
+/* High-contrast link inside mkdocstrings Bases line */
+.md-typeset .doc-class-bases a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Slightly wider main container on large desktop screens */
+.md-grid {
+  max-width: 72rem;
+}

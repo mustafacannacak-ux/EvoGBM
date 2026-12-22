@@ -4,7 +4,7 @@
 
 # EvoGBM: Evrimsel Eğik Karar Ağaçlı Gradyan Artırma
 
-[English](README.md) | **Türkçe** | [Read the Docs](https://evogbm.readthedocs.io/en/stable/) | [Proje Vitrini](https://mustafacannacak-ux.github.io/EvoGBM/?lang=tr)
+[English](README.md) | **Türkçe** | [Dokümantasyon (Read the Docs)](https://evogbm.readthedocs.io/en/stable/)
 
 [![PyPI](https://img.shields.io/pypi/v/evogbm.svg?color=1B4F72)](https://pypi.org/project/evogbm/)
 [![Docs](https://readthedocs.org/projects/evogbm/badge/?version=stable)](https://evogbm.readthedocs.io/en/stable/)
@@ -18,7 +18,7 @@
 **EvoGBM**, geleneksel gradyan artırma kütüphanelerinin (XGBoost, LightGBM, CatBoost) eksene paralel tek değişkenli bölünme sınırını aşan, Scikit-Learn uyumlu bir makine öğrenmesi kütüphanesidir. İç içe iki seviyeli (bilevel) hibrit tasarımında; **iki değişkenli eğik bölünme hiperdüzlemleri** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$) genetik algoritma ile evrimleştirilirken, terminal yaprak ağırlıkları **ikinci mertebe Taylor yaklaşımı** üzerinden kapalı formda deterministik olarak çözülür.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/thesis/figures/fig3_1_workflow.png" alt="EvoGBM Beş Aşamalı Mimari Akış Şeması" width="92%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/paper/manuscript/figures/fig3_1_workflow.png" alt="EvoGBM Beş Aşamalı Mimari Akış Şeması" width="92%">
 </p>
 
 ---
@@ -220,7 +220,7 @@ c_kodu = clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
 Tüm deneyler kat-içi (`fold-local`) `OrdinalEncoder` ve tüm GBDT çerçeveleri arasında birebir eşitlenmiş hiperparametrelerle ($M = 30$; sınıflandırmada $\eta = 0.10$, regresyonda $\eta = 0.15$) **5-katlı çapraz doğrulama** üzerinden gerçekleştirilmiştir.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/thesis/figures/decision_boundaries.png" alt="Karar Sınırları Karşılaştırması" width="88%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/paper/manuscript/figures/decision_boundaries.png" alt="Karar Sınırları Karşılaştırması" width="88%">
 </p>
 
 - **İkili Sınıflandırma (15 Farklı Veri Seti):** **1. sıra ortalama AUC-ROC (`0.9032`, ortak 1. sıra `2.20`)** ve **`%86.26` ortalama doğruluk** (sıra `2.37`; XGBoost `%86.22`, CatBoost `%86.08`, CART `%82.53`, LightGBM `%86.45`; Friedman $\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$).
@@ -230,7 +230,7 @@ Tüm deneyler kat-içi (`fold-local`) `OrdinalEncoder` ve tüm GBDT çerçeveler
 
 ## Ek Materyal ve Özellik İstatistikleri (`Supplementary Material`)
 
-Tüm **30 veri seti ve 504 özniteliğin** (446 sayısal, 58 kategorik) ortalama, standart sapma, medyan, $Q_1, Q_3$, çeyrekler açıklığı (IQR), min/maks, çarpıklık (skewness), basıklık (kurtosis), kategorik kardinalite/mod/entropi, eksik değer oranları ve 30 SHAP vs. $\mathcal{I}_f$ grafiği [`supplementary/README.md`](supplementary/README.md) altında GitHub üzerinde doğrudan görüntülenebilir (CSV tabloları: [`dataset_summary.csv`](supplementary/dataset_summary.csv), [`feature_statistics.csv`](supplementary/feature_statistics.csv), [`shap_summary_30.csv`](supplementary/shap_summary_30.csv)).
+Tüm **30 veri seti ve 504 özniteliğin** (446 sayısal, 58 kategorik) ortalama, standart sapma, medyan, $Q_1, Q_3$, çeyrekler açıklığı (IQR), min/maks, çarpıklık (skewness), basıklık (kurtosis), kategorik kardinalite/mod/entropi, eksik değer oranları ve 30 SHAP vs. $\mathcal{I}_f$ grafiği [`paper/supplementary/README.md`](paper/supplementary/README.md) altında GitHub üzerinde doğrudan görüntülenebilir (CSV tabloları: [`dataset_summary.csv`](paper/supplementary/dataset_summary.csv), [`feature_statistics.csv`](paper/supplementary/feature_statistics.csv), [`shap_summary_30.csv`](paper/supplementary/shap_summary_30.csv)).
 
 ---
 

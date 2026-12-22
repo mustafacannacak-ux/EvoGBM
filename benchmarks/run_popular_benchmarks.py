@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from catboost import CatBoostClassifier, CatBoostRegressor
 from lightgbm import LGBMClassifier, LGBMRegressor
-from models import EvoGBMClassifier, EvoGBMRegressor
+from evogbm import EvoGBMClassifier, EvoGBMRegressor
 from xgboost import XGBClassifier, XGBRegressor
 
 

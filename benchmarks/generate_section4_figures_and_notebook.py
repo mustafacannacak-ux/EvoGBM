@@ -359,9 +359,9 @@ def generate_fig4_3_convergence():
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
 
     # Panel (a): Record inner GA best & mean fitness across 15 generations on Round 1
-    from core._metrics import BinaryCrossEntropyLoss
-    from core._evolver import PopulationEvolver
-    from core._genetics import (
+    from evogbm.core._metrics import BinaryCrossEntropyLoss
+    from evogbm.core._evolver import PopulationEvolver
+    from evogbm.core._genetics import (
         SoAMatrixCrossover, ThresholdGaussianMutation, WeightGaussianMutation,
         ObliqueToggleMutation, NaNBitFlipMutation, NodeSplitMutation, seed_numba_rng
     )
@@ -637,18 +637,18 @@ def build_jupyter_notebook():
             "from sklearn.preprocessing import OrdinalEncoder\n"
             "from sklearn.metrics import accuracy_score, roc_auc_score, f1_score, r2_score, mean_squared_error\n"
             "from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor\n\n"
-            "from models import EvoGBMClassifier, EvoGBMRegressor\n"
+            "from evogbm import EvoGBMClassifier, EvoGBMRegressor\n"
             "from xgboost import XGBClassifier, XGBRegressor\n"
             "from lightgbm import LGBMClassifier, LGBMRegressor\n"
             "from catboost import CatBoostClassifier, CatBoostRegressor\n"
-            "from core._genetics import (\n"
+            "from evogbm.core._genetics import (\n"
             "    predict_tree_cpu, SoAMatrixCrossover, ThresholdGaussianMutation,\n"
             "    WeightGaussianMutation, ObliqueToggleMutation, NaNBitFlipMutation,\n"
             "    NodeSplitMutation, SmoothingGaussianMutation\n"
             ")\n"
-            "from core._metrics import BinaryCrossEntropyLoss\n"
-            "from core._evolver import PopulationEvolver\n\n"
-            "FIG_DIR = os.path.abspath('thesis/figures')\n"
+            "from evogbm.core._metrics import BinaryCrossEntropyLoss\n"
+            "from evogbm.core._evolver import PopulationEvolver\n\n"
+            "FIG_DIR = os.path.abspath('paper/manuscript/figures')\n"
             "os.makedirs(FIG_DIR, exist_ok=True)\n"
             "print('All EvoGBM core modules and baseline GBDT libraries loaded successfully.')",
             text_output="All EvoGBM core modules and baseline GBDT libraries loaded successfully.",

@@ -33,12 +33,12 @@ class BaseLoss(ABC):
 
     @abstractmethod
     def gradient(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
-        """Calculates first-order derivative (g_i = dL / dy_raw)."""
+        """Compute first-order gradient with respect to raw margin predictions."""
         pass
 
     @abstractmethod
     def hessian(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
-        """Calculates second-order Hessian derivative (h_i = d^2L / dy_raw^2)."""
+        """Compute second-order Hessian with respect to raw margin predictions."""
         pass
 
     def grad_hess(self, y_true: np.ndarray, y_raw: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
@@ -55,7 +55,10 @@ class BaseLoss(ABC):
 # 2. SQUARED ERROR LOSS (CONTINUOUS REGRESSION)
 # =====================================================================
 class SquaredErrorLoss(BaseLoss):
-    """Mean Squared Error loss: L(y, F) = 0.5 * (y - F)^2."""
+    """Half mean squared error loss for continuous regression.
+
+    Computes `0.5 * (y - F)**2` with gradient `F - y` and unit Hessian `1.0`.
+    """
 
     def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
         return float(0.5 * np.mean((y_true - y_raw) ** 2))
@@ -79,9 +82,10 @@ class SquaredErrorLoss(BaseLoss):
 # 3. BINARY CROSS-ENTROPY LOSS (LOG-LOSS FOR BINARY CLASSIFICATION)
 # =====================================================================
 class BinaryCrossEntropyLoss(BaseLoss):
-    """
-    Binary Cross-Entropy (Log-Loss) with sigmoid link:
-    p = 1 / (1 + exp(-F)), g = p - y, h = max(p * (1 - p), 1e-6).
+    """Binary cross-entropy (log-loss) with clamped sigmoid link.
+
+    Maps raw margins `F` via `p = 1 / (1 + exp(-clip(F, -30, 30)))` with
+    gradient `p - y` and Hessian `clip(p * (1 - p), 1e-6, 1.0)`.
     """
 
     def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
@@ -114,10 +118,15 @@ class BinaryCrossEntropyLoss(BaseLoss):
 # 4. MULTI-CLASS SOFTMAX CROSS-ENTROPY LOSS (K >= 3 CLASSES)
 # =====================================================================
 class SoftmaxCrossEntropyLoss(BaseLoss):
-    """
-    Multi-Class Cross-Entropy Loss with numerically stable Softmax link:
-    g_{i, c} = p_{i, c} - I(y_i == c),
-    h_{i, c} = max(2 * p_{i, c} * (1 - p_{i, c}), 1e-4).
+    """Multi-class cross-entropy loss with numerically stable Softmax link.
+
+    Uses the standard diagonal upper-bound Hessian
+    `clip(2 * p * (1 - p), 1e-4, 1.0)` per class channel.
+
+    Parameters
+    ----------
+    n_classes : int
+        Number of target classes (`>= 3`).
     """
 
     def __init__(self, n_classes: int):
@@ -167,10 +176,15 @@ class SoftmaxCrossEntropyLoss(BaseLoss):
 # 5. CUSTOM OBJECTIVE LOSS WRAPPER (PLUGGABLE USER OBJECTIVES)
 # =====================================================================
 class CustomObjectiveLoss(BaseLoss):
-    """
-    Wraps a user-defined callable:
-    objective(y_true, y_pred) -> (grad, hess)
-    and optional scalar loss_fn(y_true, y_pred) -> float.
+    """Adapter wrapping a user-supplied differentiable objective callable.
+
+    Parameters
+    ----------
+    custom_fn : callable
+        Function with signature `custom_fn(y_true, y_raw) -> (grad, hess)`.
+    loss_fn : callable or None, default=None
+        Optional scalar evaluation function `loss_fn(y_true, y_raw) -> float`.
+        Falls back to half mean squared error when omitted.
     """
 
     def __init__(self, custom_fn: Callable, loss_fn: Optional[Callable] = None):

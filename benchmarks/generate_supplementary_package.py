@@ -37,11 +37,10 @@ from evogbm import EvoGBMClassifier, EvoGBMRegressor
 apply_pub_style()
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-THESIS_FIG_DIR = os.path.join(ROOT_DIR, "thesis", "figures")
-SUPP_DIR = os.path.join(ROOT_DIR, "supplementary")
+PAPER_DIR = os.path.join(ROOT_DIR, "paper")
+SUPP_DIR = os.path.join(PAPER_DIR, "supplementary")
 SUPP_FIG_DIR = os.path.join(SUPP_DIR, "figures")
 SUPP_DS_DIR = os.path.join(SUPP_DIR, "datasets")
-os.makedirs(THESIS_FIG_DIR, exist_ok=True)
 os.makedirs(SUPP_FIG_DIR, exist_ok=True)
 os.makedirs(SUPP_DS_DIR, exist_ok=True)
 
@@ -259,9 +258,7 @@ def plot_shap_pair(b, X_tr, X_te, clf, shap_local, mean_abs_shap):
     ax2.legend(loc="lower right", fontsize=9.2)
 
     plt.tight_layout(h_pad=2.0)
-    out_thesis = os.path.join(THESIS_FIG_DIR, f"supp_shap_{b.slug}.png")
     out_supp = os.path.join(SUPP_FIG_DIR, f"supp_shap_{b.slug}.png")
-    save_pub_fig(fig, out_thesis, dpi=300)
     save_pub_fig(fig, out_supp, dpi=300)
 
     return float(rho), float(pval), top_overlap
@@ -379,7 +376,7 @@ def write_latex_supplementary(bundles, ds_df, feat_df, shap_df):
         r"  \def\@corref#1{}%",
         r"}",
         "",
-        r"\graphicspath{{./figures/}{./thesis/figures/}}",
+        r"\graphicspath{{./figures/}{../supplementary/figures/}}",
         "",
         r"\journal{Expert Systems with Applications}",
         "",
@@ -403,7 +400,7 @@ def write_latex_supplementary(bundles, ds_df, feat_df, shap_df):
         "",
         r"\section{Overview of the 30-Dataset Benchmark Suite}",
         "",
-        r"This supplementary document provides complete feature-level descriptive statistics and per-dataset post-hoc explainability diagnostics across all 30 benchmark datasets evaluated in Section~4 of the main manuscript. Machine-readable CSV files (\texttt{dataset\_summary.csv}, \texttt{feature\_statistics.csv}, and \texttt{shap\_summary\_30.csv}) together with individual Markdown reports are also hosted in the repository's \texttt{supplementary/} directory on GitHub.",
+        r"This supplementary document provides complete feature-level descriptive statistics and per-dataset post-hoc explainability diagnostics across all 30 benchmark datasets evaluated in Section~4 of the main manuscript. Machine-readable CSV files (\texttt{dataset\_summary.csv}, \texttt{feature\_statistics.csv}, and \texttt{shap\_summary\_30.csv}) together with individual Markdown reports are also hosted in the repository's \texttt{paper/supplementary/} directory on GitHub.",
         "",
         r"\begin{center}",
         r"\scriptsize",
@@ -432,7 +429,7 @@ def write_latex_supplementary(bundles, ds_df, feat_df, shap_df):
         "",
         r"\section{Per-Feature Descriptive Statistics Across All 30 Datasets}",
         "",
-        r"Tables below report exact non-missing descriptive statistics for every numerical feature (mean, sample standard deviation, median, interquartile range $\mathrm{IQR} = Q_3 - Q_1$, minimum, maximum, Fisher-Pearson skewness, and excess kurtosis) and every categorical feature (cardinality, mode, modal frequency share, and Shannon entropy in bits). Full high-precision tables are additionally stored in \texttt{supplementary/feature\_statistics.csv}.",
+        r"Tables below report exact non-missing descriptive statistics for every numerical feature (mean, sample standard deviation, median, interquartile range $\mathrm{IQR} = Q_3 - Q_1$, minimum, maximum, Fisher-Pearson skewness, and excess kurtosis) and every categorical feature (cardinality, mode, modal frequency share, and Shannon entropy in bits). Full high-precision tables are additionally stored in \texttt{paper/supplementary/feature\_statistics.csv}.",
         "",
     ])
 
