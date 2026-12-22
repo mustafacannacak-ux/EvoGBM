@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "EvoGBM: Evolutionary Oblique Gradient Boosting Machine"
 message: "If you use EvoGBM in your research, please cite it using the metadata below."
 type: software
-version: "0.1.1"
+version: "0.1.2"
 date-released: "2026-12-22"
 license: MIT
 repository-code: "https://github.com/mustafacannacak-ux/EvoGBM"

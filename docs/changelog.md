@@ -8,6 +8,11 @@ EvoGBM follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJO
 - **MINOR** (`0.1.0 -> 0.2.0`): Backward-compatible features and performance improvements.
 - **MAJOR** (`0.x -> 1.0.0`): Stable production release or breaking API changes.
 
+## [0.1.2] - 2026-12-22
+
+- Fixed PyPI `README.md` figure URLs to reference `docs/assets/` and switched Read the Docs figures to local relative `../assets/` paths.
+- Removed unused `evogbm/core/_cuda_engine.py`, legacy smoke scripts, and superseded prototype benchmark scripts.
+
 ## [0.1.1] - 2026-12-22
 
 - Streamlined repository layout (`paper/manuscript/`, `paper/supplementary/`, `examples/`, single `docs/`, removed legacy root shims, deduplicated 30 SHAP PNGs).

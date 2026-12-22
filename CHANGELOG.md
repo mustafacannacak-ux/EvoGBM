@@ -4,6 +4,15 @@ All notable changes to **EvoGBM** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-22
+
+### Fixed
+- Updated PyPI `README.md` figure URLs to point to `docs/assets/` (`fig3_1_workflow.png`, `decision_boundaries.png`, `fig4_1_evolved_oblique_tree.png`) so all images render cleanly after moving manuscript drafts out of the public branch.
+- Switched Read the Docs figure embeds in `docs/theory.md` and `docs/benchmarks.md` to local relative `../assets/` paths.
+
+### Removed
+- Removed unused `evogbm/core/_cuda_engine.py`, legacy smoke scripts, and superseded prototype benchmark scripts for a leaner wheel and repository.
+
 ## [0.1.1] - 2026-12-22
 
 ### Changed
