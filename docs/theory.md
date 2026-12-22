@@ -5,7 +5,7 @@ induction of shallow bivariate oblique decision trees inside a five-stage
 bilevel loop.
 
 <figure class="fig-card">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/paper/manuscript/figures/fig3_1_workflow.png" alt="EvoGBM Five-Stage Bilevel Architecture">
+  <img src="../assets/fig3_1_workflow.png" alt="EvoGBM Five-Stage Bilevel Architecture">
   <figcaption>Figure 1. Five-stage bilevel EvoGBM workflow combining outer second-order gradient boosting with inner Structure-of-Arrays evolutionary tree induction.</figcaption>
 </figure>
 

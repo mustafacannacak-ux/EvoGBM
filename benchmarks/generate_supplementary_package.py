@@ -10,10 +10,8 @@ Produces BOTH:
    - `supplementary/shap_summary_30.csv`
    - `supplementary/datasets/<slug>.md` (30 individual pages with full stats + figure link)
    - `supplementary/figures/supp_shap_<slug>.png` (30 vertical 2x1 300 DPI PNGs)
-2. Overleaf / Journal LaTeX Supplementary Material (`thesis/supplementary_material.tex`):
+2. Overleaf / Journal LaTeX Supplementary Material (`paper/manuscript/supplementary_material.tex`):
    - Upright portrait A4 document (`longtable` + 2x1 vertical figures, zero sideways pages)
-   - `thesis/figures/supp_shap_<slug>.png` (identical 30 PNGs)
-   - `benchmarks/supplementary_shap_summary.md`
 """
 
 import os
@@ -600,9 +598,6 @@ def main():
     shap_df = pd.DataFrame(shap_rows)
     write_github_pages(bundles, ds_df, feat_df, shap_df)
     write_latex_supplementary(bundles, ds_df, feat_df, shap_df)
-
-    with open(os.path.join(os.path.dirname(__file__), "supplementary_shap_summary.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(md_summary) + "\n")
     print("[OK] Full 30-dataset Supplementary Material generation completed!")
 
 

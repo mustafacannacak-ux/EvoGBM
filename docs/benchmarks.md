@@ -26,7 +26,7 @@ EvoGBM was evaluated against **CART**, **XGBoost**, **LightGBM**, and
 ## Empirical Decision Boundaries
 
 <figure class="fig-card">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/paper/manuscript/figures/decision_boundaries.png" alt="Empirical Decision Boundaries Comparison">
+  <img src="../assets/decision_boundaries.png" alt="Empirical Decision Boundaries Comparison">
   <figcaption>Figure 1. Decision boundaries across synthetic and rotated geometric benchmarks comparing axis-aligned trees against EvoGBM bivariate oblique splits.</figcaption>
 </figure>
 

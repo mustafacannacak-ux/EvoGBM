@@ -74,17 +74,5 @@ thesis/supplementary_material.pdf
 # Private reference articles
 thesis/articles/
 
-# Unified paper/manuscript LaTeX build artifacts, PDFs, and private articles
-paper/manuscript/*.aux
-paper/manuscript/*.bbl
-paper/manuscript/*.blg
-paper/manuscript/*.fdb_latexmk
-paper/manuscript/*.fls
-paper/manuscript/*.log
-paper/manuscript/*.out
-paper/manuscript/*.spl
-paper/manuscript/*.synctex.gz
-paper/manuscript/*.toc
-paper/manuscript/main.pdf
-paper/manuscript/supplementary_material.pdf
-paper/manuscript/articles/
+# Keep manuscript LaTeX sources, PDFs, figures, and private articles local only
+paper/manuscript/

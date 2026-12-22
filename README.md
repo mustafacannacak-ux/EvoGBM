@@ -18,7 +18,7 @@
 **EvoGBM** is a Scikit-Learn compatible gradient boosting framework that combines **second-order Taylor closed-form leaf optimization** with **global evolutionary search over bivariate oblique split hyperplanes** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$). Instead of approximating diagonal or correlated decision boundaries through deep axis-aligned staircases, EvoGBM evolves compact Structure of Arrays (SoA) trees whose internal splits rotate freely while leaf weights are solved deterministically in closed form.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/paper/manuscript/figures/fig3_1_workflow.png" alt="EvoGBM Five-Stage Bilevel Architecture" width="92%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/fig3_1_workflow.png" alt="EvoGBM Five-Stage Bilevel Architecture" width="92%">
 </p>
 
 ---
@@ -222,7 +222,7 @@ c_source = clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
 All experiments below follow strict **5-fold cross-validation** (`random_state=42`) with fold-local `OrdinalEncoder` for baselines and identical ensemble budgets across all GBDT libraries ($M = 30$, $\eta = 0.10$ for classification, $\eta = 0.15$ for regression).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/paper/manuscript/figures/decision_boundaries.png" alt="Empirical Decision Boundaries Comparison" width="88%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/decision_boundaries.png" alt="Empirical Decision Boundaries Comparison" width="88%">
 </p>
 
 - **Binary Classification (15 Diverse Datasets):** **1st-ranked Mean AUC-ROC (`0.9032`, tied 1st rank `2.20`)** and **`86.26%` Mean Accuracy** (rank `2.37`; ahead of XGBoost `86.22%`, CatBoost `86.08%`, CART `82.53%`; close to LightGBM `86.45%`), with highly significant Friedman differences ($\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$; Nemenyi CD = `1.58`).
@@ -235,7 +235,7 @@ All experiments below follow strict **5-fold cross-validation** (`random_state=4
 Full feature-level descriptive statistics across all **30 benchmark datasets (504 total attributes: 446 numerical, 58 categorical)**—including mean, standard deviation, median, $Q_1, Q_3$, IQR, min, max, Fisher-Pearson skewness, excess kurtosis, categorical cardinality, mode share, Shannon entropy, and missingness—plus all 30 per-dataset Monte Carlo SHAP vs. Oblique Structural Gain ($\mathcal{I}_f$) plots are available in [`paper/supplementary/README.md`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/paper/supplementary/README.md) (machine-readable CSVs: [`dataset_summary.csv`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/paper/supplementary/dataset_summary.csv), [`feature_statistics.csv`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/paper/supplementary/feature_statistics.csv), [`shap_summary_30.csv`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/paper/supplementary/shap_summary_30.csv)).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/paper/manuscript/figures/fig4_1_evolved_oblique_tree.png" alt="Evolved Oblique Decision Tree Example" width="88%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/fig4_1_evolved_oblique_tree.png" alt="Evolved Oblique Decision Tree Example" width="88%">
 </p>
 
 ---
@@ -263,11 +263,9 @@ EvoGBM/
 │   ├── models.py           # BaseEvoGBM, EvoGBMClassifier, EvoGBMRegressor
 │   └── core/               # Fused Numba JIT genetics, metrics, encoder, evolver
 ├── docs/                   # Read the Docs documentation (MkDocs Material + API)
-├── tests/                  # Automated unittest suite & smoke scripts
-├── examples/               # Interactive Jupyter experiment notebook
+├── tests/                  # Automated unittest suite (12 tests)
 ├── benchmarks/             # 5-fold CV benchmark suites & figure generators
 ├── paper/
-│   ├── manuscript/         # LaTeX paper sources & publication figures
 │   └── supplementary/      # 30-dataset stats CSVs, reports & SHAP plots
 ├── .github/workflows/      # CI tests, packaging, docs & PyPI Trusted Publishing
 ├── MANIFEST.in             # Strict sdist allowlist for lean PyPI releases
