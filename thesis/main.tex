@@ -84,7 +84,71 @@ Section~\ref{sec:background} reviews decision-tree boosting, oblique split formu
 % ======================================================================
 \section{Background and Preliminaries}
 \label{sec:background}
-% [Burayı birlikte yazacağız: Karar Ağaçları, GBDT, Eğik Bölünme ve GA kavramları]
+
+This section reviews the three lines of work that EvoGBM builds on: greedy gradient-boosted decision trees, oblique and optimal tree induction, and evolutionary algorithms for decision tree learning. It closes by situating EvoGBM against representative methods in Table~\ref{tab:related_work_comparison} and stating the gap addressed in Section~\ref{sec:methodology}.
+
+\subsection{Decision Trees and Gradient Boosting}
+\label{subsec:bg_gbdt}
+
+Classification and Regression Trees (CART) \cite{breiman1984classification} partition the input space $\mathbb{R}^d$ into axis-aligned hyper-rectangles by testing one coordinate at a time ($x_f \ge \theta$). Splits are chosen greedily from root to leaf to minimize local impurity or squared error, followed in practice by cost-complexity pruning to limit overfitting \cite{quinlan1987simplifying}. While single trees are easy to inspect, greedy axis-aligned partitioning suffers from high variance: small perturbations in the training sample can alter an upper split and change the entire downstream structure \cite{hastie2009elements}.
+
+Boosting addresses this variance by combining many shallow learners sequentially. AdaBoost \cite{freund1997decision} fits successive classifiers to reweighted versions of the training set, concentrating weight on misclassified cases. Friedman et al.\ \cite{friedman2000additive} recast AdaBoost as forward stagewise additive modeling of an exponential loss and introduced LogitBoost using Newton steps for logistic regression. Gradient Boosting Machines (GBM) \cite{friedman2001greedy} generalized the idea to any differentiable loss $\mathcal{L}(y, \hat{y})$, fitting each weak learner $f_m$ to the negative gradient of the current predictions and updating the ensemble additively as
+\[
+\hat{y}_i^{(m)} = \hat{y}_i^{(m-1)} + \eta f_m(\mathbf{x}_i),
+\]
+where $\eta \in (0, 1]$ is the learning rate (shrinkage factor). Subsequent variants such as DART \cite{rashmi2015dart} added dropout among trees to curb over-specialization of late boosting rounds.
+
+Modern tabular libraries owe much of their accuracy and speed to second-order optimization and systems engineering. XGBoost \cite{chen2016xgboost} replaces raw first-order residuals with a second-order Taylor surrogate built from gradients $g_i$ and Hessians $h_i$, adding an L1/L2 penalty on leaf weights \cite{hoerl1970ridge} and a penalty on leaf count. For any fixed tree topology, this quadratic objective yields closed-form leaf weights and an exact local split-gain formula. LightGBM \cite{ke2017lightgbm} keeps the same second-order framework but accelerates training via histogram binning, gradient-based one-side sampling, exclusive feature bundling, and leaf-wise growth. CatBoost \cite{prokhorenkova2018catboost} builds symmetric (oblivious) trees where every node at a given depth shares one feature-threshold test, and reduces target leakage on nominal columns through ordered target statistics. Together, these libraries continue to set a strong bar on heterogeneous tabular benchmarks, often matching or surpassing deep neural networks at a fraction of the tuning cost \cite{shwartzziv2022tabular,grinsztajn2022tree,mcelfresh2023when,borisov2024deep}. All three, however, still inherit greedy local splitting along single coordinates.
+
+\subsection{Oblique and Optimal Decision Trees}
+\label{subsec:bg_oblique}
+
+To overcome the staircase approximation of axis-aligned cuts on correlated features, oblique decision trees route samples with a linear hyperplane $\mathbf{w}^\top \mathbf{x} \ge \theta$. Because finding the globally optimal oblique split at even a single node is combinatorially difficult, classical systems relied on heuristic search. Brodley and Utgoff \cite{brodley1995multivariate} combined linear threshold units, recursive least squares, and feature elimination to learn multivariate splits. OC1 \cite{murthy1994system} started from an axis-aligned split or random hyperplane and applied deterministic coordinate perturbation with random restarts to escape poor local optima. Later, HHCART \cite{wickramarachchi2016hhcart} used Householder reflections aligned with the dominant eigenvectors of class covariance matrices to rotate the data before applying standard axis-aligned splitting. Ensemble methods such as Oblique Random Forests \cite{menze2011oblique} and Sparse Projection Oblique Randomer Forests (SPORF) \cite{tomita2020sparse} moved oblique cuts into bagged ensembles by solving regularized linear problems or sampling sparse random projections at each node, trading per-split optimality for diversity and speed.
+
+A second strand aims for stronger joint optimization across the whole tree. Optimal Classification Trees with Hyperplanes (OCT-H) \cite{bertsimas2017optimal} cast tree induction as a mixed-integer optimization problem, searching over all splits and leaf assignments simultaneously. Exact solvers guarantee optimality for very small depths, yet their runtime grows steeply with sample count and feature dimension, making them impractical to invoke dozens or hundreds of times inside sequential boosting. Tree Alternating Optimization (TAO) \cite{carreiraperpinan2018alternating} lowers that cost by holding most of the tree fixed and updating nodes one depth level at a time through reduced optimization subproblems, often using L1 regularization \cite{tibshirani1996regression} to produce sparse oblique hyperplanes. TAO has also been applied inside bagged regression forests \cite{zharmagambetov2020smaller}. Still, alternating updates remain sensitive to initialization and do not optimize a boosting objective with curvature-weighted residuals over multiple coupled rounds.
+
+Restricting each oblique hyperplane to exactly two features produces bivariate splits, $w_1 x_{f_1} + w_2 x_{f_2} \ge \theta$. Pairwise splits capture diagonal interactions between correlated predictors while keeping every decision rule verifiable in a two-dimensional scatter plot. Early work applied exhaustive or heuristic bivariate search to spatial epidemiology \cite{gaudart2005oblique}. More recently, Bollwein and Westphal \cite{bollwein2021branch} proposed a branch-and-bound algorithm for exact bivariate split selection at individual nodes, and Kairgeldin and Carreira-Perpi\~{n}\'{a}n \cite{kairgeldin2024bivariate} trained bivariate decision trees with alternating optimization to obtain compact, accurate models. Because any two-dimensional unit normal lies on the circle $\mathbb{S}^1$, a bivariate split can be parameterized without scale redundancy by a single polar angle $\phi \in [0, 2\pi)$ as $\mathbf{w} = [\cos\phi, \sin\phi]^\top$ \cite{mardia2000directional}. This avoids collinearity between unconstrained weights and naturally supports circular perturbation operators during search.
+
+\subsection{Evolutionary Algorithms for Decision Tree Induction}
+\label{subsec:bg_evolutionary}
+
+Genetic Algorithms (GAs) \cite{holland1975adaptation,goldberg1989genetic} and Genetic Programming (GP) \cite{koza1992genetic} maintain a population of candidate solutions and refine them over generations using fitness-proportional or tournament selection \cite{goldberg1991comparative}, crossover, and mutation. Because tree induction involves coupled discrete choices (which features to test and which branches stay active) and continuous parameters (split angles and thresholds), evolutionary search offers a natural derivative-free way to explore tree structures non-greedily without relying on mixed-integer relaxations or local gradient descent.
+
+As documented in the survey by Barros et al.\ \cite{barros2012survey}, evolutionary tree methods generally encode either axis-aligned, oblique, or mixed decision trees and evolve standalone predictors rather than boosted ensembles. Cant\'{u}-Paz and Kamath \cite{cantupaz2003inducing} used evolutionary algorithms to induce oblique trees, searching over full hyperplane weight vectors at internal nodes to improve upon OC1. Kr\k{e}towski and Grze\'{s} \cite{kretowski2007evolutionary} introduced mixed evolutionary trees allowing both univariate and multivariate tests in the same structure, guided by a combined accuracy and complexity fitness. In a boosting context, del Jesus et al.\ \cite{deljesus2004evolutionary} combined genetic fuzzy-rule classifiers with AdaBoost-style sample reweighting \cite{freund1997decision}, showing that evolutionary learners can benefit from sequential reweighting of hard instances.
+
+Despite appealing global-search properties, earlier evolutionary decision trees rarely displaced standard GBDTs in tabular benchmarks \cite{grinsztajn2022tree,shwartzziv2022tabular}. Three practical bottlenecks explain this gap. First, variable-length, pointer-linked tree representations incur heavy memory indirection when evaluated across large populations, making evolutionary runtimes orders of magnitude slower than histogram-based greedy builders. Second, optimizing raw accuracy, Gini impurity, or unpenalized error invites bloat \cite{koza1992genetic} and overfitting unless carefully balanced with ad-hoc pruning heuristics \cite{barros2012survey}. Third, wasting mutation and crossover budget on continuous leaf predictions ignores the fact that under a quadratic loss surrogate, optimal leaf values are strictly convex and directly solvable by elementary calculus \cite{nocedal2006numerical,chen2016xgboost}.
+
+\subsection{Comparative Positioning and Research Gap}
+\label{subsec:bg_gap}
+
+Table~\ref{tab:related_work_comparison} contrasts representative tree learners, oblique methods, evolutionary systems, and EvoGBM across five design axes: split geometry, tree-search strategy, leaf estimation, boosting curvature, and native categorical handling.
+
+\begin{table}[tbp]
+\centering
+\caption{Design comparison of EvoGBM against representative decision tree, gradient boosting, oblique tree, and evolutionary tree methods.}
+\label{tab:related_work_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+Method / Family & Split Geometry & Tree Search & Leaf Estimation & Boosting Curvature & Native Categoricals \\
+\midrule
+CART \cite{breiman1984classification} & Axis-aligned & Greedy top-down & Empirical mean/freq. & None (single tree) & Subset (original) \\
+AdaBoost / LogitBoost \cite{freund1997decision,friedman2000additive} & Axis-aligned & Greedy top-down & Weighted log-odds / Newton & 1st / 2nd-order & No \\
+XGBoost \cite{chen2016xgboost} & Axis-aligned & Greedy top-down & Closed-form (L2) & 2nd-order (Taylor) & Optional (partition) \\
+LightGBM \cite{ke2017lightgbm} & Axis-aligned & Greedy (leaf-wise) & Closed-form (L2) & 2nd-order (Taylor) & Yes (sorted hist.) \\
+CatBoost \cite{prokhorenkova2018catboost} & Axis-aligned (oblivious) & Greedy (symmetric) & Closed-form (L2) & 2nd-order (Taylor) & Yes (ordered stat.) \\
+OC1 / HHCART \cite{murthy1994system,wickramarachchi2016hhcart} & Full oblique & Greedy + local / reflection & Empirical mean/freq. & None (single tree) & No \\
+OCT-H \cite{bertsimas2017optimal} & Full oblique & Global (MIP / local) & Jointly optimized & None (single tree) & No \\
+TAO / TAO Forests \cite{carreiraperpinan2018alternating,zharmagambetov2020smaller} & Sparse oblique & Alternating opt. & Joint / leaf refit & None (single / RF) & No \\
+Prior GA / GP Trees \cite{cantupaz2003inducing,kretowski2007evolutionary,barros2012survey} & Axis / oblique / mixed & Global (evolutionary) & Empirical / evolved & None (single tree) & Limited / encoding \\
+\midrule
+\textbf{EvoGBM (Proposed)} & \textbf{Bivariate oblique ($\mathbb{S}^1$)} & \textbf{Global (SoA GA)} & \textbf{Closed-form (L2)} & \textbf{2nd-order (Taylor)} & \textbf{Yes (OvR ordered stat.)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Examining Table~\ref{tab:related_work_comparison} highlights an unoccupied corner of the design space. Existing second-order GBDT libraries deliver fast closed-form leaf optimization, regularization, and native categorical support, yet commit to greedy univariate splits. Existing oblique and optimal tree algorithms address diagonal feature interactions, yet either run outside second-order gradient boosting, incur prohibitive MIP overhead per round, or rely on local alternating updates. Existing evolutionary tree algorithms search globally over tree structure, yet typically lack curvature-guided boosting surrogates, analytical leaf solutions, cache-friendly memory layouts, and leak-free categorical handling for multi-class problems. EvoGBM closes this gap by combining unit-circle bivariate oblique evolution in fixed-capacity Structure-of-Arrays chromosomes with closed-form second-order leaf optimization and per-node evolved one-vs-rest ordered target statistics. Section~\ref{sec:methodology} presents the full formulation.
 
 
 % ======================================================================
