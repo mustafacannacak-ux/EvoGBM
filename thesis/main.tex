@@ -1,7 +1,7 @@
 \documentclass[preprint,12pt]{elsarticle}
 
 % ----------------------------------------------------------------------
-% GEREKLİ TEMEL PAKETLER (Elsevier Makale Formatı)
+% Core packages (Elsevier article format)
 % ----------------------------------------------------------------------
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -14,17 +14,17 @@
 \usepackage{rotating}
 \usepackage{hyperref}
 
-% Satır 74'teki elsarticle + hyperref PDF yer imi uyarılarını susturur (0 Warning):
+% Suppress elsarticle + hyperref PDF bookmark warnings
 \pdfstringdefDisableCommands{%
   \def\corref#1{}%
   \def\cnotenum#1{}%
   \def\@corref#1{}%
 }
 
-% Görsellerin bulunduğu klasör yolu
+% Figure search paths
 \graphicspath{{./figures/}{./thesis/figures/}}
 
-\journal{Expert Systems with Applications} % İstenirse başka bir Elsevier dergisi yazılabilir
+\journal{Expert Systems with Applications}
 
 \begin{document}
 
@@ -32,19 +32,39 @@
 
 \title{EvoGBM: Evolutionary Oblique Gradient Boosting Machine with Second-Order Analytic Leaf Optimization}
 
-\author[inst1]{Mustafa Can Nacak}
+\author[inst1,inst2]{Mustafa Can Nacak}
+\ead{mustafacannacak25@hacettepe.edu.tr}
 \ead{mustafacannacak@gmail.com}
 
-\author[inst1]{Duygu İçen\corref{cor1}}
-\cortext[cor1]{Corresponding author}
+\author[inst1]{Duygu \.{I}\c{c}en\corref{cor1}}
+\ead{duyguicn@hacettepe.edu.tr}
+\ead{duyguicen@gmail.com}
+\ead[url]{https://avesis.hacettepe.edu.tr/duyguicn}
+\cortext[cor1]{Corresponding author. Tel.: +90 312 297 7900 (ext. 124).}
 
-\affiliation[inst1]{organization={Department of Statistics / Data Science Graduate Program, Hacettepe University},
+\affiliation[inst1]{organization={Department of Statistics, Hacettepe University},
+            addressline={Beytepe Campus},
+            postcode={06800},
+            city={Ankara},
+            country={Turkey}}
+
+\affiliation[inst2]{organization={Data Science Graduate Program, Hacettepe University},
+            addressline={Beytepe Campus},
+            postcode={06800},
             city={Ankara},
             country={Turkey}}
 
 \begin{abstract}
 Gradient Boosted Decision Trees (GBDT) remain a strong default for tabular data, but standard implementations still rely on greedy, axis-aligned splits. When features are linearly correlated, orthogonal cuts approximate diagonal boundaries with deep staircases that fragment the training data and raise variance. We propose Evolutionary Oblique Gradient Boosting Machine (EvoGBM), an ensemble method that pairs second-order gradient boosting with evolutionary oblique tree induction. Each internal node splits on a bivariate oblique hyperplane whose feature pair, polar orientation angle, and threshold are evolved jointly across the tree by a genetic algorithm, while terminal leaf weights are solved analytically as closed-form optima of a second-order Taylor surrogate. Across 30 benchmark datasets evaluated with 5-fold cross-validation ($15$ binary, $7$ multi-class, $7$ regression, and $1$ geometric ablation task), EvoGBM delivers competitive or leading predictive performance using shallower depth-$3$ topologies than depth-$4$ axis-aligned baselines. Under a matched $30$-tree budget on the $15$ binary benchmarks, EvoGBM attains $86.26\%$ mean accuracy (mean rank $2.37$) and the highest mean AUC-ROC ($0.9032$, tied first rank $2.20$). Under an equal-budget nested 5-fold cross-validation search ($12$ hyperparameter configurations per model), EvoGBM achieves $86.70\%$ mean accuracy (ahead of LightGBM at $86.68\%$ and XGBoost at $86.35\%$, closely trailing CatBoost at $86.87\%$) and $0.9065$ mean AUC-ROC (rank $2.27$). Across the seven multi-class datasets, EvoGBM ranks first in both mean accuracy ($84.17\%$, rank $1.79$) and Macro-F1 rank ($1.43$, mean $0.7997$), and across all seven regression datasets it leads overall in both mean $R^2$ ($0.7637$, rank $1.86$) and mean RMSE ($10.1520$, rank $1.86$). On the ablation suite, bivariate oblique evolution yields a statistically significant $+0.98\%$ paired gain over axis-aligned EvoGBM ($W = 84.50$, one-sided $p = 0.0222$), $+2.47\%$ on Rotated Diagonal ($95.53\%$ vs.\ $93.07\%$), and $+4.33\%$ over XGBoost on $x_1 + 1.4x_2 \ge 0$ ($93.33\%$ vs.\ $89.00\%$).
 \end{abstract}
+
+\begin{highlights}
+\item EvoGBM evolves bivariate oblique trees inside second-order gradient boosting.
+\item Unit-circle split angles and closed-form Taylor leaf weights avoid greedy bloat.
+\item Class-specific one-vs-rest ordered target encoding handles multi-class tables.
+\item Shallow depth-3 oblique trees lead or match depth-4 GBDTs across 30 datasets.
+\item Native oblique importance aligns with SHAP and exports standalone ANSI C99 code.
+\end{highlights}
 
 \begin{keyword}
 Gradient boosting \sep Oblique decision trees \sep Genetic algorithms \sep Second-order Taylor expansion \sep Tabular data learning
@@ -53,7 +73,7 @@ Gradient boosting \sep Oblique decision trees \sep Genetic algorithms \sep Secon
 \end{frontmatter}
 
 % ======================================================================
-% SECTION 1: INTRODUCTION (Word Şablonu -> 1. GİRİŞ)
+% SECTION 1: INTRODUCTION
 % ======================================================================
 \section{Introduction}
 \label{sec:introduction}
@@ -80,7 +100,7 @@ Section~\ref{sec:background} reviews decision-tree boosting, oblique split formu
 
 
 % ======================================================================
-% SECTION 2: BACKGROUND AND PRELIMINARIES (Word Şablonu -> 2. KAVRAMLAR)
+% SECTION 2: BACKGROUND AND PRELIMINARIES
 % ======================================================================
 \section{Background and Preliminaries}
 \label{sec:background}
@@ -152,7 +172,7 @@ Examining Table~\ref{tab:related_work_comparison} highlights an unoccupied corne
 
 
 % ======================================================================
-% SECTION 3: PROPOSED METHODOLOGY (Word Şablonu -> 3. YÖNTEM)
+% SECTION 3: PROPOSED METHODOLOGY
 % ======================================================================
 \section{Proposed Methodology: EvoGBM}
 \label{sec:methodology}
@@ -598,6 +618,7 @@ Bank Marketing$^\ddagger$ & $0.7568 \pm 0.0189$ & $0.8877 \pm 0.0250$ & $0.8883 
 \textbf{Mean AUC-ROC} & $0.8270$ & $0.8983$ & $0.9020$ & $0.9009$ & $\mathbf{0.9032}$ \\
 \textbf{Mean Rank (AUC)} & $5.00$ & $3.07$ & $\mathbf{2.20}$ & $2.53$ & $\mathbf{2.20}$ \\
 \bottomrule
+\multicolumn{6}{l}{\tiny $^\dagger,^\ddagger$Stratified subsamples as defined in Table~\ref{tab:datasets}.}
 \end{tabular}%
 }
 \end{table}
@@ -685,6 +706,7 @@ Airfoil Self-Noise & $4.2877 \pm 0.2702$ & $2.7705 \pm 0.1371$ & $2.7887 \pm 0.1
 \textbf{Mean RMSE} & $12.3335$ & $10.3902$ & $10.1805$ & $10.2052$ & $\mathbf{10.1520}$ \\
 \textbf{Mean Rank (RMSE)} & $5.00$ & $2.43$ & $2.43$ & $3.29$ & $\mathbf{1.86}$ \\
 \bottomrule
+\multicolumn{6}{l}{\tiny $^\S$Random subsample as defined in Table~\ref{tab:datasets}.}
 \end{tabular}%
 }
 \end{table}
@@ -766,6 +788,7 @@ Bank Marketing$^\ddagger$ & $0.7598 \pm 0.0125$ & $0.8973 \pm 0.0192$ & $0.8999 
 \textbf{Mean AUC-ROC} & $0.8461$ & $0.9008$ & $0.9025$ & $\mathbf{0.9085}$ & $0.9065$ \\
 \textbf{Mean Rank (AUC)} & $5.00$ & $2.97$ & $2.83$ & $\mathbf{1.93}$ & $2.27$ \\
 \bottomrule
+\multicolumn{6}{l}{\tiny $^\dagger,^\ddagger$Stratified subsamples as defined in Table~\ref{tab:datasets}.}
 \end{tabular}%
 }
 \end{table}
@@ -976,6 +999,7 @@ Abalone Age & Regression & $8$ & $1045$ & $0.929$ & $8.63 \times 10^{-4}$ & $3/3
 Auto MPG & Regression & $7$ & $100$ & $0.893$ & $6.81 \times 10^{-3}$ & $2/3$ \\
 Airfoil Self-Noise & Regression & $5$ & $376$ & $1.000$ & $<10^{-15}$ & $3/3$ \\
 \bottomrule
+\multicolumn{7}{l}{\tiny $^\dagger,^\ddagger,^\S$Subsamples as defined in Table~\ref{tab:datasets}.}
 \end{tabular}%
 }
 \end{table}
@@ -984,7 +1008,7 @@ Table~\ref{tab:shap_summary_all} extends this SHAP versus $\mathcal{I}_f$ consis
 
 
 % ======================================================================
-% SECTION 5: CONCLUSION (Word Şablonu -> 5. SONUÇ VE ÖNERİLER)
+% SECTION 5: CONCLUSION
 % ======================================================================
 \section{Conclusion}
 \label{sec:conclusion}
@@ -996,6 +1020,22 @@ Empirical evaluation across 30 tabular benchmarks ($504$ total features) on a st
 Three practical limitations bound the current design. First, although class-specific one-vs-rest ordered target encoding eliminates scalar label collisions on purely discrete and imbalanced datasets such as \textit{Car Evaluation} ($d_{\text{num}} = 0, d_{\text{cat}} = 6$, lifting EvoGBM to $90.45\%$ accuracy and $0.6961$ Macro-F1 ahead of CART, CatBoost, and XGBoost's Macro-F1), smoothed linear combinations over discrete codes still trail leaf-wise exact discrete level partitions in LightGBM ($94.16\%$ / $0.8301$) when no continuous geometry exists. Second, evaluating $N_p \times G_{\max} = 900$ candidate chromosomes per boosting round incurs higher training wall-clock time than histogram binning ($0.054$ to $1.214\,\text{s}$ per fold under fixed budgets and $2.44$ to $8.70\,\text{s}$ per fold under 12-candidate nested HPO, versus $0.19$ to $0.78\,\text{s}$ per fold for LightGBM), scaling linearly with the number of classes $C$ in multi-class Softmax boosting. Third, native attribution $\mathcal{I}_f$ disperses importance across collinear predictors (\textit{Energy Efficiency}, $\rho = 0.357$), and \texttt{to\_c\_code()} currently targets numerical feature pipelines without categorical lookup tables.
 
 Several direct research avenues address these limitations. First, for large-scale tabular workloads ($n \ge 10^5\text{--}10^6$), extending the contiguous SoA layout to fully device-resident CUDA training kernels offers substantial headroom: whereas CPU execution avoids host-to-device PCIe transfers and kernel-launch overhead at small-to-medium scales ($n \in [150, 4{,}601]$), block-level shared-memory $(G_j, H_j)$ reductions (mitigating \texttt{atomicAdd} contention) paired with in-VRAM genetic operators will allow wider populations ($N_p \in [256, 2048]$) and deeper oblique searches when supported by strong $(\gamma, \lambda)$ regularization or gradient-based sampling to guard against inner-loop overfitting. Second, introducing hybrid split nodes that retain native discrete subset partitions alongside bivariate oblique cuts would close the accuracy gap on strictly categorical tables. Third, reducing the inner-loop evolutionary evaluation budget without degrading split quality is a direct algorithmic opportunity: stagnation-triggered linear trust-region shrinkage around elite $(\phi_k, \theta_k)$ parameters, closed-form rank-weighted covariance adaptation over active sparse feature subspaces, warm-starting candidate populations via analytical gradient-weighted linear directions or a cross-tree replay buffer of high-gain split vectors, and adaptive early generation stopping can accelerate convergence in high-dimensional tabular spaces while lowering per-round population overhead. Fourth, generalizing polar parameterization to sparse $k$-variate hyperspherical projections ($k \ge 3$) and embedding compact categorical lookup tables into \texttt{to\_c\_code()} remain promising engineering extensions.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Mustafa Can Nacak:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft, Writing -- review \& editing.
+\textbf{Duygu \.{I}\c{c}en:} Conceptualization, Supervision, Validation, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+All 30 benchmark datasets used in this study are publicly available through the UCI Machine Learning Repository, OpenML, and scikit-learn. The complete \texttt{evogbm} source code, 30-dataset benchmarking and nested cross-validation scripts, statistical audit outputs, CPU runtime logs, and supplementary SHAP diagnostic reports are openly available at \url{https://github.com/mustafacannacak-ux/EvoGBM}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work the authors used large language model coding and writing assistants in order to improve language readability, refactor benchmarking and LaTeX formatting scripts, and verify bibliography consistency. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
