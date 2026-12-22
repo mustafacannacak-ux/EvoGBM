@@ -1,21 +1,24 @@
 <p align="center">
-  <img src="docs/assets/evogbm_logo.png" alt="EvoGBM Logo" width="440">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm_logo.png" alt="EvoGBM Logo" width="440">
 </p>
 
 # EvoGBM: Evolutionary Oblique Gradient Boosting Machine
 
-**English** | [Türkçe](README.tr.md) | [Documentation Website](https://mustafacannacak-ux.github.io/EvoGBM/)
+**English** | [Türkçe](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/README.tr.md) | [Read the Docs](https://evogbm.readthedocs.io/en/stable/) | [Project Showcase](https://mustafacannacak-ux.github.io/EvoGBM/)
 
+[![PyPI](https://img.shields.io/pypi/v/evogbm.svg?color=1B4F72)](https://pypi.org/project/evogbm/)
+[![Docs](https://readthedocs.org/projects/evogbm/badge/?version=stable)](https://evogbm.readthedocs.io/en/stable/)
+[![CI](https://github.com/mustafacannacak-ux/EvoGBM/actions/workflows/ci.yml/badge.svg)](https://github.com/mustafacannacak-ux/EvoGBM/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-1B4F72.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-117A65.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-117A65.svg)](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE)
 [![Scikit-Learn](https://img.shields.io/badge/API-Scikit--Learn%20Compatible-2C3E50.svg)](https://scikit-learn.org/)
 [![Numba JIT](https://img.shields.io/badge/Engine-Numba%20Parallel%20JIT-1B4F72.svg)](https://numba.pydata.org/)
-[![Benchmarks](https://img.shields.io/badge/Validation-5--Fold%20CV%20Verified-A93226.svg)](#benchmark-summary-5-fold-cv)
+[![Benchmarks](https://img.shields.io/badge/Validation-5--Fold%20CV%20Verified-A93226.svg)](#benchmark-summary-30-datasets-5-fold-cv)
 
 **EvoGBM** is a Scikit-Learn compatible gradient boosting framework that combines **second-order Taylor closed-form leaf optimization** with **global evolutionary search over bivariate oblique split hyperplanes** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$). Instead of approximating diagonal or correlated decision boundaries through deep axis-aligned staircases, EvoGBM evolves compact Structure of Arrays (SoA) trees whose internal splits rotate freely while leaf weights are solved deterministically in closed form.
 
 <p align="center">
-  <img src="thesis/figures/fig3_1_workflow.png" alt="EvoGBM Five-Stage Bilevel Architecture" width="92%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/thesis/figures/fig3_1_workflow.png" alt="EvoGBM Five-Stage Bilevel Architecture" width="92%">
 </p>
 
 ---
@@ -24,7 +27,7 @@
 
 1. **Bivariate Oblique & Hybrid Splits (`oblique=True`):** Each internal node evaluates a unit-norm linear projection parameterized by polar angle $\phi_k \in (-\pi, \pi]$, with an evolutionary `ObliqueToggleMutation` that can prune sparse splits back to axis-aligned cuts ($f_{k,2} = -1$) whenever orthogonal partitions suffice.
 2. **Closed-Form Second-Order Taylor Leaf Optimization:** Leaf weights are excluded from genetic search and solved deterministically as $w_j^* = -G_j / (H_j + \lambda)$ with reachable-leaf complexity penalty $-\gamma |\mathcal{T}_{\text{reach}}(\mathbf{C})|$ to suppress tree bloat.
-3. **Fused Numba JIT Execution & Bit-Exact Determinism:** Population initialization, tournament selection, binary subtree crossover, and six specialized mutations execute in compiled Numba JIT kernels (`0.05–0.14 s` warm-JIT training for 30 trees on medium datasets; `0.19 µs/sample` packed CPU inference). Repeated runs with the same `random_state` are bit-identical.
+3. **Fused Numba JIT Execution & Bit-Exact Determinism:** Population initialization, tournament selection, binary subtree crossover, and six specialized mutations execute in compiled Numba JIT kernels (`0.05–0.28 s` warm-JIT training for 30 trees on binary/regression benchmarks; `0.22 µs/sample` packed CPU inference). Repeated runs with the same `random_state` are bit-identical.
 4. **Native Categoricals & Missing-Value Routing:** Supports pandas DataFrames and NumPy arrays natively via permutation-ordered target encoding with evolvable node-level smoothing $\alpha_k \in [0.5, 8.0]$ and evolved binary `NaN` routing bits $b_{k,\text{nan}} \in \{0, 1\}$.
 5. **Flexible Training Modes:** Supports continuous regression (`SquaredErrorLoss`), binary classification (`BinaryCrossEntropyLoss`), $C$-class Softmax classification (`SoftmaxCrossEntropyLoss`), DART tree dropout (`booster="dart"`), GOSS gradient subsampling (`goss=True`), validation-based `early_stopping_rounds`, and custom differentiable objectives.
 6. **Built-in Interpretability & Standalone C99 Export:** Computes post-hoc-free Oblique Structural Gain feature importances (`model.feature_importances_`) and exports numeric ensembles to zero-dependency ANSI C99 (`model.to_c_code()`).
@@ -33,16 +36,22 @@
 
 ## Installation
 
-### Install directly from GitHub (`pip`)
+### Install from PyPI (`pip`)
 
 ```bash
-pip install git+https://github.com/mustafacannacak-ux/EvoGBM.git
+pip install evogbm
 ```
 
 ### Install with benchmark & visualization extras
 
 ```bash
-pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/EvoGBM.git"
+pip install "evogbm[benchmarks]"
+```
+
+### Install the latest development version from GitHub
+
+```bash
+pip install git+https://github.com/mustafacannacak-ux/EvoGBM.git
 ```
 
 ### Local editable installation (for development & reproducing thesis benchmarks)
@@ -50,7 +59,7 @@ pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/EvoG
 ```bash
 git clone https://github.com/mustafacannacak-ux/EvoGBM.git
 cd EvoGBM
-pip install -e .
+pip install -e ".[dev]"
 ```
 
 Verify the installation:
@@ -58,8 +67,6 @@ Verify the installation:
 ```bash
 python -c "import evogbm; from evogbm import EvoGBMClassifier, EvoGBMRegressor; print(evogbm.__version__)"
 ```
-
-> **Note:** A PyPI distribution (`pip install evogbm`) is planned following journal publication. Until then, install directly from GitHub or a local clone as shown above.
 
 ---
 
@@ -215,7 +222,7 @@ c_source = clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
 All experiments below follow strict **5-fold cross-validation** (`random_state=42`) with fold-local `OrdinalEncoder` for baselines and identical ensemble budgets across all GBDT libraries ($M = 30$, $\eta = 0.10$ for classification, $\eta = 0.15$ for regression).
 
 <p align="center">
-  <img src="thesis/figures/decision_boundaries.png" alt="Empirical Decision Boundaries Comparison" width="88%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/thesis/figures/decision_boundaries.png" alt="Empirical Decision Boundaries Comparison" width="88%">
 </p>
 
 - **Binary Classification (15 Diverse Datasets):** **1st-ranked Mean AUC-ROC (`0.9032`, tied 1st rank `2.20`)** and **`86.26%` Mean Accuracy** (rank `2.37`; ahead of XGBoost `86.22%`, CatBoost `86.08%`, CART `82.53%`; close to LightGBM `86.45%`), with highly significant Friedman differences ($\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$; Nemenyi CD = `1.58`).
@@ -225,10 +232,10 @@ All experiments below follow strict **5-fold cross-validation** (`random_state=4
 
 ## Supplementary Material & Dataset Statistics
 
-Full feature-level descriptive statistics across all **30 benchmark datasets (504 total attributes: 446 numerical, 58 categorical)**—including mean, standard deviation, median, $Q_1, Q_3$, IQR, min, max, Fisher-Pearson skewness, excess kurtosis, categorical cardinality, mode share, Shannon entropy, and missingness—plus all 30 per-dataset Monte Carlo SHAP vs. Oblique Structural Gain ($\mathcal{I}_f$) plots are available in [`supplementary/README.md`](supplementary/README.md) (machine-readable CSVs: [`dataset_summary.csv`](supplementary/dataset_summary.csv), [`feature_statistics.csv`](supplementary/feature_statistics.csv), [`shap_summary_30.csv`](supplementary/shap_summary_30.csv)).
+Full feature-level descriptive statistics across all **30 benchmark datasets (504 total attributes: 446 numerical, 58 categorical)**—including mean, standard deviation, median, $Q_1, Q_3$, IQR, min, max, Fisher-Pearson skewness, excess kurtosis, categorical cardinality, mode share, Shannon entropy, and missingness—plus all 30 per-dataset Monte Carlo SHAP vs. Oblique Structural Gain ($\mathcal{I}_f$) plots are available in [`supplementary/README.md`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/supplementary/README.md) (machine-readable CSVs: [`dataset_summary.csv`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/supplementary/dataset_summary.csv), [`feature_statistics.csv`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/supplementary/feature_statistics.csv), [`shap_summary_30.csv`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/supplementary/shap_summary_30.csv)).
 
 <p align="center">
-  <img src="thesis/figures/fig4_1_evolved_oblique_tree.png" alt="Evolved Oblique Decision Tree Example" width="88%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/thesis/figures/fig4_1_evolved_oblique_tree.png" alt="Evolved Oblique Decision Tree Example" width="88%">
 </p>
 
 ---
@@ -258,9 +265,14 @@ evogbm/
 ├── core/ & models.py       # Backward-compatible root re-export shims
 ├── tests/                  # Automated unittest suite
 ├── benchmarks/             # 5-fold CV benchmark suites & Q1 figure generators
-├── docs/                   # Bilingual GitHub Pages documentation site (EN / TR)
+├── docs/                   # Bilingual GitHub Pages project showcase (EN / TR)
+├── docs_site/              # Read the Docs MkDocs Material documentation source
 ├── thesis/                 # Manuscript LaTeX sources & 300 DPI RGB figures
-└── pyproject.toml          # PEP 621 package metadata & dependencies
+├── .github/workflows/      # CI testing, packaging, docs, and PyPI Trusted Publishing
+├── MANIFEST.in             # Strict sdist allowlist for lean PyPI releases
+├── CITATION.cff            # GitHub citation metadata
+├── CHANGELOG.md            # Release history
+└── pyproject.toml          # PEP 621 package metadata & single-source dynamic version
 ```
 
 ---
@@ -278,4 +290,4 @@ evogbm/
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE).

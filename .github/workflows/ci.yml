@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Unit tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  package:
+    name: Build & verify wheel / sdist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and check distributions
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+          ls -lh dist/
+      - name: Smoke-test installed wheel outside repository root
+        run: |
+          pip install dist/*.whl
+          cd /tmp
+          python -c "import numpy as np; import evogbm; from evogbm import EvoGBMClassifier, EvoGBMRegressor; X = np.random.default_rng(0).normal(size=(60, 4)); yb = (X[:, 0] + X[:, 1] > 0).astype(int); yr = X[:, 0] + 0.5 * X[:, 1]; c = EvoGBMClassifier(n_estimators=5, population_size=12, generations=4, random_state=0).fit(X, yb); r = EvoGBMRegressor(n_estimators=5, population_size=12, generations=4, random_state=0).fit(X, yr); assert c.predict_proba(X).shape == (60, 2); assert r.predict(X).shape == (60,); print('Wheel smoke test OK:', evogbm.__version__)"
+
+  docs:
+    name: Build Read the Docs (MkDocs strict)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install docs dependencies and build
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[docs]"
+          mkdocs build --strict

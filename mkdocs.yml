@@ -1,0 +1,87 @@
+site_name: EvoGBM
+site_description: Evolutionary Oblique Gradient Boosting Machine with Second-Order Analytic Leaf Optimization
+site_url: https://evogbm.readthedocs.io/en/stable/
+repo_url: https://github.com/mustafacannacak-ux/EvoGBM
+repo_name: mustafacannacak-ux/EvoGBM
+docs_dir: docs_site
+edit_uri: edit/main/docs_site/
+
+theme:
+  name: material
+  logo: assets/evogbm_logo.png
+  favicon: assets/evogbm_icon.png
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [.]
+          options:
+            docstring_style: numpy
+            show_root_heading: true
+            show_source: true
+            show_signature_annotations: true
+            separate_signature: true
+            members_order: source
+
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - toc:
+      permalink: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - User Guide:
+      - Quickstart: user-guide/quickstart.md
+      - Categoricals & Missing Values: user-guide/categoricals-and-nan.md
+      - Advanced Features: user-guide/advanced.md
+  - Theory & Algorithm: theory.md
+  - Benchmarks: benchmarks.md
+  - API Reference:
+      - Estimators: api/estimators.md
+      - Encoder & Losses: api/encoder-and-losses.md
+  - Changelog: changelog.md
+  - Citation: citation.md

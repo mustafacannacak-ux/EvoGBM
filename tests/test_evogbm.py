@@ -239,7 +239,7 @@ class TestEvoGBMSuite(unittest.TestCase):
         from evogbm import EvoGBMClassifier as PkgClf
         from evogbm import EvoGBMRegressor as PkgReg
 
-        self.assertEqual(evogbm.__version__, "1.0.0")
+        self.assertRegex(evogbm.__version__, r"^\d+\.\d+\.\d+")
         self.assertIs(PkgClf, EvoGBMClassifier)
         self.assertIs(PkgReg, EvoGBMRegressor)
 

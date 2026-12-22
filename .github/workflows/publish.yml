@@ -1,0 +1,85 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      testpypi:
+        description: "Upload to TestPyPI instead of PyPI"
+        type: boolean
+        default: true
+
+jobs:
+  build:
+    name: Build & validate distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: python -m pip install --upgrade pip build twine
+      - name: Verify release tag matches evogbm.__version__
+        if: github.event_name == 'release'
+        run: |
+          python -c "
+          import os, re
+          tag = os.environ['GITHUB_REF_NAME'].lstrip('v')
+          with open('evogbm/__init__.py', encoding='utf-8') as f:
+              m = re.search(r'__version__\s*=\s*\"([^\"]+)\"', f.read())
+          assert m, 'Could not find __version__'
+          ver = m.group(1)
+          print(f'Tag={tag}, __version__={ver}')
+          assert tag == ver, f'Tag {tag} does not match evogbm.__version__ {ver}'
+          "
+      - name: Build wheel and sdist
+        run: python -m build
+      - name: Check metadata with twine
+        run: |
+          twine check dist/*
+          ls -lh dist/
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish-pypi:
+    name: Publish to PyPI (OIDC)
+    needs: build
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && !inputs.testpypi)
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/evogbm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+      - name: Publish package to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-testpypi:
+    name: Publish to TestPyPI (OIDC)
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.testpypi
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/evogbm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+      - name: Publish package to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/

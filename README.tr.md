@@ -1,21 +1,24 @@
 <p align="center">
-  <img src="docs/assets/evogbm_logo.png" alt="EvoGBM Logosu" width="440">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm_logo.png" alt="EvoGBM Logosu" width="440">
 </p>
 
 # EvoGBM: Evrimsel Eğik Karar Ağaçlı Gradyan Artırma
 
-[English](README.md) | **Türkçe** | [Dokümantasyon Sitesi](https://mustafacannacak-ux.github.io/EvoGBM/?lang=tr)
+[English](README.md) | **Türkçe** | [Read the Docs](https://evogbm.readthedocs.io/en/stable/) | [Proje Vitrini](https://mustafacannacak-ux.github.io/EvoGBM/?lang=tr)
 
+[![PyPI](https://img.shields.io/pypi/v/evogbm.svg?color=1B4F72)](https://pypi.org/project/evogbm/)
+[![Docs](https://readthedocs.org/projects/evogbm/badge/?version=stable)](https://evogbm.readthedocs.io/en/stable/)
+[![CI](https://github.com/mustafacannacak-ux/EvoGBM/actions/workflows/ci.yml/badge.svg)](https://github.com/mustafacannacak-ux/EvoGBM/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-1B4F72.svg)](https://www.python.org/)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-117A65.svg)](LICENSE)
 [![Scikit-Learn](https://img.shields.io/badge/API-Scikit--Learn%20Uyumlu-2C3E50.svg)](https://scikit-learn.org/)
 [![Numba JIT](https://img.shields.io/badge/Motor-Numba%20Paralel%20JIT-1B4F72.svg)](https://numba.pydata.org/)
-[![Doğrulama](https://img.shields.io/badge/Doğrulama-5--Katlı%20CV-A93226.svg)](#5-katlı-çapraz-doğrulama-özet-sonuçları)
+[![Doğrulama](https://img.shields.io/badge/Doğrulama-5--Katlı%20CV-A93226.svg)](#5-katlı-çapraz-doğrulama-özet-sonuçları-30-veri-seti)
 
 **EvoGBM**, geleneksel gradyan artırma kütüphanelerinin (XGBoost, LightGBM, CatBoost) eksene paralel tek değişkenli bölünme sınırını aşan, Scikit-Learn uyumlu bir makine öğrenmesi kütüphanesidir. İç içe iki seviyeli (bilevel) hibrit tasarımında; **iki değişkenli eğik bölünme hiperdüzlemleri** ($\mathbf{w}_k^T \mathbf{x} = \cos\phi_k \, x_{f_1} + \sin\phi_k \, x_{f_2} \ge \theta_k$) genetik algoritma ile evrimleştirilirken, terminal yaprak ağırlıkları **ikinci mertebe Taylor yaklaşımı** üzerinden kapalı formda deterministik olarak çözülür.
 
 <p align="center">
-  <img src="thesis/figures/fig3_1_workflow.png" alt="EvoGBM Beş Aşamalı Mimari Akış Şeması" width="92%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/thesis/figures/fig3_1_workflow.png" alt="EvoGBM Beş Aşamalı Mimari Akış Şeması" width="92%">
 </p>
 
 ---
@@ -24,7 +27,7 @@
 
 1. **İki Değişkenli Eğik ve Hibrit Bölünmeler (`oblique=True`):** Her iç düğüm kutupsal açı $\phi_k \in (-\pi, \pi]$ ile birim normal vektörü parametrelenmiş doğrusal bir kesim uygular. `ObliqueToggleMutation` operatörü sayesinde gereken düğümler eksen-hizalı tek değişkenli kesimlere ($f_{k,2} = -1$) otomatik olarak dönebilir.
 2. **Kapalı Formda İkinci Mertebe Analitik Yaprak Çözücü:** Sürekli yaprak ağırlıkları genetik arama uzayından tamamen çıkarılır ve $w_j^* = -G_j / (H_j + \lambda)$ denklemiyle doğrudan çözülür. Erişilebilir yaprak sayısını sayan $-\gamma |\mathcal{T}_{\text{reach}}(\mathbf{C})|$ cezası ağaç şişmesini engeller.
-3. **Birleştirilmiş Numba JIT ve Bit-Düzeyinde Determinizm:** Popülasyon başlatma, turnuva seçimi, alt ağaç çaprazlaması ve altı özel mutasyon derlenmiş Numba JIT çekirdeklerinde çalışır (orta boyutlu veri setlerinde 30 ağaçlık warm-JIT eğitim `0.05–0.14 s`; örnek başına çıkarım `0.19 µs`). Aynı `random_state` ile ardışık çalıştırmalar bit düzeyinde aynıdır.
+3. **Birleştirilmiş Numba JIT ve Bit-Düzeyinde Determinizm:** Popülasyon başlatma, turnuva seçimi, alt ağaç çaprazlaması ve altı özel mutasyon derlenmiş Numba JIT çekirdeklerinde çalışır (ikili ve regresyon veri setlerinde 30 ağaçlık warm-JIT eğitim `0.05–0.28 s`; örnek başına CPU çıkarım `0.22 µs`). Aynı `random_state` ile ardışık çalıştırmalar bit düzeyinde aynıdır.
 4. **Yerel Kategorik Destek ve `NaN` Yönlendirme:** `pandas.DataFrame` veya NumPy dizilerini doğrudan kabul eder; permütasyon-sıralı hedef kodlama, düğüm düzeyinde evrimleşen yumuşatma parametresi ($\alpha_k \in [0.5, 8.0]$) ve IEEE-754 korumalı kayıp değer yönlendirme biti ($b_{k,\text{nan}} \in \{0, 1\}$) içerir.
 5. **Çok Yönlü Eğitim Seçenekleri:** Sürekli regresyon, ikili sınıflandırma, çok sınıflı Softmax ($C \ge 3$), DART ağaç düşürme (`booster="dart"`), GOSS alt örnekleme (`goss=True`), doğrulama tabanlı erken durdurma (`early_stopping_rounds`) ve özel amaç fonksiyonlarını (`objective`) destekler.
 6. **Yerleşik Açıklanabilirlik ve ANSI C99 Dışa Aktarım:** Eğitim sırasında kare projeksiyon ağırlıklarıyla Özellik Önemi (`model.feature_importances_`) hesaplar ve sayısal modelleri bağımsız ANSI C99 koduna (`model.to_c_code()`) derler.
@@ -33,16 +36,22 @@
 
 ## Kurulum (`pip install`)
 
-### GitHub üzerinden doğrudan kurulum
+### PyPI üzerinden kurulum (önerilen)
 
 ```bash
-pip install git+https://github.com/mustafacannacak-ux/EvoGBM.git
+pip install evogbm
 ```
 
 ### Benchmark ve görselleştirme eklentileri ile kurulum
 
 ```bash
-pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/EvoGBM.git"
+pip install "evogbm[benchmarks]"
+```
+
+### GitHub üzerinden geliştirici sürümü kurulumu
+
+```bash
+pip install git+https://github.com/mustafacannacak-ux/EvoGBM.git
 ```
 
 ### Yerel geliştirici kurulumu (kod üzerinde çalışma ve deneyleri tekrarlama için)
@@ -50,7 +59,7 @@ pip install "evogbm[benchmarks] @ git+https://github.com/mustafacannacak-ux/EvoG
 ```bash
 git clone https://github.com/mustafacannacak-ux/EvoGBM.git
 cd EvoGBM
-pip install -e .
+pip install -e ".[dev]"
 ```
 
 Kurulumu doğrulamak için:
@@ -58,8 +67,6 @@ Kurulumu doğrulamak için:
 ```bash
 python -c "import evogbm; from evogbm import EvoGBMClassifier, EvoGBMRegressor; print(evogbm.__version__)"
 ```
-
-> **Not:** Makale yayın sürecinin ardından `pip install evogbm` şeklinde PyPI dağıtımı da sunulacaktır. Şimdilik doğrudan GitHub üzerinden veya yerel kopyadan `pip` ile kurabilirsiniz.
 
 ---
 
@@ -213,7 +220,7 @@ c_kodu = clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
 Tüm deneyler kat-içi (`fold-local`) `OrdinalEncoder` ve tüm GBDT çerçeveleri arasında birebir eşitlenmiş hiperparametrelerle ($M = 30$; sınıflandırmada $\eta = 0.10$, regresyonda $\eta = 0.15$) **5-katlı çapraz doğrulama** üzerinden gerçekleştirilmiştir.
 
 <p align="center">
-  <img src="thesis/figures/decision_boundaries.png" alt="Karar Sınırları Karşılaştırması" width="88%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/thesis/figures/decision_boundaries.png" alt="Karar Sınırları Karşılaştırması" width="88%">
 </p>
 
 - **İkili Sınıflandırma (15 Farklı Veri Seti):** **1. sıra ortalama AUC-ROC (`0.9032`, ortak 1. sıra `2.20`)** ve **`%86.26` ortalama doğruluk** (sıra `2.37`; XGBoost `%86.22`, CatBoost `%86.08`, CART `%82.53`, LightGBM `%86.45`; Friedman $\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$).

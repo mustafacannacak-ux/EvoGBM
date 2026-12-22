@@ -1,0 +1,69 @@
+# Advanced Features
+
+## DART Tree Dropout & GOSS Subsampling
+
+EvoGBM supports **DART** stochastic tree dropout (`booster="dart"`) to curb over-specialization in late boosting rounds, and **GOSS** (Gradient-Based One-Side Sampling, `goss=True`) to focus evolution on high-gradient instances.
+
+```python
+from evogbm import EvoGBMClassifier
+
+clf = EvoGBMClassifier(
+    n_estimators=30,
+    learning_rate=0.10,
+    booster="dart",
+    rate_drop=0.2,
+    skip_drop=0.5,
+    goss=True,
+    top_rate=0.2,
+    other_rate=0.1,
+    random_state=42,
+)
+```
+
+In multi-class Softmax boosting, DART scales dropped tree weights once per boosting round (not \(C\) times), and `early_stopping_rounds` restores the exact `best_iteration_` and DART weight snapshot.
+
+## Custom Differentiable Objectives
+
+Supply any callable `objective(y_true, y_pred) -> (grad, hess)` returning first- and second-order derivatives with respect to the raw prediction:
+
+```python
+import numpy as np
+from evogbm import EvoGBMRegressor
+
+def pseudo_huber(y_true, y_pred):
+    delta = 1.0
+    diff = y_pred - y_true
+    denom = np.sqrt(1.0 + (diff / delta) ** 2)
+    grad = diff / denom
+    hess = 1.0 / (denom ** 3)
+    return grad, hess
+
+reg = EvoGBMRegressor(n_estimators=20, learning_rate=0.15, objective=pseudo_huber, random_state=42)
+```
+
+## Oblique Structural Gain Feature Importance
+
+During training, EvoGBM accumulates **Oblique Structural Gain** (\(\mathcal{I}_f\)) from the squared hyperplane weights \((w_{k,1}^2, w_{k,2}^2)\) of every active internal split weighted by split gain. It adds zero post-hoc runtime cost and normalizes to sum to `1.0`.
+
+```python
+importances = clf.feature_importances_
+```
+
+Across the 30-dataset benchmark, \(\mathcal{I}_f\) achieves Spearman rank correlation \(\rho \ge 0.800\) against Monte Carlo Permutation SHAP on 27 of 30 datasets.
+
+## Standalone ANSI C99 Export (`to_c_code()`)
+
+Numerical EvoGBM ensembles can be exported to zero-dependency standalone ANSI C99 source code for embedded or latency-critical deployment without Python:
+
+```python
+c_source = clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
+```
+
+Compile as a shared library:
+
+```bash
+gcc -O3 -shared -fPIC -o model.so evogbm_model.c -lm
+```
+
+!!! warning "Categorical models"
+    `to_c_code()` currently targets numerical feature pipelines and raises `NotImplementedError` for models fitted with categorical features.

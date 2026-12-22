@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "EvoGBM: Evolutionary Oblique Gradient Boosting Machine"
+message: "If you use EvoGBM in your research, please cite it using the metadata below."
+type: software
+version: "0.1.0"
+date-released: "2026-12-22"
+license: MIT
+repository-code: "https://github.com/mustafacannacak-ux/EvoGBM"
+url: "https://evogbm.readthedocs.io/en/stable/"
+keywords:
+  - gradient boosting
+  - oblique decision trees
+  - genetic algorithms
+  - second-order Taylor expansion
+  - tabular machine learning
+  - scikit-learn
+  - numba
+authors:
+  - family-names: Nacak
+    given-names: Mustafa Can
+    email: mustafacannacak25@hacettepe.edu.tr
+    affiliation: "Department of Statistics / Data Science Graduate Program, Hacettepe University, Ankara, Turkey"
+  - family-names: İçen
+    given-names: Duygu
+    email: duyguicn@hacettepe.edu.tr
+    affiliation: "Department of Statistics, Hacettepe University, Ankara, Turkey"
