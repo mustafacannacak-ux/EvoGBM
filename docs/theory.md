@@ -67,3 +67,8 @@ compact weak learner \(f_m\) with analytical leaf weights \(w_j^*\), and the
 ensemble updates additively with shrinkage \(\eta\):
 
 \[\hat{y}_i^{(m)} = \hat{y}_i^{(m-1)} + \eta \, f_m(\mathbf{x}_i).\]
+
+<figure class="fig-card">
+  <img src="../assets/fig4_1_evolved_oblique_tree.png" alt="Evolved depth-3 bivariate oblique decision tree example">
+  <figcaption>Figure 2. Example evolved depth-3 bivariate oblique decision tree showing unit-circle split projections and closed-form terminal leaf weights</figcaption>
+</figure>
