@@ -6,7 +6,7 @@ bilevel loop.
 
 <figure class="fig-card">
   <img src="../assets/fig3_1_workflow.png" alt="EvoGBM Five-Stage Bilevel Architecture">
-  <figcaption>Figure 1. Five-stage bilevel EvoGBM workflow combining outer second-order gradient boosting with inner Structure-of-Arrays evolutionary tree induction.</figcaption>
+  <figcaption>Figure 1. Five-stage bilevel EvoGBM workflow combining outer second-order gradient boosting with inner Structure-of-Arrays evolutionary tree induction</figcaption>
 </figure>
 
 ## Stage 1: Second-Order Residual Statistics

@@ -1,46 +1,155 @@
 ---
-title: EvoGBM — Evolutionary Oblique Gradient Boosting Machine
+title: EvoGBM — Oblique gradient boosting with closed-form leaves
 hide:
   - navigation
   - toc
 ---
 
-<div class="evogbm-hero">
-  <img src="assets/evogbm_icon.png" alt="EvoGBM Icon" class="evogbm-hero-badge-icon" />
-  <div class="evogbm-hero-body">
-    <span class="evogbm-hero-pill">v0.1.2 Beta &middot; MIT License &middot; Python 3.10+</span>
-    <h1>EvoGBM</h1>
-    <p class="evogbm-hero-subtitle">
-      Scikit-learn compatible gradient boosting that evolves shallow bivariate oblique
-      split hyperplanes on the unit circle&nbsp;\(\mathbb{S}^1\) while solving terminal
-      leaf weights analytically via a second-order Taylor surrogate.
+<div class="evo-hero" markdown="0">
+  <div>
+    <div class="evo-meta">evogbm 0.1.2 &middot; MIT &middot; Python 3.10+</div>
+    <h1>Oblique gradient boosting with closed-form leaves</h1>
+    <p class="evo-lead">
+      EvoGBM evolves shallow bivariate hyperplanes on the unit circle S&sup1;
+      (<span class="evo-math-inline">cos &phi;<sub>k</sub>&thinsp;x<sub>1</sub> + sin &phi;<sub>k</sub>&thinsp;x<sub>2</sub> &ge; &theta;<sub>k</sub></span>)
+      and solves every leaf weight analytically with a second-order Taylor surrogate.
+      Built on Numba JIT and compatible with scikit-learn.
     </p>
-    <div class="evogbm-hero-actions">
-      <a class="evogbm-btn-primary" href="installation/">Get Started</a>
-      <a class="evogbm-btn-secondary" href="api/estimators/">API Reference</a>
-      <span class="evogbm-install-cmd">pip install evogbm</span>
+    <div class="evo-actions">
+      <a class="evo-btn-primary" href="installation/">Get started</a>
+      <a class="evo-btn-secondary" href="api/estimators/">API reference</a>
+    </div>
+    <div class="evo-install">
+      <span class="evo-install-prompt">$</span>
+      <span>pip install evogbm</span>
+    </div>
+  </div>
+
+  <div class="evo-diagram-panel">
+    <div class="evo-diagram-header">
+      <span>bivariate split &middot; x<sub>1</sub>, x<sub>2</sub></span>
+      <span class="evo-sig-accent">&phi; = 41&deg; &middot; S&sup1;</span>
+    </div>
+    <svg viewBox="0 0 380 260" role="img" aria-label="Comparison between a single EvoGBM oblique hyperplane and a 6-step axis-aligned staircase">
+      <!-- Coordinate grid (4px-aligned geometry) -->
+      <g stroke="var(--evo-plot-grid)" stroke-width="1">
+        <line x1="40" y1="20" x2="40" y2="220" />
+        <line x1="115" y1="20" x2="115" y2="220" />
+        <line x1="190" y1="20" x2="190" y2="220" />
+        <line x1="265" y1="20" x2="265" y2="220" />
+        <line x1="340" y1="20" x2="340" y2="220" />
+        <line x1="40" y1="20" x2="340" y2="20" />
+        <line x1="40" y1="70" x2="340" y2="70" />
+        <line x1="40" y1="120" x2="340" y2="120" />
+        <line x1="40" y1="170" x2="340" y2="170" />
+        <line x1="40" y1="220" x2="340" y2="220" />
+      </g>
+
+      <!-- Axes -->
+      <g stroke="var(--evo-plot-axis)" stroke-width="1">
+        <line x1="40" y1="220" x2="348" y2="220" />
+        <line x1="40" y1="220" x2="40" y2="16" />
+      </g>
+
+      <!-- Class A (upper-left, teal) vs Class B (lower-right, muted slate) -->
+      <g fill="var(--evo-plot-a)" fill-opacity="0.82">
+        <circle cx="72" cy="54" r="3.5" />
+        <circle cx="96" cy="40" r="3.5" />
+        <circle cx="118" cy="68" r="3.5" />
+        <circle cx="84" cy="96" r="3.5" />
+        <circle cx="144" cy="48" r="3.5" />
+        <circle cx="164" cy="84" r="3.5" />
+        <circle cx="108" cy="128" r="3.5" />
+        <circle cx="68" cy="148" r="3.5" />
+        <circle cx="132" cy="108" r="3.5" />
+        <circle cx="188" cy="56" r="3.5" />
+        <circle cx="216" cy="42" r="3.5" />
+        <circle cx="152" cy="118" r="3.5" />
+        <circle cx="92" cy="166" r="3.5" />
+        <circle cx="204" cy="78" r="3.5" />
+        <circle cx="242" cy="36" r="3.5" />
+        <circle cx="122" cy="150" r="3.5" />
+        <circle cx="76" cy="190" r="3.5" />
+      </g>
+
+      <g fill="var(--evo-plot-b)" fill-opacity="0.58">
+        <circle cx="152" cy="200" r="3.5" />
+        <circle cx="184" cy="182" r="3.5" />
+        <circle cx="212" cy="160" r="3.5" />
+        <circle cx="242" cy="136" r="3.5" />
+        <circle cx="268" cy="112" r="3.5" />
+        <circle cx="298" cy="86" r="3.5" />
+        <circle cx="318" cy="60" r="3.5" />
+        <circle cx="222" cy="194" r="3.5" />
+        <circle cx="256" cy="176" r="3.5" />
+        <circle cx="288" cy="154" r="3.5" />
+        <circle cx="312" cy="124" r="3.5" />
+        <circle cx="192" cy="206" r="3.5" />
+        <circle cx="272" cy="200" r="3.5" />
+        <circle cx="322" cy="186" r="3.5" />
+        <circle cx="304" cy="108" r="3.5" />
+        <circle cx="254" cy="152" r="3.5" />
+        <circle cx="172" cy="158" r="3.5" />
+      </g>
+
+      <!-- Axis-aligned 6-step staircase (dashed, quiet) -->
+      <path
+        d="M 108 220 L 108 188 L 154 188 L 154 154 L 198 154 L 198 118 L 242 118 L 242 84 L 288 84 L 288 48 L 328 48 L 328 20"
+        fill="none"
+        stroke="var(--evo-plot-stair)"
+        stroke-width="1.5"
+        stroke-dasharray="4 4"
+      />
+
+      <!-- Single EvoGBM oblique hyperplane -->
+      <line x1="94" y1="220" x2="326" y2="20" stroke="var(--evo-plot-a)" stroke-width="2" />
+
+      <!-- Polar angle arc at midpoint -->
+      <line x1="190" y1="138" x2="238" y2="138" stroke="var(--evo-plot-axis)" stroke-width="1" stroke-dasharray="2 3" />
+      <path d="M 222 138 A 32 32 0 0 0 214 117" fill="none" stroke="var(--evo-plot-a)" stroke-width="1.25" />
+      <text x="228" y="131" fill="var(--evo-plot-a)" font-family="IBM Plex Mono, monospace" font-size="11">&phi;</text>
+
+      <!-- Axis labels (non-overlapping) -->
+      <text x="356" y="224" text-anchor="start" fill="var(--evo-text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">x&#8321;</text>
+      <text x="40" y="11" text-anchor="middle" fill="var(--evo-text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">x&#8322;</text>
+      <text x="40" y="238" text-anchor="middle" fill="var(--evo-text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">-2</text>
+      <text x="190" y="238" text-anchor="middle" fill="var(--evo-text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">0</text>
+      <text x="340" y="238" text-anchor="middle" fill="var(--evo-text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">+2</text>
+    </svg>
+    <div class="evo-diagram-footer">
+      <span class="evo-legend-dot"><span class="evo-swatch-line"></span>1 oblique split</span>
+      <span class="evo-legend-dot"><span class="evo-swatch-dash"></span>6 axis-aligned cuts</span>
+      <span>w* = -G / (H + &lambda;)</span>
     </div>
   </div>
 </div>
 
-<div class="evogbm-stats">
-  <div class="evogbm-stat-card">
-    <div class="evogbm-stat-value">30</div>
-    <div class="evogbm-stat-label">Tabular Benchmarks (504 Features)</div>
+<div class="evo-strip" markdown="0">
+  <div class="evo-metric">
+    <div class="evo-metric-value">30</div>
+    <div class="evo-metric-label">Tabular benchmarks</div>
+    <div class="evo-metric-note">504 features &middot; 5-fold CV</div>
   </div>
-  <div class="evogbm-stat-card">
-    <div class="evogbm-stat-value">#1 Rank</div>
-    <div class="evogbm-stat-label">Multi-Class &amp; Regression Suites</div>
+  <div class="evo-metric">
+    <div class="evo-metric-value">84.17%</div>
+    <div class="evo-metric-label">Multi-class accuracy</div>
+    <div class="evo-metric-note">#1 of 5 models (rank 1.79)</div>
   </div>
-  <div class="evogbm-stat-card">
-    <div class="evogbm-stat-value">0.22 &micro;s</div>
-    <div class="evogbm-stat-label">Packed CPU Inference / Sample</div>
+  <div class="evo-metric">
+    <div class="evo-metric-value">0.7637</div>
+    <div class="evo-metric-label">Regression mean R&sup2;</div>
+    <div class="evo-metric-note">#1 of 5 models (rank 1.86)</div>
   </div>
-  <div class="evogbm-stat-card">
-    <div class="evogbm-stat-value">ANSI C99</div>
-    <div class="evogbm-stat-label">Zero-Dependency Model Export</div>
+  <div class="evo-metric">
+    <div class="evo-metric-value">0.22 &micro;s</div>
+    <div class="evo-metric-label">CPU inference / sample</div>
+    <div class="evo-metric-note">vs 0.68 &micro;s XGBoost (3.1&times;)</div>
   </div>
 </div>
+
+<div class="evo-split-section" markdown="1">
+
+<div markdown="1">
 
 ## Quickstart
 
@@ -66,93 +175,43 @@ auc = roc_auc_score(y_te, model.predict_proba(X_te)[:, 1])
 print(f"ROC-AUC: {auc:.4f}")
 ```
 
-## Key Capabilities
-
-<div class="grid cards" markdown>
-
--   :material-compass-rose:{ .lg .middle } **Bivariate Oblique Splits**
-
-    ---
-
-    Each internal node projects at most two standardized features via a
-    unit-circle angle \(\phi_k \in (-\pi, \pi]\), while
-    `ObliqueToggleMutation` reverts to axis-aligned cuts whenever orthogonal
-    splits suffice.
-
--   :material-sigma:{ .lg .middle } **Analytic Taylor Leaf Weights**
-
-    ---
-
-    Continuous leaf outputs are excluded from genetic mutation and solved
-    deterministically as \(w_j^* = -G_j / (H_j + \lambda)\) under a
-    reachable-leaf complexity penalty.
-
--   :material-table-column:{ .lg .middle } **Native Categoricals & NaN**
-
-    ---
-
-    `EvoTargetEncoder` combines fold-local ordered target statistics, evolved
-    per-node smoothing, and \(C\)-channel one-vs-rest encoding for multi-class
-    tasks, plus IEEE-754 `NaN` routing bits.
-
--   :material-lightning-bolt:{ .lg .middle } **Fused Numba JIT & Determinism**
-
-    ---
-
-    Selection, crossover, and six specialized mutations execute in compiled
-    contiguous Structure-of-Arrays kernels with bit-exact reproducibility via
-    `random_state`.
-
--   :material-tune-variant:{ .lg .middle } **Flexible Boosting Modes**
-
-    ---
-
-    Supports binary, multi-class Softmax, continuous regression, DART dropout
-    (`booster="dart"`), GOSS subsampling (`goss=True`), early stopping, and
-    custom differentiable objectives.
-
--   :material-code-braces:{ .lg .middle } **Explainability & C99 Export**
-
-    ---
-
-    Accumulates zero-overhead Oblique Structural Gain (`feature_importances_`)
-    aligned with permutation SHAP, and exports numerical ensembles to
-    standalone ANSI C99 via `to_c_code()`.
-
 </div>
 
-## Explore Further
+<div markdown="1">
 
-<div class="grid cards" markdown>
+## How it works
 
--   **Guide & Tutorials**
+<div class="evo-spec-list" markdown="0">
+<div class="evo-spec-item">
+<div class="evo-spec-head">
+<span class="evo-spec-title">Unit-circle oblique splits</span>
+<a class="evo-spec-link" href="theory/">Theory &rarr;</a>
+</div>
+<p class="evo-spec-desc">Each internal node pairs at most two standardized features by polar angle &phi;<sub>k</sub> on S&sup1;. ObliqueToggleMutation drops the second feature when an axis-aligned cut suffices.</p>
+</div>
+<div class="evo-spec-item">
+<div class="evo-spec-head">
+<span class="evo-spec-title">Closed-form Taylor leaves</span>
+<a class="evo-spec-link" href="benchmarks/">Benchmarks &rarr;</a>
+</div>
+<p class="evo-spec-desc">Leaf weights are excluded from mutation and solved directly as -G/(H + &lambda;) with a reachable-leaf penalty that prunes unused branches during selection.</p>
+</div>
+<div class="evo-spec-item">
+<div class="evo-spec-head">
+<span class="evo-spec-title">Ordered encoding &amp; NaN routing</span>
+<a class="evo-spec-link" href="user-guide/categoricals-and-nan/">Guide &rarr;</a>
+</div>
+<p class="evo-spec-desc">EvoTargetEncoder builds leak-free ordered statistics with class-specific one-vs-rest channels for C &ge; 3 and evolves per-node smoothing &alpha;<sub>k</sub> and NaN routing bits.</p>
+</div>
+<div class="evo-spec-item">
+<div class="evo-spec-head">
+<span class="evo-spec-title">Oblique gain &amp; ANSI C99 export</span>
+<a class="evo-spec-link" href="user-guide/advanced/">Advanced &rarr;</a>
+</div>
+<p class="evo-spec-desc">Native structural importance aligns with SHAP (&rho; &ge; 0.80 on 27 of 30 datasets). Numerical ensembles compile to standalone C99 via to_c_code().</p>
+</div>
+</div>
 
-    ---
-
-    Install via `pip`, train mixed-type models, enable DART/GOSS, and export
-    standalone C99 code.
-
-    [:octicons-arrow-right-24: Installation](installation.md) &nbsp;&middot;&nbsp;
-    [:octicons-arrow-right-24: Quickstart](user-guide/quickstart.md)
-
--   **Theory & 30-Dataset Study**
-
-    ---
-
-    Review the five-stage bilevel formulation and full 5-fold CV benchmark
-    comparisons against CART, XGBoost, LightGBM, and CatBoost.
-
-    [:octicons-arrow-right-24: Theory](theory.md) &nbsp;&middot;&nbsp;
-    [:octicons-arrow-right-24: Benchmarks](benchmarks.md)
-
--   **Complete API Reference**
-
-    ---
-
-    Auto-generated parameter tables, return types, attributes, and usage
-    examples for all estimators, encoder, and loss classes.
-
-    [:octicons-arrow-right-24: Estimators](api/estimators.md) &nbsp;&middot;&nbsp;
-    [:octicons-arrow-right-24: Encoder & Losses](api/encoder-and-losses.md)
+</div>
 
 </div>

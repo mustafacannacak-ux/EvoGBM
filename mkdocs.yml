@@ -1,5 +1,5 @@
 site_name: EvoGBM
-site_description: Evolutionary Oblique Gradient Boosting Machine with Second-Order Analytic Leaf Optimization
+site_description: Oblique gradient boosting with closed-form second-order leaves
 site_url: https://evogbm.readthedocs.io/en/stable/
 repo_url: https://github.com/mustafacannacak-ux/EvoGBM
 repo_name: mustafacannacak-ux/EvoGBM
@@ -10,18 +10,21 @@ theme:
   name: material
   logo: assets/evogbm_icon.png
   favicon: assets/evogbm_icon.png
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: custom
-      accent: teal
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: custom
-      accent: teal
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
@@ -54,10 +57,10 @@ plugins:
             show_root_heading: true
             show_root_full_path: false
             merge_init_into_class: true
-            show_signature_annotations: true
+            show_signature_annotations: false
             separate_signature: true
             signature_crossrefs: true
-            line_length: 68
+            line_length: 84
             show_source: false
             members_order: source
 
@@ -75,9 +78,6 @@ markdown_extensions:
       alternate_style: true
   - pymdownx.arithmatex:
       generic: true
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - toc:
       permalink: true
 
