@@ -7,7 +7,7 @@ missing values, strings) into contiguous float32 feature matrices and
 CatBoost-style ordered target statistics.
 """
 
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 from numba import njit
@@ -30,6 +30,34 @@ def _ordered_cumsum_jit(mapped_col: np.ndarray, y_perm: np.ndarray, n_unique: in
         running_counts[c_id] += 1
 
     return col_tsum, col_cnt, running_sums, running_counts
+
+
+@njit
+def _ordered_cumsum_weighted_jit(
+    mapped_col: np.ndarray, y_perm: np.ndarray, w_perm: np.ndarray, n_unique: int
+):
+    """Computes weighted online ordered target sums and weight totals without leakage."""
+    n_samples = len(mapped_col)
+    running_sums = np.zeros(n_unique, dtype=np.float64)
+    running_counts = np.zeros(n_unique, dtype=np.float64)
+    col_tsum = np.zeros(n_samples, dtype=np.float32)
+    col_cnt = np.zeros(n_samples, dtype=np.int32)
+
+    for i in range(n_samples):
+        c_id = mapped_col[i]
+        col_tsum[i] = np.float32(running_sums[c_id])
+        col_cnt[i] = np.int32(round(running_counts[c_id]))
+        wi = w_perm[i]
+        if wi > 0.0:
+            running_sums[c_id] += np.float64(y_perm[i]) * wi
+            running_counts[c_id] += wi
+
+    return (
+        col_tsum,
+        col_cnt,
+        running_sums.astype(np.float32),
+        np.rint(running_counts).astype(np.int32),
+    )
 
 
 class EvoTargetEncoder:
@@ -67,7 +95,23 @@ class EvoTargetEncoder:
         self.category_mappings_: Dict[int, Dict[str, int]] = {}
         self.global_category_stats_: Dict[int, Dict[str, np.ndarray]] = {}
         self.n_target_channels_: int = 1
+        self._fitted_on_dataframe_: bool = False
+        self._raw_columns_: List[Any] = []
+        self._n_features_: int = 0
         self.is_fitted_: bool = False
+
+    @staticmethod
+    def _validate_object_element(v: Any) -> bool:
+        """Validate a non-missing element from an object column; return True if categorical."""
+        if isinstance(v, (complex, np.complexfloating)):
+            raise ValueError("Complex data not supported")
+        if isinstance(v, (str, bytes)):
+            return True
+        if isinstance(v, (int, float, bool, np.number, np.bool_)):
+            return False
+        raise TypeError(
+            f"float() argument must be a string or a real number, not '{type(v).__name__}'"
+        )
 
     def _detect_categorical_columns(
         self, X: Union[pd.DataFrame, np.ndarray]
@@ -77,6 +121,10 @@ class EvoTargetEncoder:
             feature_names = [str(c) for c in X.columns]
             n_features = X.shape[1]
             cat_indices = []
+            X_values = X.values
+
+            if np.iscomplexobj(X_values):
+                raise ValueError("Complex data not supported")
 
             if self.user_categorical_features is not None:
                 for col in self.user_categorical_features:
@@ -85,20 +133,28 @@ class EvoTargetEncoder:
                     elif isinstance(col, int) and 0 <= col < n_features:
                         cat_indices.append(col)
             else:
-                for idx, col_name in enumerate(feature_names):
-                    dtype = X[col_name].dtype
+                for idx in range(n_features):
+                    dtype = X.iloc[:, idx].dtype
+                    if pd.api.types.is_complex_dtype(dtype):
+                        raise ValueError("Complex data not supported")
                     is_cat = (
                         pd.api.types.is_string_dtype(dtype)
                         or pd.api.types.is_object_dtype(dtype)
                         or isinstance(dtype, pd.CategoricalDtype)
                         or str(dtype).lower() in ("object", "category", "string", "str")
                     )
+                    if pd.api.types.is_object_dtype(dtype):
+                        col_slice = X_values[:, idx]
+                        for v in col_slice:
+                            if pd.isna(v):
+                                continue
+                            self._validate_object_element(v)
                     if is_cat:
                         cat_indices.append(idx)
-
-            X_values = X.values
         else:
             X_values = np.asarray(X)
+            if np.iscomplexobj(X_values):
+                raise ValueError("Complex data not supported")
             n_features = X_values.shape[1]
             feature_names = [f"f_{i}" for i in range(n_features)]
             cat_indices = []
@@ -108,7 +164,8 @@ class EvoTargetEncoder:
                     if isinstance(col, int) and 0 <= col < n_features:
                         cat_indices.append(col)
             elif not np.issubdtype(X_values.dtype, np.number) and not np.issubdtype(X_values.dtype, np.bool_):
-                # Scan past leading NaNs/None to identify string or non-numeric object columns
+                # Scan object/string columns: reject unhashable/unsupported objects,
+                # skip leading NaNs/None to identify string categorical columns.
                 n_rows = X_values.shape[0]
                 for idx in range(n_features):
                     col_slice = X_values[:, idx]
@@ -117,9 +174,9 @@ class EvoTargetEncoder:
                         v = col_slice[r_i]
                         if pd.isna(v):
                             continue
-                        if isinstance(v, (str, bytes)) or not isinstance(v, (int, float, bool, np.number, np.bool_)):
+                        is_str = self._validate_object_element(v)
+                        if is_str:
                             found_non_numeric = True
-                        break
                     if found_non_numeric:
                         cat_indices.append(idx)
 
@@ -127,10 +184,36 @@ class EvoTargetEncoder:
 
     @staticmethod
     def _to_float32_column(col_vals: np.ndarray) -> np.ndarray:
+        if np.iscomplexobj(col_vals):
+            raise ValueError("Complex data not supported")
+        if col_vals.dtype == object:
+            for v in col_vals:
+                if pd.isna(v):
+                    continue
+                if isinstance(v, (complex, np.complexfloating)):
+                    raise ValueError("Complex data not supported")
+                if not isinstance(v, (int, float, bool, np.number, np.bool_)):
+                    if isinstance(v, (str, bytes)):
+                        try:
+                            float(v)
+                        except ValueError as exc:
+                            raise ValueError(f"could not convert string to float: {v!r}") from exc
+                    else:
+                        raise TypeError(
+                            f"float() argument must be a string or a real number, not '{type(v).__name__}'"
+                        )
         try:
-            return col_vals.astype(np.float32)
-        except (ValueError, TypeError):
-            return pd.to_numeric(pd.Series(col_vals), errors="coerce").to_numpy(dtype=np.float32)
+            col_f64 = col_vals.astype(np.float64)
+        except TypeError:
+            raise
+        except ValueError:
+            col_f64 = pd.to_numeric(pd.Series(col_vals), errors="raise").to_numpy(dtype=np.float64)
+        if np.any(np.isinf(col_f64)):
+            raise ValueError("Input X contains infinity or a value too large for dtype('float32').")
+        col_f32 = col_f64.astype(np.float32)
+        if np.any(np.isinf(col_f32)):
+            raise ValueError("Input X contains infinity or a value too large for dtype('float32').")
+        return col_f32
 
     def fit_transform(
         self,
@@ -138,6 +221,7 @@ class EvoTargetEncoder:
         y: np.ndarray,
         random_state: Optional[int] = None,
         n_classes: Optional[int] = None,
+        sample_weight: Optional[np.ndarray] = None,
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Fit the encoder on training data and compute ordered statistics.
 
@@ -153,6 +237,9 @@ class EvoTargetEncoder:
         n_classes : int or None, default=None
             When `n_classes >= 3` and categorical columns exist, builds a 3D
             one-vs-rest tensor of shape `(n_classes, n_samples, n_features)`.
+        sample_weight : ndarray of shape (n_samples,) or None, default=None
+            Optional non-negative sample weights used for numeric Z-score
+            standardization and weighted ordered target statistics.
 
         Returns
         -------
@@ -164,8 +251,12 @@ class EvoTargetEncoder:
             Running ordered category occurrence counts.
         """
         rng = np.random.default_rng(random_state)
+        self._fitted_on_dataframe_ = isinstance(X, pd.DataFrame)
+        self._raw_columns_ = list(X.columns) if self._fitted_on_dataframe_ else []
         X_raw, self.feature_names_, self.categorical_indices_ = self._detect_categorical_columns(X)
         n_samples, n_features = X_raw.shape
+        self._n_features_ = n_features
+        sw = None if sample_weight is None else np.asarray(sample_weight, dtype=np.float64)
 
         self.is_cat_mask_ = np.zeros(n_features, dtype=np.bool_)
         for c_idx in self.categorical_indices_:
@@ -190,8 +281,18 @@ class EvoTargetEncoder:
                 valid = ~np.isnan(num_arr)
                 if np.any(valid):
                     valid_vals = num_arr[valid]
-                    mean_val = float(np.mean(valid_vals))
-                    std_val = float(np.std(valid_vals))
+                    if sw is not None:
+                        w_valid = sw[valid]
+                        w_sum = float(np.sum(w_valid))
+                        if w_sum > 0.0:
+                            mean_val = float(np.average(valid_vals, weights=w_valid))
+                            std_val = float(np.sqrt(np.average((valid_vals - mean_val) ** 2, weights=w_valid)))
+                        else:
+                            mean_val = 0.0
+                            std_val = 1.0
+                    else:
+                        mean_val = float(np.mean(valid_vals))
+                        std_val = float(np.std(valid_vals))
                 else:
                     mean_val = 0.0
                     std_val = 1.0
@@ -215,6 +316,18 @@ class EvoTargetEncoder:
         permutation = rng.permutation(n_samples)
         inverse_perm = np.argsort(permutation)
         X_permuted = X_raw[permutation]
+        w_perm = None if sw is None else sw[permutation]
+
+        def _weighted_mean_std(vals: np.ndarray) -> Tuple[float, float]:
+            if sw is not None and float(np.sum(sw)) > 0.0:
+                m = float(np.average(vals, weights=sw))
+                s = float(np.sqrt(np.average((vals - m) ** 2, weights=sw)))
+            else:
+                m = float(np.mean(vals))
+                s = float(np.std(vals))
+            if s < 1e-6:
+                s = 1.0
+            return m, s
 
         if is_multiclass_ovr:
             n_ch = self.n_target_channels_
@@ -222,10 +335,7 @@ class EvoTargetEncoder:
             y_perm_channels = []
             for c in range(n_ch):
                 y_c = (y_int == c).astype(np.float32)
-                yc_mean = float(np.mean(y_c))
-                yc_std = float(np.std(y_c))
-                if yc_std < 1e-6:
-                    yc_std = 1.0
+                yc_mean, yc_std = _weighted_mean_std(y_c)
                 y_perm_channels.append(((y_c[permutation] - yc_mean) / yc_std).astype(np.float32))
 
             target_sums = np.zeros((n_ch, n_samples, n_features), dtype=np.float32)
@@ -242,9 +352,14 @@ class EvoTargetEncoder:
                 global_counts = None
 
                 for c in range(n_ch):
-                    col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_jit(
-                        mapped_i32, y_perm_channels[c], n_unique
-                    )
+                    if w_perm is not None:
+                        col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_weighted_jit(
+                            mapped_i32, y_perm_channels[c], w_perm, n_unique
+                        )
+                    else:
+                        col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_jit(
+                            mapped_i32, y_perm_channels[c], n_unique
+                        )
                     smoothed_est = col_tsum_perm / (col_cnt_perm + 1.0)
                     est_std = float(np.std(smoothed_est))
                     if est_std > 1e-6:
@@ -264,10 +379,7 @@ class EvoTargetEncoder:
                 }
         else:
             y_arr = np.asarray(y, dtype=np.float32)
-            y_mean = float(np.mean(y_arr))
-            y_std = float(np.std(y_arr))
-            if y_std < 1e-6:
-                y_std = 1.0
+            y_mean, y_std = _weighted_mean_std(y_arr)
             y_permuted = ((y_arr[permutation] - y_mean) / y_std).astype(np.float32)
             target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
 
@@ -278,9 +390,14 @@ class EvoTargetEncoder:
                 self.category_mappings_[cat_idx] = {cat: int(code) for code, cat in enumerate(unique_cats)}
 
                 n_unique = len(unique_cats)
-                col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_jit(
-                    mapped_col_perm.astype(np.int32), y_permuted, n_unique
-                )
+                if w_perm is not None:
+                    col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_weighted_jit(
+                        mapped_col_perm.astype(np.int32), y_permuted, w_perm, n_unique
+                    )
+                else:
+                    col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_jit(
+                        mapped_col_perm.astype(np.int32), y_permuted, n_unique
+                    )
 
                 smoothed_est = col_tsum_perm / (col_cnt_perm + 1.0)
                 est_std = float(np.std(smoothed_est))
@@ -321,19 +438,31 @@ class EvoTargetEncoder:
         ------
         RuntimeError
             If called before `fit_transform`.
+        ValueError
+            If DataFrame column names or feature counts do not match fit time.
         """
         if not self.is_fitted_:
             raise RuntimeError("Encoder must be fitted via fit_transform before calling transform.")
 
-        if isinstance(X, pd.DataFrame):
-            if self.feature_names_ and all(col in X.columns for col in self.feature_names_):
-                X_raw = X[self.feature_names_].values
-            else:
-                X_raw = X.values
+        if isinstance(X, pd.DataFrame) and self._fitted_on_dataframe_:
+            got_cols = list(X.columns)
+            if len(got_cols) != len(self._raw_columns_) or set(got_cols) != set(self._raw_columns_):
+                raise ValueError(
+                    f"Feature names mismatch: expected columns {self._raw_columns_}, got {got_cols}."
+                )
+            X_raw = X[self._raw_columns_].values
         else:
-            X_raw = np.asarray(X)
+            X_raw = X.values if isinstance(X, pd.DataFrame) else np.asarray(X)
 
+        if X_raw.ndim != 2:
+            raise ValueError(f"Expected 2D array, got {X_raw.ndim}D array instead.")
         n_samples, n_features = X_raw.shape
+        if n_features != self._n_features_:
+            raise ValueError(
+                f"X has {n_features} features, but EvoTargetEncoder is expecting {self._n_features_} features as input."
+            )
+        if np.iscomplexobj(X_raw):
+            raise ValueError("Complex data not supported")
         X_encoded = np.empty((n_samples, n_features), dtype=np.float32)
 
         # Numeric Columns

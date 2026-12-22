@@ -7,7 +7,7 @@ EvoGBM requires **Python 3.10+** and installs cleanly via `pip`.
 - `numpy>=1.24`
 - `pandas>=2.0`
 - `numba>=0.58`
-- `scikit-learn>=1.3`
+- `scikit-learn>=1.6`
 
 ## Install from PyPI
 

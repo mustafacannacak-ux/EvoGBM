@@ -209,7 +209,9 @@ c_kodu = clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
 | `lambda_reg` | `1.0` | $L_2$ yaprak ağırlığı düzenlileştirme katsayısı $\lambda$. |
 | `booster` | `"gbtree"` | Artırma modu: `"gbtree"` veya `"dart"` (stokastik ağaç düşürme). |
 | `goss` | `False` | Gradyan tabanlı tek taraflı örneklemeyi (`top_rate=0.2`, `other_rate=0.1`) açar. |
+| `prefix_subsampling` | `False` | Tur başına rastgele permütasyon öneki alt örneklemesini açar. |
 | `subsample` / `colsample_bytree` | `1.0` / `1.0` | Satır ve sütun alt örnekleme oranları. |
+| `sample_weight` | `None` | `fit(X, y, sample_weight=...)` ile verilen negatif olmayan örnek ağırlıkları. |
 | `cat_features` | `None` | Kategorik sütun ad/indeks listesi (`None` ise otomatik algılanır). |
 | `random_state` | `None` | NumPy ve Numba JIT çekirdekleri için deterministik rastgelelik tohumu. |
 
@@ -223,10 +225,33 @@ Tüm deneyler kat-içi (`fold-local`) `OrdinalEncoder` ve tüm GBDT çerçeveler
   <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/decision_boundaries.png" alt="Karar Sınırları Karşılaştırması" width="88%">
 </p>
 
-- **İkili Sınıflandırma (15 Farklı Veri Seti):** **1. sıra ortalama AUC-ROC (`0.9032`, ortak 1. sıra `2.20`)** ve **`%86.26` ortalama doğruluk** (sıra `2.37`; XGBoost `%86.22`, CatBoost `%86.08`, CART `%82.53`, LightGBM `%86.45`; Friedman $\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$).
-- **Çok Sınıflı Sınıflandırma (7 Veri Seti):** **Genel ortalama doğrulukta (`%84.17`, sıra `1.79`) ve Macro-F1 ortalama sırasında (`1.43`, ortalama `0.7997`) 1. sıra**; sınıf-özel *one-vs-rest* sıralı hedef kodlama sayesinde tamamen kategorik *Car Evaluation* veri setinde (`%90.45` / `0.6961`) CART, CatBoost ve XGBoost'u Macro-F1'de geride bırakır, *Vehicle Silhouettes* (`%76.60`) ve *Glass* (`%78.08`) üzerinde liderdir.
-- **Sürekli Regresyon (7 Veri Seti):** Hem **ortalama $R^2$ (`0.7637`, sıra `1.86`) hem RMSE (`10.1520`, sıra `1.86`) değerlerinde 1. sıra** (*Abalone* `0.5690`, *Auto MPG* `0.8666`, *Airfoil* `0.8382`).
+- **İkili Sınıflandırma (15 Farklı Veri Seti):** **Rekabetçi ortalama AUC-ROC (`0.9032`, ortalama sıra `2.20`, LightGBM ile eşit)** ve **`%86.26` ortalama doğruluk** (sıra `2.37`; LightGBM `%86.45`, XGBoost `%86.22`, CatBoost `%86.08`, CART `%82.53`). Friedman testinin anlamlılığı esasen tüm GBDT yöntemlerinin tekil CART ağacını geçmesinden kaynaklanır ($\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$; Nemenyi CD = `1.58`); EvoGBM ile XGBoost/LightGBM/CatBoost arasındaki sıra farkları kritik farkın (CD) altındadır (Holm $p \ge 0.14$).
+- **Çok Sınıflı Sınıflandırma (7 Veri Seti):** **Doğrulukta (`%84.17`, ortalama sıra `1.79`) ve Macro-F1'de (`0.7997`, ortalama sıra `1.43`; LightGBM `%83.96` / `0.8109`, XGBoost `%83.10` / `0.7837`, CatBoost `%81.43` / `0.7443`) en düşük ortalama sıralar** elde edilmiştir; *Vehicle Silhouettes* (`%76.60`) ve *Glass* (`%78.08`) üzerinde liderdir, ancak diğer GBDT'lerle farklar Nemenyi CD = `2.31` içindedir (Holm $p \ge 0.0625$). Tamamen kategorik *Car Evaluation* veri setinde (`%90.45` / `0.6961`), yaprak-odaklı LightGBM (`%94.16` / `0.8301`) öndedir.
+- **Sürekli Regresyon (7 Veri Seti):** Hem **ortalama $R^2$ (`0.7637`, sıra `1.86`) hem RMSE (`10.1520`, sıra `1.86`)** için en düşük ortalama sıralar elde edilmiştir; CART'ı anlamlı biçimde geçer, LightGBM (`0.7601`), XGBoost (`0.7557`) ve CatBoost (`0.7395`) ile CD = `2.31` içinde istatistiksel olarak karşılaştırılabilir performans sunar (Holm $p \ge 0.23$).
 - **Ablasyon Çalışması (`oblique=False` vs. `oblique=True`):** Eğik hiperdüzlemler *Rotated Diagonal* (`%93.07 -> %95.53`), *Breast Cancer* (`%95.96 -> %96.14`) ve *Titanic* (`%79.99 -> %80.29`) üzerinde anlamlı eşleştirilmiş kazanç sağlar (Wilcoxon $\Delta = +0.98\%, W = 84.50, p = 0.0222$).
+
+## Ne Zaman EvoGBM Kullanmalı (Ne Zaman Kullanmamalı)?
+
+EvoGBM, ilişkili sayısal verilerde derin eksen-hizalı merdivenleri önleyen sığ eğik bölünmeler (`oblique=True`) karşılığında daha yavaş CPU eğitimiyle çalışır.
+
+**İyi uyum:**
+- İlişkili sayısal öznitelikler veya eğik/döndürülmüş karar sınırları içeren küçük-orta boyutlu ($n \lesssim 10^4$) tablolar.
+- Sığ/kompakt ağaçların (`max_nodes=15`, derinlik 3) veya bağımsız ANSI C99 çıkarımının (`to_c_code()`) önemli olduğu senaryolar.
+- Düşük gecikmeli CPU çıkarımının öncelikli olduğu durumlar (`0.22 µs/örnek` vs. XGBoost `0.68 µs/örnek`).
+
+**Şu durumlarda LightGBM / XGBoost / CatBoost tercih edin:**
+- Büyük veri setlerinde ($n \gtrsim 50\text{k}$) veya yüksek sınıf sayısında ($C \ge 10$) eğitim süresi kritikse.
+- Sürekli geometri içermeyen tamamen ayrık/kategorik kural tabloları (*Car Evaluation*, LightGBM `+3.71%` doğruluk / `+0.134` Macro-F1 önde).
+- Seyrek matris (`scipy.sparse`) veya GPU eğitimi gerekiyorsa (EvoGBM paralel CPU Numba JIT üzerinde çalışır).
+
+### Medyan CPU Eğitim Süreleri (Kat Başına, Warm-JIT, AMD Ryzen 7 9700X)
+
+| Protokol | LightGBM | XGBoost | CatBoost | **EvoGBM** | LightGBM'e Göre |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| İkili (15 veri seti, $M=30$) | `0.008 s` | `0.011 s` | `0.045 s` | **`0.100 s`** | ~13× daha yavaş |
+| Regresyon (7 veri seti, $M=30$) | `0.006 s` | `0.009 s` | `0.038 s` | **`0.101 s`** | ~17× daha yavaş |
+| Çok sınıflı (7 veri seti, $M=30$) | `0.011 s` | `0.023 s` | `0.042 s` | **`0.426 s`** | ~40× daha yavaş |
+| Nested 5-Fold HPO (12 aday, 15 ikili) | `0.34 s` | `0.76 s` | `1.97 s` | **`4.39 s`** | ~13× daha yavaş |
 
 ## Ek Materyal ve Özellik İstatistikleri (`Supplementary Material`)
 

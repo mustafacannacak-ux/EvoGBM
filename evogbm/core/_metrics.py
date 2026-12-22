@@ -27,7 +27,9 @@ class BaseLoss(ABC):
     """Abstract interface for loss functions in gradient boosting."""
 
     @abstractmethod
-    def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
+    def loss(
+        self, y_true: np.ndarray, y_raw: np.ndarray, sample_weight: Optional[np.ndarray] = None
+    ) -> float:
         """Calculates scalar loss value."""
         pass
 
@@ -60,8 +62,13 @@ class SquaredErrorLoss(BaseLoss):
     Computes `0.5 * (y - F)**2` with gradient `F - y` and unit Hessian `1.0`.
     """
 
-    def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
-        return float(0.5 * np.mean((y_true - y_raw) ** 2))
+    def loss(
+        self, y_true: np.ndarray, y_raw: np.ndarray, sample_weight: Optional[np.ndarray] = None
+    ) -> float:
+        sq_err = (y_true - y_raw) ** 2
+        if sample_weight is None:
+            return float(0.5 * np.mean(sq_err))
+        return float(0.5 * np.average(sq_err, weights=sample_weight))
 
     def gradient(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
         return (y_raw - y_true).astype(np.float32)
@@ -88,11 +95,16 @@ class BinaryCrossEntropyLoss(BaseLoss):
     gradient `p - y` and Hessian `clip(p * (1 - p), 1e-6, 1.0)`.
     """
 
-    def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
+    def loss(
+        self, y_true: np.ndarray, y_raw: np.ndarray, sample_weight: Optional[np.ndarray] = None
+    ) -> float:
         p = self.transform_raw(y_raw)
         eps = 1e-7
         p_clipped = np.clip(p, eps, 1.0 - eps)
-        return float(-np.mean(y_true * np.log(p_clipped) + (1.0 - y_true) * np.log(1.0 - p_clipped)))
+        losses = -(y_true * np.log(p_clipped) + (1.0 - y_true) * np.log(1.0 - p_clipped))
+        if sample_weight is None:
+            return float(np.mean(losses))
+        return float(np.average(losses, weights=sample_weight))
 
     def gradient(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
         p = self.transform_raw(y_raw)
@@ -132,7 +144,9 @@ class SoftmaxCrossEntropyLoss(BaseLoss):
     def __init__(self, n_classes: int):
         self.n_classes = n_classes
 
-    def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
+    def loss(
+        self, y_true: np.ndarray, y_raw: np.ndarray, sample_weight: Optional[np.ndarray] = None
+    ) -> float:
         p = self.transform_raw(y_raw)
         eps = 1e-7
         p_clipped = np.clip(p, eps, 1.0 - eps)
@@ -140,7 +154,10 @@ class SoftmaxCrossEntropyLoss(BaseLoss):
         idx = np.arange(n_samples)
         y_int = y_true.astype(np.int64)
         true_probs = p_clipped[idx, y_int]
-        return float(-np.mean(np.log(true_probs)))
+        losses = -np.log(true_probs)
+        if sample_weight is None:
+            return float(np.mean(losses))
+        return float(np.average(losses, weights=sample_weight))
 
     def gradient(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
         p = self.transform_raw(y_raw)
@@ -191,10 +208,15 @@ class CustomObjectiveLoss(BaseLoss):
         self.custom_fn = custom_fn
         self.loss_fn = loss_fn
 
-    def loss(self, y_true: np.ndarray, y_raw: np.ndarray) -> float:
+    def loss(
+        self, y_true: np.ndarray, y_raw: np.ndarray, sample_weight: Optional[np.ndarray] = None
+    ) -> float:
         if self.loss_fn is not None:
             return float(self.loss_fn(y_true, y_raw))
-        return float(0.5 * np.mean((y_true - y_raw) ** 2))
+        sq_err = (y_true - y_raw) ** 2
+        if sample_weight is None:
+            return float(0.5 * np.mean(sq_err))
+        return float(0.5 * np.average(sq_err, weights=sample_weight))
 
     def gradient(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
         grad, _ = self.custom_fn(y_true, y_raw)
@@ -238,7 +260,7 @@ def optimize_tree_leaves_jit(
 
     G = np.zeros(max_nodes, dtype=np.float64)
     H = np.zeros(max_nodes, dtype=np.float64)
-    sample_count = np.zeros(max_nodes, dtype=np.int32)
+    weight_sum = np.zeros(max_nodes, dtype=np.float64)
 
     for i in range(n_samples):
         node_idx = 0
@@ -288,10 +310,11 @@ def optimize_tree_leaves_jit(
                 sw = np.float64(sample_weights[i])
                 G[node_idx] += np.float64(gradients[i]) * sw
                 H[node_idx] += np.float64(hessians[i]) * sw
+                weight_sum[node_idx] += sw
             else:
                 G[node_idx] += np.float64(gradients[i])
                 H[node_idx] += np.float64(hessians[i])
-            sample_count[node_idx] += 1
+                weight_sum[node_idx] += 1.0
 
     total_gain = 0.0
     reachable_leaves = 0
@@ -317,7 +340,7 @@ def optimize_tree_leaves_jit(
 
         if feature_row[u] == -1:
             reachable_leaves += 1
-            if sample_count[u] > 0:
+            if weight_sum[u] > 0.0:
                 denom = H[u] + lam64
                 if denom > 1e-12:
                     w_opt = -G[u] / denom

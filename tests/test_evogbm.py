@@ -12,9 +12,10 @@ import unittest
 import warnings
 import numpy as np
 import pandas as pd
-from sklearn.base import clone
+from sklearn.base import clone, is_classifier, is_regressor
 from sklearn.datasets import load_breast_cancer, load_diabetes, load_iris
 from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
+from sklearn.utils.estimator_checks import check_estimator
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -318,6 +319,169 @@ class TestEvoGBMSuite(unittest.TestCase):
             )
             manual_raw[:, ch] += np.float32(clf1.learning_rate * tw) * tp
         self.assertTrue(np.allclose(raw_ens, manual_raw, atol=1e-4))
+
+    def test_sklearn_check_estimator_classifier(self):
+        """EvoGBMClassifier must pass the full scikit-learn check_estimator suite."""
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            check_estimator(
+                EvoGBMClassifier(n_estimators=10, population_size=24, generations=6, random_state=0),
+                on_skip=None,
+            )
+
+    def test_sklearn_check_estimator_regressor(self):
+        """EvoGBMRegressor must pass the full scikit-learn check_estimator suite."""
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            check_estimator(
+                EvoGBMRegressor(n_estimators=10, population_size=24, generations=6, random_state=0),
+                on_skip=None,
+            )
+
+    def test_sklearn_estimator_types_and_roc_auc_cv(self):
+        """is_classifier/is_regressor and cross_val_score(..., scoring='roc_auc') must work."""
+        self.assertTrue(is_classifier(EvoGBMClassifier()))
+        self.assertFalse(is_regressor(EvoGBMClassifier()))
+        self.assertTrue(is_regressor(EvoGBMRegressor()))
+        self.assertFalse(is_classifier(EvoGBMRegressor()))
+
+        X, y = load_breast_cancer(return_X_y=True)
+        clf = EvoGBMClassifier(n_estimators=8, population_size=20, generations=5, random_state=42)
+        cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
+        scores = cross_val_score(clf, X, y, cv=cv, scoring="roc_auc")
+        self.assertEqual(len(scores), 3)
+        self.assertGreater(float(np.mean(scores)), 0.90)
+
+    def test_string_list_target_matches_ndarray(self):
+        """Python list of string labels must match NumPy array identically."""
+        rng = np.random.default_rng(7)
+        X = rng.normal(size=(120, 4))
+        y_arr = np.where(X[:, 0] + X[:, 1] > 0.0, "pos", "neg")
+        y_list = y_arr.tolist()
+
+        c_arr = EvoGBMClassifier(n_estimators=10, population_size=24, generations=6, random_state=42).fit(X, y_arr)
+        c_list = EvoGBMClassifier(n_estimators=10, population_size=24, generations=6, random_state=42).fit(X, y_list)
+        self.assertTrue(np.array_equal(c_arr.predict(X), c_list.predict(X)))
+        self.assertTrue(np.array_equal(c_arr.predict_proba(X), c_list.predict_proba(X)))
+        self.assertGreater(float(np.mean(c_list.predict(X) == y_arr)), 0.80)
+
+    def test_input_validation_guards(self):
+        """Validate feature count, DataFrame column names, NaN/inf in y, inf in X, 1D/sparse/complex/dict."""
+        from scipy.sparse import csr_matrix
+
+        rng = np.random.default_rng(0)
+        X = rng.normal(size=(40, 4))
+        y = (X[:, 0] + X[:, 1] > 0.0).astype(int)
+        clf = EvoGBMClassifier(n_estimators=3, population_size=12, generations=3, random_state=0).fit(X, y)
+
+        # Wrong feature count at predict
+        with self.assertRaises(ValueError):
+            clf.predict(X[:, :2])
+
+        # Renamed DataFrame columns rejected (no silent positional fallback)
+        df_tr = pd.DataFrame(X, columns=["a", "b", "c", "d"])
+        clf_df = EvoGBMClassifier(n_estimators=3, population_size=12, generations=3, random_state=0).fit(df_tr, y)
+        df_renamed = pd.DataFrame(X, columns=["w", "x", "y", "z"])
+        with self.assertRaises(ValueError):
+            clf_df.predict(df_renamed)
+
+        # NaN and inf in y rejected for both classifier and regressor
+        y_nan = y.astype(float)
+        y_nan[0] = np.nan
+        y_inf = y.astype(float)
+        y_inf[0] = np.inf
+        for Est in (EvoGBMClassifier, EvoGBMRegressor):
+            with self.assertRaises(ValueError):
+                Est(n_estimators=2, population_size=8, generations=2, random_state=0).fit(X, y_nan)
+            with self.assertRaises(ValueError):
+                Est(n_estimators=2, population_size=8, generations=2, random_state=0).fit(X, y_inf)
+
+        # inf in X rejected at fit and predict; NaN in X still allowed
+        X_inf = X.copy()
+        X_inf[0, 0] = np.inf
+        with self.assertRaises(ValueError):
+            EvoGBMClassifier(n_estimators=2, population_size=8, generations=2, random_state=0).fit(X_inf, y)
+        with self.assertRaises(ValueError):
+            clf.predict(X_inf)
+
+        X_nan = X.copy()
+        X_nan[0, 0] = np.nan
+        preds_nan = EvoGBMClassifier(n_estimators=3, population_size=12, generations=3, random_state=0).fit(X_nan, y).predict(X_nan)
+        self.assertEqual(preds_nan.shape, (40,))
+
+        # 1D X, sparse X, complex X/y, and dict cell rejected
+        with self.assertRaises(ValueError):
+            EvoGBMClassifier(n_estimators=2, population_size=8, generations=2).fit(X[:, 0], y)
+        with self.assertRaises(TypeError):
+            EvoGBMClassifier(n_estimators=2, population_size=8, generations=2).fit(csr_matrix(X), y)
+        with self.assertRaises(ValueError):
+            EvoGBMRegressor(n_estimators=2, population_size=8, generations=2).fit(X + 1j * X, y)
+        X_dict = X.astype(object)
+        X_dict[0, 0] = {"bad": 1}
+        with self.assertRaises(TypeError):
+            EvoGBMClassifier(n_estimators=2, population_size=8, generations=2).fit(X_dict, y)
+
+    def test_v020_api_cleanup_and_guards(self):
+        """Custom objective + 3 classes, early_stopping without eval_set, removed params, prefix_subsampling."""
+        Xi, yi = load_iris(return_X_y=True)
+
+        def dummy_obj(yt, yp):
+            return (yp - yt), np.ones_like(yt, dtype=np.float32)
+
+        with self.assertRaises(ValueError):
+            EvoGBMClassifier(n_estimators=3, population_size=12, generations=3, objective=dummy_obj).fit(Xi, yi)
+
+        with self.assertRaises(ValueError):
+            EvoGBMClassifier(n_estimators=3, population_size=12, generations=3).fit(Xi, yi, early_stopping_rounds=2)
+
+        with self.assertRaises(TypeError):
+            EvoGBMClassifier(use_cuda=True)
+
+        with self.assertRaises(TypeError):
+            EvoGBMClassifier(ordered_boosting=True)
+
+        clf = EvoGBMClassifier(
+            n_estimators=4, population_size=16, generations=4, prefix_subsampling=True, random_state=42
+        ).fit(Xi, yi)
+        self.assertEqual(clf.predict(Xi).shape, (len(Xi),))
+
+    def test_sample_weight_support_and_goss(self):
+        """sample_weight must match repeated rows, shift class priors, reject invalid weights, and work with GOSS."""
+        rng = np.random.default_rng(123)
+        X = rng.normal(size=(80, 4))
+        y = (X[:, 0] + X[:, 1] > 0.0).astype(int)
+
+        # Heavy weight on class 1 shifts base_pred_ upward
+        sw_pos = np.where(y == 1, 10.0, 1.0)
+        c_unw = EvoGBMClassifier(n_estimators=6, population_size=20, generations=5, random_state=42).fit(X, y)
+        c_w = EvoGBMClassifier(n_estimators=6, population_size=20, generations=5, random_state=42).fit(X, y, sample_weight=sw_pos)
+        self.assertGreater(c_w.base_pred_, c_unw.base_pred_)
+
+        # Zero / negative / mismatched weights
+        with self.assertRaises(ValueError):
+            EvoGBMClassifier(n_estimators=2).fit(X, y, sample_weight=np.zeros(len(y)))
+        with self.assertRaises(ValueError):
+            EvoGBMClassifier(n_estimators=2).fit(X, y, sample_weight=-np.ones(len(y)))
+        with self.assertRaises(ValueError):
+            EvoGBMClassifier(n_estimators=2).fit(X, y, sample_weight=np.ones(len(y) - 1))
+
+        # Combined sample_weight + GOSS works cleanly
+        c_goss = EvoGBMClassifier(
+            n_estimators=4, population_size=16, generations=4, goss=True, random_state=42
+        ).fit(X, y, sample_weight=sw_pos)
+        self.assertEqual(c_goss.predict_proba(X).shape, (len(X), 2))
+
+    def test_fit_does_not_mutate_global_numpy_rng(self):
+        """fit() must leave host NumPy legacy global RNG state untouched."""
+        np.random.seed(999)
+        state_before = np.random.get_state()
+        expected_draws = np.random.rand(5)
+
+        np.random.set_state(state_before)
+        X, y = load_breast_cancer(return_X_y=True)
+        EvoGBMClassifier(n_estimators=4, population_size=16, generations=4, random_state=42).fit(X, y)
+        actual_draws = np.random.rand(5)
+        self.assertTrue(np.array_equal(expected_draws, actual_draws))
 
 
 if __name__ == "__main__":

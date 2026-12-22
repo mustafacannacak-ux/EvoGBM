@@ -13,8 +13,15 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
-from sklearn.utils.multiclass import unique_labels
-from sklearn.utils.validation import check_is_fitted
+from sklearn.utils.multiclass import check_classification_targets, unique_labels
+from sklearn.utils.validation import (
+    _check_sample_weight,
+    check_array,
+    check_consistent_length,
+    check_is_fitted,
+    column_or_1d,
+    validate_data,
+)
 
 from .core._encoder import EvoTargetEncoder
 from .core._evolver import PopulationEvolver
@@ -56,7 +63,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
         booster: str = "gbtree",             # "gbtree" (standard) or "dart" (dropout boosting)
         rate_drop: float = 0.1,              # DART tree dropout rate
         skip_drop: float = 0.5,              # DART probability of skipping dropout step
-        ordered_boosting: bool = False,      # Permutation-prefix stochastic subsampling per round
+        prefix_subsampling: bool = False,    # Permutation-prefix stochastic subsampling per round
         goss: bool = False,                  # Gradient-based One-Side Sampling (GOSS)
         top_rate: float = 0.2,               # GOSS ratio of top large-gradient instances
         other_rate: float = 0.1,             # GOSS sampling ratio from small-gradient instances
@@ -72,7 +79,6 @@ class BaseEvoGBM(BaseEstimator, ABC):
         lambda_reg: float = 1.0,             # L2 leaf weight regularization parameter
         cat_features: Optional[List[Union[int, str]]] = None,  # Native categorical feature identifiers
         objective: Optional[Callable] = None,  # Pluggable custom user objective function
-        use_cuda: bool = True,               # GPU execution hint (CPU Numba parallel JIT used by default)
         tournament_size: int = 3,            # Tournament selection pool size k_tour
         angle_mutation_scale: float = 0.15,  # Gaussian perturbation std for polar angle phi_k (rad)
         threshold_mutation_scale: float = 0.10,  # Gaussian perturbation std for threshold theta_k
@@ -97,8 +103,9 @@ class BaseEvoGBM(BaseEstimator, ABC):
             Fraction of previously fitted trees dropped per DART step.
         skip_drop : float, default=0.5
             Probability of skipping dropout during a DART round.
-        ordered_boosting : bool, default=False
-            Enable permutation-prefix stochastic subsampling per round.
+        prefix_subsampling : bool, default=False
+            Enable random permutation-prefix row subsampling per round
+            (randomly draws a prefix of size in `[n/2, n]`).
         goss : bool, default=False
             Enable Gradient-Based One-Side Sampling (GOSS).
         top_rate : float, default=0.2
@@ -133,8 +140,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
             Auto-detected when `None`.
         objective : callable or None, default=None
             Optional custom objective `objective(y_true, y_pred) -> (grad, hess)`.
-        use_cuda : bool, default=True
-            Device hint (fused CPU Numba parallel JIT runs by default).
+            For `EvoGBMClassifier`, custom objectives support binary tasks (2 classes) only.
         tournament_size : int, default=3
             Pool size for tournament parent selection.
         angle_mutation_scale : float, default=0.15
@@ -157,7 +163,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
         self.booster = booster
         self.rate_drop = rate_drop
         self.skip_drop = skip_drop
-        self.ordered_boosting = ordered_boosting
+        self.prefix_subsampling = prefix_subsampling
         self.goss = goss
         self.top_rate = top_rate
         self.other_rate = other_rate
@@ -173,7 +179,6 @@ class BaseEvoGBM(BaseEstimator, ABC):
         self.lambda_reg = lambda_reg
         self.cat_features = cat_features
         self.objective = objective
-        self.use_cuda = use_cuda
         self.tournament_size = tournament_size
         self.angle_mutation_scale = angle_mutation_scale
         self.threshold_mutation_scale = threshold_mutation_scale
@@ -183,8 +188,58 @@ class BaseEvoGBM(BaseEstimator, ABC):
         self.random_state = random_state
         self.verbose = verbose
 
+    def __sklearn_tags__(self):
+        tags = super().__sklearn_tags__()
+        tags.input_tags.allow_nan = True
+        tags.input_tags.sparse = False
+        return tags
+
+    def _validate_X_input(self, X: Union[pd.DataFrame, np.ndarray], reset: bool):
+        """Validate 2D feature matrix via sklearn `validate_data` while preserving DataFrames."""
+        X_checked = validate_data(
+            self,
+            X,
+            reset=reset,
+            dtype=None,
+            ensure_all_finite=False,
+            accept_sparse=False,
+        )
+        if np.iscomplexobj(X_checked):
+            raise ValueError("Complex data not supported")
+        if isinstance(X, pd.DataFrame):
+            return X
+        return X_checked
+
+    def _validate_y_input(self, y: Any, n_samples: int, is_classifier: bool) -> np.ndarray:
+        """Validate 1D target array, converting Python lists and rejecting NaN/inf/complex values."""
+        if y is None:
+            raise ValueError("This estimator requires y to be passed, but the target y is None.")
+        y_arr = column_or_1d(y, warn=True)
+        if np.iscomplexobj(y_arr):
+            raise ValueError("Complex data not supported")
+        check_consistent_length(np.empty(n_samples), y_arr)
+
+        if is_classifier:
+            if np.any(pd.isna(y_arr)):
+                raise ValueError("Input y contains NaN.")
+            if np.issubdtype(y_arr.dtype, np.number) and not np.all(np.isfinite(y_arr)):
+                raise ValueError("Input y contains infinity or a value too large for dtype.")
+            if y_arr.dtype == object:
+                for v in y_arr:
+                    if isinstance(v, (complex, np.complexfloating)):
+                        raise ValueError("Complex data not supported")
+                    if isinstance(v, (float, np.floating)) and not np.isfinite(v):
+                        raise ValueError("Input y contains infinity or a value too large for dtype.")
+            check_classification_targets(y_arr)
+            return y_arr
+
+        y_arr = check_array(y_arr, ensure_2d=False, dtype=np.float64, ensure_all_finite=True)
+        return y_arr
+
     @abstractmethod
-    def _init_loss_and_target(self, y: np.ndarray) -> Tuple[BaseLoss, np.ndarray, Any]:
+    def _init_loss_and_target(
+        self, y: np.ndarray, sample_weight: Optional[np.ndarray] = None
+    ) -> Tuple[BaseLoss, np.ndarray, Any]:
         """Initializes loss function, preprocessed targets, and base prediction."""
         pass
 
@@ -328,7 +383,10 @@ class BaseEvoGBM(BaseEstimator, ABC):
         self._packed_cache_key_ = cache_key
 
     def _fit_ensemble(
-        self, X: Union[pd.DataFrame, np.ndarray], y: np.ndarray,
+        self,
+        X: Union[pd.DataFrame, np.ndarray],
+        y: np.ndarray,
+        sample_weight: Optional[np.ndarray] = None,
         eval_set: Optional[Tuple[Any, Any]] = None,
         early_stopping_rounds: Optional[int] = None,
     ):
@@ -337,6 +395,33 @@ class BaseEvoGBM(BaseEstimator, ABC):
         if booster_mode not in ("gbtree", "dart"):
             raise ValueError(f"Unsupported booster='{self.booster}'. Expected 'gbtree' or 'dart'.")
 
+        if early_stopping_rounds is not None:
+            if eval_set is None:
+                raise ValueError("`early_stopping_rounds` requires `eval_set=(X_val, y_val)` to be provided.")
+            if (
+                isinstance(early_stopping_rounds, bool)
+                or not isinstance(early_stopping_rounds, (int, np.integer))
+                or int(early_stopping_rounds) < 1
+            ):
+                raise ValueError(
+                    f"`early_stopping_rounds` must be a positive integer, got {early_stopping_rounds!r}."
+                )
+
+        is_clf = isinstance(self, ClassifierMixin)
+
+        # 0. Strict scikit-learn input & target validation (sets n_features_in_ / feature_names_in_)
+        X_in = self._validate_X_input(X, reset=True)
+        n_samples_raw = len(X_in)
+        y_arr = self._validate_y_input(y, n_samples_raw, is_classifier=is_clf)
+
+        sw: Optional[np.ndarray] = None
+        if sample_weight is not None:
+            sw = _check_sample_weight(
+                sample_weight, X_in, dtype=np.float64, ensure_non_negative=True
+            )
+            if float(np.sum(sw)) <= 0.0:
+                raise ValueError("Total sample_weight must be strictly positive.")
+
         if self.random_state is not None:
             seed_int = int(self.random_state) & 0x7FFFFFFF
             rng = np.random.default_rng(self.random_state)
@@ -344,11 +429,11 @@ class BaseEvoGBM(BaseEstimator, ABC):
             rng = np.random.default_rng()
             seed_int = int(rng.integers(1, 2**31 - 1))
 
-        np.random.seed(seed_int)
+        # Seed Numba's isolated internal RNG without mutating host NumPy global state
         seed_numba_rng(seed_int)
 
         # 1. Initialize Loss and Target
-        loss_fn, y_processed, base_pred = self._init_loss_and_target(y)
+        loss_fn, y_processed, base_pred = self._init_loss_and_target(y_arr, sample_weight=sw)
         self.loss_fn_ = loss_fn
         self.base_pred_ = base_pred
         self.is_multiclass_ = getattr(self, "is_multiclass_", False)
@@ -359,14 +444,12 @@ class BaseEvoGBM(BaseEstimator, ABC):
         enc_n_classes = self.n_classes_ if self.is_multiclass_ else None
         enc_target = y_processed.astype(np.int64) if self.is_multiclass_ else y_processed
         X_enc, target_sums, counts = self.encoder_.fit_transform(
-            X, enc_target, random_state=seed_int, n_classes=enc_n_classes
+            X_in, enc_target, random_state=seed_int, n_classes=enc_n_classes, sample_weight=sw
         )
         self.prior_ = np.float32(self.encoder_.prior)
         self.cat_indices_arr_ = np.array(self.encoder_.categorical_indices_, dtype=np.int32)
         self.is_cat_mask_ = self.encoder_.is_cat_mask_
         has_categoricals = len(self.cat_indices_arr_) > 0
-        self.feature_names_in_ = self.encoder_.feature_names_
-        self.n_features_in_ = X_enc.shape[1]
 
         n_samples, n_features = X_enc.shape
         n_channels = self.n_classes_ if self.is_multiclass_ else 1
@@ -375,19 +458,25 @@ class BaseEvoGBM(BaseEstimator, ABC):
         has_eval = eval_set is not None
         if has_eval:
             X_val_raw, y_val_raw = eval_set
-            if hasattr(self, "classes_"):
+            X_val_in = self._validate_X_input(X_val_raw, reset=False)
+            y_val_arr = self._validate_y_input(y_val_raw, len(X_val_in), is_classifier=is_clf)
+            if is_clf:
+                class_set = set(self.classes_.tolist())
+                unseen = [val for val in np.unique(y_val_arr).tolist() if val not in class_set]
+                if unseen:
+                    raise ValueError(
+                        f"Validation set contains unseen class labels: {unseen}. "
+                        f"Expected subset of {self.classes_.tolist()}."
+                    )
                 if self.is_multiclass_:
                     class_to_idx = {c: i for i, c in enumerate(self.classes_)}
-                    y_val_processed = np.array([class_to_idx.get(val, 0) for val in y_val_raw], dtype=np.int64)
+                    y_val_processed = np.array([class_to_idx[val] for val in y_val_arr], dtype=np.int64)
                 else:
-                    y_val_processed = np.where(np.asarray(y_val_raw) == self.classes_[1], 1.0, 0.0).astype(np.float32)
+                    y_val_processed = np.where(y_val_arr == self.classes_[1], 1.0, 0.0).astype(np.float32)
             else:
-                y_val_processed = np.asarray(y_val_raw, dtype=np.float32)
-            X_val_enc, val_tsums, val_counts = self.encoder_.transform(X_val_raw)
+                y_val_processed = np.asarray(y_val_arr, dtype=np.float32)
+            X_val_enc, val_tsums, val_counts = self.encoder_.transform(X_val_in)
             val_tree_preds_ = [] if booster_mode == "dart" else None
-
-        # Multi-core Numba JIT executes evolution directly without redundant GPU copies
-        self.cuda_engine_ = None
 
         self.trees_ = []
         self.tree_weights_ = []
@@ -468,19 +557,26 @@ class BaseEvoGBM(BaseEstimator, ABC):
 
                 tsum_ch = target_sums[ch] if (has_categoricals and target_sums.ndim == 3) else target_sums
 
-                # D. Subsampling (GOSS, Permutation-Prefix Ordered Subsampling, or Uniform Stochastic)
-                sample_weights = None
+                # D. Subsampling (GOSS, Permutation-Prefix Subsampling, or Uniform Stochastic)
+                step_weights = None
                 if self.goss and n_samples > 20:
-                    row_indices, sample_weights = self._apply_goss(gradients, rng)
+                    goss_input = gradients * sw if sw is not None else gradients
+                    row_indices, goss_weights = self._apply_goss(goss_input, rng)
+                    step_weights = (
+                        (sw[row_indices] * goss_weights).astype(np.float64)
+                        if sw is not None
+                        else goss_weights
+                    )
                     X_sub = X_enc[row_indices]
                     tsum_sub = tsum_ch[row_indices] if has_categoricals else tsum_ch
                     cnt_sub = counts[row_indices] if has_categoricals else counts
                     grad_sub = gradients[row_indices]
                     hess_sub = hessians[row_indices]
-                elif self.ordered_boosting and n_samples > 10:
+                elif self.prefix_subsampling and n_samples > 10:
                     perm = rng.permutation(n_samples)
                     cutoff = int(rng.integers(max(10, n_samples // 2), n_samples + 1))
                     row_indices = perm[:cutoff]
+                    step_weights = sw[row_indices] if sw is not None else None
                     X_sub = X_enc[row_indices]
                     tsum_sub = tsum_ch[row_indices] if has_categoricals else tsum_ch
                     cnt_sub = counts[row_indices] if has_categoricals else counts
@@ -489,6 +585,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                 elif self.subsample < 1.0:
                     sub_size = max(10, int(n_samples * self.subsample))
                     row_indices = rng.choice(n_samples, size=sub_size, replace=False)
+                    step_weights = sw[row_indices] if sw is not None else None
                     X_sub = X_enc[row_indices]
                     tsum_sub = tsum_ch[row_indices] if has_categoricals else tsum_ch
                     cnt_sub = counts[row_indices] if has_categoricals else counts
@@ -496,6 +593,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     hess_sub = hessians[row_indices]
                 else:
                     # Zero-copy fast path when using all samples
+                    step_weights = sw
                     X_sub = X_enc
                     tsum_sub = tsum_ch
                     cnt_sub = counts
@@ -543,7 +641,6 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     evaluator=None,
                     mutations=mutations,
                     crossover=crossover,
-                    cuda_engine=None,
                     elitism_ratio=self.elitism_ratio,
                     tournament_size=int(self.tournament_size),
                     feature_indices=col_indices,
@@ -552,6 +649,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     prune_prob=float(self.prune_prob),
                     smooth_min=smooth_min,
                     smooth_max=smooth_max,
+                    rng=rng,
                 )
 
                 best_fitness = -np.inf
@@ -568,7 +666,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     fitness_scores = evolver.evaluate_population_gradients(
                         X_sub, tsum_sub, cnt_sub, self.prior_, self.is_cat_mask_,
                         grad_sub, hess_sub, self.gamma, self.lambda_reg,
-                        sample_weights=sample_weights,
+                        sample_weights=step_weights,
                         has_categoricals=has_categoricals,
                     )
 
@@ -656,7 +754,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     for t_i in range(len(self.trees_)):
                         f_full += self.learning_rate * self.tree_weights_[t_i] * past_train_preds[t_i]
 
-            train_loss = self.loss_fn_.loss(y_processed, f_full)
+            train_loss = self.loss_fn_.loss(y_processed, f_full, sample_weight=sw)
             self.train_loss_history_.append(train_loss)
 
             # Evaluate validation loss and early stopping snapshot
@@ -802,7 +900,8 @@ class BaseEvoGBM(BaseEstimator, ABC):
             or `(n_samples, n_classes)` for multi-class Softmax models.
         """
         check_is_fitted(self, "is_fitted_")
-        X_enc, target_sums, counts = self.encoder_.transform(X)
+        X_in = self._validate_X_input(X, reset=False)
+        X_enc, target_sums, counts = self.encoder_.transform(X_in)
         n_samples = X_enc.shape[0]
         is_mc = bool(getattr(self, "is_multiclass_", False))
         n_cls = int(getattr(self, "n_classes_", 2))
@@ -1001,12 +1100,13 @@ class BaseEvoGBM(BaseEstimator, ABC):
 # =====================================================================
 # 2. EVOGBM CLASSIFIER (BINARY & MULTI-CLASS CLASSIFICATION)
 # =====================================================================
-class EvoGBMClassifier(BaseEvoGBM, ClassifierMixin):
+class EvoGBMClassifier(ClassifierMixin, BaseEvoGBM):
     """Evolutionary Oblique Gradient Boosting classifier.
 
     Supports binary classification (`BinaryCrossEntropyLoss`), multi-class
     classification (`SoftmaxCrossEntropyLoss` with class-specific one-vs-rest
-    ordered target encoding for categorical features), and custom objectives.
+    ordered target encoding for categorical features), and custom objectives
+    for binary classification.
 
     Attributes
     ----------
@@ -1036,40 +1136,57 @@ class EvoGBMClassifier(BaseEvoGBM, ClassifierMixin):
     ```
     """
 
-    def _init_loss_and_target(self, y: np.ndarray) -> Tuple[BaseLoss, np.ndarray, Any]:
+    def _init_loss_and_target(
+        self, y: np.ndarray, sample_weight: Optional[np.ndarray] = None
+    ) -> Tuple[BaseLoss, np.ndarray, Any]:
         self.classes_ = unique_labels(y)
         n_classes = len(self.classes_)
 
+        if n_classes < 2:
+            raise ValueError(
+                f"The target 'y' needs to have at least 2 classes, got {n_classes} class: {self.classes_}."
+            )
+
         if self.objective is not None:
+            if n_classes != 2:
+                raise ValueError(
+                    f"Custom `objective` in EvoGBMClassifier supports binary classification "
+                    f"(2 classes) only; got {n_classes} classes."
+                )
             self.is_multiclass_ = False
-            self.n_classes_ = n_classes
+            self.n_classes_ = 2
             loss_fn = CustomObjectiveLoss(self.objective)
-            y_arr = np.asarray(y, dtype=np.float32)
+            y_binary = np.where(y == self.classes_[1], 1.0, 0.0).astype(np.float32)
             base_pred = 0.0
-            return loss_fn, y_arr, base_pred
+            return loss_fn, y_binary, base_pred
 
         if n_classes == 2:
             self.is_multiclass_ = False
             self.n_classes_ = 2
             y_binary = np.where(y == self.classes_[1], 1.0, 0.0).astype(np.float32)
-            p_mean = np.clip(np.mean(y_binary), 1e-4, 1.0 - 1e-4)
+            raw_mean = (
+                np.average(y_binary, weights=sample_weight)
+                if sample_weight is not None
+                else np.mean(y_binary)
+            )
+            p_mean = np.clip(raw_mean, 1e-4, 1.0 - 1e-4)
             base_pred = float(np.log(p_mean / (1.0 - p_mean)))
             loss_fn = BinaryCrossEntropyLoss()
             return loss_fn, y_binary, base_pred
 
-        if n_classes >= 3:
-            self.is_multiclass_ = True
-            self.n_classes_ = n_classes
-            class_to_idx = {c: i for i, c in enumerate(self.classes_)}
-            y_indices = np.array([class_to_idx[val] for val in y], dtype=np.int64)
-            base_pred = np.zeros(self.n_classes_, dtype=np.float32)
-            loss_fn = SoftmaxCrossEntropyLoss(self.n_classes_)
-            return loss_fn, y_indices, base_pred
-
-        raise ValueError(f"Target contains less than 2 classes: {self.classes_}")
+        self.is_multiclass_ = True
+        self.n_classes_ = n_classes
+        class_to_idx = {c: i for i, c in enumerate(self.classes_)}
+        y_indices = np.array([class_to_idx[val] for val in y], dtype=np.int64)
+        base_pred = np.zeros(self.n_classes_, dtype=np.float32)
+        loss_fn = SoftmaxCrossEntropyLoss(self.n_classes_)
+        return loss_fn, y_indices, base_pred
 
     def fit(
-        self, X: Union[pd.DataFrame, np.ndarray], y: np.ndarray,
+        self,
+        X: Union[pd.DataFrame, np.ndarray],
+        y: np.ndarray,
+        sample_weight: Optional[np.ndarray] = None,
         eval_set: Optional[Tuple[Any, Any]] = None,
         early_stopping_rounds: Optional[int] = None,
     ):
@@ -1081,18 +1198,27 @@ class EvoGBMClassifier(BaseEvoGBM, ClassifierMixin):
             Training features (numeric, categorical, and `NaN` values supported).
         y : array-like of shape (n_samples,)
             Target class labels.
+        sample_weight : array-like of shape (n_samples,) or None, default=None
+            Optional non-negative sample weights applied to initial log-odds,
+            numeric standardization, Taylor gradients/Hessians, and training loss.
         eval_set : tuple of (X_val, y_val) or None, default=None
             Optional validation pair monitored for early stopping.
         early_stopping_rounds : int or None, default=None
             Stop training and restore the best snapshot if validation loss
-            does not improve for this many consecutive rounds.
+            does not improve for this many consecutive rounds. Requires `eval_set`.
 
         Returns
         -------
         self : EvoGBMClassifier
             Fitted estimator.
         """
-        return self._fit_ensemble(X, y, eval_set=eval_set, early_stopping_rounds=early_stopping_rounds)
+        return self._fit_ensemble(
+            X,
+            y,
+            sample_weight=sample_weight,
+            eval_set=eval_set,
+            early_stopping_rounds=early_stopping_rounds,
+        )
 
     def predict_proba(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
         """Predict class probabilities for input samples.
@@ -1135,7 +1261,7 @@ class EvoGBMClassifier(BaseEvoGBM, ClassifierMixin):
 # =====================================================================
 # 3. EVOGBM REGRESSOR (CONTINUOUS REGRESSION)
 # =====================================================================
-class EvoGBMRegressor(BaseEvoGBM, RegressorMixin):
+class EvoGBMRegressor(RegressorMixin, BaseEvoGBM):
     """Evolutionary Oblique Gradient Boosting regressor.
 
     Optimizes squared-error loss (`SquaredErrorLoss`) by default or a
@@ -1163,18 +1289,27 @@ class EvoGBMRegressor(BaseEvoGBM, RegressorMixin):
     ```
     """
 
-    def _init_loss_and_target(self, y: np.ndarray) -> Tuple[BaseLoss, np.ndarray, Any]:
+    def _init_loss_and_target(
+        self, y: np.ndarray, sample_weight: Optional[np.ndarray] = None
+    ) -> Tuple[BaseLoss, np.ndarray, Any]:
         y_continuous = np.asarray(y, dtype=np.float32)
         if self.objective is not None:
             loss_fn = CustomObjectiveLoss(self.objective)
             base_pred = 0.0
         else:
             loss_fn = SquaredErrorLoss()
-            base_pred = float(np.mean(y_continuous))
+            base_pred = (
+                float(np.average(y_continuous, weights=sample_weight))
+                if sample_weight is not None
+                else float(np.mean(y_continuous))
+            )
         return loss_fn, y_continuous, base_pred
 
     def fit(
-        self, X: Union[pd.DataFrame, np.ndarray], y: np.ndarray,
+        self,
+        X: Union[pd.DataFrame, np.ndarray],
+        y: np.ndarray,
+        sample_weight: Optional[np.ndarray] = None,
         eval_set: Optional[Tuple[Any, Any]] = None,
         early_stopping_rounds: Optional[int] = None,
     ):
@@ -1186,18 +1321,27 @@ class EvoGBMRegressor(BaseEvoGBM, RegressorMixin):
             Training features (numeric, categorical, and `NaN` values supported).
         y : array-like of shape (n_samples,)
             Continuous target values.
+        sample_weight : array-like of shape (n_samples,) or None, default=None
+            Optional non-negative sample weights applied to initial mean,
+            numeric standardization, Taylor gradients/Hessians, and training loss.
         eval_set : tuple of (X_val, y_val) or None, default=None
             Optional validation pair monitored for early stopping.
         early_stopping_rounds : int or None, default=None
             Stop training and restore the best snapshot if validation loss
-            does not improve for this many consecutive rounds.
+            does not improve for this many consecutive rounds. Requires `eval_set`.
 
         Returns
         -------
         self : EvoGBMRegressor
             Fitted estimator.
         """
-        return self._fit_ensemble(X, y, eval_set=eval_set, early_stopping_rounds=early_stopping_rounds)
+        return self._fit_ensemble(
+            X,
+            y,
+            sample_weight=sample_weight,
+            eval_set=eval_set,
+            early_stopping_rounds=early_stopping_rounds,
+        )
 
     def predict(self, X: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
         """Predict continuous target values for input samples.

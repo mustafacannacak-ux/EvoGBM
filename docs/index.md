@@ -7,7 +7,7 @@ hide:
 
 <div class="evo-hero" markdown="0">
   <div>
-    <div class="evo-meta">evogbm 0.1.2 &middot; MIT &middot; Python 3.10+</div>
+    <div class="evo-meta">evogbm 0.2.0 &middot; MIT &middot; Python 3.10+</div>
     <h1>Oblique gradient boosting with closed-form leaves</h1>
     <p class="evo-lead">
       EvoGBM evolves shallow bivariate hyperplanes on the unit circle S&sup1;
@@ -133,12 +133,12 @@ hide:
   <div class="evo-metric">
     <div class="evo-metric-value">84.17%</div>
     <div class="evo-metric-label">Multi-class accuracy</div>
-    <div class="evo-metric-note">#1 of 5 models (rank 1.79)</div>
+    <div class="evo-metric-note">mean rank 1.79 (within CD)</div>
   </div>
   <div class="evo-metric">
     <div class="evo-metric-value">0.7637</div>
     <div class="evo-metric-label">Regression mean R&sup2;</div>
-    <div class="evo-metric-note">#1 of 5 models (rank 1.86)</div>
+    <div class="evo-metric-note">mean rank 1.86 (within CD)</div>
   </div>
   <div class="evo-metric">
     <div class="evo-metric-value">0.22 &micro;s</div>

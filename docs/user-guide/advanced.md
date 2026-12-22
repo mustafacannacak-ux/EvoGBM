@@ -1,8 +1,8 @@
 # Advanced Features
 
-## DART Tree Dropout & GOSS Subsampling
+## DART Dropout, GOSS, Prefix Subsampling & Sample Weights
 
-EvoGBM supports **DART** stochastic tree dropout (`booster="dart"`) to curb over-specialization in late boosting rounds, and **GOSS** (Gradient-Based One-Side Sampling, `goss=True`) to focus evolution on high-gradient instances.
+EvoGBM supports **DART** stochastic tree dropout (`booster="dart"`) to curb over-specialization in late boosting rounds, **GOSS** (Gradient-Based One-Side Sampling, `goss=True`) to focus evolution on high-gradient instances, **permutation-prefix subsampling** (`prefix_subsampling=True`), and non-negative **`sample_weight`** in `fit()`.
 
 ```python
 from evogbm import EvoGBMClassifier
@@ -18,13 +18,14 @@ clf = EvoGBMClassifier(
     other_rate=0.1,
     random_state=42,
 )
+# clf.fit(X, y, sample_weight=weights)
 ```
 
 In multi-class Softmax boosting, DART scales dropped tree weights once per boosting round (not \(C\) times), and `early_stopping_rounds` restores the exact `best_iteration_` and DART weight snapshot.
 
 ## Custom Differentiable Objectives
 
-Supply any callable `objective(y_true, y_pred) -> (grad, hess)` returning first- and second-order derivatives with respect to the raw prediction:
+Supply any callable `objective(y_true, y_pred) -> (grad, hess)` returning first- and second-order derivatives with respect to the raw prediction (supported for regression and binary classification; raises `ValueError` for multi-class classification with 3+ classes):
 
 ```python
 import numpy as np

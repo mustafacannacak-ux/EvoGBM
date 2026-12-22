@@ -4,6 +4,29 @@ All notable changes to **EvoGBM** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- Native `sample_weight` support in `EvoGBMClassifier.fit()` and `EvoGBMRegressor.fit()`, propagating weights through initial margins/log-odds, numeric Z-score standardization, Taylor gradient/Hessian leaf solvers (with zero-weight leaf isolation), GOSS subsampling, ordered categorical target encoding, and training loss history.
+- Strict scikit-learn input validation using `validate_data` and `__sklearn_tags__` (`allow_nan=True`, `sparse=False`), managing `n_features_in_` and DataFrame `feature_names_in_`, plus full `check_estimator` regression tests for both estimators.
+- Python `3.14` added to the GitHub Actions CI test matrix.
+
+### Changed
+- **Breaking:** Renamed `ordered_boosting` to `prefix_subsampling` to accurately describe its behavior (random permutation-prefix row subsampling per round).
+- Fixed mixin MRO inheritance order (`ClassifierMixin, BaseEvoGBM` and `RegressorMixin, BaseEvoGBM`) so `is_classifier()` and `is_regressor()` return `True` and `cross_val_score(..., scoring="roc_auc")` works out of the box.
+- Raised minimum `scikit-learn` requirement from `>=1.3` to `>=1.6`.
+- Updated `README.md`, `README.tr.md`, `docs/index.md`, and `docs/benchmarks.md` to soften ranking claims to statistically defensible wording (highlighting Nemenyi CD / Holm comparability vs. XGBoost, LightGBM, and CatBoost) and added a "When to use / When not to use EvoGBM" guide with median CPU training-time comparisons.
+
+### Fixed
+- Fixed silent misclassification when string-labeled `y` was passed as a Python `list` (converted via `column_or_1d` at fit entry).
+- Fixed `EvoTargetEncoder` silently falling back to positional indexing on mismatched DataFrame column names (now raises `ValueError`) and fixed `KeyError` on integer-named DataFrames.
+- Blocked `NaN`/`inf`/complex values in `y`, `inf`/complex/unsupported objects in `X`, 1D `X`, and sparse matrices with clear errors.
+- Rejected custom `objective` with `n_classes >= 3` in `EvoGBMClassifier` (`ValueError`) and `early_stopping_rounds` without `eval_set` (`ValueError`).
+- Removed global `np.random.seed()` mutation inside `_fit_ensemble()` and isolated Python fallback RNG calls inside `PopulationEvolver` and mutation operators.
+
+### Removed
+- **Breaking:** Removed the unused `use_cuda` parameter from `BaseEvoGBM` (and `cuda_engine` from `PopulationEvolver`); training executes on parallel CPU Numba JIT kernels.
+
 ## [0.1.2] - 2026-12-22
 
 ### Fixed

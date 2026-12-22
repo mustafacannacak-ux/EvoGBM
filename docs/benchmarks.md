@@ -13,8 +13,8 @@ EvoGBM was evaluated against **CART**, **XGBoost**, **LightGBM**, and
 | Binary (15, fixed \(M=30\)) | AUC-ROC | 0.8270 | 0.8983 | 0.9020 | 0.9009 | **0.9032** (r. 2.20) |
 | Binary (15, Nested HPO) | Acc (%) | 83.01 | 86.35 | 86.68 | **86.87** | 86.70 (r. 2.33) |
 | Binary (15, Nested HPO) | AUC-ROC | 0.8461 | 0.9008 | 0.9025 | **0.9085** | 0.9065 (r. 2.27) |
-| Multi-Class (7, fixed) | Acc (%) | 77.77 | 82.22 | 83.82 | 81.91 | **84.17** (r. 1.79) |
-| Multi-Class (7, fixed) | Macro-F1 | 0.6746 | 0.7618 | **0.8055** | 0.7524 | 0.7997 (**r. 1.43**) |
+| Multi-Class (7, fixed) | Acc (%) | 74.96 | 83.10 | 83.96 | 81.43 | **84.17** (r. 1.79) |
+| Multi-Class (7, fixed) | Macro-F1 | 0.6902 | 0.7837 | **0.8109** | 0.7443 | 0.7997 (r. 1.43) |
 
 ## Regression Results
 
@@ -32,10 +32,33 @@ EvoGBM was evaluated against **CART**, **XGBoost**, **LightGBM**, and
 
 ## Key Takeaways
 
-- **Compact Oblique Trees:** Depth-3 EvoGBM trees (at most 8 leaves) match or outperform depth-4 axis-aligned GBDTs (up to 16 leaves). On *California Housing*, EvoGBM averages 11.25 &plusmn; 1.85 active leaves.
+- **Statistical Comparability vs. GBDTs:** Omnibus Friedman significance is driven primarily by all four GBDT ensembles outperforming CART. Pairwise mean-rank differences among EvoGBM, LightGBM, XGBoost, and CatBoost stay below the Nemenyi critical difference (`CD = 1.58` for binary, `CD = 2.31` for multi-class and regression; Holm-adjusted \(p \ge 0.14\) on binary, \(p \ge 0.0625\) on multi-class/regression).
+- **Compact Oblique Trees:** Depth-3 EvoGBM trees (at most 8 leaves) deliver statistically comparable accuracy to depth-4 axis-aligned GBDTs (up to 16 leaves). On *California Housing*, EvoGBM averages 11.25 &plusmn; 1.85 active leaves.
 - **Oblique Ablation:** Enabling bivariate oblique splits yields a statistically significant +0.98% paired accuracy gain over axis-aligned evolutionary trees (Wilcoxon \(W = 84.50\), one-sided \(p = 0.0222\)), reaching +2.47% on *Rotated Diagonal* (95.53% vs. 93.07%) and +4.33% over XGBoost on \(x_1 + 1.4x_2 \ge 0\) (93.33% vs. 89.00%).
 - **Multi-Class Categorical Encoding:** Class-specific one-vs-rest ordered target encoding lifts *Car Evaluation* from 81.14% / 0.4005 to 90.45% / 0.6961 Macro-F1 (ahead of CART 86.23% / 0.5762, CatBoost 89.18% / 0.5682, and XGBoost's Macro-F1 of 0.6781). Leaf-wise LightGBM (94.16% / 0.8301) still leads on deterministic discrete rule tables without continuous geometry.
-- **CPU Runtime Profile:** Warm-JIT 30-tree training medians are 0.100&nbsp;s (binary), 0.101&nbsp;s (regression), and 0.426&nbsp;s (multi-class). Packed CPU inference takes 0.22&nbsp;&micro;s per sample versus 0.68&nbsp;&micro;s for XGBoost.
+
+## When to Use EvoGBM (and When Not To)
+
+**Use EvoGBM when:**
+
+- Your table is small-to-medium (\(n \lesssim 10^4\)) with correlated numeric features or tilted/diagonal boundaries.
+- Shallow, compact trees (`max_nodes=15`, depth 3) or standalone ANSI C99 export (`to_c_code()`) are valuable.
+- Fast packed CPU inference matters (0.22&nbsp;&micro;s/sample vs. 0.68&nbsp;&micro;s/sample for XGBoost).
+
+**Prefer LightGBM, XGBoost, or CatBoost when:**
+
+- Training wall-clock time dominates on large datasets (\(n \gtrsim 50\text{k}\)) or many classes (\(C \ge 10\)).
+- The problem is a purely discrete/categorical rule table without continuous geometry (*Car Evaluation*).
+- You require sparse matrix (`scipy.sparse`) support or GPU-accelerated training.
+
+### Median CPU Training Time (Per Fold, Warm-JIT)
+
+| Protocol | LightGBM | XGBoost | CatBoost | **EvoGBM** | Relative vs. LightGBM |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Binary (15 datasets, \(M=30\)) | 0.008&nbsp;s | 0.011&nbsp;s | 0.045&nbsp;s | **0.100&nbsp;s** | ~13&times; slower |
+| Regression (7 datasets, \(M=30\)) | 0.006&nbsp;s | 0.009&nbsp;s | 0.038&nbsp;s | **0.101&nbsp;s** | ~17&times; slower |
+| Multi-class (7 datasets, \(M=30\)) | 0.011&nbsp;s | 0.023&nbsp;s | 0.042&nbsp;s | **0.426&nbsp;s** | ~40&times; slower |
+| Nested 5-Fold HPO (12 cand., 15 binary) | 0.34&nbsp;s | 0.76&nbsp;s | 1.97&nbsp;s | **4.39&nbsp;s** | ~13&times; slower |
 
 ## Reproducing Benchmarks
 

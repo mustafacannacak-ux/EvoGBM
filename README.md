@@ -211,7 +211,9 @@ c_source = clf.to_c_code("evogbm_model.c", function_name="evogbm_predict")
 | `lambda_reg` | `1.0` | $L_2$ leaf-weight regularization parameter $\lambda$. |
 | `booster` | `"gbtree"` | Boosting mode: `"gbtree"` or `"dart"` (stochastic tree dropout). |
 | `goss` | `False` | Enables Gradient-Based One-Side Sampling (`top_rate=0.2`, `other_rate=0.1`). |
+| `prefix_subsampling` | `False` | Enables random permutation-prefix row subsampling per round. |
 | `subsample` / `colsample_bytree` | `1.0` / `1.0` | Row and column subsampling fractions per channel. |
+| `sample_weight` | `None` | Optional non-negative sample weights passed to `fit(X, y, sample_weight=...)`. |
 | `cat_features` | `None` | Optional list of categorical column names/indices (auto-detected if `None`). |
 | `random_state` | `None` | Deterministic random seed for NumPy and compiled Numba kernels. |
 
@@ -225,10 +227,33 @@ All experiments below follow strict **5-fold cross-validation** (`random_state=4
   <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/decision_boundaries.png" alt="Empirical Decision Boundaries Comparison" width="88%">
 </p>
 
-- **Binary Classification (15 Diverse Datasets):** **1st-ranked Mean AUC-ROC (`0.9032`, tied 1st rank `2.20`)** and **`86.26%` Mean Accuracy** (rank `2.37`; ahead of XGBoost `86.22%`, CatBoost `86.08%`, CART `82.53%`; close to LightGBM `86.45%`), with highly significant Friedman differences ($\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$; Nemenyi CD = `1.58`).
-- **Multi-Class Classification (7 Datasets):** **1st-ranked in overall Mean Accuracy (`84.17%`, rank `1.79`) and 1st in Mean Rank for Macro-F1 (`1.43`, mean `0.7997`)**, leading on correlated geometric shapes (*Vehicle Silhouettes* `76.60%`) and forensic oxide profiles (*Glass* `78.08%`), surpassing CART, CatBoost, and XGBoost in Macro-F1 on purely categorical *Car Evaluation* (`90.45%` / `0.6961`) via class-specific one-vs-rest ordered target encoding, and remaining competitive on 10-class *Optical Digits* (`94.71%`).
-- **Continuous Regression (7 Datasets):** **1st-ranked Mean $R^2$ (`0.7637`, rank `1.86`) and Mean RMSE (`10.1520`, rank `1.86`)**, ranking first on *Abalone Age* (`0.5690`), *Auto MPG* (`0.8666` with real NaNs), and *Airfoil Self-Noise* (`0.8382`).
+- **Binary Classification (15 Diverse Datasets):** **Competitive mean AUC-ROC (`0.9032`, mean rank `2.20`, tied with LightGBM)** and **`86.26%` Mean Accuracy** (mean rank `2.37`; vs. LightGBM `86.45%`, XGBoost `86.22%`, CatBoost `86.08%`, CART `82.53%`). Omnibus Friedman tests are significant primarily because all four GBDT methods outperform CART ($\chi^2_{\text{Acc}} = 28.51, p = 9.82\times 10^{-6}$; $\chi^2_{\text{AUC}} = 33.01, p = 1.19\times 10^{-6}$; Nemenyi CD = `1.58`); pairwise rank differences among EvoGBM, XGBoost, LightGBM, and CatBoost remain below CD (Holm-adjusted $p \ge 0.14$).
+- **Multi-Class Classification (7 Datasets):** **Lowest mean ranks on Accuracy (`84.17%`, mean rank `1.79`) and Macro-F1 (`0.7997`, mean rank `1.43`; vs. LightGBM `83.96%` / `0.8109`, XGBoost `83.10%` / `0.7837`, CatBoost `81.43%` / `0.7443`)**, leading per-dataset on correlated geometric shapes (*Vehicle Silhouettes* `76.60%`) and forensic oxide profiles (*Glass* `78.08%`), while remaining statistically comparable to other GBDTs (Nemenyi CD = `2.31`; Holm-adjusted $p \ge 0.0625$). On purely categorical *Car Evaluation*, class-specific one-vs-rest ordered target encoding reaches `90.45%` / `0.6961` Macro-F1, trailing LightGBM (`94.16%` / `0.8301`).
+- **Continuous Regression (7 Datasets):** **Lowest mean ranks on $R^2$ (`0.7637`, mean rank `1.86`) and RMSE (`10.1520`, mean rank `1.86`)**, ahead of CART (`0.6279`, Nemenyi-significant) and statistically comparable to LightGBM (`0.7601`), XGBoost (`0.7557`), and CatBoost (`0.7395`) within Nemenyi CD = `2.31` (Holm-adjusted $p \ge 0.23$).
 - **Ablation (`oblique=False` vs. `oblique=True`):** Paired bivariate oblique splits lift accuracy across *Rotated Diagonal* (`93.07% -> 95.53%`), *Breast Cancer* (`95.96% -> 96.14%`), and *Titanic* (`79.99% -> 80.29%`) with a statistically significant paired gain (`+0.98%`, Wilcoxon $W = 84.50$, one-sided $p = 0.0222$).
+
+## When to Use EvoGBM (and When Not To)
+
+EvoGBM trades slower CPU training for shallower, rotated bivariate splits (`oblique=True`) that avoid deep axis-aligned staircases on correlated numeric data.
+
+**Good fit:**
+- Small-to-medium tabular datasets ($n \lesssim 10^4$) with correlated continuous features or diagonal/rotated decision boundaries.
+- Problems where compact, shallow trees (`max_nodes=15`, depth 3) or zero-dependency ANSI C99 deployment (`to_c_code()`) matter.
+- Mixed numeric/categorical data with missing values (`NaN`) where low-latency CPU inference is desirable (`0.22 µs/sample` vs. `0.68 µs/sample` for XGBoost).
+
+**Prefer LightGBM / XGBoost / CatBoost instead when:**
+- Training wall-clock speed dominates on large datasets ($n \gtrsim 50\text{k}$) or high class counts ($C \ge 10$).
+- The data is purely discrete/categorical rule tables without continuous geometry (e.g., *Car Evaluation*, where LightGBM leads by `+3.71%` accuracy / `+0.134` Macro-F1).
+- You need sparse matrix input (`scipy.sparse`) or GPU-accelerated training (EvoGBM runs on parallel CPU Numba JIT kernels).
+
+### Median CPU Training Time (Per Fold, Warm-JIT, AMD Ryzen 7 9700X)
+
+| Protocol | LightGBM | XGBoost | CatBoost | **EvoGBM** | Relative vs. LightGBM |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Binary (15 datasets, $M=30$) | `0.008 s` | `0.011 s` | `0.045 s` | **`0.100 s`** | ~13× slower |
+| Regression (7 datasets, $M=30$) | `0.006 s` | `0.009 s` | `0.038 s` | **`0.101 s`** | ~17× slower |
+| Multi-class (7 datasets, $M=30$) | `0.011 s` | `0.023 s` | `0.042 s` | **`0.426 s`** | ~40× slower |
+| Nested 5-Fold HPO (12 cand., 15 binary) | `0.34 s` | `0.76 s` | `1.97 s` | **`4.39 s`** | ~13× slower |
 
 ## Supplementary Material & Dataset Statistics
 
@@ -263,7 +288,7 @@ EvoGBM/
 │   ├── models.py           # BaseEvoGBM, EvoGBMClassifier, EvoGBMRegressor
 │   └── core/               # Fused Numba JIT genetics, metrics, encoder, evolver
 ├── docs/                   # Read the Docs documentation (MkDocs Material + API)
-├── tests/                  # Automated unittest suite (12 tests)
+├── tests/                  # Automated unittest suite (including sklearn check_estimator)
 ├── benchmarks/             # 5-fold CV benchmark suites & figure generators
 ├── paper/
 │   └── supplementary/      # 30-dataset stats CSVs, reports & SHAP plots

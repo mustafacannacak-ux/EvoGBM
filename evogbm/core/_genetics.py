@@ -735,7 +735,8 @@ class ObliqueToggleMutation(GeneticOperator):
             else np.arange(n_features, dtype=np.int32)
         )
 
-    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
+    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int, rng=None) -> None:
+        local_rng = rng if rng is not None else np.random.default_rng()
         f1_mat = matrices["feature_matrix"][tree_idx]
         n_pool = len(self.feature_indices)
         has_oblique = "feature_matrix_2" in matrices and n_pool >= 2
@@ -746,25 +747,25 @@ class ObliqueToggleMutation(GeneticOperator):
             w2_mat = matrices["weight_matrix_2"][tree_idx]
 
         for node_idx in range(len(f1_mat)):
-            if f1_mat[node_idx] != -1 and np.random.rand() < self.mutation_rate:
+            if f1_mat[node_idx] != -1 and local_rng.random() < self.mutation_rate:
                 if not has_oblique:
-                    f1_mat[node_idx] = int(self.feature_indices[np.random.randint(0, n_pool)])
+                    f1_mat[node_idx] = int(self.feature_indices[int(local_rng.integers(0, n_pool))])
                 else:
-                    r = np.random.rand()
+                    r = local_rng.random()
                     if r < 0.45:
-                        idx1 = np.random.randint(0, n_pool)
+                        idx1 = int(local_rng.integers(0, n_pool))
                         new_f1 = int(self.feature_indices[idx1])
                         if new_f1 == f2_mat[node_idx]:
                             new_f1 = int(self.feature_indices[(idx1 + 1) % n_pool])
                         f1_mat[node_idx] = new_f1
                     elif r < 0.90:
-                        idx2 = np.random.randint(0, n_pool)
+                        idx2 = int(local_rng.integers(0, n_pool))
                         new_f2 = int(self.feature_indices[idx2])
                         if new_f2 == f1_mat[node_idx]:
                             new_f2 = int(self.feature_indices[(idx2 + 1) % n_pool])
                         f2_mat[node_idx] = new_f2
                         if w2_mat[node_idx] == 0.0:
-                            phi = np.random.uniform(-np.pi, np.pi)
+                            phi = float(local_rng.uniform(-np.pi, np.pi))
                             w1_mat[node_idx] = np.cos(phi)
                             w2_mat[node_idx] = np.sin(phi)
                     else:
@@ -803,8 +804,9 @@ class NodeSplitMutation(GeneticOperator):
             else np.arange(n_features, dtype=np.int32)
         )
 
-    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
-        if np.random.rand() > self.mutation_rate:
+    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int, rng=None) -> None:
+        local_rng = rng if rng is not None else np.random.default_rng()
+        if local_rng.random() > self.mutation_rate:
             return
 
         f_mat = matrices["feature_matrix"][tree_idx]
@@ -835,10 +837,10 @@ class NodeSplitMutation(GeneticOperator):
                     queue.append(right_c)
 
         splittable_leaves = [k for k in reachable_leaves if (2 * k + 2) < self.max_nodes]
-        do_prune = (len(prunable_internals) > 0) and (len(splittable_leaves) == 0 or np.random.rand() < self.prune_prob)
+        do_prune = (len(prunable_internals) > 0) and (len(splittable_leaves) == 0 or local_rng.random() < self.prune_prob)
 
         if do_prune:
-            target_internal = int(np.random.choice(prunable_internals))
+            target_internal = int(local_rng.choice(prunable_internals))
             f_mat[target_internal] = -1
             l_mat[target_internal] = -1
             r_mat[target_internal] = -1
@@ -851,18 +853,18 @@ class NodeSplitMutation(GeneticOperator):
         if len(splittable_leaves) == 0:
             return
 
-        target_leaf = int(np.random.choice(splittable_leaves))
+        target_leaf = int(local_rng.choice(splittable_leaves))
         new_left_idx = 2 * target_leaf + 1
         new_right_idx = 2 * target_leaf + 2
 
-        idx1 = np.random.randint(0, n_pool)
+        idx1 = int(local_rng.integers(0, n_pool))
         f_mat[target_leaf] = int(self.feature_indices[idx1])
-        t_mat[target_leaf] = np.random.normal(0.0, 0.8)
-        n_mat[target_leaf] = np.random.randint(0, 2)
+        t_mat[target_leaf] = local_rng.normal(0.0, 0.8)
+        n_mat[target_leaf] = int(local_rng.integers(0, 2))
         if self.smooth_min >= self.smooth_max:
             s_mat[target_leaf] = np.float32(self.smooth_min)
         else:
-            s_mat[target_leaf] = np.float32(np.random.uniform(self.smooth_min, self.smooth_max))
+            s_mat[target_leaf] = np.float32(local_rng.uniform(self.smooth_min, self.smooth_max))
         l_mat[target_leaf] = new_left_idx
         r_mat[target_leaf] = new_right_idx
 
@@ -876,11 +878,11 @@ class NodeSplitMutation(GeneticOperator):
         w_mat[new_right_idx] = 0.0
 
         if "feature_matrix_2" in matrices:
-            if n_pool >= 2 and np.random.rand() < 0.85:
-                idx2 = np.random.randint(0, n_pool)
+            if n_pool >= 2 and local_rng.random() < 0.85:
+                idx2 = int(local_rng.integers(0, n_pool))
                 if idx2 == idx1:
                     idx2 = (idx1 + 1) % n_pool
-                phi = np.random.uniform(-np.pi, np.pi)
+                phi = float(local_rng.uniform(-np.pi, np.pi))
                 matrices["feature_matrix_2"][tree_idx, target_leaf] = int(self.feature_indices[idx2])
                 matrices["weight_matrix_1"][tree_idx, target_leaf] = np.cos(phi)
                 matrices["weight_matrix_2"][tree_idx, target_leaf] = np.sin(phi)

@@ -8,6 +8,13 @@ EvoGBM follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJO
 - **MINOR** (`0.1.0 -> 0.2.0`): Backward-compatible features and performance improvements.
 - **MAJOR** (`0.x -> 1.0.0`): Stable production release or breaking API changes.
 
+## [0.2.0] - 2026-12-22
+
+- **Scikit-learn compliance:** Fixed mixin MRO order (`is_classifier`/`is_regressor` now return `True`), added `__sklearn_tags__` and `validate_data` (`scikit-learn>=1.6`), and added full `check_estimator` CI tests for both estimators plus Python `3.14` in the CI matrix.
+- **Validation & bug fixes:** Converted Python `list` targets cleanly (fixing string-list classification), rejected mismatched DataFrame columns, `NaN`/`inf`/complex `y`, `inf`/complex/unsupported objects in `X`, custom `objective` with 3+ classes, and `early_stopping_rounds` without `eval_set`. Fixed integer-named DataFrame `KeyError` and eliminated global `np.random.seed()` mutation during `fit()`.
+- **API cleanup (breaking in `0.x` Beta):** Added native `sample_weight` support across fitting, standardization, leaf solving, GOSS, and loss tracking; removed misleading `use_cuda`; renamed `ordered_boosting` to `prefix_subsampling`.
+- **Docs & positioning:** Softened benchmark wording to match Nemenyi CD / Holm-adjusted statistical tests and added a "When to use / When not to use EvoGBM" guide with median CPU training-time comparisons.
+
 ## [0.1.2] - 2026-12-22
 
 - Fixed PyPI `README.md` figure URLs to reference `docs/assets/` and switched Read the Docs figures to local relative `../assets/` paths.

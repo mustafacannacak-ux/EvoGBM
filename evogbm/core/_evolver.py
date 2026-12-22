@@ -41,7 +41,6 @@ class PopulationEvolver:
         evaluator: Optional[BaseFitnessEvaluator],
         mutations: List[GeneticOperator],
         crossover: GeneticOperator,
-        cuda_engine=None,
         elitism_ratio: float = 0.1,
         culling_ratio: float = 0.5,
         tournament_size: int = 3,
@@ -51,12 +50,13 @@ class PopulationEvolver:
         prune_prob: float = 0.5,
         smooth_min: float = 0.5,
         smooth_max: float = 8.0,
+        rng: Optional[np.random.Generator] = None,
     ):
         self.matrices = matrices
         self.evaluator = evaluator
         self.mutations = mutations
         self.crossover = crossover
-        self.cuda_engine = cuda_engine
+        self.rng = rng if rng is not None else np.random.default_rng()
 
         self.n_estimators = matrices["feature_matrix"].shape[0]
         self.n_nodes = matrices["feature_matrix"].shape[1]
@@ -157,7 +157,7 @@ class PopulationEvolver:
         )
 
     def _tournament_select(self, fitness_scores: np.ndarray) -> int:
-        candidates = np.random.randint(0, self.n_estimators, size=self.tournament_size)
+        candidates = self.rng.integers(0, self.n_estimators, size=self.tournament_size)
         best_cand = candidates[0]
         best_val = fitness_scores[best_cand]
         for c in candidates[1:]:
@@ -244,7 +244,7 @@ class PopulationEvolver:
                 self.matrices[key][target_idx] = self._src_matrices[key][p1]
 
             if self.crossover is not None and p1 != p2 and max_internal > 1:
-                k_cross = int(np.random.randint(1, max_internal))
+                k_cross = int(self.rng.integers(1, max_internal))
                 self.crossover.apply(
                     self.matrices,
                     parent1_idx=target_idx,
@@ -254,4 +254,7 @@ class PopulationEvolver:
                 )
 
             for mutation_op in self.mutations:
-                mutation_op.apply(self.matrices, tree_idx=target_idx)
+                try:
+                    mutation_op.apply(self.matrices, tree_idx=target_idx, rng=self.rng)
+                except TypeError:
+                    mutation_op.apply(self.matrices, tree_idx=target_idx)
