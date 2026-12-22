@@ -4,6 +4,14 @@ All notable changes to **EvoGBM** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-22
+
+### Changed
+- Streamlined repository layout: removed legacy root shims (`core/`, `models.py`), moved smoke scripts into `tests/`, moved the experiment notebook into `examples/`, unified documentation under `docs/`, and consolidated manuscript and supplementary artifacts under `paper/` with deduplicated SHAP figures.
+- Redesigned Read the Docs documentation site with a full-width hero landing page, KPI cards, Material feature grid, compact non-overflowing benchmark tables, dark-mode link contrast fixes, and framed publication figures.
+- Enriched NumPy-style API docstrings across `EvoGBMClassifier`, `EvoGBMRegressor`, `BaseEvoGBM`, `EvoTargetEncoder`, and loss classes with complete parameter tables and `ruff`-formatted signatures.
+- Updated `README.md` raw figure and supplementary links to match the `paper/` directory layout for PyPI rendering.
+
 ## [0.1.0] - 2026-12-22 (Initial Beta Release)
 
 ### Added

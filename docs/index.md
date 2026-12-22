@@ -8,7 +8,7 @@ hide:
 <div class="evogbm-hero">
   <img src="assets/evogbm_icon.png" alt="EvoGBM Icon" class="evogbm-hero-badge-icon" />
   <div class="evogbm-hero-body">
-    <span class="evogbm-hero-pill">v0.1.0 Beta &middot; MIT License &middot; Python 3.10+</span>
+    <span class="evogbm-hero-pill">v0.1.1 Beta &middot; MIT License &middot; Python 3.10+</span>
     <h1>EvoGBM</h1>
     <p class="evogbm-hero-subtitle">
       Scikit-learn compatible gradient boosting that evolves shallow bivariate oblique

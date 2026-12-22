@@ -8,6 +8,13 @@ EvoGBM follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJO
 - **MINOR** (`0.1.0 -> 0.2.0`): Backward-compatible features and performance improvements.
 - **MAJOR** (`0.x -> 1.0.0`): Stable production release or breaking API changes.
 
+## [0.1.1] - 2026-12-22
+
+- Streamlined repository layout (`paper/manuscript/`, `paper/supplementary/`, `examples/`, single `docs/`, removed legacy root shims, deduplicated 30 SHAP PNGs).
+- Redesigned Read the Docs site with a full-width hero landing page, KPI cards, Material grid cards, non-overflowing benchmark tables, dark-mode contrast fixes, and framed publication figures.
+- Enriched NumPy-style API docstrings across `EvoGBMClassifier`, `EvoGBMRegressor`, `BaseEvoGBM`, `EvoTargetEncoder`, and loss classes with full parameter tables and `ruff`-formatted signatures.
+- Updated PyPI `README.md` raw figure and supplementary links to `paper/`.
+
 ## [0.1.0] - 2026-12-22 (Initial Beta Release)
 
 - Scikit-Learn compatible `EvoGBMClassifier` and `EvoGBMRegressor` estimators.
