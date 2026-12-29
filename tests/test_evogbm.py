@@ -1,15 +1,14 @@
 """
-Comprehensive Automated Verification Suite for EvoGBM
-=======================================================
-Verifies correctness, determinism, NaN routing safety, DART multi-class scaling,
-early stopping snapshots, sklearn clone/CV, encoder edge cases, smoothing evolution,
-custom objectives, Eq. 18 feature importances, and ANSI C99 export guards.
+Tests for EvoGBM: NaN routing, determinism, DART, early stopping, sklearn
+compatibility (clone, CV, check_estimator), the target encoder, custom
+objectives, feature importances and the C export.
 """
 
 import os
 import sys
 import unittest
 import warnings
+
 import numpy as np
 import pandas as pd
 from sklearn.base import clone, is_classifier, is_regressor
@@ -19,10 +18,10 @@ from sklearn.utils.estimator_checks import check_estimator
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+from evogbm import EvoGBMClassifier, EvoGBMRegressor
 from evogbm.core._encoder import EvoTargetEncoder
 from evogbm.core._genetics import predict_ensemble_cpu, predict_tree_cpu
 from evogbm.core._metrics import optimize_tree_leaves_jit
-from evogbm import EvoGBMClassifier, EvoGBMRegressor
 
 
 class TestEvoGBMSuite(unittest.TestCase):

@@ -1,15 +1,13 @@
 """
-EvoGBM Population Lifecycle and Evolutionary Manager Module
-=============================================================
-
-Manages genetic population cycles including tournament selection, subtree crossover,
-elitism preservation, and generational progress across Structure of Arrays matrices
-via fused Numba JIT compilation.
+Population management for one boosting round: tournament selection, subtree
+crossover, mutation and elitism. Uses the fused Numba kernel when all
+operators are the built-in ones and falls back to plain Python otherwise.
 """
 
 from typing import Dict, List, Optional
+
 import numpy as np
-from ._metrics import BaseFitnessEvaluator, optimize_population_leaves_jit
+
 from ._genetics import (
     GeneticOperator,
     NaNBitFlipMutation,
@@ -21,6 +19,7 @@ from ._genetics import (
     WeightGaussianMutation,
     jit_evolve_generation,
 )
+from ._metrics import BaseFitnessEvaluator, optimize_population_leaves_jit
 
 _STANDARD_MUTATION_TYPES = (
     ThresholdGaussianMutation,
@@ -71,12 +70,12 @@ class PopulationEvolver:
         self.smooth_min = float(smooth_min)
         self.smooth_max = float(smooth_max)
 
-        # Pre-allocate scratch source arrays once per boosting channel
+        # Scratch arrays, allocated once per channel
         self._src_matrices = {k: np.empty_like(v) for k, v in matrices.items()}
         self._dummy_i16 = np.empty((1, 1), dtype=np.int16)
         self._dummy_f32 = np.empty((1, 1), dtype=np.float32)
 
-        # Extract feature pool & mutation step scales from operators if present
+        # Pull the feature pool and mutation scales from the operators, if set
         self.thresh_scale = 0.1
         self.weight_scale = 0.15
         self.smooth_scale = 0.5
@@ -99,7 +98,7 @@ class PopulationEvolver:
             max_f = max(1, int(np.max(matrices["feature_matrix"])) + 1)
             self.feature_indices = np.arange(max_f, dtype=np.int32)
 
-        # Check whether all configured operators match the fused JIT fast path
+        # Can we use the fused JIT kernel? Only if every operator is a built-in one.
         self._use_fused_jit = (
             (crossover is None or isinstance(crossover, SoAMatrixCrossover))
             and all(isinstance(op, _STANDARD_MUTATION_TYPES) for op in self.mutations)
@@ -227,7 +226,7 @@ class PopulationEvolver:
             )
             return
 
-        # Fallback for custom third-party GeneticOperator instances
+        # Slow path for user-supplied GeneticOperator subclasses
         for key, arr in self.matrices.items():
             np.copyto(self._src_matrices[key], arr)
 

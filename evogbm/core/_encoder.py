@@ -1,13 +1,13 @@
 """
-EvoGBM Native Categorical Support and Ordered Target Encoder Module
-=====================================================================
+Input preprocessing.
 
-Preprocesses raw tabular inputs (continuous numerical, nominal categorical,
-missing values, strings) into contiguous float32 feature matrices and
-CatBoost-style ordered target statistics.
+Turns a raw table (numeric columns, string/categorical columns, missing
+values) into a float32 matrix, and computes the ordered target statistics
+used for categorical splits.
 """
 
 from typing import Any, Dict, List, Optional, Tuple, Union
+
 import numpy as np
 import pandas as pd
 from numba import njit
@@ -164,8 +164,8 @@ class EvoTargetEncoder:
                     if isinstance(col, int) and 0 <= col < n_features:
                         cat_indices.append(col)
             elif not np.issubdtype(X_values.dtype, np.number) and not np.issubdtype(X_values.dtype, np.bool_):
-                # Scan object/string columns: reject unhashable/unsupported objects,
-                # skip leading NaNs/None to identify string categorical columns.
+                # Look at object/string columns: reject unhashable or unsupported values
+                # and skip leading NaN/None to decide whether a column is categorical.
                 n_rows = X_values.shape[0]
                 for idx in range(n_features):
                     col_slice = X_values[:, idx]
@@ -273,7 +273,7 @@ class EvoTargetEncoder:
 
         X_encoded = np.empty((n_samples, n_features), dtype=np.float32)
 
-        # 1. Process Numeric Columns (Z-score standardization)
+        # Numeric columns: z-score
         num_indices = [i for i in range(n_features) if not self.is_cat_mask_[i]]
         for num_idx in num_indices:
             num_arr = self._to_float32_column(X_raw[:, num_idx])
@@ -312,7 +312,7 @@ class EvoTargetEncoder:
 
         counts = np.zeros((n_samples, n_features), dtype=np.int32)
 
-        # 2. CatBoost Ordered Target Encoding on Categorical Columns
+        # Categorical columns: ordered target statistics (CatBoost-style)
         permutation = rng.permutation(n_samples)
         inverse_perm = np.argsort(permutation)
         X_permuted = X_raw[permutation]
@@ -465,7 +465,7 @@ class EvoTargetEncoder:
             raise ValueError("Complex data not supported")
         X_encoded = np.empty((n_samples, n_features), dtype=np.float32)
 
-        # Numeric Columns
+        # Numeric columns
         num_indices = [i for i in range(n_features) if not self.is_cat_mask_[i]]
         for num_idx in num_indices:
             num_arr = self._to_float32_column(X_raw[:, num_idx])
@@ -488,7 +488,7 @@ class EvoTargetEncoder:
             target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
         counts = np.zeros((n_samples, n_features), dtype=np.int32)
 
-        # Vectorized Categorical Columns Mapping
+        # Categorical columns
         for cat_idx in self.categorical_indices_:
             raw_col = X_raw[:, cat_idx]
             str_col = np.where(pd.isna(raw_col), "__MISSING__", raw_col.astype(str))

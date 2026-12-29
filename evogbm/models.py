@@ -1,15 +1,15 @@
 """
-EvoGBM: Evolutionary Gradient Boosted Oblique Decision Trees
-==============================================================
+Public estimators: ``BaseEvoGBM``, ``EvoGBMClassifier`` and ``EvoGBMRegressor``.
 
-High-performance gradient boosted ensemble combining second-order Taylor
-closed-form leaf optimization with global evolutionary search over bivariate
-oblique split hyperplanes (w1*x1 + w2*x2 >= theta) encoded in contiguous
-Structure of Arrays (SoA) blocks.
+Each boosting round evolves a population of small trees whose splits may use
+one feature or a weighted pair of features (``w1*x1 + w2*x2 >= theta``). Trees
+are stored as flat per-node arrays so the Numba kernels can work on them
+directly.
 """
 
 from abc import ABC, abstractmethod
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
@@ -47,9 +47,7 @@ from .core._metrics import (
 )
 
 
-# =====================================================================
-# 1. ABSTRACT BASE MODEL (BASE ESTIMATOR - OOP & SOLID)
-# =====================================================================
+# Base estimator
 class BaseEvoGBM(BaseEstimator, ABC):
     """
     Abstract base class encapsulating ensemble training lifecycle,
@@ -154,7 +152,8 @@ class BaseEvoGBM(BaseEstimator, ABC):
         prune_prob : float, default=0.50
             Probability of pruning rather than expanding in structural mutation.
         random_state : int or None, default=None
-            Seed for bit-exact deterministic NumPy and Numba RNG execution.
+            Seed for the NumPy and Numba random generators. Fix it to get
+            identical results across runs.
         verbose : bool, default=False
             Print per-round training progress when `True`.
         """
@@ -409,7 +408,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
 
         is_clf = isinstance(self, ClassifierMixin)
 
-        # 0. Strict scikit-learn input & target validation (sets n_features_in_ / feature_names_in_)
+        # Validate X/y the sklearn way; this also sets n_features_in_ and feature_names_in_.
         X_in = self._validate_X_input(X, reset=True)
         n_samples_raw = len(X_in)
         y_arr = self._validate_y_input(y, n_samples_raw, is_classifier=is_clf)
@@ -429,17 +428,17 @@ class BaseEvoGBM(BaseEstimator, ABC):
             rng = np.random.default_rng()
             seed_int = int(rng.integers(1, 2**31 - 1))
 
-        # Seed Numba's isolated internal RNG without mutating host NumPy global state
+        # Seed Numba's own RNG; the global NumPy RNG is left alone.
         seed_numba_rng(seed_int)
 
-        # 1. Initialize Loss and Target
+        # Loss and encoded target
         loss_fn, y_processed, base_pred = self._init_loss_and_target(y_arr, sample_weight=sw)
         self.loss_fn_ = loss_fn
         self.base_pred_ = base_pred
         self.is_multiclass_ = getattr(self, "is_multiclass_", False)
         self.n_classes_ = getattr(self, "n_classes_", 2)
 
-        # 2. CatBoost-style Native Categorical Support & Z-score Numerical Standardization
+        # Encode categoricals (ordered target stats) and standardise numeric columns
         self.encoder_ = EvoTargetEncoder(categorical_features=self.cat_features, scale_numeric=True)
         enc_n_classes = self.n_classes_ if self.is_multiclass_ else None
         enc_target = y_processed.astype(np.int64) if self.is_multiclass_ else y_processed
@@ -454,7 +453,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
         n_samples, n_features = X_enc.shape
         n_channels = self.n_classes_ if self.is_multiclass_ else 1
 
-        # 3. Validation Set Setup
+        # Validation set for early stopping
         has_eval = eval_set is not None
         if has_eval:
             X_val_raw, y_val_raw = eval_set
@@ -489,7 +488,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
         best_iteration = 0
         best_tree_weights: List[float] = []
 
-        # Incremental cumulative margins for O(M) gbtree updates
+        # Running margins, so each gbtree round costs O(M) instead of re-predicting
         if self.is_multiclass_:
             f_accum = np.zeros((n_samples, self.n_classes_), dtype=np.float32) + self.base_pred_
             if has_eval:
@@ -505,9 +504,9 @@ class BaseEvoGBM(BaseEstimator, ABC):
             booster_str = f"{booster_mode.upper()}" + (" (GOSS)" if self.goss else "")
             print(f"[EvoGBM] Training Initiated | Task: {task_str} | Booster: {booster_str} | Mode: {mode_str} | Estimators: {self.n_estimators}")
 
-        # --- SEQUENTIAL GRADIENT BOOSTING LOOP ---
+        # Boosting loop
         for round_idx in range(self.n_estimators):
-            # A. DART (Tree Dropout)
+            # DART: drop a random subset of earlier trees
             dropped_indices: List[int] = []
             if booster_mode == "dart" and len(self.trees_) > 0:
                 if rng.random() >= self.skip_drop:
@@ -523,7 +522,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
 
             k_dropped = len(dropped_indices) // n_channels
 
-            # B. Current Sub-Ensemble Prediction F(x)
+            # Current ensemble prediction F(x)
             if booster_mode != "dart":
                 f_current = f_accum
             else:
@@ -541,12 +540,12 @@ class BaseEvoGBM(BaseEstimator, ABC):
                         if t_i not in dropped_set:
                             f_current += self.learning_rate * self.tree_weights_[t_i] * past_train_preds[t_i]
 
-            # C. Compute 1st and 2nd Order Loss Derivatives in a Single Pass
+            # Gradients and Hessians in one pass
             all_gradients, all_hessians = self.loss_fn_.grad_hess(y_processed, f_current)
 
             new_tree_weight = (1.0 / (k_dropped + 1.0)) if (booster_mode == "dart" and k_dropped > 0) else 1.0
 
-            # Iterate through channels (classes) for current round
+            # One tree per class channel
             for ch in range(n_channels):
                 if self.is_multiclass_:
                     gradients = all_gradients[:, ch]
@@ -557,7 +556,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
 
                 tsum_ch = target_sums[ch] if (has_categoricals and target_sums.ndim == 3) else target_sums
 
-                # D. Subsampling (GOSS, Permutation-Prefix Subsampling, or Uniform Stochastic)
+                # Row sampling: GOSS, permutation prefix, or uniform
                 step_weights = None
                 if self.goss and n_samples > 20:
                     goss_input = gradients * sw if sw is not None else gradients
@@ -592,7 +591,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     grad_sub = gradients[row_indices]
                     hess_sub = hessians[row_indices]
                 else:
-                    # Zero-copy fast path when using all samples
+                    # No copy needed when every row is used
                     step_weights = sw
                     X_sub = X_enc
                     tsum_sub = tsum_ch
@@ -606,7 +605,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                 else:
                     col_indices = np.arange(n_features, dtype=np.int32)
 
-                # E. Initialize Genetic Population (using global seeded Numba RNG cleanly)
+                # Initial population (uses the seeded Numba RNG)
                 smooth_min, smooth_max = float(self.smoothing_bounds[0]), float(self.smoothing_bounds[1])
                 matrices = self._init_population(col_indices, rng=None)
                 crossover = SoAMatrixCrossover()
@@ -655,7 +654,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
                 best_fitness = -np.inf
                 best_tree_snapshot = None
 
-                # F. Fused Evolutionary Generations Loop
+                # Evolve for `generations` steps
                 for gen in range(self.generations):
                     progress = gen / max(1, self.generations - 1)
                     curr_mut = self.mutation_rate * (1.0 - 0.7 * progress)
@@ -734,13 +733,13 @@ class BaseEvoGBM(BaseEstimator, ABC):
                     else:
                         f_val_accum += np.float32(self.learning_rate) * val_pred
 
-            # G. DART Rescaling applied ONCE per round after all K channels are fitted
+            # DART rescaling, once per round after all class channels are fitted
             if booster_mode == "dart" and k_dropped > 0:
                 scale_factor = float(k_dropped) / (k_dropped + 1.0)
                 for d_idx in dropped_indices:
                     self.tree_weights_[d_idx] *= scale_factor
 
-            # Evaluate full ensemble training loss after full round
+            # Training loss for this round
             if booster_mode != "dart":
                 f_full = f_accum
             else:
@@ -757,7 +756,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
             train_loss = self.loss_fn_.loss(y_processed, f_full, sample_weight=sw)
             self.train_loss_history_.append(train_loss)
 
-            # Evaluate validation loss and early stopping snapshot
+            # Validation loss; keep a snapshot of the best round
             val_str = ""
             if has_eval:
                 if booster_mode != "dart":
@@ -1097,9 +1096,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
         return full_c_code
 
 
-# =====================================================================
-# 2. EVOGBM CLASSIFIER (BINARY & MULTI-CLASS CLASSIFICATION)
-# =====================================================================
+# Classifier
 class EvoGBMClassifier(ClassifierMixin, BaseEvoGBM):
     """Evolutionary Oblique Gradient Boosting classifier.
 
@@ -1258,9 +1255,7 @@ class EvoGBMClassifier(ClassifierMixin, BaseEvoGBM):
         return self.classes_[class_indices]
 
 
-# =====================================================================
-# 3. EVOGBM REGRESSOR (CONTINUOUS REGRESSION)
-# =====================================================================
+# Regressor
 class EvoGBMRegressor(RegressorMixin, BaseEvoGBM):
     """Evolutionary Oblique Gradient Boosting regressor.
 

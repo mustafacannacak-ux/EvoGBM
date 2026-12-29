@@ -1,28 +1,21 @@
 """
-EvoGBM Objective Functions and Newton-Raphson Leaf Solver Module
-==================================================================
+Loss functions and the leaf solver.
 
-Provides first and second-order loss derivatives (Gradients - g, Hessians - h),
-regularized gain evaluations, and analytic leaf weight optimization supporting
-both axis-aligned and oblique decision trees.
-
-Supported Objectives:
----------------------
-1. SquaredErrorLoss: Continuous Regression (Mean Squared Error).
-2. BinaryCrossEntropyLoss: Binary Classification (Log-Loss with Sigmoid).
-3. SoftmaxCrossEntropyLoss: Multi-Class Classification (Softmax with Cross-Entropy).
-4. CustomObjectiveLoss: Pluggable user-defined custom objectives.
+Each loss returns first and second derivatives with respect to the raw
+prediction. Available losses: squared error, binary log-loss, softmax
+cross-entropy, and a wrapper for user-supplied ``(grad, hess)`` callables.
+The leaf solver computes ``-G / (H + lambda)`` per leaf and the regularised
+fitness used to rank candidate trees.
 """
 
 from abc import ABC, abstractmethod
 from typing import Callable, Optional, Tuple
+
 import numpy as np
 from numba import njit, prange
 
 
-# =====================================================================
-# 1. BASE OBJECTIVE FUNCTION INTERFACE (LOSS INTERFACE)
-# =====================================================================
+# Loss interface
 class BaseLoss(ABC):
     """Abstract interface for loss functions in gradient boosting."""
 
@@ -53,9 +46,7 @@ class BaseLoss(ABC):
         pass
 
 
-# =====================================================================
-# 2. SQUARED ERROR LOSS (CONTINUOUS REGRESSION)
-# =====================================================================
+# Squared error
 class SquaredErrorLoss(BaseLoss):
     """Half mean squared error loss for continuous regression.
 
@@ -85,9 +76,7 @@ class SquaredErrorLoss(BaseLoss):
         return y_raw
 
 
-# =====================================================================
-# 3. BINARY CROSS-ENTROPY LOSS (LOG-LOSS FOR BINARY CLASSIFICATION)
-# =====================================================================
+# Binary log-loss
 class BinaryCrossEntropyLoss(BaseLoss):
     """Binary cross-entropy (log-loss) with clamped sigmoid link.
 
@@ -126,9 +115,7 @@ class BinaryCrossEntropyLoss(BaseLoss):
         return (1.0 / (1.0 + np.exp(-y_clipped))).astype(np.float32)
 
 
-# =====================================================================
-# 4. MULTI-CLASS SOFTMAX CROSS-ENTROPY LOSS (K >= 3 CLASSES)
-# =====================================================================
+# Softmax cross-entropy (3+ classes)
 class SoftmaxCrossEntropyLoss(BaseLoss):
     """Multi-class cross-entropy loss with numerically stable Softmax link.
 
@@ -189,9 +176,7 @@ class SoftmaxCrossEntropyLoss(BaseLoss):
         return (exp_vals / (sum_exp + 1e-12)).astype(np.float32)
 
 
-# =====================================================================
-# 5. CUSTOM OBJECTIVE LOSS WRAPPER (PLUGGABLE USER OBJECTIVES)
-# =====================================================================
+# User-defined objectives
 class CustomObjectiveLoss(BaseLoss):
     """Adapter wrapping a user-supplied differentiable objective callable.
 
@@ -234,11 +219,9 @@ class CustomObjectiveLoss(BaseLoss):
         return y_raw
 
 
-# =====================================================================
-# 6. ANALYTIC NEWTON-RAPHSON LEAF SOLVER (OBLIQUE & AXIS-ALIGNED)
-# =====================================================================
-# NOTE: fastmath=True MUST NOT be used here because -ffinite-math-only allows
-# LLVM to elide np.isnan() checks and breaks evolved missing-value routing.
+# Leaf solver
+# Don't enable fastmath here: -ffinite-math-only lets
+# LLVM drop np.isnan() checks, which breaks NaN routing.
 @njit
 def optimize_tree_leaves_jit(
     X, feature_row, threshold_row, left_row, right_row,
@@ -275,7 +258,7 @@ def optimize_tree_leaves_jit(
             else:
                 node_val1 = val1
 
-            # Oblique Linear Combination Check: w1*x1 + w2*x2 >= theta
+            # Oblique split: w1*x1 + w2*x2 >= theta
             if has_oblique and feature_row_2[node_idx] >= 0:
                 f2 = feature_row_2[node_idx]
                 val2 = X[i, f2]
@@ -324,8 +307,8 @@ def optimize_tree_leaves_jit(
     for j in range(max_nodes):
         leaf_weight_row[j] = np.float32(0.0)
 
-    # BFS from root (slot 0) to count reachable structural leaves T_m
-    # and assign closed-form analytical leaf weights
+    # BFS from the root to count reachable leaves (T_m)
+    # and set their closed-form weights
     queue = np.empty(max_nodes, dtype=np.int32)
     head = 0
     tail = 0
@@ -407,9 +390,7 @@ def optimize_population_leaves_jit(
     return fitness_scores
 
 
-# =====================================================================
-# 7. BACKWARD COMPATIBILITY EVALUATOR
-# =====================================================================
+# Older fitness evaluators, kept for backward compatibility
 class BaseFitnessEvaluator(ABC):
     @abstractmethod
     def evaluate(

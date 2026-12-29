@@ -1,10 +1,9 @@
 """
-EvoGBM: Evolutionary Gradient Boosted Oblique Decision Trees
-==============================================================
+EvoGBM: gradient boosting with oblique (two-feature) splits.
 
-Scikit-Learn compatible gradient boosting framework combining second-order
-Taylor closed-form leaf optimization with global evolutionary search over
-bivariate oblique split hyperplanes.
+Trees are grown by a genetic search over splits of the form
+``w1 * x1 + w2 * x2 >= t``; leaf values use the usual second-order
+closed-form solution. The estimators follow the scikit-learn API.
 """
 
 from .core._encoder import EvoTargetEncoder

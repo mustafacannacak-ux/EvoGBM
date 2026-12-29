@@ -1,34 +1,30 @@
 """
-EvoGBM Genetic Operators and Oblique Tree Chromosome Module
-=============================================================
+Tree representation, genetic operators and prediction kernels.
 
-Implements Structure of Arrays (SoA) genetic representations, specialized
-mutation and crossover operators, fused Numba JIT evolutionary kernels, and
-parallel ensemble prediction supporting both Axis-Aligned and Bivariate Oblique
-decision trees.
+A tree is a set of flat arrays indexed by node slot (feature ids, weights,
+thresholds, children, NaN direction). This module holds the Numba kernels
+that initialise and evolve populations of such trees, the prediction
+routines, and small operator classes for the pure-Python path.
 
-NOTE: fastmath=True is intentionally avoided in traversal kernels so LLVM never
-optimizes away np.isnan() missing-value checks.
+fastmath is deliberately left off in the traversal kernels: with it, LLVM
+is allowed to drop the np.isnan() checks that route missing values.
 """
 
 from abc import ABC, abstractmethod
 from typing import Dict
+
 import numpy as np
 from numba import njit, prange
 
 
-# =====================================================================
-# 0. DETERMINISTIC NUMBA RNG SEEDING
-# =====================================================================
+# RNG seeding
 @njit
 def seed_numba_rng(seed: int) -> None:
     """Seeds Numba's thread-local / module C-PRNG for deterministic execution."""
     np.random.seed(seed)
 
 
-# =====================================================================
-# 1. NUMBA CPU PREDICTION ENGINES (SINGLE TREE & PACKED ENSEMBLE)
-# =====================================================================
+# Prediction (single tree and packed ensemble)
 @njit(parallel=True)
 def predict_tree_cpu(
     X, tree_idx,
@@ -205,9 +201,7 @@ def predict_ensemble_cpu(
     )
 
 
-# =====================================================================
-# 2. FUSED POPULATION INITIALIZATION & EVOLUTION KERNELS (NUMBA JIT)
-# =====================================================================
+# Population initialisation and evolution kernels
 @njit
 def jit_init_population(
     f1_mat, thresh_mat, lc_mat, rc_mat, lw_mat, nan_mat, smooth_mat,
@@ -221,7 +215,7 @@ def jit_init_population(
     n_pop, max_nodes = f1_mat.shape
     n_feats = len(feature_indices)
 
-    # Determine max binary depth D_max supported cleanly by max_nodes
+    # Deepest complete binary tree that fits in max_nodes
     max_init_depth = 1
     while (1 << (max_init_depth + 1)) < max_nodes:
         max_init_depth += 1
@@ -291,13 +285,13 @@ def jit_evolve_generation(
     n_pool = len(feature_indices)
     max_internal = max(1, max_nodes // 2)
 
-    # Scratch BFS buffers reused across offspring
+    # BFS buffers, reused for every child
     cx_queue = np.empty(max_nodes, dtype=np.int32)
     bfs_q = np.empty(max_nodes, dtype=np.int32)
     prune_list = np.empty(max_nodes, dtype=np.int32)
     split_list = np.empty(max_nodes, dtype=np.int32)
 
-    # 1. Preserve elites unchanged
+    # Copy elites over unchanged
     for idx in range(n_elite):
         e_src = ranked_indices[idx]
         for j in range(max_nodes):
@@ -313,9 +307,9 @@ def jit_evolve_generation(
                 dst_w1[idx, j] = src_w1[e_src, j]
                 dst_w2[idx, j] = src_w2[e_src, j]
 
-    # 2. Generate offspring via tournament selection, subtree crossover & mutations
+    # Fill the rest: tournament selection, subtree crossover, mutation
     for target_idx in range(n_elite, n_pop):
-        # Parent 1 tournament
+        # First parent
         p1 = np.random.randint(0, n_pop)
         best_val1 = fitness_scores[p1]
         for _ in range(1, tournament_size):
@@ -324,7 +318,7 @@ def jit_evolve_generation(
                 best_val1 = fitness_scores[cand]
                 p1 = cand
 
-        # Parent 2 tournament
+        # Second parent
         p2 = np.random.randint(0, n_pop)
         best_val2 = fitness_scores[p2]
         for _ in range(1, tournament_size):
@@ -333,7 +327,7 @@ def jit_evolve_generation(
                 best_val2 = fitness_scores[cand]
                 p2 = cand
 
-        # Copy Parent 1 base chromosome
+        # Start from a copy of the first parent
         for j in range(max_nodes):
             dst_f1[target_idx, j] = src_f1[p1, j]
             dst_thresh[target_idx, j] = src_thresh[p1, j]
@@ -347,7 +341,7 @@ def jit_evolve_generation(
                 dst_w1[target_idx, j] = src_w1[p1, j]
                 dst_w2[target_idx, j] = src_w2[p1, j]
 
-        # Binary Subtree Crossover (swap k_cross and descendants 2u+1, 2u+2)
+        # Subtree crossover: swap node k_cross and its descendants (2u+1, 2u+2)
         if p1 != p2 and max_internal > 1:
             k_cross = np.random.randint(1, max_internal)
             head = 0
@@ -377,7 +371,7 @@ def jit_evolve_generation(
                     cx_queue[tail] = right_c
                     tail += 1
 
-        # Threshold Gaussian Mutation + NaN Bit Flip Mutation + Feature/Oblique Toggle + Smoothing
+        # Point mutations: threshold, NaN direction, feature / oblique toggle, smoothing
         for j in range(max_nodes):
             if np.random.rand() < mut_rate:
                 dst_thresh[target_idx, j] += np.float32(np.random.normal(0.0, thresh_scale))
@@ -422,7 +416,7 @@ def jit_evolve_generation(
                         dst_w1[target_idx, j] = np.float32(1.0)
                         dst_w2[target_idx, j] = np.float32(0.0)
 
-        # Bidirectional Structural Split / Prune Mutation
+        # Structural mutation: split a leaf or prune a subtree
         if np.random.rand() <= mut_rate:
             b_head = 0
             b_tail = 0
@@ -508,7 +502,7 @@ def jit_evolve_generation(
                     dst_w2[target_idx, new_l] = np.float32(0.0)
                     dst_w2[target_idx, new_r] = np.float32(0.0)
 
-        # Polar Angle / Weight Gaussian Mutation
+        # Perturb the split angle (oblique weights)
         if is_oblique:
             for j in range(max_nodes):
                 if dst_f2[target_idx, j] >= 0:
@@ -521,9 +515,7 @@ def jit_evolve_generation(
                     dst_w2[target_idx, j] = np.float32(0.0)
 
 
-# =====================================================================
-# 3. STANDALONE GENETIC OPERATOR CLASSES (MODULAR / EXTENSIBLE API)
-# =====================================================================
+# Operator classes (used by the pure-Python path)
 class GeneticOperator(ABC):
     """Abstract base class for modular genetic operators."""
 
