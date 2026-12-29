@@ -1,78 +1,48 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-
-# C extensions
 *.so
 
-# Distribution / packaging
-.Python
+# Packaging
 build/
-develop-eggs/
 dist/
-site/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
 sdist/
-var/
 wheels/
-share/python-wheels/
 *.egg-info/
-.installed.cfg
 *.egg
+.eggs/
 MANIFEST
 
-# PyInstaller
-*.manifest
-*.spec
+# MkDocs output
+site/
 
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints
+# Test / lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# CatBoost output
+# Notebooks
+.ipynb_checkpoints/
+
+# Written by CatBoost during benchmark runs
 catboost_info/
 
-# Environments
+# Virtual environments
 .env
-.venv
-env/
+.venv/
 venv/
-ENV/
-env.bak/
-venv.bak/
+env/
 
-# IDE files
+# Editors / OS
 .vscode/
 .idea/
 *.swp
-*.swo
-
-# OS files
 Thumbs.db
 .DS_Store
-.directory
 
-# LaTeX build artifacts & compiled PDFs
-thesis/*.aux
-thesis/*.bbl
-thesis/*.blg
-thesis/*.fdb_latexmk
-thesis/*.fls
-thesis/*.log
-thesis/*.out
-thesis/*.spl
-thesis/*.synctex.gz
-thesis/*.toc
-thesis/main.pdf
-thesis/supplementary_material.pdf
-
-# Private reference articles
-thesis/articles/
-
-# Keep manuscript LaTeX sources, PDFs, figures, and private articles local only
+# Manuscript sources and personal notes stay local
 paper/manuscript/
+/*.pdf
+/*.html
+.licenses/
