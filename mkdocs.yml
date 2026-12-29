@@ -70,6 +70,9 @@ markdown_extensions:
   - admonition
   - tables
   - pymdownx.details
+  - pymdownx.snippets:
+      base_path: [.]
+      check_paths: true
   - pymdownx.superfences
   - pymdownx.highlight:
       anchor_linenums: true

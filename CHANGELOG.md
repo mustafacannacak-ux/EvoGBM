@@ -1,58 +1,96 @@
 # Changelog
 
-All notable changes to **EvoGBM** are documented in this file.
+Notable changes to EvoGBM are listed here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is
+below 1.0, minor releases may contain breaking changes; they are marked below.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [Unreleased]
+
+### Changed
+- Rewrote the README (English and Turkish) with a parameter overview, clearer
+  guidance on when not to use the library, and development instructions.
+- Added `CONTRIBUTING.md`, issue/PR templates, Dependabot and a `ruff`
+  configuration. CI now also runs `ruff check`.
+- Tidied comments and module docstrings in the package. No behaviour changes.
 
 ## [0.2.0] - 2026-12-22
 
 ### Added
-- Native `sample_weight` support in `EvoGBMClassifier.fit()` and `EvoGBMRegressor.fit()`, propagating weights through initial margins/log-odds, numeric Z-score standardization, Taylor gradient/Hessian leaf solvers (with zero-weight leaf isolation), GOSS subsampling, ordered categorical target encoding, and training loss history.
-- Strict scikit-learn input validation using `validate_data` and `__sklearn_tags__` (`allow_nan=True`, `sparse=False`), managing `n_features_in_` and DataFrame `feature_names_in_`, plus full `check_estimator` regression tests for both estimators.
-- Python `3.14` added to the GitHub Actions CI test matrix.
+- `sample_weight` in `fit()` for both estimators. Weights are used for the
+  initial prediction, feature standardization, leaf values, GOSS, target
+  encoding and the reported training loss.
+- Input validation through scikit-learn's `validate_data` and
+  `__sklearn_tags__`. Both estimators now pass `check_estimator`, and that
+  check runs in the test suite.
+- Python 3.14 in the CI matrix.
 
 ### Changed
-- **Breaking:** Renamed `ordered_boosting` to `prefix_subsampling` to accurately describe its behavior (random permutation-prefix row subsampling per round).
-- Fixed mixin MRO inheritance order (`ClassifierMixin, BaseEvoGBM` and `RegressorMixin, BaseEvoGBM`) so `is_classifier()` and `is_regressor()` return `True` and `cross_val_score(..., scoring="roc_auc")` works out of the box.
-- Raised minimum `scikit-learn` requirement from `>=1.3` to `>=1.6`.
-- Updated `README.md`, `README.tr.md`, `docs/index.md`, and `docs/benchmarks.md` to soften ranking claims to statistically defensible wording (highlighting Nemenyi CD / Holm comparability vs. XGBoost, LightGBM, and CatBoost) and added a "When to use / When not to use EvoGBM" guide with median CPU training-time comparisons.
+- **Breaking:** `ordered_boosting` is renamed to `prefix_subsampling`. The old
+  name suggested CatBoost-style ordered boosting, but the option only takes a
+  random prefix of a permutation as the row sample each round.
+- Fixed the mixin order of the estimators, so `is_classifier()` /
+  `is_regressor()` return `True` and `scoring="roc_auc"` works in
+  `cross_val_score`.
+- Minimum scikit-learn version raised from 1.3 to 1.6.
+- Benchmark wording in the README and docs now reflects the significance
+  tests: the top four models are within the Nemenyi critical difference.
 
 ### Fixed
-- Fixed silent misclassification when string-labeled `y` was passed as a Python `list` (converted via `column_or_1d` at fit entry).
-- Fixed `EvoTargetEncoder` silently falling back to positional indexing on mismatched DataFrame column names (now raises `ValueError`) and fixed `KeyError` on integer-named DataFrames.
-- Blocked `NaN`/`inf`/complex values in `y`, `inf`/complex/unsupported objects in `X`, 1D `X`, and sparse matrices with clear errors.
-- Rejected custom `objective` with `n_classes >= 3` in `EvoGBMClassifier` (`ValueError`) and `early_stopping_rounds` without `eval_set` (`ValueError`).
-- Removed global `np.random.seed()` mutation inside `_fit_ensemble()` and isolated Python fallback RNG calls inside `PopulationEvolver` and mutation operators.
+- String class labels passed as a plain Python list were silently
+  mislabelled.
+- `EvoTargetEncoder` fell back to positional indexing when DataFrame column
+  names did not match (now raises `ValueError`), and raised `KeyError` on
+  integer column names.
+- `NaN`/`inf`/complex targets, `inf` or unsupported objects in `X`, 1-D `X`
+  and sparse input now raise clear errors instead of failing later.
+- A custom `objective` with three or more classes, and `early_stopping_rounds`
+  without `eval_set`, now raise `ValueError`.
+- `fit()` no longer calls `np.random.seed()` and so leaves the global NumPy
+  RNG untouched.
 
 ### Removed
-- **Breaking:** Removed the unused `use_cuda` parameter from `BaseEvoGBM` (and `cuda_engine` from `PopulationEvolver`); training executes on parallel CPU Numba JIT kernels.
+- **Breaking:** the `use_cuda` parameter. It never enabled GPU training;
+  training runs on CPU through Numba.
 
 ## [0.1.2] - 2026-12-22
 
 ### Fixed
-- Updated PyPI `README.md` figure URLs to point to `docs/assets/` (`fig3_1_workflow.png`, `decision_boundaries.png`, `fig4_1_evolved_oblique_tree.png`) so all images render cleanly after moving manuscript drafts out of the public branch.
-- Switched Read the Docs figure embeds in `docs/theory.md` and `docs/benchmarks.md` to local relative `../assets/` paths.
+- Broken image links in the PyPI description and in the Read the Docs pages
+  after figures moved to `docs/assets/`.
 
 ### Removed
-- Removed unused `evogbm/core/_cuda_engine.py`, legacy smoke scripts, and superseded prototype benchmark scripts for a leaner wheel and repository.
+- The unused CUDA prototype (`_cuda_engine.py`) and old smoke/benchmark
+  scripts.
 
 ## [0.1.1] - 2026-12-22
 
 ### Changed
-- Streamlined repository layout: removed legacy root shims (`core/`, `models.py`), moved smoke scripts into `tests/`, moved the experiment notebook into `examples/`, unified documentation under `docs/`, and consolidated manuscript and supplementary artifacts under `paper/` with deduplicated SHAP figures.
-- Redesigned Read the Docs documentation site with a full-width hero landing page, KPI cards, Material feature grid, compact non-overflowing benchmark tables, dark-mode link contrast fixes, and framed publication figures.
-- Enriched NumPy-style API docstrings across `EvoGBMClassifier`, `EvoGBMRegressor`, `BaseEvoGBM`, `EvoTargetEncoder`, and loss classes with complete parameter tables and `ruff`-formatted signatures.
-- Updated `README.md` raw figure and supplementary links to match the `paper/` directory layout for PyPI rendering.
+- Reorganised the repository: documentation under `docs/`, paper material
+  under `paper/`, tests under `tests/`.
+- New Read the Docs theme and fuller NumPy-style docstrings for the public
+  classes.
 
-## [0.1.0] - 2026-12-22 (Initial Beta Release)
+## [0.1.0] - 2026-12-22
 
-### Added
-- Scikit-Learn compatible estimators `EvoGBMClassifier` and `EvoGBMRegressor` inheriting from `BaseEvoGBM`.
-- Bilevel evolutionary-analytic training engine combining non-greedy genetic search over unit-circle bivariate oblique splits ($\mathbb{S}^1$) with closed-form second-order Taylor leaf weights ($w_j^* = -G_j / (H_j + \lambda)$).
-- Contiguous Structure-of-Arrays (SoA) chromosome representation with sentinel-based early branch termination, fused Numba parallel JIT kernels, and bit-exact determinism via `random_state`.
-- `EvoTargetEncoder` with fold-local ordered target statistics, per-node evolved smoothing $\alpha_k \in [0.5, 8.0]$, and class-specific $C$-channel one-vs-rest statistics for multi-class Softmax boosting.
-- Native IEEE-754 missing-value (`NaN`) routing bits evolved per internal node.
-- DART stochastic tree dropout (`booster="dart"`), GOSS gradient-based subsampling (`goss=True`), validation-based `early_stopping_rounds`, and pluggable custom differentiable objectives (`CustomObjectiveLoss`).
-- Zero-overhead native Oblique Structural Gain feature importance (`feature_importances_`).
-- Standalone zero-dependency ANSI C99 inference exporter (`to_c_code()`) for numerical ensembles.
-- Single-source dynamic versioning (`evogbm.__version__`), PEP 561 `py.typed` marker, lean `MANIFEST.in` packaging, GitHub Actions CI/PyPI Trusted Publishing workflows, and Read the Docs (MkDocs Material + `mkdocstrings`) documentation site.
+First public beta.
+
+- `EvoGBMClassifier` (binary and multi-class) and `EvoGBMRegressor` with a
+  scikit-learn compatible API.
+- Trees with two-feature oblique splits found by a genetic algorithm; leaf
+  values from the closed-form second-order solution `-G / (H + lambda)`.
+- Native handling of missing values: each split evolves a direction for
+  `NaN`.
+- Categorical features through `EvoTargetEncoder` (ordered target statistics
+  with a per-node smoothing parameter; one-vs-rest statistics for
+  multi-class).
+- DART, GOSS, early stopping on an `eval_set`, and custom objectives.
+- `feature_importances_` based on split gain.
+- `to_c_code()` to export a fitted numeric model as standalone C99.
+- Deterministic results for a fixed `random_state`.
+
+[Unreleased]: https://github.com/mustafacannacak-ux/EvoGBM/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mustafacannacak-ux/EvoGBM/compare/v0.1.2...v0.2.0
+[0.1.2]: https://github.com/mustafacannacak-ux/EvoGBM/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/mustafacannacak-ux/EvoGBM/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/mustafacannacak-ux/EvoGBM/releases/tag/v0.1.0

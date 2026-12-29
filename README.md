@@ -1,25 +1,30 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm_logo.png" alt="EvoGBM" width="380">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm_logo.png" alt="EvoGBM" width="320">
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/evogbm/"><img src="https://img.shields.io/pypi/v/evogbm.svg?color=1B4F72" alt="PyPI"></a>
+  <a href="https://pypi.org/project/evogbm/"><img src="https://img.shields.io/pypi/pyversions/evogbm.svg" alt="Python versions"></a>
   <a href="https://github.com/mustafacannacak-ux/EvoGBM/actions/workflows/ci.yml"><img src="https://github.com/mustafacannacak-ux/EvoGBM/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://evogbm.readthedocs.io/en/stable/"><img src="https://readthedocs.org/projects/evogbm/badge/?version=stable" alt="Docs"></a>
-  <a href="https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-117A65.svg" alt="License: MIT"></a>
+  <a href="https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-117A65.svg" alt="License: MIT"></a>
 </p>
 
 <p align="center">
   English | <a href="https://github.com/mustafacannacak-ux/EvoGBM/blob/main/README.tr.md">Türkçe</a> | <a href="https://evogbm.readthedocs.io/en/stable/">Documentation</a>
 </p>
 
-EvoGBM is a gradient boosting library whose trees can split on a combination of two features, not just one. Splits are found with a genetic algorithm, and it follows the scikit-learn `fit`/`predict` API.
+EvoGBM is a gradient boosting library for tabular data. Its trees can split on a weighted sum of two features (`w1*x1 + w2*x2 >= t`) instead of a single feature, which lets a shallow tree follow a tilted boundary without stacking up axis-aligned steps. Splits are searched with a small genetic algorithm; leaf values are computed in closed form from gradients and Hessians, as in XGBoost.
+
+The estimators follow the scikit-learn API, so they work with `Pipeline`, `cross_val_score`, `GridSearchCV` and `clone`.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/readme_boundary_comparison.png" alt="XGBoost axis-aligned staircase versus EvoGBM oblique diagonal boundary" width="88%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/readme_boundary_comparison.png" alt="XGBoost axis-aligned staircase versus EvoGBM oblique diagonal boundary" width="85%">
   <br>
-  <em>Axis-aligned staircase (XGBoost, depth 4) vs. smoother diagonal boundary (EvoGBM, depth 3) on a rotated linear task.</em>
+  <em>Rotated linear task: XGBoost at depth 4 (left) vs. EvoGBM at depth 3 (right).</em>
 </p>
+
+> **Status:** beta. The API may still change between minor versions before 1.0; breaking changes are listed in the [changelog](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CHANGELOG.md).
 
 ## Installation
 
@@ -27,7 +32,7 @@ EvoGBM is a gradient boosting library whose trees can split on a combination of 
 pip install evogbm
 ```
 
-Requires Python 3.10+ and `scikit-learn>=1.6`. The first `fit()` call in a session compiles Numba kernels (about 1–3 s); subsequent calls reuse the cache.
+Python 3.10 or newer and `scikit-learn>=1.6` are required. The first `fit()` in a fresh interpreter compiles the Numba kernels, which takes a second or two; later calls reuse the cache.
 
 ## Quickstart
 
@@ -38,43 +43,54 @@ from evogbm import EvoGBMClassifier
 
 X, y = load_breast_cancer(return_X_y=True)
 
-clf = EvoGBMClassifier(
-    n_estimators=30,
-    learning_rate=0.10,
-    oblique=True,
-    random_state=42,
-)
+clf = EvoGBMClassifier(n_estimators=30, learning_rate=0.1, random_state=42)
 
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 scores = cross_val_score(clf, X, y, cv=cv, scoring="roc_auc")
-print(f"5-Fold AUC-ROC: {scores.mean():.4f} +/- {scores.std():.4f}")
+print(f"AUC: {scores.mean():.4f} +/- {scores.std():.4f}")
+# AUC: 0.9946 +/- 0.0041
 ```
 
-Output:
+`EvoGBMRegressor` works the same way. A few other things that are supported out of the box:
 
-```text
-5-Fold AUC-ROC: 0.9946 +/- 0.0041
-```
+- missing values (`NaN`); each split learns which side they go to
+- categorical columns via `cat_features=[...]`, using ordered target statistics
+- `sample_weight`, early stopping with `eval_set`, DART (`booster="dart"`) and GOSS (`goss=True`)
+- custom objectives given as a `(grad, hess)` callable
+- exporting a fitted numeric model to a dependency-free C file with `to_c_code()`
 
-## When to use EvoGBM (and when not to)
+## The parameters that matter most
 
-Use EvoGBM when:
+| Parameter | Default | What it does |
+| :--- | :---: | :--- |
+| `n_estimators` | 30 | Number of boosting rounds. |
+| `learning_rate` | 0.15 | Shrinkage applied to each tree. |
+| `max_nodes` | 15 | Node slots per tree (15 = depth 3, up to 8 leaves). |
+| `oblique` | `True` | Allow two-feature splits. Set `False` for ordinary axis-aligned trees. |
+| `population_size` | 60 | Candidate trees per round in the genetic search. |
+| `generations` | 15 | Search iterations per round. Fit time grows roughly with `population_size * generations`. |
+| `lambda_reg`, `gamma` | 1.0, 0.05 | L2 penalty on leaf values and per-leaf complexity penalty. |
+| `random_state` | `None` | Fix it for reproducible results. |
 
-- Your dataset is small to medium (roughly up to 10k rows) with correlated numeric features or tilted boundaries.
-- Shallow trees (depth 3, up to 8 leaves) or standalone ANSI C99 export (`to_c_code()`) are useful.
-- Fast CPU inference matters (0.22 us/sample vs. 0.68 us/sample for XGBoost on the same machine).
+The full list is in the [API reference](https://evogbm.readthedocs.io/en/stable/api/estimators/).
 
-Use LightGBM, XGBoost, or CatBoost instead when:
+## When EvoGBM is a good fit
 
-- Training speed matters on large tables (50k+ rows) or many classes (10+).
-- The problem is purely discrete/categorical rule tables without continuous geometry.
-- You need sparse matrix (`scipy.sparse`) input or GPU training (EvoGBM trains on CPU).
+It tends to help on small and medium tables (up to roughly 10k rows) where numeric features are correlated or the class boundary is diagonal, and when you want shallow, compact trees. Prediction is fast: about 0.22 µs per sample on our test machine, against 0.68 µs for XGBoost — and the C export makes it easy to embed a model.
+
+It is the wrong tool when:
+
+- you have large tables (50k+ rows) or many classes (10+) and training time matters, since the genetic search is much slower than histogram-based boosting;
+- the data is mostly discrete rule-like categories with no continuous structure;
+- you need sparse (`scipy.sparse`) input or GPU training. EvoGBM is CPU-only.
+
+For those cases LightGBM, XGBoost or CatBoost are better choices.
 
 ## Benchmarks
 
-Summary across 29 fixed-budget datasets (5-fold CV, 30 trees, CPU-only, AMD Ryzen 7 9700X). Lower rank is better:
+29 datasets, 5-fold CV, 30 trees for every model, CPU only (AMD Ryzen 7 9700X). Numbers are mean ranks, lower is better.
 
-| Model | Binary AUC rank (15) | Multi-class Acc rank (7) | Regression R² rank (7) | Median fit time / fold |
+| Model | Binary AUC (15) | Multi-class acc. (7) | Regression R² (7) | Median fit time / fold |
 | :--- | :---: | :---: | :---: | :---: |
 | EvoGBM | 2.20 | 1.79 | 1.86 | 0.119 s |
 | LightGBM | 2.20 | 2.36 | 2.43 | 0.007 s |
@@ -82,30 +98,37 @@ Summary across 29 fixed-budget datasets (5-fold CV, 30 trees, CPU-only, AMD Ryze
 | CatBoost | 2.53 | 3.21 | 3.29 | 0.042 s |
 | CART | 5.00 | 5.00 | 5.00 | 0.002 s |
 
-All four boosted models outperform CART, while pairwise rank differences among EvoGBM, LightGBM, XGBoost, and CatBoost stay within the Nemenyi critical difference.
+All boosted models beat CART. The differences between EvoGBM, LightGBM, XGBoost and CatBoost are within the Nemenyi critical difference, so on this suite they should be read as comparable rather than as a clear win. Training is also slower: about 3x CatBoost and 10-17x LightGBM or XGBoost on these datasets.
 
-## Documentation
+The scripts are in [`benchmarks/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/benchmarks) (`run_30dataset_benchmarks.py`, `run_nested_hpo_benchmark.py`). Per-dataset results, nested HPO numbers and SHAP plots are in the [docs](https://evogbm.readthedocs.io/en/stable/benchmarks/) and in [`paper/supplementary/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/paper/supplementary).
 
-Full guides, hyperparameter reference, and examples live at [evogbm.readthedocs.io](https://evogbm.readthedocs.io/en/stable/):
+## Development
 
-- [Quickstart & GridSearchCV](https://evogbm.readthedocs.io/en/stable/user-guide/quickstart/)
-- [Categoricals & missing values (`NaN`)](https://evogbm.readthedocs.io/en/stable/user-guide/categoricals-and-nan/)
-- [DART, GOSS, `sample_weight`, custom objectives & C99 export](https://evogbm.readthedocs.io/en/stable/user-guide/advanced/)
-- [Theory & algorithm](https://evogbm.readthedocs.io/en/stable/theory/)
-- [30-dataset benchmarks & nested HPO](https://evogbm.readthedocs.io/en/stable/benchmarks/) ([supplementary CSVs & SHAP plots](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/paper/supplementary))
-- [API reference](https://evogbm.readthedocs.io/en/stable/api/estimators/)
+```bash
+git clone https://github.com/mustafacannacak-ux/EvoGBM.git
+cd EvoGBM
+pip install -e ".[dev]"
+python -m pytest
+```
+
+See [CONTRIBUTING.md](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CONTRIBUTING.md) for details. Bug reports and questions are welcome in the [issue tracker](https://github.com/mustafacannacak-ux/EvoGBM/issues).
 
 ## Citation
 
+If you use EvoGBM in academic work, please cite the software (GitHub's "Cite this repository" button reads [CITATION.cff](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CITATION.cff)):
+
 ```bibtex
-@article{nacak2026evogbm,
+@software{nacak_evogbm,
   author  = {Nacak, Mustafa Can and {\.I}{\c{c}}en, Duygu},
-  title   = {EvoGBM: Evolutionary Oblique Gradient Boosting Machine with Second-Order Analytic Leaf Optimization},
-  year    = {2026},
-  note    = {Department of Statistics / Data Science Graduate Program, Hacettepe University}
+  title   = {{EvoGBM}: Evolutionary Oblique Gradient Boosting Machine},
+  url     = {https://github.com/mustafacannacak-ux/EvoGBM},
+  version = {0.2.0},
+  year    = {2026}
 }
 ```
 
+EvoGBM was developed as part of a graduate project at the Department of Statistics, Hacettepe University.
+
 ## License
 
-MIT License. See [LICENSE](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE).
+[MIT](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE)

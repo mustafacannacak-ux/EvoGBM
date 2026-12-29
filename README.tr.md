@@ -1,25 +1,30 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm_logo.png" alt="EvoGBM" width="380">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm_logo.png" alt="EvoGBM" width="320">
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/evogbm/"><img src="https://img.shields.io/pypi/v/evogbm.svg?color=1B4F72" alt="PyPI"></a>
+  <a href="https://pypi.org/project/evogbm/"><img src="https://img.shields.io/pypi/pyversions/evogbm.svg" alt="Python sürümleri"></a>
   <a href="https://github.com/mustafacannacak-ux/EvoGBM/actions/workflows/ci.yml"><img src="https://github.com/mustafacannacak-ux/EvoGBM/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://evogbm.readthedocs.io/en/stable/"><img src="https://readthedocs.org/projects/evogbm/badge/?version=stable" alt="Docs"></a>
-  <a href="https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE"><img src="https://img.shields.io/badge/Lisans-MIT-117A65.svg" alt="Lisans: MIT"></a>
+  <a href="https://evogbm.readthedocs.io/en/stable/"><img src="https://readthedocs.org/projects/evogbm/badge/?version=stable" alt="Dokümantasyon"></a>
+  <a href="https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-117A65.svg" alt="Lisans: MIT"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/mustafacannacak-ux/EvoGBM/blob/main/README.md">English</a> | Türkçe | <a href="https://evogbm.readthedocs.io/en/stable/">Dokümantasyon</a>
 </p>
 
-EvoGBM, ağaçları yalnızca tek bir değişken yerine iki değişkenin doğrusal birleşimiyle bölünebilen bir gradyan artırma kütüphanesidir. Bölünmeler genetik algoritma ile aranır ve kütüphane scikit-learn `fit`/`predict` arayüzünü izler.
+EvoGBM, tablo verisi için yazılmış bir gradyan artırma (gradient boosting) kütüphanesidir. Ağaçlar tek bir değişkene göre bölmek yerine iki değişkenin ağırlıklı toplamını (`w1*x1 + w2*x2 >= t`) kullanabilir. Böylece sığ bir ağaç, eksene paralel basamaklar dizmeden eğik bir sınırı izleyebilir. Bölünmeleri küçük bir genetik algoritma arar; yaprak değerleri ise XGBoost'taki gibi gradyan ve Hessian'dan kapalı formda hesaplanır.
+
+Tahminciler scikit-learn arayüzünü izler. `Pipeline`, `cross_val_score`, `GridSearchCV` ve `clone` ile sorunsuz çalışır.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/readme_boundary_comparison.png" alt="XGBoost eksene paralel merdiven sınırı ve EvoGBM eğik sınırı" width="88%">
+  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/readme_boundary_comparison.png" alt="XGBoost eksene paralel merdiven sınırı ve EvoGBM eğik sınırı" width="85%">
   <br>
-  <em>Döndürülmüş doğrusal bir problemde eksene paralel merdiven sınırı (XGBoost, derinlik 4) ile daha pürüzsüz eğik sınır (EvoGBM, derinlik 3).</em>
+  <em>Döndürülmüş doğrusal problem: derinlik 4'te XGBoost (sol), derinlik 3'te EvoGBM (sağ).</em>
 </p>
+
+> **Durum:** beta. 1.0'a kadar API küçük sürümler arasında değişebilir. Geriye dönük uyumu bozan değişiklikler [CHANGELOG](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CHANGELOG.md) dosyasında yazılı.
 
 ## Kurulum
 
@@ -27,9 +32,9 @@ EvoGBM, ağaçları yalnızca tek bir değişken yerine iki değişkenin doğrus
 pip install evogbm
 ```
 
-Python 3.10+ ve `scikit-learn>=1.6` gerektirir. Bir oturumdaki ilk `fit()` çağrısı Numba çekirdeklerini derler (yaklaşık 1–3 sn); sonraki çağrılar önbelleği kullanır.
+Python 3.10 veya üstü ve `scikit-learn>=1.6` gerekir. Yeni açılan bir oturumdaki ilk `fit()` Numba çekirdeklerini derlediği için bir iki saniye sürer, sonraki çağrılar önbelleği kullanır.
 
-## Hızlı Başlangıç
+## Hızlı başlangıç
 
 ```python
 from sklearn.datasets import load_breast_cancer
@@ -38,43 +43,54 @@ from evogbm import EvoGBMClassifier
 
 X, y = load_breast_cancer(return_X_y=True)
 
-clf = EvoGBMClassifier(
-    n_estimators=30,
-    learning_rate=0.10,
-    oblique=True,
-    random_state=42,
-)
+clf = EvoGBMClassifier(n_estimators=30, learning_rate=0.1, random_state=42)
 
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 scores = cross_val_score(clf, X, y, cv=cv, scoring="roc_auc")
-print(f"5-Fold AUC-ROC: {scores.mean():.4f} +/- {scores.std():.4f}")
+print(f"AUC: {scores.mean():.4f} +/- {scores.std():.4f}")
+# AUC: 0.9946 +/- 0.0041
 ```
 
-Çıktı:
+`EvoGBMRegressor` aynı şekilde kullanılır. Ek ayar gerektirmeden desteklenenler:
 
-```text
-5-Fold AUC-ROC: 0.9946 +/- 0.0041
-```
+- eksik değerler (`NaN`): her bölünme bu değerlerin hangi tarafa gideceğini kendisi öğrenir
+- `cat_features=[...]` ile kategorik sütunlar (sıralı hedef istatistikleriyle)
+- `sample_weight`, `eval_set` ile erken durdurma, DART (`booster="dart"`) ve GOSS (`goss=True`)
+- `(grad, hess)` döndüren özel amaç fonksiyonları
+- eğitilmiş sayısal bir modeli `to_c_code()` ile bağımlılıksız bir C dosyasına aktarma
 
-## Ne zaman EvoGBM kullanmalı (ne zaman kullanmamalı)
+## En çok işe yarayan parametreler
 
-EvoGBM şu durumlarda uygundur:
+| Parametre | Varsayılan | Ne yapar |
+| :--- | :---: | :--- |
+| `n_estimators` | 30 | Artırma turu sayısı. |
+| `learning_rate` | 0.15 | Her ağaca uygulanan küçültme katsayısı. |
+| `max_nodes` | 15 | Ağaç başına düğüm sayısı (15 = derinlik 3, en fazla 8 yaprak). |
+| `oblique` | `True` | İki değişkenli bölünmeye izin verir. `False` olursa klasik eksene paralel ağaç elde edilir. |
+| `population_size` | 60 | Genetik aramada tur başına aday ağaç sayısı. |
+| `generations` | 15 | Tur başına arama adımı. Eğitim süresi kabaca `population_size * generations` ile artar. |
+| `lambda_reg`, `gamma` | 1.0, 0.05 | Yaprak değerleri için L2 cezası ve yaprak başına karmaşıklık cezası. |
+| `random_state` | `None` | Tekrarlanabilir sonuç için sabitleyin. |
 
-- İlişkili sayısal öznitelikler veya eğik karar sınırları içeren küçük-orta boyutlu (yaklaşık 10 bin satıra kadar) veri setleri.
-- Sığ ağaçlar (derinlik 3, en fazla 8 yaprak) veya bağımsız ANSI C99 dışa aktarımı (`to_c_code()`) gereken senaryolar.
-- Hızlı CPU çıkarımının önemli olduğu durumlar (aynı makinede örnek başına 0.22 us; XGBoost için 0.68 us).
+Tam liste [API referansında](https://evogbm.readthedocs.io/en/stable/api/estimators/).
 
-Şu durumlarda LightGBM, XGBoost veya CatBoost tercih edin:
+## EvoGBM ne zaman uygun
 
-- Büyük tablolarda (50 bin+ satır) veya çok sınıflı (10+) problemlerde eğitim hızı öncelikliyse.
-- Sürekli geometri içermeyen tamamen ayrık/kategorik kural tabloları söz konusuysa.
-- Seyrek matris (`scipy.sparse`) girdisi veya GPU eğitimi gerekiyorsa (EvoGBM CPU üzerinde eğitilir).
+Sayısal değişkenlerin birbiriyle ilişkili olduğu ya da sınıf sınırının çapraz uzandığı küçük ve orta ölçekli tablolarda (kabaca 10 bin satıra kadar) fark yaratabilir. Sığ ve küçük ağaçlar istediğinizde de uygundur. Tahmin hızlıdır: test makinemizde örnek başına yaklaşık 0.22 µs, XGBoost'ta 0.68 µs. C dışa aktarımı da modeli başka bir yazılıma gömmeyi kolaylaştırır.
 
-## Benchmark özeti
+Şu durumlarda doğru araç değildir:
 
-29 sabit bütçeli veri setinin özeti (5-katlı CV, 30 ağaç, yalnızca CPU, AMD Ryzen 7 9700X). Düşük sıra daha iyidir:
+- Büyük tablolarda (50 bin+ satır) veya çok sınıflı (10+) problemlerde eğitim süresi önemliyse. Genetik arama, histogram tabanlı yöntemlerden çok daha yavaştır.
+- Veri, sürekli yapısı olmayan, büyük ölçüde ayrık ve kural benzeri kategorilerden oluşuyorsa.
+- Seyrek (`scipy.sparse`) girdi ya da GPU ile eğitim gerekiyorsa. EvoGBM yalnızca CPU'da çalışır.
 
-| Model | İkili AUC sırası (15) | Çok sınıflı Acc sırası (7) | Regresyon R² sırası (7) | Medyan eğitim / kat |
+Bu durumlarda LightGBM, XGBoost veya CatBoost daha iyi seçimdir.
+
+## Benchmark
+
+29 veri seti, 5 katlı çapraz doğrulama, her model için 30 ağaç, yalnızca CPU (AMD Ryzen 7 9700X). Değerler ortalama sıradır, düşük olan daha iyidir.
+
+| Model | İkili AUC (15) | Çok sınıflı doğruluk (7) | Regresyon R² (7) | Medyan eğitim süresi / kat |
 | :--- | :---: | :---: | :---: | :---: |
 | EvoGBM | 2.20 | 1.79 | 1.86 | 0.119 s |
 | LightGBM | 2.20 | 2.36 | 2.43 | 0.007 s |
@@ -82,30 +98,37 @@ EvoGBM şu durumlarda uygundur:
 | CatBoost | 2.53 | 3.21 | 3.29 | 0.042 s |
 | CART | 5.00 | 5.00 | 5.00 | 0.002 s |
 
-Dört gradyan artırma modeli de CART'ı geride bırakır; EvoGBM, LightGBM, XGBoost ve CatBoost arasındaki ikili sıra farkları ise Nemenyi kritik farkının içinde kalır.
+Bütün artırma modelleri CART'ın önünde. EvoGBM, LightGBM, XGBoost ve CatBoost arasındaki farklar Nemenyi kritik farkının içinde kaldığı için bu veri setlerinde bu dört modeli birbirine yakın saymak gerekir. Eğitim süresi de daha uzundur: CatBoost'un yaklaşık 3 katı, LightGBM ve XGBoost'un 10-17 katı.
 
-## Dokümantasyon
+Betikler [`benchmarks/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/benchmarks) klasöründe (`run_30dataset_benchmarks.py`, `run_nested_hpo_benchmark.py`). Veri seti bazında sonuçlar, nested HPO tabloları ve SHAP grafikleri [dokümantasyonda](https://evogbm.readthedocs.io/en/stable/benchmarks/) ve [`paper/supplementary/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/paper/supplementary) klasöründe bulunur.
 
-Ayrıntılı rehberler, hiperparametre referansı ve örnekler [evogbm.readthedocs.io](https://evogbm.readthedocs.io/en/stable/) adresindedir:
+## Geliştirme
 
-- [Hızlı başlangıç ve GridSearchCV](https://evogbm.readthedocs.io/en/stable/user-guide/quickstart/)
-- [Kategorik değişkenler ve eksik değerler (`NaN`)](https://evogbm.readthedocs.io/en/stable/user-guide/categoricals-and-nan/)
-- [DART, GOSS, `sample_weight`, özel amaç fonksiyonları ve C99 dışa aktarım](https://evogbm.readthedocs.io/en/stable/user-guide/advanced/)
-- [Teori ve algoritma](https://evogbm.readthedocs.io/en/stable/theory/)
-- [30 veri seti benchmark sonuçları ve nested HPO](https://evogbm.readthedocs.io/en/stable/benchmarks/) ([ek CSV ve SHAP raporları](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/paper/supplementary))
-- [API referansı](https://evogbm.readthedocs.io/en/stable/api/estimators/)
+```bash
+git clone https://github.com/mustafacannacak-ux/EvoGBM.git
+cd EvoGBM
+pip install -e ".[dev]"
+python -m pytest
+```
+
+Ayrıntılar [CONTRIBUTING.md](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CONTRIBUTING.md) dosyasında. Hata bildirimleri ve sorular için [issue](https://github.com/mustafacannacak-ux/EvoGBM/issues) açabilirsiniz.
 
 ## Atıf
 
+EvoGBM'i akademik bir çalışmada kullandıysanız yazılımı kaynak gösterin (GitHub'daki "Cite this repository" düğmesi [CITATION.cff](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CITATION.cff) dosyasını okur):
+
 ```bibtex
-@article{nacak2026evogbm,
+@software{nacak_evogbm,
   author  = {Nacak, Mustafa Can and {\.I}{\c{c}}en, Duygu},
-  title   = {EvoGBM: Evolutionary Oblique Gradient Boosting Machine with Second-Order Analytic Leaf Optimization},
-  year    = {2026},
-  note    = {Department of Statistics / Data Science Graduate Program, Hacettepe University}
+  title   = {{EvoGBM}: Evolutionary Oblique Gradient Boosting Machine},
+  url     = {https://github.com/mustafacannacak-ux/EvoGBM},
+  version = {0.2.0},
+  year    = {2026}
 }
 ```
 
+EvoGBM, Hacettepe Üniversitesi İstatistik Bölümü'nde yürütülen bir lisansüstü çalışmanın parçası olarak geliştirildi.
+
 ## Lisans
 
-MIT Lisansı. Ayrıntılar için [LICENSE](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE) dosyasına bakın.
+[MIT](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/LICENSE)
