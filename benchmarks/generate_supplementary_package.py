@@ -17,11 +17,12 @@ Produces BOTH:
 import os
 import sys
 import warnings
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
+
 import matplotlib.cm as cm
 import matplotlib.colors as mcolors
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 from scipy.stats import kurtosis, skew, spearmanr
 from sklearn.model_selection import train_test_split
 
@@ -29,6 +30,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _pub_style import PALETTE, apply_pub_style, despine, make_diverging_cmap, save_pub_fig
+
 from benchmarks.datasets_30 import load_all_datasets
 from evogbm import EvoGBMClassifier, EvoGBMRegressor
 

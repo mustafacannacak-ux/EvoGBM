@@ -7,10 +7,10 @@ PNG export (stripping alpha/SMask for clean Overleaf pdflatex compilation).
 """
 
 import os
+
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 from PIL import Image
-
 
 PALETTE = {
     "navy": "#1B4F72",

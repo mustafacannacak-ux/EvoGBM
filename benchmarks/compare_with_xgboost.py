@@ -11,18 +11,20 @@ This script runs an empirical head-to-head comparison between EvoGBM and XGBoost
 import os
 import sys
 import time
-import numpy as np
+
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.lines import Line2D
-from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, f1_score
+from sklearn.model_selection import train_test_split
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _pub_style import PALETTE, apply_pub_style, make_diverging_cmap, save_pub_fig
-from evogbm import EvoGBMClassifier
 from xgboost import XGBClassifier
+
+from evogbm import EvoGBMClassifier
 
 apply_pub_style()
 

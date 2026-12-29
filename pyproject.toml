@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "evogbm"
 dynamic = ["version"]
-description = "EvoGBM: Evolutionary Gradient Boosted Oblique Decision Trees with Second-Order Analytic Leaf Optimization"
+description = "Gradient boosting with two-feature oblique splits found by a genetic algorithm"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -53,6 +53,7 @@ benchmarks = [
 ]
 dev = [
     "pytest>=7.4",
+    "ruff>=0.6",
     "build>=1.2",
     "twine>=5.0",
 ]
@@ -80,3 +81,17 @@ evogbm = ["py.typed"]
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["evogbm*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["paper"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["evogbm"]

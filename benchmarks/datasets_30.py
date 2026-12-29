@@ -15,7 +15,8 @@ so descriptive statistics and fold-local encoders reflect original data cleanly.
 """
 
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Optional
+from typing import Callable, List, Optional
+
 import numpy as np
 import pandas as pd
 from sklearn.datasets import (

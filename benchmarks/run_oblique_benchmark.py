@@ -10,6 +10,7 @@ population=60, generations=15, max_nodes=15) and leak-free 5-fold stratified CV.
 import os
 import sys
 import time
+
 import numpy as np
 import pandas as pd
 from scipy.stats import wilcoxon
@@ -22,8 +23,9 @@ from sklearn.tree import DecisionTreeClassifier
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from lightgbm import LGBMClassifier
-from evogbm import EvoGBMClassifier
 from xgboost import XGBClassifier
+
+from evogbm import EvoGBMClassifier
 
 
 def generate_rotated_hyperplane(n_samples=1500, noise=0.04, random_state=42):
