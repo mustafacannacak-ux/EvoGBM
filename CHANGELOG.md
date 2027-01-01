@@ -32,6 +32,10 @@ below 1.0, minor releases may contain breaking changes; they are marked below.
 - `random_state` also accepts a `numpy.random.RandomState`.
 - `benchmarks/run_large_scale_benchmark.py` compares EvoGBM with LightGBM,
   XGBoost and CatBoost on Covertype, HIGGS and MSLR-WEB10K (about 500,000 rows).
+- `benchmarks/run_search_ablation.py` measures the effect of two-feature splits
+  and of genetic search against random search on 29 datasets.
+- `benchmarks/run_tuned_comparison.py` compares tuned EvoGBM, LightGBM, XGBoost
+  and CatBoost with early stopping on the same datasets.
 - `benchmarks/requirements.txt` pins the library versions behind the published
   benchmark results.
 - `benchmarks/make_paper_figures.py` draws the data figures of the paper from
