@@ -1,5 +1,7 @@
 # EvoGBM 5-Fold CV Ablation Study Results
 
+This is a second sample of the ablation in `results_30datasets.md`. The features of Rotated Diagonal are uniform on [-3, 3]^2 here and normal there, and the baselines encode the categorical columns of Titanic differently.
+
 | Dataset | Model | Accuracy (%) | AUC-ROC | Time (s) |
 | --- | --- | --- | --- | --- |
 | Rotated Diagonal (x1 + 1.5*x2 > 0) | Baseline CART | 93.27 ± 0.65% | 0.9394 ± 0.0076 | 0.002 |

@@ -9,18 +9,16 @@ Produces BOTH:
    - `supplementary/feature_statistics.csv` (Mean, Std, Median, Q1, Q3, IQR, Min, Max, Skewness, Kurtosis / Cardinality, Mode, Entropy, Missing%)
    - `supplementary/shap_summary_30.csv`
    - `supplementary/datasets/<slug>.md` (30 individual pages with full stats + figure link)
-   - `supplementary/figures/supp_shap_<slug>.png` (30 vertical 2x1 300 DPI PNGs)
+   - `supplementary/figures/supp_shap_<slug>.png` (30 two-panel 300 DPI PNGs)
 2. Overleaf / Journal LaTeX Supplementary Material (`paper/manuscript/supplementary_material.tex`):
-   - Upright portrait A4 document (`longtable` + 2x1 vertical figures, zero sideways pages)
+   - Upright portrait A4 document (`longtable` + two-panel figures)
 """
 
+import json
 import os
 import sys
 import warnings
 
-import matplotlib.cm as cm
-import matplotlib.colors as mcolors
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.stats import kurtosis, skew, spearmanr
@@ -29,7 +27,7 @@ from sklearn.model_selection import train_test_split
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from _pub_style import PALETTE, apply_pub_style, despine, make_diverging_cmap, save_pub_fig
+from _pub_style import apply_pub_style, plot_shap_summary, save_fig
 
 from benchmarks.datasets_30 import load_all_datasets
 from evogbm import EvoGBMClassifier, EvoGBMRegressor
@@ -207,59 +205,12 @@ def plot_shap_pair(b, X_tr, X_te, clf, shap_local, mean_abs_shap):
     top_gain = set(np.argsort(evogbm_imp)[::-1][:k_top])
     top_overlap = f"{len(top_shap & top_gain)}/{k_top}"
 
-    n_show = min(10, n_feats)
-    top_idx = np.argsort(mean_abs_shap)[::-1][:n_show][::-1]
-    y_pos = np.arange(n_show)
-
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.0, 8.8), dpi=300)
-    despine(ax1)
-    despine(ax2)
-
     X_te_enc, _, _ = clf.encoder_.transform(X_te)
-    cmap_div = make_diverging_cmap()
-    rng_jit = np.random.default_rng(42)
-
-    for rank, fi in enumerate(top_idx):
-        s_col = shap_local[:, fi]
-        vals = X_te_enc[:, fi].astype(float)
-        valid = vals[~np.isnan(vals)]
-        vmin, vmax = (np.percentile(valid, [5, 95]) if len(valid) > 1 else (-1.0, 1.0))
-        if abs(vmax - vmin) < 1e-8:
-            vmin, vmax = vmin - 1.0, vmax + 1.0
-        norm_v = np.clip((np.nan_to_num(vals, nan=0.0) - vmin) / (vmax - vmin), 0.0, 1.0)
-        jit = rng_jit.uniform(-0.22, 0.22, size=len(s_col))
-        ax1.scatter(s_col, rank + jit, c=norm_v, cmap=cmap_div, s=16, alpha=0.78, edgecolors="none")
-
-    ax1.axvline(0.0, color=PALETTE["charcoal"], linestyle="--", lw=1.0)
-    ax1.set_yticks(y_pos)
-    ax1.set_yticklabels([feat_names[i][:24] for i in top_idx], fontsize=9.2)
-    ax1.set_xlabel("SHAP Impact on Raw Model Margin", fontsize=10.2)
-    ax1.set_title(f"(a) {b.short_name} Local SHAP Summary ($n_{{test}} = {len(X_te)}$, $d = {n_feats}$)", fontsize=11.0, fontweight="bold", pad=8)
-    ax1.grid(axis="x", alpha=0.35)
-
-    sm_cb = cm.ScalarMappable(norm=mcolors.Normalize(0, 1), cmap=cmap_div)
-    cb = fig.colorbar(sm_cb, ax=ax1, fraction=0.032, pad=0.02, aspect=24)
-    cb.set_ticks([0.05, 0.95])
-    cb.set_ticklabels(["Low", "High"], fontsize=8.8)
-    cb.set_label("Feature Value", fontsize=9.2)
-
-    # Panel (b)
-    norm_shap = mean_abs_shap / (np.sum(mean_abs_shap) + 1e-12)
-    norm_gain = evogbm_imp / (np.sum(evogbm_imp) + 1e-12)
-    h_bar = 0.36
-    ax2.barh(y_pos + h_bar / 2, norm_shap[top_idx], height=h_bar, color=PALETTE["navy"], alpha=0.88, label=r"Normalized Mean $|\mathrm{SHAP}|$")
-    ax2.barh(y_pos - h_bar / 2, norm_gain[top_idx], height=h_bar, color=PALETTE["teal"], alpha=0.88, label=r"Oblique Structural Gain ($\mathcal{I}_f$)")
-    ax2.set_yticks(y_pos)
-    ax2.set_yticklabels([feat_names[i][:24] for i in top_idx], fontsize=9.2)
-    ax2.set_xlabel("Normalized Global Importance Share", fontsize=10.2)
-    p_disp = "< 1e-15" if (pval < 1e-15) else f"= {pval:.2e}"
-    ax2.set_title(rf"(b) Global Mean $|\mathrm{{SHAP}}|$ vs. $\mathcal{{I}}_f$ (Spearman $\rho = {rho:.3f}$, $p$ {p_disp})", fontsize=10.8, fontweight="bold", pad=8)
-    ax2.grid(axis="x", alpha=0.35)
-    ax2.legend(loc="lower right", fontsize=9.2)
-
-    plt.tight_layout(h_pad=2.0)
-    out_supp = os.path.join(SUPP_FIG_DIR, f"supp_shap_{b.slug}.png")
-    save_pub_fig(fig, out_supp, dpi=300)
+    fig = plot_shap_summary(
+        feat_names, shap_local, X_te_enc,
+        mean_abs_shap / (np.sum(mean_abs_shap) + 1e-12), evogbm_imp / (np.sum(evogbm_imp) + 1e-12),
+    )
+    save_fig(fig, os.path.join(SUPP_FIG_DIR, f"supp_shap_{b.slug}.png"))
 
     return float(rho), float(pval), top_overlap
 
@@ -336,6 +287,7 @@ def write_github_pages(bundles, ds_df, feat_df, shap_df):
         "- [`dataset_summary.csv`](dataset_summary.csv) — Dataset-level metadata for all 30 tasks.",
         "- [`feature_statistics.csv`](feature_statistics.csv) — Exact feature-level descriptive statistics across every numeric and categorical attribute.",
         "- [`shap_summary_30.csv`](shap_summary_30.csv) — SHAP vs. $\\mathcal{I}_f$ Spearman rank correlations across all 30 datasets.",
+        "- [`runtime_breakdown_30.csv`](runtime_breakdown_30.csv) — Per-dataset single-fold and 5-fold total training wall-clock runtimes (`s`) for CART, XGBoost, LightGBM, CatBoost, and EvoGBM under fixed-budget and Nested 5-Fold HPO protocols.",
         "\n## Dataset Catalog & Individual Feature Pages\n",
         "| # | Dataset | Task | Samples ($n$) | Features ($d$) | Cat. | Missing (%) | Spearman $\\rho$ | Feature & SHAP Page |",
         "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
@@ -352,6 +304,7 @@ def write_github_pages(bundles, ds_df, feat_df, shap_df):
     readme.append("- **Numeric Attributes:** Arithmetic mean, sample standard deviation ($N-1$), median, first and third quartiles ($Q_1, Q_3$), interquartile range ($\\mathrm{IQR} = Q_3 - Q_1$), min/max, unbiased Fisher-Pearson skewness, and unbiased excess kurtosis over non-missing observations.")
     readme.append("- **Categorical Attributes:** Unique level count (cardinality), most frequent level (mode and percentage share), and Shannon entropy $H = -\\sum p_c \\log_2 p_c$ in bits.")
     readme.append("- **Explainability Protocol:** $75\\%/25\\%$ split (`random_state=42`), EvoGBM ($M=30$, $\\eta=0.10$ classification / $0.15$ regression, $N_p=60$, $G_{\\max}=15$), 80 training background instances, and 20 random feature permutations per held-out test sample.")
+    readme.append("- **Execution Environment (CPU-Only):** All experiments ran strictly on CPU (GPU acceleration disabled across all libraries) on an **AMD Ryzen 7 9700X** (8 cores / 16 threads), **64 GB RAM** (61.6 GB usable), **Windows 11**, Python `3.14.6`, NumPy `2.5.1`, Numba `0.67.0`, Scikit-Learn `1.9.0`, XGBoost `3.3.0`, LightGBM `4.6.0`, and CatBoost `1.2.10`.")
 
     with open(os.path.join(SUPP_DIR, "README.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(readme) + "\n")
@@ -523,17 +476,43 @@ def write_latex_supplementary(bundles, ds_df, feat_df, shap_df):
         tex.extend([
             r"\begin{figure}[H]",
             r"    \centering",
-            f"    \\includegraphics[width=0.76\\textwidth]{{supp_shap_{r['Slug']}.png}}",
-            f"    \\caption{{Vertical $2 \\times 1$ local SHAP beeswarm (a) and global Mean $|\\mathrm{{SHAP}}|$ vs.\\ $\\mathcal{{I}}_f$ (b) on \\textit{{{latex_escape(r['Dataset'])}}} ($d={int(r['d'])}$, $n_{{\\text{{test}}}}={int(r['n_test'])}$, $\\rho = {r['Spearman_rho']:.3f}$).}}",
+            f"    \\includegraphics[width=\\textwidth]{{supp_shap_{r['Slug']}.png}}",
+            f"    \\caption{{SHAP values (a) and importance shares from mean $|\\mathrm{{SHAP}}|$ and $\\mathcal{{I}}_f$ (b) on \\textit{{{latex_escape(r['Dataset'])}}} ($d={int(r['d'])}$, $n_{{\\text{{test}}}}={int(r['n_test'])}$, $\\rho = {r['Spearman_rho']:.3f}$).}}",
             r"\end{figure}",
             "",
         ])
 
     tex.append(r"\end{document}")
-    out_tex = os.path.join(ROOT_DIR, "thesis", "supplementary_material.tex")
+    # Kept apart from paper/manuscript/, whose .tex files are edited by hand
+    out_tex = os.path.join(ROOT_DIR, "paper", "generated", "supplementary_material.tex")
+    os.makedirs(os.path.dirname(out_tex), exist_ok=True)
     with open(out_tex, "w", encoding="utf-8") as f:
         f.write("\n".join(tex) + "\n")
     print(f"[OK] Saved LaTeX supplementary material: {out_tex}")
+
+
+def write_runtime_breakdown():
+    """Training times per dataset, read from the two benchmark result files."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "results_30datasets.json"), encoding="utf-8") as f:
+        fixed = json.load(f)
+    with open(os.path.join(here, "nested_hpo_results_15.json"), encoding="utf-8") as f:
+        nested = json.load(f)
+    rows = []
+    for protocol, task, datasets, digits in (
+        ("Fixed-Budget (M=30)", "binary", fixed["binary"], (4, 3)),
+        ("Fixed-Budget (M=30)", "multiclass", fixed["multiclass"], (4, 3)),
+        ("Fixed-Budget (M=30)", "regression", fixed["regression"], (4, 3)),
+        ("Nested-5Fold-HPO (12 cand)", "binary", nested["datasets"], (2, 2)),
+    ):
+        for d in datasets:
+            row = {"Protocol": protocol, "Task": task, "Slug": d["slug"], "Dataset": d["short_name"]}
+            for model in fixed["models"]:
+                seconds = d["results"][model]["time_mean"]
+                row[f"{model}_s_per_fold"] = round(seconds, digits[0])
+                row[f"{model}_5fold_total_s"] = round(5 * seconds, digits[1])
+            rows.append(row)
+    pd.DataFrame(rows).to_csv(os.path.join(SUPP_DIR, "runtime_breakdown_30.csv"), index=False)
 
 
 def main():
@@ -600,6 +579,7 @@ def main():
     shap_df = pd.DataFrame(shap_rows)
     write_github_pages(bundles, ds_df, feat_df, shap_df)
     write_latex_supplementary(bundles, ds_df, feat_df, shap_df)
+    write_runtime_breakdown()
     print("[OK] Full 30-dataset Supplementary Material generation completed!")
 
 

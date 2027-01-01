@@ -1,7 +1,4 @@
-/* EvoGBM Documentation — Unslop Design System
- * World: Computational geometry notebook & scientific monograph
- * Ramp: Ink neutrals | Accent: single teal | Type: IBM Plex Sans + IBM Plex Mono
- */
+/* EvoGBM documentation: ink neutrals, one teal accent, IBM Plex Sans and Mono */
 
 :root,
 [data-md-color-scheme="default"] {
@@ -20,11 +17,10 @@
   --evo-btn-primary-bg: #111827;
   --evo-btn-primary-fg: #ffffff;
   --evo-btn-primary-hover: #1f2937;
-  --evo-plot-grid: rgba(17, 24, 39, 0.07);
   --evo-plot-axis: rgba(17, 24, 39, 0.24);
-  --evo-plot-stair: rgba(75, 85, 101, 0.42);
+  --evo-plot-stair: #8b94a5;
   --evo-plot-a: #0f766e;
-  --evo-plot-b: #334155;
+  --evo-plot-b: #c2570c;
 
   --md-default-bg-color: var(--evo-bg);
   --md-default-fg-color: var(--evo-text);
@@ -58,11 +54,10 @@
   --evo-btn-primary-bg: #eef0f5;
   --evo-btn-primary-fg: #0b0d14;
   --evo-btn-primary-hover: #ffffff;
-  --evo-plot-grid: rgba(238, 240, 245, 0.07);
   --evo-plot-axis: rgba(238, 240, 245, 0.24);
-  --evo-plot-stair: rgba(163, 169, 184, 0.36);
+  --evo-plot-stair: #7a8296;
   --evo-plot-a: #2dd4bf;
-  --evo-plot-b: #94a3b8;
+  --evo-plot-b: #fb923c;
 
   --md-default-bg-color: var(--evo-bg);
   --md-default-fg-color: var(--evo-text);
@@ -305,15 +300,6 @@ input:focus-visible {
   border-bottom: 1px solid var(--evo-hairline);
 }
 
-.evo-meta {
-  font-family: var(--md-code-font-family);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--evo-text-muted);
-  letter-spacing: 0.01em;
-  margin-bottom: 16px;
-}
-
 .md-typeset .evo-hero h1 {
   font-size: 44px;
   line-height: 1.06;
@@ -329,13 +315,6 @@ input:focus-visible {
   color: var(--evo-text-secondary);
   max-width: 50ch;
   margin: 0 0 24px 0;
-}
-
-.evo-math-inline {
-  font-family: var(--md-code-font-family);
-  font-size: 13px;
-  color: var(--evo-text);
-  white-space: nowrap;
 }
 
 .evo-actions {
@@ -417,39 +396,27 @@ input:focus-visible {
   padding: 20px;
 }
 
-.evo-diagram-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--md-code-font-family);
-  font-size: 12px;
-  color: var(--evo-text-muted);
-  margin-bottom: 12px;
-}
-
-.evo-diagram-header .evo-sig-accent {
-  color: var(--evo-accent);
-  font-weight: 500;
-}
-
 .evo-diagram-panel svg {
   display: block;
   width: 100%;
+  max-width: 420px;
   height: auto;
+  margin: 0 auto;
+}
+
+.evo-diagram-panel svg text {
+  fill: var(--evo-text-muted);
+  font-size: 13px;
 }
 
 .evo-diagram-footer {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--evo-hairline);
-  font-family: var(--md-code-font-family);
-  font-size: 12px;
-  color: var(--evo-text-muted);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 24px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--evo-text-secondary);
 }
 
 .evo-legend-dot {
@@ -458,18 +425,16 @@ input:focus-visible {
   gap: 6px;
 }
 
-.evo-swatch-line {
+.evo-swatch-line,
+.evo-swatch-stair {
   display: inline-block;
-  width: 16px;
-  height: 2px;
-  background: var(--evo-accent);
+  width: 18px;
+  height: 0;
+  border-top: 2.5px solid var(--evo-text);
 }
 
-.evo-swatch-dash {
-  display: inline-block;
-  width: 16px;
-  height: 0;
-  border-top: 2px dashed var(--evo-plot-stair);
+.evo-swatch-stair {
+  border-top-color: var(--evo-plot-stair);
 }
 
 /* Hairline Metric Strip */
@@ -477,7 +442,13 @@ input:focus-visible {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-bottom: 1px solid var(--evo-hairline);
-  margin: 0 0 40px 0;
+  margin: 0 0 16px 0;
+}
+
+.evo-strip + p {
+  color: var(--evo-text-secondary);
+  max-width: 75ch;
+  margin-bottom: 40px;
 }
 
 .evo-metric {
@@ -490,7 +461,6 @@ input:focus-visible {
 }
 
 .evo-metric-value {
-  font-family: var(--md-code-font-family);
   font-variant-numeric: tabular-nums;
   font-size: 24px;
   font-weight: 500;
@@ -507,7 +477,6 @@ input:focus-visible {
 }
 
 .evo-metric-note {
-  font-family: var(--md-code-font-family);
   font-size: 12px;
   line-height: 1.4;
   color: var(--evo-text-muted);
@@ -574,30 +543,34 @@ input:focus-visible {
   margin: 0;
 }
 
-/* Quiet publication figures (no drop shadows, no italics) */
+/* Figures: transparent SVGs in a light and a dark version */
 .md-typeset figure.fig-card {
-  background: #ffffff;
-  border: 1px solid var(--evo-hairline-strong);
+  display: block;
+  width: 100%;
+  background: var(--evo-surface);
+  border: 1px solid var(--evo-hairline);
   border-radius: 12px;
   padding: 16px;
-  margin: 24px auto;
-  text-align: center;
-  box-shadow: none;
+  margin: 24px 0;
+  text-align: left;
 }
 
 .md-typeset figure.fig-card img {
-  display: block;
   margin: 0 auto;
   max-width: 100%;
   height: auto;
-  border-radius: 4px;
+}
+
+.md-typeset figure.fig-card br {
+  display: none;
 }
 
 .md-typeset figure.fig-card figcaption {
-  margin-top: 12px;
+  max-width: 75ch;
+  margin: 12px 0 0 0;
   font-size: 13px;
-  line-height: 1.45;
-  color: #4b5565;
+  line-height: 1.5;
+  color: var(--evo-text-secondary);
   font-style: normal;
 }
 

@@ -43,6 +43,7 @@ Thumbs.db
 
 # Manuscript sources and personal notes stay local
 paper/manuscript/
+paper/generated/
 /*.pdf
 /*.html
 .licenses/

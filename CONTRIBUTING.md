@@ -42,6 +42,9 @@ pip install -e ".[docs]"
 mkdocs serve
 ```
 
+The figures of the docs and the README are drawn by
+`python benchmarks/make_docs_figures.py`, which needs the `benchmarks` extra.
+
 A few conventions:
 
 - Keep pull requests focused. A bug fix and a refactor are easier to review

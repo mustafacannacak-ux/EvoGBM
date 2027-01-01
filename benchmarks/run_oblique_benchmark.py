@@ -5,6 +5,10 @@ EvoGBM Oblique vs. Axis-Aligned 5-Fold CV Ablation Study
 Isolates evolutionary topology induction (oblique=False) from bivariate oblique
 hyperplane evolution (oblique=True) under matched hyperparameters (M=30, lr=0.10,
 population=60, generations=15, max_nodes=15) and leak-free 5-fold stratified CV.
+
+This is a robustness check of the ablation in run_30dataset_benchmarks.py: the
+features of Rotated Diagonal are uniform on [-3, 3]^2 here and normal there, and
+the baselines encode the categorical columns of Titanic differently.
 """
 
 import os
@@ -25,6 +29,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from lightgbm import LGBMClassifier
 from xgboost import XGBClassifier
 
+from benchmarks._warmup import warm_up_models
 from evogbm import EvoGBMClassifier
 
 
@@ -57,17 +62,11 @@ def encode_fold_numeric(X_tr, X_te, cat_cols):
     return out_tr, out_te
 
 
-def warmup_jit():
-    Xc, yc = load_breast_cancer(return_X_y=True)
-    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, oblique=False, random_state=42).fit(Xc[:60], yc[:60])
-    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, oblique=True, random_state=42).fit(Xc[:60], yc[:60])
-
-
 def run_oblique_experiment():
     print("\n" + "=" * 80)
     print("      EVOGBM 5-FOLD CV ABLATION STUDY (OBLIQUE=FALSE VS OBLIQUE=TRUE)     ")
     print("=" * 80)
-    warmup_jit()
+    warm_up_models()
 
     X_diag, y_diag = generate_rotated_hyperplane(n_samples=1500, noise=0.04)
     cancer = load_breast_cancer()
@@ -157,6 +156,9 @@ def run_oblique_experiment():
     out_path = os.path.join(os.path.dirname(__file__), "oblique_benchmark_results.md")
     with open(out_path, "w", encoding="utf-8") as f:
         f.write("# EvoGBM 5-Fold CV Ablation Study Results\n\n")
+        f.write("This is a second sample of the ablation in `results_30datasets.md`. The features of "
+                "Rotated Diagonal are uniform on [-3, 3]^2 here and normal there, and the baselines "
+                "encode the categorical columns of Titanic differently.\n\n")
         cols = list(df_res.columns)
         f.write("| " + " | ".join(cols) + " |\n")
         f.write("| " + " | ".join(["---"] * len(cols)) + " |\n")

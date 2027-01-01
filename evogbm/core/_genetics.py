@@ -14,18 +14,20 @@ from abc import ABC, abstractmethod
 from typing import Dict
 
 import numpy as np
-from numba import njit, prange
+from numba import prange
+
+from ._jit import cached_njit
 
 
 # RNG seeding
-@njit
+@cached_njit()
 def seed_numba_rng(seed: int) -> None:
     """Seeds Numba's thread-local / module C-PRNG for deterministic execution."""
     np.random.seed(seed)
 
 
 # Prediction (single tree and packed ensemble)
-@njit(parallel=True)
+@cached_njit(parallel=True)
 def predict_tree_cpu(
     X, tree_idx,
     feature_matrix, threshold_matrix,
@@ -34,7 +36,7 @@ def predict_tree_cpu(
     feature_matrix_2=None, weight_matrix_1=None, weight_matrix_2=None
 ):
     """
-    Multi-core parallel CPU single-tree prediction engine (kept for compatibility).
+    Predict one tree for every row of X (used for the running margins during fit).
     """
     n_samples = X.shape[0]
     predictions = np.zeros(n_samples, dtype=np.float32)
@@ -109,7 +111,7 @@ def predict_tree_cpu(
     return predictions
 
 
-@njit(parallel=True)
+@cached_njit(parallel=True)
 def _predict_ensemble_cpu_jit(
     X, f1_mat, thresh_mat, lc_mat, rc_mat, lw_mat, nan_mat, smooth_mat,
     f2_mat, w1_mat, w2_mat, tree_mults, tree_classes,
@@ -202,7 +204,7 @@ def predict_ensemble_cpu(
 
 
 # Population initialisation and evolution kernels
-@njit
+@cached_njit()
 def jit_init_population(
     f1_mat, thresh_mat, lc_mat, rc_mat, lw_mat, nan_mat, smooth_mat,
     f2_mat, w1_mat, w2_mat, is_oblique, feature_indices,
@@ -247,7 +249,7 @@ def jit_init_population(
                 break
 
             f1_idx = np.random.randint(0, n_feats)
-            f1_val = np.int16(feature_indices[f1_idx])
+            f1_val = feature_indices[f1_idx]
             f1_mat[i, k] = f1_val
             lc_mat[i, k] = np.int16(left_c)
             rc_mat[i, k] = np.int16(right_c)
@@ -256,14 +258,14 @@ def jit_init_population(
                 f2_idx = np.random.randint(0, n_feats)
                 if f2_idx == f1_idx:
                     f2_idx = (f1_idx + 1) % n_feats
-                f2_val = np.int16(feature_indices[f2_idx])
+                f2_val = feature_indices[f2_idx]
                 phi = np.random.uniform(-np.pi, np.pi)
                 f2_mat[i, k] = f2_val
                 w1_mat[i, k] = np.float32(np.cos(phi))
                 w2_mat[i, k] = np.float32(np.sin(phi))
 
 
-@njit
+@cached_njit()
 def jit_evolve_generation(
     dst_f1, dst_thresh, dst_lc, dst_rc, dst_lw, dst_nan, dst_smooth,
     dst_f2, dst_w1, dst_w2,
@@ -392,20 +394,20 @@ def jit_evolve_generation(
 
             if dst_f1[target_idx, j] != -1 and np.random.rand() < mut_rate:
                 if (not is_oblique) or n_pool < 2:
-                    dst_f1[target_idx, j] = np.int16(feature_indices[np.random.randint(0, n_pool)])
+                    dst_f1[target_idx, j] = feature_indices[np.random.randint(0, n_pool)]
                 else:
                     r = np.random.rand()
                     if r < 0.45:
                         idx1 = np.random.randint(0, n_pool)
-                        new_f1 = np.int16(feature_indices[idx1])
+                        new_f1 = feature_indices[idx1]
                         if new_f1 == dst_f2[target_idx, j]:
-                            new_f1 = np.int16(feature_indices[(idx1 + 1) % n_pool])
+                            new_f1 = feature_indices[(idx1 + 1) % n_pool]
                         dst_f1[target_idx, j] = new_f1
                     elif r < 0.90:
                         idx2 = np.random.randint(0, n_pool)
-                        new_f2 = np.int16(feature_indices[idx2])
+                        new_f2 = feature_indices[idx2]
                         if new_f2 == dst_f1[target_idx, j]:
-                            new_f2 = np.int16(feature_indices[(idx2 + 1) % n_pool])
+                            new_f2 = feature_indices[(idx2 + 1) % n_pool]
                         dst_f2[target_idx, j] = new_f2
                         if dst_w2[target_idx, j] == 0.0:
                             phi = np.random.uniform(-np.pi, np.pi)
@@ -463,7 +465,7 @@ def jit_evolve_generation(
                 new_l = 2 * t_leaf + 1
                 new_r = 2 * t_leaf + 2
                 idx1 = np.random.randint(0, n_pool)
-                dst_f1[target_idx, t_leaf] = np.int16(feature_indices[idx1])
+                dst_f1[target_idx, t_leaf] = feature_indices[idx1]
                 dst_thresh[target_idx, t_leaf] = np.float32(np.random.normal(0.0, 0.8))
                 dst_nan[target_idx, t_leaf] = np.int8(np.random.randint(0, 2))
                 if smooth_min >= smooth_max:
@@ -488,7 +490,7 @@ def jit_evolve_generation(
                         if idx2 == idx1:
                             idx2 = (idx1 + 1) % n_pool
                         phi = np.random.uniform(-np.pi, np.pi)
-                        dst_f2[target_idx, t_leaf] = np.int16(feature_indices[idx2])
+                        dst_f2[target_idx, t_leaf] = feature_indices[idx2]
                         dst_w1[target_idx, t_leaf] = np.float32(np.cos(phi))
                         dst_w2[target_idx, t_leaf] = np.float32(np.sin(phi))
                     else:
@@ -524,31 +526,8 @@ class GeneticOperator(ABC):
         pass
 
 
-@njit
-def _jit_crossover(matrix, child_idx, parent2_idx, split_pt):
-    max_nodes = matrix.shape[1]
-    queue = np.empty(max_nodes, dtype=np.int32)
-    head = 0
-    tail = 0
-    if 0 <= split_pt < max_nodes:
-        queue[tail] = split_pt
-        tail += 1
-    while head < tail:
-        u = queue[head]
-        head += 1
-        matrix[child_idx, u] = matrix[parent2_idx, u]
-        left_c = 2 * u + 1
-        right_c = 2 * u + 2
-        if left_c < max_nodes and tail < max_nodes:
-            queue[tail] = left_c
-            tail += 1
-        if right_c < max_nodes and tail < max_nodes:
-            queue[tail] = right_c
-            tail += 1
-
-
-@njit
-def _jit_crossover_from_source(dst_matrix, src_matrix, child_idx, parent2_idx, split_pt):
+@cached_njit()
+def _jit_crossover(dst_matrix, src_matrix, child_idx, parent2_idx, split_pt):
     max_nodes = dst_matrix.shape[1]
     queue = np.empty(max_nodes, dtype=np.int32)
     head = 0
@@ -570,14 +549,14 @@ def _jit_crossover_from_source(dst_matrix, src_matrix, child_idx, parent2_idx, s
             tail += 1
 
 
-@njit
+@cached_njit()
 def _jit_threshold_mutate(thresholds, mutation_rate, noise_scale):
     for i in range(len(thresholds)):
         if np.random.rand() < mutation_rate:
             thresholds[i] += np.random.normal(0.0, noise_scale)
 
 
-@njit
+@cached_njit()
 def _jit_weight_mutate(w1, w2, f2, mutation_rate, noise_scale):
     for i in range(len(w1)):
         if f2[i] >= 0:
@@ -590,14 +569,14 @@ def _jit_weight_mutate(w1, w2, f2, mutation_rate, noise_scale):
             w2[i] = 0.0
 
 
-@njit
+@cached_njit()
 def _jit_nan_mutate(nan_dirs, mutation_rate):
     for i in range(len(nan_dirs)):
         if np.random.rand() < mutation_rate:
             nan_dirs[i] = 1 - nan_dirs[i]
 
 
-@njit
+@cached_njit()
 def _jit_smoothing_mutate(smoothing, f1, mutation_rate, noise_scale, smooth_min=0.5, smooth_max=8.0):
     for i in range(len(smoothing)):
         if f1[i] != -1:
@@ -612,7 +591,7 @@ def _jit_smoothing_mutate(smoothing, f1, mutation_rate, noise_scale, smooth_min=
                 smoothing[i] = np.float32(val)
 
 
-@njit
+@cached_njit()
 def get_tree_topology(feature_mat, left_mat, right_mat, max_nodes):
     """Performs safe bounded BFS to identify active leaves and max node index."""
     active_leaves = np.zeros(max_nodes, dtype=np.int32)
@@ -655,15 +634,9 @@ class SoAMatrixCrossover(GeneticOperator):
         self, matrices: Dict[str, np.ndarray], parent1_idx: int, parent2_idx: int,
         crossover_point: int, source_matrices: Dict[str, np.ndarray] = None
     ) -> None:
-        if source_matrices is not None:
-            for key in matrices:
-                _jit_crossover_from_source(
-                    matrices[key], source_matrices[key],
-                    parent1_idx, parent2_idx, crossover_point
-                )
-        else:
-            for key in matrices:
-                _jit_crossover(matrices[key], parent1_idx, parent2_idx, crossover_point)
+        source = matrices if source_matrices is None else source_matrices
+        for key in matrices:
+            _jit_crossover(matrices[key], source[key], parent1_idx, parent2_idx, crossover_point)
 
 
 class ThresholdGaussianMutation(GeneticOperator):
@@ -673,7 +646,7 @@ class ThresholdGaussianMutation(GeneticOperator):
         self.mutation_rate = mutation_rate
         self.noise_scale = noise_scale
 
-    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
+    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int, rng=None) -> None:
         _jit_threshold_mutate(matrices["threshold_matrix"][tree_idx], self.mutation_rate, self.noise_scale)
 
 
@@ -684,7 +657,7 @@ class WeightGaussianMutation(GeneticOperator):
         self.mutation_rate = mutation_rate
         self.noise_scale = noise_scale
 
-    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
+    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int, rng=None) -> None:
         if "weight_matrix_1" in matrices and "weight_matrix_2" in matrices and "feature_matrix_2" in matrices:
             _jit_weight_mutate(
                 matrices["weight_matrix_1"][tree_idx],
@@ -704,7 +677,7 @@ class SmoothingGaussianMutation(GeneticOperator):
         self.smooth_min = float(smooth_min)
         self.smooth_max = float(smooth_max)
 
-    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
+    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int, rng=None) -> None:
         _jit_smoothing_mutate(
             matrices["smoothing_matrix"][tree_idx],
             matrices["feature_matrix"][tree_idx],
@@ -772,7 +745,7 @@ class NaNBitFlipMutation(GeneticOperator):
     def __init__(self, mutation_rate: float):
         self.mutation_rate = mutation_rate
 
-    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int) -> None:
+    def apply(self, matrices: Dict[str, np.ndarray], tree_idx: int, rng=None) -> None:
         _jit_nan_mutate(matrices["nan_direction_matrix"][tree_idx], self.mutation_rate)
 
 
