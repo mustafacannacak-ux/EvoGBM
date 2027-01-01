@@ -1,5 +1,5 @@
 site_name: EvoGBM
-site_description: Oblique gradient boosting with closed-form second-order leaves
+site_description: Gradient boosting whose trees can split on a weighted sum of two features
 site_url: https://evogbm.readthedocs.io/en/stable/
 repo_url: https://github.com/mustafacannacak-ux/EvoGBM
 repo_name: mustafacannacak-ux/EvoGBM
@@ -95,12 +95,12 @@ nav:
       - Quickstart: user-guide/quickstart.md
       - Categoricals & Missing Values: user-guide/categoricals-and-nan.md
       - Advanced Features: user-guide/advanced.md
-  - Science:
+  - Method & Results:
       - Theory & Algorithm: theory.md
-      - 30-Dataset Benchmarks: benchmarks.md
+      - Benchmarks: benchmarks.md
   - API Reference:
       - Estimators: api/estimators.md
       - Encoder & Losses: api/encoder-and-losses.md
   - Project:
       - Changelog: changelog.md
-      - Citation & Versioning: citation.md
+      - Citation: citation.md

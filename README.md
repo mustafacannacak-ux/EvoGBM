@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm_logo.png" alt="EvoGBM" width="320">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm-logo-dark.png">
+    <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm-logo-light.png" alt="EvoGBM" width="300">
+  </picture>
 </p>
 
 <p align="center">
@@ -19,9 +22,12 @@ EvoGBM is a gradient boosting library for tabular data. Its trees can split on a
 The estimators follow the scikit-learn API, so they work with `Pipeline`, `cross_val_score`, `GridSearchCV` and `clone`.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/readme_boundary_comparison.png" alt="XGBoost axis-aligned staircase versus EvoGBM oblique diagonal boundary" width="85%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/boundary-comparison-dark.svg">
+    <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/boundary-comparison-light.svg" alt="Decision boundaries: a staircase for XGBoost and a tilted line for EvoGBM" width="720">
+  </picture>
   <br>
-  <em>Rotated linear task: XGBoost at depth 4 (left) vs. EvoGBM at depth 3 (right).</em>
+  <em>A tilted class boundary, learned by XGBoost at depth 4 and by EvoGBM at depth 3.</em>
 </p>
 
 > **Status:** beta. The API may still change between minor versions before 1.0; breaking changes are listed in the [changelog](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CHANGELOG.md).
@@ -76,7 +82,7 @@ The full list is in the [API reference](https://evogbm.readthedocs.io/en/stable/
 
 ## When EvoGBM is a good fit
 
-It tends to help on small and medium tables (up to roughly 10k rows) where numeric features are correlated or the class boundary is diagonal, and when you want shallow, compact trees. Prediction is fast on small batches: about 0.37 µs per sample at 300 rows on our test machine, against 0.74 µs for XGBoost (at 100k rows XGBoost is faster). The C export makes it easy to embed a model.
+It is meant for small and medium tables (up to roughly 10k rows) where numeric features are correlated or the class boundary is diagonal, and for cases where you want shallow, compact trees. Prediction is fast on small batches: about 0.35 µs per row at 300 rows on our test machine, against 0.71 µs for XGBoost. At 100k rows XGBoost is faster. The C export makes it easy to embed a model.
 
 It is the wrong tool when:
 
@@ -92,15 +98,17 @@ For those cases LightGBM, XGBoost or CatBoost are better choices.
 
 | Model | Binary AUC (15) | Multi-class acc. (7) | Regression R² (7) | Median fit time / fold |
 | :--- | :---: | :---: | :---: | :---: |
-| EvoGBM | 2.20 | 1.79 | 1.86 | 0.070 s |
-| LightGBM | 2.20 | 2.36 | 2.43 | 0.007 s |
-| XGBoost | 3.07 | 2.64 | 2.43 | 0.013 s |
-| CatBoost | 2.53 | 3.21 | 3.29 | 0.043 s |
+| **EvoGBM** | 2.20 | 1.79 | 1.86 | 0.058 s |
+| LightGBM | 2.20 | 2.36 | 2.43 | 0.006 s |
+| XGBoost | 3.07 | 2.64 | 2.43 | 0.009 s |
+| CatBoost | 2.53 | 3.21 | 3.29 | 0.040 s |
 | CART | 5.00 | 5.00 | 5.00 | 0.002 s |
 
-All boosted models beat CART. The differences between EvoGBM, LightGBM, XGBoost and CatBoost are within the Nemenyi critical difference, so on this suite they should be read as comparable rather than as a clear win. Training is also slower: at the median about 1.6x CatBoost, 5x XGBoost and 10x LightGBM on these datasets.
+The differences between EvoGBM, LightGBM, XGBoost and CatBoost are not statistically significant, so read this as comparable accuracy and not as a win. Training is slower: at the median about 1.5x CatBoost, 7x XGBoost and 10x LightGBM.
 
-The scripts are in [`benchmarks/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/benchmarks) (`run_30dataset_benchmarks.py`, `run_nested_hpo_benchmark.py`). Per-dataset results, nested HPO numbers and SHAP plots are in the [docs](https://evogbm.readthedocs.io/en/stable/benchmarks/) and in [`paper/supplementary/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/paper/supplementary).
+On three tables with about 500,000 rows, LightGBM and XGBoost were more accurate than EvoGBM and trained 8 to 40 times faster.
+
+The [benchmark page](https://evogbm.readthedocs.io/en/stable/benchmarks/) has the full tables, results with tuning, and the commands to reproduce them. The scripts and raw results are in [`benchmarks/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/benchmarks).
 
 ## Development
 

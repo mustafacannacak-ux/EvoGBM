@@ -34,6 +34,9 @@ below 1.0, minor releases may contain breaking changes; they are marked below.
   XGBoost and CatBoost on Covertype, HIGGS and MSLR-WEB10K (about 500,000 rows).
 - `benchmarks/make_paper_figures.py` draws the data figures of the paper from
   fitted models. The paper and SHAP figures have a new, plainer style.
+- The documentation has a new home page, a shorter theory page and a benchmark
+  page that includes the large tables. Its figures come from fitted models
+  (`benchmarks/make_docs_figures.py`) and follow the light or dark theme.
 - The training loop in `models.py` is split into smaller methods and the C
   exporter lives in its own module. In `evogbm.core`, `PopulationEvolver` has a
   new signature and the unused fitness evaluators are gone.
@@ -64,6 +67,8 @@ below 1.0, minor releases may contain breaking changes; they are marked below.
   libraries, so the first fold of *Iris* included JIT compilation and the first
   fold of *Titanic* included the start-up of LightGBM. Timings were re-measured.
   The quoted inference speed was not reproducible and now states its batch size.
+- The docs described `feature_importances_` as weighted by split gain. It uses
+  the absolute leaf values below each split.
 
 ## [0.2.0] - 2026-12-22
 

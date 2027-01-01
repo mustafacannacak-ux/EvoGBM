@@ -1,31 +1,20 @@
-# Citation & Versioning
+# Citation
 
-## Citing EvoGBM
-
-If you use **EvoGBM** in academic research, please cite:
+If you use EvoGBM in academic work, please cite the software:
 
 ```bibtex
-@article{nacak2026evogbm,
+@software{nacak_evogbm,
   author  = {Nacak, Mustafa Can and {\.I}{\c{c}}en, Duygu},
-  title   = {EvoGBM: Evolutionary Oblique Gradient Boosting Machine with Second-Order Analytic Leaf Optimization},
-  year    = {2026},
-  note    = {Department of Statistics / Data Science Graduate Program, Hacettepe University}
+  title   = {{EvoGBM}: Evolutionary Oblique Gradient Boosting Machine},
+  url     = {https://github.com/mustafacannacak-ux/EvoGBM},
+  version = {0.2.0},
+  year    = {2026}
 }
 ```
 
-GitHub also exposes a **Cite this repository** button powered by [`CITATION.cff`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CITATION.cff).
+The **Cite this repository** button on GitHub gives the same entry in APA and
+BibTeX format. It reads
+[`CITATION.cff`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CITATION.cff).
 
-## Single-Source Versioning & Release Flow
-
-The package version lives in a single place: `evogbm/__init__.py` (`__version__`). `pyproject.toml` reads it dynamically via `setuptools`.
-
-To publish a new version (for example `0.1.1`):
-
-1. Update `__version__` in `evogbm/__init__.py` and record notes in `CHANGELOG.md`.
-2. Commit and push to `main`.
-3. Tag and create a GitHub Release (`v0.1.1`):
-   ```bash
-   git tag -a v0.1.1 -m "Release v0.1.1"
-   git push origin v0.1.1
-   ```
-4. Publishing the GitHub Release triggers `.github/workflows/publish.yml`, which validates the tag matches `__version__`, builds wheel and sdist, and publishes to PyPI via **Trusted Publishing (OIDC)**. Read the Docs automatically rebuilds `stable/` for the new tag.
+EvoGBM was developed as part of a graduate project at the Department of
+Statistics, Hacettepe University.

@@ -1,74 +1,79 @@
 # Theory & Algorithm
 
-EvoGBM couples second-order gradient boosting with non-greedy evolutionary
-induction of shallow bivariate oblique decision trees inside a five-stage
-bilevel loop.
+EvoGBM is second-order gradient boosting in which a genetic algorithm builds
+each tree. This page follows one boosting round through its five stages.
 
-<figure class="fig-card">
-  <img src="../assets/fig3_1_workflow.png" alt="EvoGBM Five-Stage Bilevel Architecture">
-  <figcaption>Figure 1. Five-stage bilevel EvoGBM workflow combining outer second-order gradient boosting with inner Structure-of-Arrays evolutionary tree induction</figcaption>
+<figure class="fig-card" markdown="span">
+  ![One boosting round: gradients, initial population, search, best tree, update](assets/workflow-light.svg#only-light)
+  ![One boosting round: gradients, initial population, search, best tree, update](assets/workflow-dark.svg#only-dark)
+  <figcaption>One boosting round with the default settings. With three or more classes, every class gets its own tree in each round.</figcaption>
 </figure>
 
-## Stage 1: Second-Order Residual Statistics
+## Stage 1: Gradients
 
-At boosting round \(m \in \{1, \dots, M\}\), given current ensemble
-predictions \(\hat{y}_i^{(m-1)}\), EvoGBM computes first-order gradients
-\(g_i\) and second-order Hessians \(h_i\) for squared error, binary log-loss,
-\(C\)-class Softmax cross-entropy, or a user-supplied custom objective.
+Before round \(m\), EvoGBM computes the gradient \(g_i\) and the Hessian \(h_i\)
+of the loss at the current prediction \(\hat{y}_i^{(m-1)}\). Squared error,
+binary log-loss and \(C\)-class Softmax cross-entropy are built in, and you can
+pass your own objective. For Softmax the Hessian is replaced by a diagonal upper
+bound, \(2p(1-p)\).
 
-## Stage 2: Unit-Circle Bivariate Oblique Splits & SoA Chromosomes
+## Stage 2: Trees and the initial population
 
-Every internal node \(k\) evaluates at most two standardized features
-\((f_{k,1}, f_{k,2})\) parameterized on the unit circle \(\mathbb{S}^1\):
+Node \(k\) tests at most two standardized features. Their weights lie on the
+unit circle, so one angle \(\phi_k\) describes both:
 
-\[\mathbf{w}_k = [\cos\phi_k,\; \sin\phi_k]^\top, \qquad \cos\phi_k \, \tilde{x}_{i,f_{k,1}} + \sin\phi_k \, \tilde{x}_{i,f_{k,2}} \ge \theta_k.\]
+\[\cos\phi_k \, \tilde{x}_{f_{k,1}} + \sin\phi_k \, \tilde{x}_{f_{k,2}} \ge \theta_k.\]
 
-Parameterizing the normal vector by a single polar angle
-\(\phi_k \in (-\pi, \pi]\) removes scale degeneracy and collinearity drift
-between unconstrained weights.
+The angle belongs to the weight vector, which is perpendicular to the split line.
+Each node stores
 
-All \(N_p\) candidate trees are packed into contiguous **Structure-of-Arrays
-(SoA)** buffers of fixed slot capacity \(N_{\text{nodes}}\) (default 15 for
-depth \(D = 3\), up to 8 leaves; 25 for regression). Each internal node stores:
+- two feature indices. Without a second feature the split is an ordinary
+  one-feature split, and without a first feature the node is a leaf;
+- the angle \(\phi_k\) and the threshold \(\theta_k\);
+- the side that missing values go to;
+- a smoothing weight \(\alpha_k\) for categorical features, between 0.5 and 8 by default.
 
-- Feature indices \((f_{k,1}, f_{k,2})\), where `f_k2 = -1` denotes an
-  axis-aligned cut and `f_k1 = -1` acts as an early-termination leaf sentinel
-- Polar angle \(\phi_k\) and split threshold \(\theta_k\)
-- Missing-value routing bit \(b_{k,\text{nan}} \in \{0, 1\}\)
-- Per-node categorical smoothing weight \(\alpha_k \in [0.5, 8.0]\)
+All trees of the population have the same number of node slots, `max_nodes`, and
+are stored as flat arrays. The default of 15 slots allows depth 3 and 8 leaves.
+The population starts with random trees of every depth that fits.
 
-## Stage 3: Evolutionary Generations & Closed-Form Leaf Optimization
+## Stage 3: Search
 
-For any candidate tree structure \(\mathbf{C}\), the quadratic Taylor
-surrogate is strictly convex in its terminal leaf weights. Instead of mutating
-continuous leaf outputs, EvoGBM sums gradients \(G_j = \sum_{i \in I_j} g_i\)
-and Hessians \(H_j = \sum_{i \in I_j} h_i\) across reachable leaves
-\(\mathcal{T}_{\text{reach}}(\mathbf{C})\) and solves optimal leaf weights
-in closed form:
+For a fixed tree the second-order approximation of the loss has a closed-form
+optimum. With \(G_j\) and \(H_j\) as the sums of \(g_i\) and \(h_i\) in leaf
+\(j\), and \(T\) as the number of reachable leaves:
 
-\[w_j^* = -\frac{G_j}{H_j + \lambda}, \qquad \mathrm{Fitness}(\mathbf{C}) = \frac{1}{2} \sum_{j \in \mathcal{T}_{\text{reach}}(\mathbf{C})} \frac{G_j^2}{H_j + \lambda} - \gamma \, |\mathcal{T}_{\text{reach}}(\mathbf{C})|.\]
+\[w_j^* = -\frac{G_j}{H_j + \lambda}, \qquad \mathrm{Fitness} = \frac{1}{2} \sum_{j=1}^{T} \frac{G_j^2}{H_j + \lambda} - \gamma T.\]
 
-Inside the inner loop (`generations = 15`, `population_size = 60`), fused
-Numba parallel JIT kernels run elitism, tournament selection
-(\(k_{\text{tour}} = 3\)), binary subtree crossover (`SoAMatrixCrossover`),
-and six specialized mutations:
+The search therefore never mutates leaf values. In each of the 15 generations
+the best 10% of the 60 trees are kept unchanged. The remaining trees are bred
+from parents that win a tournament of three:
 
-1. `WeightGaussianMutation`: circular perturbation of polar angle \(\phi_k\)
-2. `ThresholdGaussianMutation`: Gaussian perturbation of threshold \(\theta_k\)
-3. `SmoothingGaussianMutation`: Gaussian perturbation of categorical \(\alpha_k\)
-4. `ObliqueToggleMutation`: toggles between bivariate oblique and axis-aligned splits
-5. `NaNBitFlipMutation`: flips missing-value routing bit \(b_{k,\text{nan}}\)
-6. `NodeSplitMutation`: bidirectional split expansion and sentinel pruning
+- **Crossover** copies the first parent and replaces one subtree with the same
+  subtree of the second parent.
+- **Mutation** uses six operators. The rate starts at 0.08 and falls to 30% of
+  that value in the last generation.
 
-## Stages 4 & 5: Tree Decoding & Ensemble Update
+| Operator | What it changes |
+| :--- | :--- |
+| `WeightGaussianMutation` | rotates the split angle |
+| `ThresholdGaussianMutation` | shifts the threshold |
+| `SmoothingGaussianMutation` | changes the smoothing of categorical features |
+| `ObliqueToggleMutation` | replaces a feature or drops the second one |
+| `NaNBitFlipMutation` | switches the side of missing values |
+| `NodeSplitMutation` | splits a leaf or removes a split |
 
-The best-found chromosome \(\mathbf{C}_{\text{best}}\) is decoded into a
-compact weak learner \(f_m\) with analytical leaf weights \(w_j^*\), and the
-ensemble updates additively with shrinkage \(\eta\):
+## Stages 4 and 5: Best tree and update
+
+The best tree seen in any generation joins the ensemble, scaled by the learning
+rate \(\eta\):
 
 \[\hat{y}_i^{(m)} = \hat{y}_i^{(m-1)} + \eta \, f_m(\mathbf{x}_i).\]
 
-<figure class="fig-card">
-  <img src="../assets/fig4_1_evolved_oblique_tree.png" alt="Evolved depth-3 bivariate oblique decision tree example">
-  <figcaption>Figure 2. Example evolved depth-3 bivariate oblique decision tree showing unit-circle split projections and closed-form terminal leaf weights</figcaption>
+It is the best tree the search has found, not a proven optimum.
+
+<figure class="fig-card" markdown="span">
+  ![A fitted tree with seven splits and eight leaves](assets/evolved-tree-light.svg#only-light)
+  ![A fitted tree with seven splits and eight leaves](assets/evolved-tree-dark.svg#only-dark)
+  <figcaption>The tree of boosting round 6 on the Breast Cancer data. Splits act on standardized features, and leaves show their contribution to the log-odds. It was chosen because all 8 leaves are in use; the trees of this model have 6.5 leaves on average.</figcaption>
 </figure>

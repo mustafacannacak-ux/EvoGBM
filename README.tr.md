@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm_logo.png" alt="EvoGBM" width="320">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm-logo-dark.png">
+    <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/evogbm-logo-light.png" alt="EvoGBM" width="300">
+  </picture>
 </p>
 
 <p align="center">
@@ -19,9 +22,12 @@ EvoGBM, tablo verisi için yazılmış bir gradyan artırma (gradient boosting) 
 Tahminciler scikit-learn arayüzünü izler. `Pipeline`, `cross_val_score`, `GridSearchCV` ve `clone` ile sorunsuz çalışır.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/readme_boundary_comparison.png" alt="XGBoost eksene paralel merdiven sınırı ve EvoGBM eğik sınırı" width="85%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/boundary-comparison-dark.svg">
+    <img src="https://raw.githubusercontent.com/mustafacannacak-ux/EvoGBM/main/docs/assets/boundary-comparison-light.svg" alt="Karar sınırları: XGBoost için basamaklı, EvoGBM için eğik bir çizgi" width="720">
+  </picture>
   <br>
-  <em>Döndürülmüş doğrusal problem: derinlik 4'te XGBoost (sol), derinlik 3'te EvoGBM (sağ).</em>
+  <em>Eğik bir sınıf sınırı: solda 4 derinlikli XGBoost, sağda 3 derinlikli EvoGBM.</em>
 </p>
 
 > **Durum:** beta. 1.0'a kadar API küçük sürümler arasında değişebilir. Geriye dönük uyumu bozan değişiklikler [CHANGELOG](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/CHANGELOG.md) dosyasında yazılı.
@@ -76,7 +82,7 @@ Tam liste [API referansında](https://evogbm.readthedocs.io/en/stable/api/estima
 
 ## EvoGBM ne zaman uygun
 
-Sayısal değişkenlerin birbiriyle ilişkili olduğu ya da sınıf sınırının çapraz uzandığı küçük ve orta ölçekli tablolarda (kabaca 10 bin satıra kadar) fark yaratabilir. Sığ ve küçük ağaçlar istediğinizde de uygundur. Küçük gruplarda tahmin hızlıdır: test makinemizde 300 satırda örnek başına yaklaşık 0.37 µs, XGBoost'ta 0.74 µs (100 bin satırda XGBoost daha hızlıdır). C dışa aktarımı da modeli başka bir yazılıma gömmeyi kolaylaştırır.
+Sayısal değişkenlerin birbiriyle ilişkili olduğu ya da sınıf sınırının çapraz uzandığı küçük ve orta ölçekli tablolar (kabaca 10 bin satıra kadar) için tasarlandı. Sığ ve küçük ağaçlar istediğinizde de uygundur. Küçük gruplarda tahmin hızlıdır: test makinemizde 300 satırda satır başına yaklaşık 0.35 µs, XGBoost'ta 0.71 µs. 100 bin satırda XGBoost daha hızlıdır. C dışa aktarımı da modeli başka bir yazılıma gömmeyi kolaylaştırır.
 
 Şu durumlarda doğru araç değildir:
 
@@ -92,15 +98,17 @@ Bu durumlarda LightGBM, XGBoost veya CatBoost daha iyi seçimdir.
 
 | Model | İkili AUC (15) | Çok sınıflı doğruluk (7) | Regresyon R² (7) | Medyan eğitim süresi / kat |
 | :--- | :---: | :---: | :---: | :---: |
-| EvoGBM | 2.20 | 1.79 | 1.86 | 0.070 s |
-| LightGBM | 2.20 | 2.36 | 2.43 | 0.007 s |
-| XGBoost | 3.07 | 2.64 | 2.43 | 0.013 s |
-| CatBoost | 2.53 | 3.21 | 3.29 | 0.043 s |
+| **EvoGBM** | 2.20 | 1.79 | 1.86 | 0.058 s |
+| LightGBM | 2.20 | 2.36 | 2.43 | 0.006 s |
+| XGBoost | 3.07 | 2.64 | 2.43 | 0.009 s |
+| CatBoost | 2.53 | 3.21 | 3.29 | 0.040 s |
 | CART | 5.00 | 5.00 | 5.00 | 0.002 s |
 
-Bütün artırma modelleri CART'ın önünde. EvoGBM, LightGBM, XGBoost ve CatBoost arasındaki farklar Nemenyi kritik farkının içinde kaldığı için bu veri setlerinde bu dört modeli birbirine yakın saymak gerekir. Eğitim süresi de daha uzundur: medyanda CatBoost'un yaklaşık 1.6, XGBoost'un 5, LightGBM'in 10 katı.
+EvoGBM, LightGBM, XGBoost ve CatBoost arasındaki farklar istatistiksel olarak anlamlı değil. Yani bu tablo bir üstünlük değil, benzer doğruluk gösteriyor. Eğitim daha uzun sürer: medyanda CatBoost'un yaklaşık 1.5, XGBoost'un 7, LightGBM'in 10 katı.
 
-Betikler [`benchmarks/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/benchmarks) klasöründe (`run_30dataset_benchmarks.py`, `run_nested_hpo_benchmark.py`). Veri seti bazında sonuçlar, nested HPO tabloları ve SHAP grafikleri [dokümantasyonda](https://evogbm.readthedocs.io/en/stable/benchmarks/) ve [`paper/supplementary/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/paper/supplementary) klasöründe bulunur.
+Yaklaşık 500 bin satırlık üç tabloda LightGBM ve XGBoost, EvoGBM'den daha doğru sonuç verdi ve 8 ila 40 kat daha hızlı eğitildi.
+
+Bütün tablolar, ayar aramalı sonuçlar ve tekrar çalıştırma komutları [benchmark sayfasında](https://evogbm.readthedocs.io/en/stable/benchmarks/). Betikler ve ham sonuçlar [`benchmarks/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/benchmarks) klasöründe.
 
 ## Geliştirme
 

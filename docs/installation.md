@@ -25,7 +25,7 @@ pip install --upgrade evogbm
 
 === "Benchmarks & Visualization"
 
-    Installs XGBoost, LightGBM, CatBoost, SciPy, Matplotlib, and Pillow for reproducing the 30-dataset study:
+    Installs XGBoost, LightGBM, CatBoost, SciPy, Matplotlib, Pillow and PyArrow for reproducing the benchmarks and figures:
 
     ```bash
     pip install "evogbm[benchmarks]"
@@ -33,7 +33,7 @@ pip install --upgrade evogbm
 
 === "Development & Packaging"
 
-    Installs `pytest`, `build`, and `twine`:
+    Installs `pytest`, `ruff`, `build` and `twine`:
 
     ```bash
     pip install "evogbm[dev]"
@@ -67,4 +67,4 @@ python -c "import evogbm; from evogbm import EvoGBMClassifier, EvoGBMRegressor; 
 ```
 
 !!! note "First-run Numba JIT warm-up"
-    The very first `.fit()` after installation compiles the Numba kernels, which takes several seconds. The result is cached on disk, so later calls and new Python sessions skip this step and finish in roughly `0.04–0.11 s` on binary and regression benchmarks.
+    The very first `.fit()` after installation compiles the Numba kernels, which takes several seconds. The result is cached on disk, so later calls and new Python sessions skip this step and finish in roughly `0.03–0.12 s` on the binary and regression benchmarks.
