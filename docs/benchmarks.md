@@ -23,6 +23,24 @@ EvoGBM was evaluated against **CART**, **XGBoost**, **LightGBM**, and
 | Regression (7, fixed \(M=30\)) | Mean \(R^2\) | 0.6279 | 0.7557 | 0.7601 | 0.7395 | **0.7637** (r. 1.86) |
 | Regression (7, fixed \(M=30\)) | Mean RMSE | 12.3335 | 10.3902 | 10.1805 | 10.2052 | **10.1520** (r. 1.86) |
 
+## Large Tables (About 500,000 Rows)
+
+Mean scores and median fit times over five stratified 80/20 splits. The baselines
+use depth 4, EvoGBM depth 3, all with 30 rounds.
+
+| Dataset | Metric | LightGBM | XGBoost | CatBoost | EvoGBM (5% of rows) | EvoGBM (all rows) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Covertype (7 classes) | Acc (%) / AUC-OvR | **75.16 / 0.9520** | 73.94 / 0.9494 | 69.97 / 0.9285 | 70.61 / 0.9339 | 70.84 / 0.9336 |
+| | Fit (s) | **0.79** | 1.59 | 1.47 | 5.93 | 31.82 |
+| HIGGS (binary) | Acc (%) / AUC | **70.42 / 0.7785** | 70.40 / **0.7785** | 69.05 / 0.7636 | 68.32 / 0.7545 | 68.22 / 0.7545 |
+| | Fit (s) | 0.34 | **0.28** | 0.53 | 0.60 | 3.42 |
+| MSLR-WEB10K (5 classes) | Acc (%) / AUC-OvR | **56.20 / 0.7478** | 55.89 / 0.7424 | 55.28 / 0.7163 | 55.09 / 0.7036 | 55.07 / 0.7091 |
+| | Fit (s) | **2.44** | 2.75 | 3.37 | 4.80 | 21.43 |
+
+LightGBM and XGBoost are faster and more accurate than EvoGBM on all three
+tables. Use them at this size. Full results, including GOSS and F1, are in
+[`benchmarks/large_scale_results.md`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/large_scale_results.md).
+
 ## Empirical Decision Boundaries
 
 <figure class="fig-card">
@@ -47,7 +65,7 @@ EvoGBM was evaluated against **CART**, **XGBoost**, **LightGBM**, and
 
 **Prefer LightGBM, XGBoost, or CatBoost when:**
 
-- Training wall-clock time dominates on large datasets (\(n \gtrsim 50\text{k}\)) or many classes (\(C \ge 10\)).
+- The dataset is large (\(n \gtrsim 50\text{k}\)) or has many classes (\(C \ge 10\)): EvoGBM trains much more slowly, and at 500,000 rows LightGBM and XGBoost were also more accurate.
 - The problem is a purely discrete/categorical rule table without continuous geometry (*Car Evaluation*).
 - You require sparse matrix (`scipy.sparse`) support or GPU-accelerated training.
 
@@ -67,6 +85,7 @@ pip install "evogbm[benchmarks]"
 python benchmarks/run_30dataset_benchmarks.py
 python benchmarks/run_nested_hpo_benchmark.py
 python benchmarks/generate_supplementary_package.py
+python benchmarks/run_large_scale_benchmark.py  # downloads about 373 MB on the first run
 ```
 
 Full per-dataset CSV tables and all 30 SHAP diagnostic reports live in

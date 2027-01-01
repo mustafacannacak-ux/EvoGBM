@@ -17,6 +17,9 @@ below 1.0, minor releases may contain breaking changes; they are marked below.
   and about 5x faster at 50,000 rows. The search kernel now routes blocks of rows through a tree
   node by node instead of walking each row down the tree, and elites are no
   longer re-evaluated. Fitted trees and predictions are bit-identical to 0.2.0.
+- Row sampling (`subsample`, `goss`, `prefix_subsampling`) trains about 2x faster
+  on a table of 400,000 rows and 136 features. The sampled rows were stored in
+  the wrong memory order for the search kernel. Fitted trees are unchanged.
 - Compiled kernels are cached on disk. Only the first run after installation
   compiles; the first `fit()` of later sessions no longer waits for it.
 - `predict()` is several times faster on tables with categorical columns and
@@ -27,6 +30,8 @@ below 1.0, minor releases may contain breaking changes; they are marked below.
   `generations=0` or `elitism_ratio=2` raise `ValueError` instead of failing
   later, or crashing the interpreter.
 - `random_state` also accepts a `numpy.random.RandomState`.
+- `benchmarks/run_large_scale_benchmark.py` compares EvoGBM with LightGBM,
+  XGBoost and CatBoost on Covertype, HIGGS and MSLR-WEB10K (about 500,000 rows).
 - `benchmarks/make_paper_figures.py` draws the data figures of the paper from
   fitted models. The paper and SHAP figures have a new, plainer style.
 - The training loop in `models.py` is split into smaller methods and the C

@@ -50,6 +50,7 @@ benchmarks = [
     "scipy>=1.11",
     "matplotlib>=3.8",
     "pillow>=10.0",
+    "pyarrow>=14.0",
 ]
 dev = [
     "pytest>=7.4",

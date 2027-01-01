@@ -80,7 +80,7 @@ It tends to help on small and medium tables (up to roughly 10k rows) where numer
 
 It is the wrong tool when:
 
-- you have large tables (50k+ rows) or many classes (10+) and training time matters, since the genetic search is much slower than histogram-based boosting;
+- you have large tables (50k+ rows) or many classes (10+), since the genetic search is much slower than histogram-based boosting. In our tests at 500k rows LightGBM and XGBoost were also more accurate;
 - the data is mostly discrete rule-like categories with no continuous structure;
 - you need sparse (`scipy.sparse`) input or GPU training. EvoGBM is CPU-only.
 

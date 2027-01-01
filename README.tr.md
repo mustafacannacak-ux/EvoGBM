@@ -80,7 +80,7 @@ Sayısal değişkenlerin birbiriyle ilişkili olduğu ya da sınıf sınırını
 
 Şu durumlarda doğru araç değildir:
 
-- Büyük tablolarda (50 bin+ satır) veya çok sınıflı (10+) problemlerde eğitim süresi önemliyse. Genetik arama, histogram tabanlı yöntemlerden çok daha yavaştır.
+- Büyük tablolarda (50 bin+ satır) veya çok sınıflı (10+) problemlerde. Genetik arama, histogram tabanlı yöntemlerden çok daha yavaştır. 500 bin satırlık denemelerimizde LightGBM ve XGBoost ayrıca daha doğru sonuç verdi.
 - Veri, sürekli yapısı olmayan, büyük ölçüde ayrık ve kural benzeri kategorilerden oluşuyorsa.
 - Seyrek (`scipy.sparse`) girdi ya da GPU ile eğitim gerekiyorsa. EvoGBM yalnızca CPU'da çalışır.
 
