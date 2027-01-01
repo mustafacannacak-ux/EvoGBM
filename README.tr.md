@@ -110,26 +110,31 @@ EvoGBM, LightGBM, XGBoost ve CatBoost arasındaki farklar istatistiksel olarak a
 
 ### Ayar araması ve erken durdurma ile
 
-Aynı 29 veri seti, model ve kat başına 20 ayar, en fazla 1.000 ağaç. Karşılaştırma test kaybı (log-loss veya RMSE) üzerinden yapıldı ve kuralları ölçümden önce sabitlendi.
+Aynı 29 veri seti, model ve kat başına 20 ayar, en fazla 1.000 ağaç. Karşılaştırma test kaybı (log-loss veya RMSE) üzerinden yapıldı ve kuralları ölçümden önce sabitlendi. İki veya üç değişkenin rastgele birleşimleriyle de bölünen [miter](https://github.com/misterekkk/miter) sonradan, aynı kurallarla eklendi.
 
 | Kütüphane | EvoGBM'in kaybı daha düşük | Medyan değişim | Ortalama değişim | Holm p |
 | :--- | :---: | :---: | :---: | :---: |
-| LightGBM | 19 / 29 | -%1.9 | +%1.5 | 0.04 |
-| XGBoost | 22 / 29 | -%1.8 | -%2.1 | 0.04 |
+| LightGBM | 19 / 29 | -%1.9 | +%1.5 | 0.055 |
+| XGBoost | 22 / 29 | -%1.8 | -%2.1 | 0.055 |
 | CatBoost | 13 / 29 | +%0.3 | +%2.8 | 0.86 |
+| miter | 8 / 29 | +%0.9 | +%10.4 | 0.12 |
 
-EvoGBM'in kaybı, veri setlerinin çoğunda LightGBM ve XGBoost'tan düşük çıktı. CatBoost ile arasında fark bulunmadı. Sonuçların sınırları şunlar:
+EvoGBM'in kaybı, veri setlerinin çoğunda LightGBM ve XGBoost'tan düşük çıktı. miter'in kaybı ise 29 veri setinin 21'inde EvoGBM'den düşük. Düzeltme dört kütüphane üzerinden yapılınca bu farkların hiçbiri anlamlı değil. miter'siz ilk karşılaştırmada LightGBM ve XGBoost için p değeri 0.04 idi. Sonuçların sınırları şunlar:
 
-- Tipik kazanç küçük. AUC, doğruluk ve R²'de anlamlı fark yok.
-- Bütün değişkenleri kategorik olan Car Evaluation'da EvoGBM'in kaybı diğer kütüphanelerinkinin 5 ila 13 katı. Ortalama değişimleri yukarı çeken de bu.
-- Ayar araması tek iş parçacığında kat başına medyan 72 saniye sürdü, LightGBM'de 3 saniye.
+- Tipik kazanç küçük. AUC, doğruluk ve R²'de LightGBM, XGBoost ve CatBoost ile anlamlı fark yok.
+- Bütün değişkenleri kategorik olan Car Evaluation'da EvoGBM'in kaybı diğer kütüphanelerinkinin 5 ila 16 katı. Ortalama değişimleri yukarı çeken de bu.
+- Ayar araması tek iş parçacığında kat başına medyan 72 saniye sürdü. Bu süre LightGBM'de 3, miter'de 8 saniye.
 - Sonuçlar tek bir kat bölmesinden geliyor ve yukarıdaki tabloyla aynı veri setlerini kullanıyor.
 
-Ayrıntılar [karşılaştırma raporunda](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/tuned_comparison.md).
+Ayrıntılar [karşılaştırma raporunda](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/tuned_comparison.md) ve [miter raporunda](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/oblique_comparison.md).
 
 ### Tasarım tercihlerinin katkısı
 
 İki değişkenli bölünmeler test kaybını 30 ağaçta 29 veri setinin 26'sında, erken durdurmayla 24'ünde düşürdü (medyan değişim -%2.6 ve -%1.3). Genetik arama, aynı sayıda değerlendirme yapan rastgele aramayı 30 ağaçta geçti (26 / 29). Erken durdurmayla fark bulunmadı (14 / 29). Yani varsayılan ayarlarla genetik arama asıl ağaç sayısı azken işe yarıyor. Raporlar: [30 ağaç](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_results.md), [erken durdurma](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_early_stopping.md).
+
+### Her ağaç ne kadar iyi aranmalı?
+
+Başka 47 tabloda, eğitilen her ağaç için değerlendirilen aday sayısını 56'dan 12.984'e kadar değiştirdik; varsayılan değer 816. Genetik arama varsayılanın 16 katı bütçeyle çok daha iyi tekil ağaçlar buldu ve medyan model 137 yerine 87 ağaçla yetindi. En fazla 30 ağaçta test kaybı %8.5 düştü. Erken durdurmayla düşüş yalnızca %2.5, düzeltmeden sonra anlamlı değil (p = 0.10) ve eğitim yaklaşık 12 kat uzun sürdü. Yani daha büyük bütçe, asıl ağaç sayısının az kalması gerektiğinde denemeye değer. Rapor: [arama bütçesi](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/tree_search/results.md).
 
 ### Büyük tablolar
 
