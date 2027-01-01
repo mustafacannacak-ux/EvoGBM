@@ -216,7 +216,7 @@ def workflow(out: str) -> None:
 
 
 def evolved_tree(out: str) -> None:
-    """Boosting round 6 on the Breast Cancer data: the tree of Figure 6 of the paper."""
+    """Boosting round 6 on the Breast Cancer data: the evolved tree shown in the paper."""
     data = load_breast_cancer()
     X_tr, _, y_tr, _ = train_test_split(data.data, data.target, test_size=0.25, random_state=42,
                                         stratify=data.target)

@@ -356,6 +356,50 @@ def figure_evolved_tree(out):
     }
 
 
+def figure_search_budget(out):
+    """Effect of the search budget per tree, from the stored folds of tree_search/."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tree_search"))
+    from analyse import BUDGETS, budget_means, percent
+
+    means = budget_means()
+    best = means["first"].max(axis=1)
+    styles = {
+        "genetic": ("genetic (EvoGBM)", BLUE, "-", "o", BLUE),
+        "random": ("random", ORANGE, "-", "s", ORANGE),
+        "memetic": ("memetic", BLUE, "--", "o", "white"),
+        "random_cuts": ("random + computed thresholds", ORANGE, "--", "s", "white"),
+    }
+    panels = (
+        ("first", "(a) first tree", "gain (% of best found)"),
+        ("loss30", "(b) first 30 trees", "change in test loss (%)"),
+        ("loss", "(c) early stopping", "change in test loss (%)"),
+    )
+    fig, axes = plt.subplots(1, 3, figsize=(TEXT_WIDTH, 2.3), layout="constrained")
+    numbers = {}
+    for ax, (key, title, label) in zip(axes, panels):
+        table = means[key]
+        for search, (name, color, line, marker, face) in styles.items():
+            if key == "first":
+                values = [100 * (table[search, b] / best).mean() for b in BUDGETS]
+            else:
+                released = table["genetic", 816]
+                values = [percent(np.log(table[search, b] / released).mean()) for b in BUDGETS]
+            ax.plot(BUDGETS, values, color=color, ls=line, marker=marker, ms=3.6, mfc=face, label=name)
+            numbers[f"{key}, {search}"] = np.round(values, 1).tolist()
+        ax.set(xscale="log", xlabel="trees searched per round", ylabel=label, xticks=[100, 1000, 10000],
+               xlim=(40, 19000))
+        ax.minorticks_off()
+        ax.set_title(title, loc="left")
+        ax.axvline(816, color=MUTED, lw=0.6, ls=":", zorder=0)
+    for ax in axes[1:]:
+        ax.set_ylim(-13.5, 20.5)
+        ax.axhline(0, color=MUTED, lw=0.6, zorder=0)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=4,
+               columnspacing=1.1, handlelength=2.2, handletextpad=0.5)
+    save_fig(fig, os.path.join(out, "search_budget.pdf"))
+    return numbers
+
+
 FIGURES = {
     "oblique_geometry": figure_oblique_geometry,
     "taylor": figure_taylor,
@@ -363,6 +407,7 @@ FIGURES = {
     "convergence": figure_convergence,
     "shap_wdbc": figure_shap,
     "evolved_tree": figure_evolved_tree,
+    "search_budget": figure_search_budget,
 }
 
 
