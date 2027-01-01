@@ -1,14 +1,15 @@
 """
-EvoGBM Hyperparameter Sensitivity, Leaf-Count & Post-Hoc Statistical Tests
-============================================================================
+EvoGBM Hyperparameter Sensitivity and Leaf-Count Studies
+========================================================
 
 1. Part A: Ordered target encoding smoothing weight alpha_k sensitivity
    (fixed alpha vs evolved bounds on Titanic Survival & German Credit Risk).
 2. Part B: GA hyperparameter sensitivity (k_tour, sigma_phi/sigma_theta, p_prune)
    with mean active leaf count per tree on WDBC, Banknote, and Rotated Diagonal.
-3. Part C: Post-hoc Nemenyi Critical Difference & Holm-Bonferroni corrected
-   pairwise Wilcoxon signed-rank tests on the 7 binary datasets' 5-fold CV
-   benchmark table, plus exact active leaf count measurement on California Housing.
+3. Part C: active leaf count on California Housing.
+
+The Rotated Diagonal sample is uniform on [-3, 3]^2; the 30-dataset benchmark uses
+normal features. The significance tests are in run_30dataset_benchmarks.py.
 """
 
 import os
@@ -16,7 +17,6 @@ import sys
 
 import numpy as np
 import pandas as pd
-from scipy.stats import friedmanchisquare, rankdata, wilcoxon
 from sklearn.datasets import fetch_california_housing, fetch_openml, load_breast_cancer
 from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.model_selection import KFold, StratifiedKFold
@@ -118,22 +118,9 @@ def warmup():
     )
 
 
-def holm_bonferroni(pvals):
-    """Returns Holm-Bonferroni adjusted p-values in original order."""
-    m = len(pvals)
-    order = np.argsort(pvals)
-    adj = np.empty(m, dtype=np.float64)
-    running_max = 0.0
-    for rank_idx, orig_idx in enumerate(order):
-        val = pvals[orig_idx] * (m - rank_idx)
-        running_max = max(running_max, val)
-        adj[orig_idx] = min(1.0, running_max)
-    return adj
-
-
 def run_all():
     warmup()
-    lines = ["# EvoGBM Sensitivity Studies & Post-Hoc Statistical Analysis\n"]
+    lines = ["# EvoGBM Sensitivity Studies\n"]
 
     # ------------------------------------------------------------------
     # PART A: alpha_k Smoothing Range Sensitivity
@@ -204,9 +191,9 @@ def run_all():
         lines.append(row)
 
     # ------------------------------------------------------------------
-    # PART C1: Exact Active Leaf Count on California Housing (5-Fold CV)
+    # PART C: Exact Active Leaf Count on California Housing (5-Fold CV)
     # ------------------------------------------------------------------
-    print("\n=== PART C1: California Housing Measured Leaf Count ===")
+    print("\n=== PART C: California Housing Measured Leaf Count ===")
     housing = fetch_california_housing()
     rng = np.random.default_rng(42)
     idx = rng.choice(len(housing.target), size=2500, replace=False)
@@ -221,64 +208,13 @@ def run_all():
         reg.fit(Xh[tr_idx], yh[tr_idx])
         for t in reg.trees_:
             cal_leaves.append(count_active_leaves(t, 25))
-    lines.append("\n## Part C: California Housing Active Leaf Count & Binary Post-Hoc Tests\n")
+    lines.append("\n## Part C: California Housing Active Leaf Count\n")
     lines.append(
         f"- California Housing (`max_nodes=25`, 150 evolved trees across 5 folds): "
         f"Mean active leaves = {np.mean(cal_leaves):.2f} ± {np.std(cal_leaves):.2f} "
         f"(min = {np.min(cal_leaves)}, max = {np.max(cal_leaves)})\n"
     )
     print(f"  Cal Housing leaves: {np.mean(cal_leaves):.2f} +- {np.std(cal_leaves):.2f} (range {np.min(cal_leaves)}..{np.max(cal_leaves)})")
-
-    # ------------------------------------------------------------------
-    # PART C2: Post-Hoc Nemenyi CD & Holm-Bonferroni Wilcoxon Tests (N=7)
-    # ------------------------------------------------------------------
-    models = ["CART", "XGBoost", "LightGBM", "CatBoost", "EvoGBM"]
-    # Exact 7-dataset 5-fold CV means from Table 3 / popular_benchmark_results.md
-    acc_mat = np.array([
-        [79.22, 80.98, 80.37, 79.15, 80.29],  # Titanic
-        [92.80, 95.26, 95.61, 95.78, 96.14],  # WDBC
-        [97.08, 98.54, 99.05, 97.45, 99.56],  # Banknote
-        [89.74, 92.87, 94.02, 93.45, 93.16],  # Ionosphere
-        [82.92, 90.92, 90.75, 91.33, 91.33],  # Synthetic XOR
-        [71.50, 75.50, 74.90, 74.70, 73.90],  # German Credit
-        [73.16, 76.29, 77.08, 76.82, 76.95],  # Pima
-    ])
-    auc_mat = np.array([
-        [0.8251, 0.8606, 0.8567, 0.8397, 0.8583],
-        [0.9068, 0.9888, 0.9908, 0.9919, 0.9946],
-        [0.9882, 0.9995, 0.9996, 0.9981, 1.0000],
-        [0.8926, 0.9598, 0.9629, 0.9688, 0.9698],
-        [0.8378, 0.9178, 0.9252, 0.9257, 0.9233],
-        [0.7045, 0.7766, 0.7730, 0.7685, 0.7688],
-        [0.7574, 0.8232, 0.8248, 0.8270, 0.8348],
-    ])
-
-    N, k = acc_mat.shape
-    q_005_k5 = 2.728  # Demsar (2006) Table 5 critical value for k=5, alpha=0.05
-    cd = q_005_k5 * np.sqrt(k * (k + 1) / (6.0 * N))
-
-    lines.append(f"- Nemenyi Critical Difference ($k={k}, N={N}, \\alpha=0.05, q_{{0.05}}={q_005_k5}$): **CD = {cd:.4f}**\n")
-    for metric_name, mat in [("Accuracy", acc_mat), ("AUC-ROC", auc_mat)]:
-        chi2, p_fr = friedmanchisquare(*[mat[:, j] for j in range(k)])
-        ranks = np.mean([rankdata(-row, method="average") for row in mat], axis=0)
-        lines.append(f"### Post-Hoc Analysis for {metric_name} (Friedman chi2={chi2:.4f}, p={p_fr:.4f})")
-        lines.append("Mean Ranks: " + ", ".join(f"{m}={r:.2f}" for m, r in zip(models, ranks)))
-
-        # Pairwise vs EvoGBM (index 4)
-        raw_ps, pairs = [], []
-        for j in range(k - 1):
-            rank_diff = ranks[j] - ranks[4]
-            stat, p_w = wilcoxon(mat[:, 4], mat[:, j], zero_method="wilcox")
-            raw_ps.append(float(p_w))
-            pairs.append((models[j], rank_diff, stat, float(p_w)))
-        adj_ps = holm_bonferroni(raw_ps)
-        lines.append("| Comparison (EvoGBM vs.) | Rank Diff | Nemenyi Sig (|diff| > CD) | Wilcoxon W | Raw p | Holm-Bonferroni p |")
-        lines.append("| --- | --- | --- | --- | --- | --- |")
-        for (mname, rdiff, wstat, rp), ap in zip(pairs, adj_ps):
-            n_sig = "Yes" if abs(rdiff) > cd else "No"
-            row = f"| {mname} | {rdiff:+.2f} | {n_sig} | {wstat:.1f} | {rp:.4f} | {ap:.4f} |"
-            lines.append(row)
-            print(f"  [{metric_name}] {row}")
 
     out_path = os.path.join(os.path.dirname(__file__), "sensitivity_results.md")
     with open(out_path, "w", encoding="utf-8") as f:

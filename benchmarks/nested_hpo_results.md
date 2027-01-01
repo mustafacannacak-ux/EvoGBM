@@ -2,81 +2,81 @@
 
 | Dataset | Model | Accuracy (%) | AUC-ROC | HPO+Refit Time (s/fold) |
 | --- | --- | --- | --- | --- |
-| Titanic Survival | CART | 79.53 ± 2.72 | 0.8441 ± 0.0309 | 0.18 |
-| Titanic Survival | XGBoost | 80.06 ± 2.31 | 0.8574 ± 0.0339 | 0.72 |
-| Titanic Survival | LightGBM | 80.29 ± 2.62 | 0.8544 ± 0.0309 | 0.38 |
-| Titanic Survival | CatBoost | 79.98 ± 2.57 | 0.8573 ± 0.0244 | 1.83 |
-| Titanic Survival | EvoGBM | 80.37 ± 1.69 | 0.8557 ± 0.0233 | 3.29 |
+| Titanic Survival | CART | 79.53 ± 2.72 | 0.8441 ± 0.0309 | 0.17 |
+| Titanic Survival | XGBoost | 80.06 ± 2.31 | 0.8574 ± 0.0339 | 0.52 |
+| Titanic Survival | LightGBM | 80.29 ± 2.62 | 0.8544 ± 0.0309 | 0.34 |
+| Titanic Survival | CatBoost | 79.98 ± 2.57 | 0.8573 ± 0.0244 | 1.70 |
+| Titanic Survival | EvoGBM | 80.37 ± 1.69 | 0.8557 ± 0.0233 | 2.52 |
 | German Credit Risk | CART | 71.20 ± 3.80 | 0.7024 ± 0.0476 | 0.36 |
-| German Credit Risk | XGBoost | 75.20 ± 2.52 | 0.7804 ± 0.0243 | 0.93 |
-| German Credit Risk | LightGBM | 76.40 ± 2.44 | 0.7684 ± 0.0295 | 0.59 |
-| German Credit Risk | CatBoost | 75.40 ± 1.24 | 0.7845 ± 0.0217 | 2.40 |
-| German Credit Risk | EvoGBM | 74.40 ± 2.22 | 0.7754 ± 0.0311 | 3.14 |
+| German Credit Risk | XGBoost | 75.20 ± 2.52 | 0.7804 ± 0.0243 | 0.82 |
+| German Credit Risk | LightGBM | 76.40 ± 2.44 | 0.7684 ± 0.0295 | 0.54 |
+| German Credit Risk | CatBoost | 75.40 ± 1.24 | 0.7845 ± 0.0217 | 2.27 |
+| German Credit Risk | EvoGBM | 74.40 ± 2.22 | 0.7754 ± 0.0311 | 2.66 |
 | Breast Cancer (WDBC) | CART | 92.09 ± 2.47 | 0.9329 ± 0.0235 | 0.19 |
-| Breast Cancer (WDBC) | XGBoost | 96.13 ± 1.81 | 0.9919 ± 0.0061 | 0.74 |
-| Breast Cancer (WDBC) | LightGBM | 95.78 ± 1.29 | 0.9925 ± 0.0062 | 0.33 |
-| Breast Cancer (WDBC) | CatBoost | 96.49 ± 1.47 | 0.9935 ± 0.0050 | 2.67 |
-| Breast Cancer (WDBC) | EvoGBM | 96.49 ± 1.24 | 0.9935 ± 0.0085 | 2.31 |
-| Banknote Auth. | CART | 96.87 ± 0.75 | 0.9916 ± 0.0056 | 0.11 |
-| Banknote Auth. | XGBoost | 99.49 ± 0.55 | 1.0000 ± 0.0000 | 0.50 |
-| Banknote Auth. | LightGBM | 99.42 ± 0.50 | 0.9999 ± 0.0001 | 0.26 |
-| Banknote Auth. | CatBoost | 99.56 ± 0.71 | 1.0000 ± 0.0001 | 1.67 |
-| Banknote Auth. | EvoGBM | 99.71 ± 0.27 | 0.9999 ± 0.0001 | 2.57 |
+| Breast Cancer (WDBC) | XGBoost | 96.13 ± 1.81 | 0.9919 ± 0.0061 | 0.62 |
+| Breast Cancer (WDBC) | LightGBM | 95.78 ± 1.29 | 0.9925 ± 0.0062 | 0.31 |
+| Breast Cancer (WDBC) | CatBoost | 96.49 ± 1.47 | 0.9935 ± 0.0050 | 2.65 |
+| Breast Cancer (WDBC) | EvoGBM | 96.49 ± 1.24 | 0.9935 ± 0.0085 | 2.05 |
+| Banknote Auth. | CART | 96.87 ± 0.75 | 0.9916 ± 0.0056 | 0.10 |
+| Banknote Auth. | XGBoost | 99.49 ± 0.55 | 1.0000 ± 0.0000 | 0.37 |
+| Banknote Auth. | LightGBM | 99.42 ± 0.50 | 0.9999 ± 0.0001 | 0.23 |
+| Banknote Auth. | CatBoost | 99.56 ± 0.71 | 1.0000 ± 0.0001 | 1.53 |
+| Banknote Auth. | EvoGBM | 99.71 ± 0.27 | 0.9999 ± 0.0001 | 2.10 |
 | Ionosphere Radar | CART | 88.03 ± 2.67 | 0.9064 ± 0.0266 | 0.18 |
-| Ionosphere Radar | XGBoost | 92.59 ± 2.46 | 0.9592 ± 0.0302 | 0.67 |
-| Ionosphere Radar | LightGBM | 94.01 ± 1.68 | 0.9637 ± 0.0154 | 0.30 |
-| Ionosphere Radar | CatBoost | 93.16 ± 2.78 | 0.9707 ± 0.0166 | 2.37 |
-| Ionosphere Radar | EvoGBM | 92.88 ± 2.71 | 0.9713 ± 0.0193 | 2.42 |
+| Ionosphere Radar | XGBoost | 92.59 ± 2.46 | 0.9592 ± 0.0302 | 0.53 |
+| Ionosphere Radar | LightGBM | 94.01 ± 1.68 | 0.9637 ± 0.0154 | 0.26 |
+| Ionosphere Radar | CatBoost | 93.16 ± 2.78 | 0.9707 ± 0.0166 | 2.12 |
+| Ionosphere Radar | EvoGBM | 92.88 ± 2.71 | 0.9713 ± 0.0193 | 1.85 |
 | Pima Diabetes | CART | 73.56 ± 3.22 | 0.7907 ± 0.0381 | 0.11 |
-| Pima Diabetes | XGBoost | 77.59 ± 3.58 | 0.8267 ± 0.0334 | 0.53 |
+| Pima Diabetes | XGBoost | 77.59 ± 3.58 | 0.8267 ± 0.0334 | 0.46 |
 | Pima Diabetes | LightGBM | 76.43 ± 1.88 | 0.8215 ± 0.0305 | 0.22 |
-| Pima Diabetes | CatBoost | 76.30 ± 1.41 | 0.8339 ± 0.0248 | 1.61 |
-| Pima Diabetes | EvoGBM | 77.34 ± 2.51 | 0.8356 ± 0.0248 | 2.43 |
+| Pima Diabetes | CatBoost | 76.30 ± 1.41 | 0.8339 ± 0.0248 | 1.54 |
+| Pima Diabetes | EvoGBM | 77.34 ± 2.51 | 0.8356 ± 0.0248 | 2.24 |
 | Synthetic XOR | CART | 89.50 ± 1.16 | 0.9157 ± 0.0156 | 0.09 |
-| Synthetic XOR | XGBoost | 90.50 ± 2.11 | 0.9245 ± 0.0098 | 0.48 |
+| Synthetic XOR | XGBoost | 90.50 ± 2.11 | 0.9245 ± 0.0098 | 0.40 |
 | Synthetic XOR | LightGBM | 91.33 ± 1.30 | 0.9225 ± 0.0132 | 0.22 |
-| Synthetic XOR | CatBoost | 91.42 ± 1.46 | 0.9213 ± 0.0105 | 1.57 |
-| Synthetic XOR | EvoGBM | 91.50 ± 1.59 | 0.9236 ± 0.0095 | 2.55 |
-| Credit Approval | CART | 83.33 ± 4.00 | 0.9127 ± 0.0207 | 0.29 |
-| Credit Approval | XGBoost | 85.65 ± 3.59 | 0.9351 ± 0.0202 | 0.85 |
-| Credit Approval | LightGBM | 86.23 ± 2.55 | 0.9377 ± 0.0216 | 0.50 |
-| Credit Approval | CatBoost | 87.25 ± 3.63 | 0.9411 ± 0.0237 | 1.82 |
-| Credit Approval | EvoGBM | 85.80 ± 2.99 | 0.9366 ± 0.0182 | 2.76 |
-| Adult Census | CART | 83.23 ± 1.09 | 0.8723 ± 0.0136 | 0.37 |
-| Adult Census | XGBoost | 84.73 ± 1.10 | 0.9090 ± 0.0107 | 0.92 |
-| Adult Census | LightGBM | 84.83 ± 0.67 | 0.9099 ± 0.0117 | 0.62 |
-| Adult Census | CatBoost | 85.07 ± 0.71 | 0.9116 ± 0.0093 | 2.13 |
-| Adult Census | EvoGBM | 84.43 ± 0.90 | 0.9079 ± 0.0091 | 3.98 |
+| Synthetic XOR | CatBoost | 91.42 ± 1.46 | 0.9213 ± 0.0105 | 1.54 |
+| Synthetic XOR | EvoGBM | 91.50 ± 1.59 | 0.9236 ± 0.0095 | 2.11 |
+| Credit Approval | CART | 83.33 ± 4.00 | 0.9127 ± 0.0207 | 0.34 |
+| Credit Approval | XGBoost | 85.65 ± 3.59 | 0.9351 ± 0.0202 | 0.87 |
+| Credit Approval | LightGBM | 86.23 ± 2.55 | 0.9377 ± 0.0216 | 0.51 |
+| Credit Approval | CatBoost | 87.25 ± 3.63 | 0.9411 ± 0.0237 | 1.96 |
+| Credit Approval | EvoGBM | 85.80 ± 2.99 | 0.9366 ± 0.0182 | 3.78 |
+| Adult Census | CART | 83.23 ± 1.09 | 0.8723 ± 0.0136 | 0.42 |
+| Adult Census | XGBoost | 84.73 ± 1.10 | 0.9090 ± 0.0107 | 1.04 |
+| Adult Census | LightGBM | 84.83 ± 0.67 | 0.9099 ± 0.0117 | 0.63 |
+| Adult Census | CatBoost | 85.07 ± 0.71 | 0.9116 ± 0.0093 | 2.08 |
+| Adult Census | EvoGBM | 84.43 ± 0.90 | 0.9079 ± 0.0091 | 3.61 |
 | Heart Statlog | CART | 74.07 ± 10.67 | 0.7890 ± 0.0738 | 0.11 |
-| Heart Statlog | XGBoost | 79.63 ± 5.62 | 0.8661 ± 0.0371 | 0.49 |
-| Heart Statlog | LightGBM | 80.74 ± 5.44 | 0.8656 ± 0.0260 | 0.20 |
-| Heart Statlog | CatBoost | 84.07 ± 3.01 | 0.8931 ± 0.0282 | 1.42 |
-| Heart Statlog | EvoGBM | 81.11 ± 5.16 | 0.8744 ± 0.0412 | 2.17 |
-| Sonar | CART | 72.11 ± 4.90 | 0.7643 ± 0.0590 | 0.24 |
-| Sonar | XGBoost | 85.10 ± 7.73 | 0.9177 ± 0.0397 | 0.82 |
+| Heart Statlog | XGBoost | 79.63 ± 5.62 | 0.8661 ± 0.0371 | 0.38 |
+| Heart Statlog | LightGBM | 80.74 ± 5.44 | 0.8656 ± 0.0260 | 0.21 |
+| Heart Statlog | CatBoost | 84.07 ± 3.01 | 0.8931 ± 0.0282 | 1.31 |
+| Heart Statlog | EvoGBM | 81.11 ± 5.16 | 0.8744 ± 0.0412 | 1.75 |
+| Sonar | CART | 72.11 ± 4.90 | 0.7643 ± 0.0590 | 0.23 |
+| Sonar | XGBoost | 85.10 ± 7.73 | 0.9177 ± 0.0397 | 0.61 |
 | Sonar | LightGBM | 85.59 ± 5.41 | 0.9465 ± 0.0472 | 0.36 |
-| Sonar | CatBoost | 84.67 ± 7.25 | 0.9463 ± 0.0600 | 2.67 |
-| Sonar | EvoGBM | 86.09 ± 6.60 | 0.9439 ± 0.0380 | 2.28 |
-| Spambase | CART | 91.52 ± 0.88 | 0.9365 ± 0.0048 | 0.62 |
-| Spambase | XGBoost | 95.15 ± 0.62 | 0.9868 ± 0.0026 | 1.45 |
-| Spambase | LightGBM | 95.11 ± 0.76 | 0.9876 ± 0.0026 | 0.83 |
-| Spambase | CatBoost | 94.89 ± 0.37 | 0.9862 ± 0.0034 | 3.60 |
-| Spambase | EvoGBM | 94.63 ± 0.40 | 0.9850 ± 0.0026 | 4.17 |
+| Sonar | CatBoost | 84.67 ± 7.25 | 0.9463 ± 0.0600 | 2.35 |
+| Sonar | EvoGBM | 86.09 ± 6.60 | 0.9439 ± 0.0380 | 1.76 |
+| Spambase | CART | 91.52 ± 0.88 | 0.9365 ± 0.0048 | 0.60 |
+| Spambase | XGBoost | 95.15 ± 0.62 | 0.9868 ± 0.0026 | 1.12 |
+| Spambase | LightGBM | 95.11 ± 0.76 | 0.9876 ± 0.0026 | 0.80 |
+| Spambase | CatBoost | 94.89 ± 0.37 | 0.9862 ± 0.0034 | 3.26 |
+| Spambase | EvoGBM | 94.63 ± 0.40 | 0.9850 ± 0.0026 | 3.22 |
 | QSAR Biodeg. | CART | 81.99 ± 1.08 | 0.8540 ± 0.0167 | 0.26 |
-| QSAR Biodeg. | XGBoost | 86.73 ± 0.67 | 0.9295 ± 0.0144 | 0.88 |
+| QSAR Biodeg. | XGBoost | 86.73 ± 0.67 | 0.9295 ± 0.0144 | 0.75 |
 | QSAR Biodeg. | LightGBM | 87.30 ± 1.25 | 0.9314 ± 0.0117 | 0.44 |
-| QSAR Biodeg. | CatBoost | 87.68 ± 1.16 | 0.9335 ± 0.0129 | 2.62 |
-| QSAR Biodeg. | EvoGBM | 87.58 ± 1.51 | 0.9377 ± 0.0113 | 2.73 |
+| QSAR Biodeg. | CatBoost | 87.68 ± 1.16 | 0.9335 ± 0.0129 | 2.54 |
+| QSAR Biodeg. | EvoGBM | 87.58 ± 1.51 | 0.9377 ± 0.0113 | 2.58 |
 | Blood Transfusion | CART | 79.68 ± 1.22 | 0.7190 ± 0.0145 | 0.09 |
-| Blood Transfusion | XGBoost | 77.14 ± 1.90 | 0.7311 ± 0.0215 | 0.47 |
+| Blood Transfusion | XGBoost | 77.14 ± 1.90 | 0.7311 ± 0.0215 | 0.35 |
 | Blood Transfusion | LightGBM | 77.01 ± 0.63 | 0.7363 ± 0.0232 | 0.20 |
-| Blood Transfusion | CatBoost | 77.54 ± 2.77 | 0.7550 ± 0.0214 | 1.43 |
-| Blood Transfusion | EvoGBM | 78.61 ± 1.20 | 0.7570 ± 0.0248 | 2.39 |
+| Blood Transfusion | CatBoost | 77.54 ± 2.77 | 0.7550 ± 0.0214 | 1.34 |
+| Blood Transfusion | EvoGBM | 78.61 ± 1.20 | 0.7570 ± 0.0248 | 2.01 |
 | Bank Marketing | CART | 88.43 ± 1.11 | 0.7598 ± 0.0125 | 0.41 |
-| Bank Marketing | XGBoost | 89.53 ± 1.36 | 0.8973 ± 0.0192 | 1.05 |
-| Bank Marketing | LightGBM | 89.70 ± 1.86 | 0.8999 ± 0.0221 | 0.65 |
-| Bank Marketing | CatBoost | 89.60 ± 1.33 | 0.8994 ± 0.0206 | 2.16 |
-| Bank Marketing | EvoGBM | 89.53 ± 1.10 | 0.9003 ± 0.0152 | 4.09 |
+| Bank Marketing | XGBoost | 89.53 ± 1.36 | 0.8973 ± 0.0192 | 0.87 |
+| Bank Marketing | LightGBM | 89.70 ± 1.86 | 0.8999 ± 0.0221 | 0.66 |
+| Bank Marketing | CatBoost | 89.60 ± 1.33 | 0.8994 ± 0.0206 | 2.09 |
+| Bank Marketing | EvoGBM | 89.53 ± 1.10 | 0.9003 ± 0.0152 | 3.35 |
 
 ## Aggregate 15-Dataset Summary (Nested 5-Fold HPO)
 

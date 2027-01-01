@@ -14,6 +14,7 @@ Produces BOTH:
    - Upright portrait A4 document (`longtable` + two-panel figures)
 """
 
+import json
 import os
 import sys
 import warnings
@@ -490,6 +491,30 @@ def write_latex_supplementary(bundles, ds_df, feat_df, shap_df):
     print(f"[OK] Saved LaTeX supplementary material: {out_tex}")
 
 
+def write_runtime_breakdown():
+    """Training times per dataset, read from the two benchmark result files."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "results_30datasets.json"), encoding="utf-8") as f:
+        fixed = json.load(f)
+    with open(os.path.join(here, "nested_hpo_results_15.json"), encoding="utf-8") as f:
+        nested = json.load(f)
+    rows = []
+    for protocol, task, datasets, digits in (
+        ("Fixed-Budget (M=30)", "binary", fixed["binary"], (4, 3)),
+        ("Fixed-Budget (M=30)", "multiclass", fixed["multiclass"], (4, 3)),
+        ("Fixed-Budget (M=30)", "regression", fixed["regression"], (4, 3)),
+        ("Nested-5Fold-HPO (12 cand)", "binary", nested["datasets"], (2, 2)),
+    ):
+        for d in datasets:
+            row = {"Protocol": protocol, "Task": task, "Slug": d["slug"], "Dataset": d["short_name"]}
+            for model in fixed["models"]:
+                seconds = d["results"][model]["time_mean"]
+                row[f"{model}_s_per_fold"] = round(seconds, digits[0])
+                row[f"{model}_5fold_total_s"] = round(5 * seconds, digits[1])
+            rows.append(row)
+    pd.DataFrame(rows).to_csv(os.path.join(SUPP_DIR, "runtime_breakdown_30.csv"), index=False)
+
+
 def main():
     print("=" * 72)
     print("  GENERATING 30-DATASET DESCRIPTIVE STATS & SHAP SUPPLEMENTARY SUITE")
@@ -554,6 +579,7 @@ def main():
     shap_df = pd.DataFrame(shap_rows)
     write_github_pages(bundles, ds_df, feat_df, shap_df)
     write_latex_supplementary(bundles, ds_df, feat_df, shap_df)
+    write_runtime_breakdown()
     print("[OK] Full 30-dataset Supplementary Material generation completed!")
 
 

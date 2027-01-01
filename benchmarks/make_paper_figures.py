@@ -65,8 +65,8 @@ def active_leaves(tree) -> int:
     return leaves
 
 
-def figure_oblique_geometry(out):
-    """One learned oblique split against the smallest CART tree that matches it."""
+def diagonal_bands():
+    """Two diagonal bands, one learned oblique split and the smallest CART tree that matches it."""
     rng = np.random.RandomState(42)
     n = 120
     a0 = rng.uniform(-2.2, 1.2, n)
@@ -80,12 +80,22 @@ def figure_oblique_geometry(out):
     stump.fit(X, y)
     errors_oblique = int((stump.predict(X) != y).sum())
     tree = stump.trees_[0]
-    angle = float(np.degrees(np.arctan2(tree["weight_matrix_2"][0], tree["weight_matrix_1"][0])))
     for n_leaves in range(2, 2 * n):
         cart = DecisionTreeClassifier(max_leaf_nodes=n_leaves, random_state=42).fit(X, y)
         if (cart.predict(X) != y).sum() <= errors_oblique:
             break
+    return X, y, stump, cart, {
+        "n": 2 * n, "cart_leaves": int(cart.get_n_leaves()), "cart_depth": int(cart.get_depth()),
+        "cart_errors": int((cart.predict(X) != y).sum()), "oblique_errors": errors_oblique,
+        "angle_deg": float(np.degrees(np.arctan2(tree["weight_matrix_2"][0], tree["weight_matrix_1"][0]))),
+        "threshold": float(tree["threshold_matrix"][0]),
+        "features": [int(tree["feature_matrix"][0]), int(tree["feature_matrix_2"][0])],
+    }
 
+
+def figure_oblique_geometry(out):
+    """One learned oblique split against the smallest CART tree that matches it."""
+    X, y, stump, cart, numbers = diagonal_bands()
     fig, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH, 2.55), sharex=True, sharey=True, layout="constrained")
     limits = ((-2.5, 2.5), (-2.5, 2.5))
     plot_decision_regions(axes[0], lambda g: cart.predict_proba(g)[:, 1], X, y, limits)
@@ -98,12 +108,7 @@ def figure_oblique_geometry(out):
     axes[0].set_ylabel("$x_2$")
     axes[0].legend(loc="lower left", handletextpad=0.1, borderaxespad=0.1, markerscale=1.5)
     save_fig(fig, os.path.join(out, "oblique_geometry.pdf"))
-    return {
-        "n": 2 * n, "cart_leaves": int(cart.get_n_leaves()), "cart_depth": int(cart.get_depth()),
-        "cart_errors": int((cart.predict(X) != y).sum()), "oblique_errors": errors_oblique,
-        "angle_deg": angle, "threshold": float(tree["threshold_matrix"][0]),
-        "features": [int(tree["feature_matrix"][0]), int(tree["feature_matrix_2"][0])],
-    }
+    return numbers
 
 
 def figure_taylor(out):
