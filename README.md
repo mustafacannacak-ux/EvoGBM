@@ -94,6 +94,8 @@ For those cases LightGBM, XGBoost or CatBoost are better choices.
 
 ## Benchmarks
 
+### Same settings, 30 trees
+
 29 datasets, 5-fold CV, 30 trees for every model, CPU only (AMD Ryzen 7 9700X). Numbers are mean ranks, lower is better.
 
 | Model | Binary AUC (15) | Multi-class acc. (7) | Regression R² (7) | Median fit time / fold |
@@ -105,6 +107,31 @@ For those cases LightGBM, XGBoost or CatBoost are better choices.
 | CART | 5.00 | 5.00 | 5.00 | 0.002 s |
 
 The differences between EvoGBM, LightGBM, XGBoost and CatBoost are not statistically significant, so read this as comparable accuracy and not as a win. Training is slower: at the median about 1.5x CatBoost, 7x XGBoost and 10x LightGBM.
+
+### Tuned, with early stopping
+
+The same 29 datasets, with 20 settings per model and fold and up to 1,000 trees. The comparison is on test loss (log-loss or RMSE), and the protocol was fixed before the run.
+
+| Library | EvoGBM has lower loss | Median change | Mean change | Holm p |
+| :--- | :---: | :---: | :---: | :---: |
+| LightGBM | 19 of 29 | -1.9% | +1.5% | 0.04 |
+| XGBoost | 22 of 29 | -1.8% | -2.1% | 0.04 |
+| CatBoost | 13 of 29 | +0.3% | +2.8% | 0.86 |
+
+EvoGBM had a lower loss than LightGBM and XGBoost on most datasets and did not differ from CatBoost. Keep the limits in mind:
+
+- the typical gain is small, and AUC, accuracy and R² show no significant difference;
+- on Car Evaluation, where every feature is categorical, its loss was 5 to 13 times that of the other libraries, which pulls up the mean changes;
+- tuning took a median of 72 s per fold on one thread, against 3 s for LightGBM;
+- all results come from one set of folds, on datasets that were also used in the table above.
+
+Details are in the [tuned comparison report](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/tuned_comparison.md).
+
+### What the design choices contribute
+
+Two-feature splits lowered the test loss on 26 of 29 datasets with 30 trees and on 24 with early stopping (median change -2.6% and -1.3%). The genetic search beat random search with the same number of evaluations at 30 trees (26 of 29). With early stopping we found no difference (14 of 29), so at the default settings it mainly helps when the number of trees is small. Reports: [30 trees](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_results.md), [early stopping](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_early_stopping.md).
+
+### Large tables
 
 On three tables with about 500,000 rows, LightGBM and XGBoost were more accurate than EvoGBM and trained 8 to 40 times faster.
 

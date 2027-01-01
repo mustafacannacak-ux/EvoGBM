@@ -4,8 +4,11 @@ EvoGBM is compared with LightGBM, XGBoost, CatBoost and a single CART tree on
 30 public and synthetic tables with up to 4,600 rows, and on three tables with
 about 500,000 rows. Everything runs on the CPU (AMD Ryzen 7 9700X).
 
-**In short:** on small tables EvoGBM performs on a par with the established
-boosting libraries and trains more slowly. On large tables LightGBM and XGBoost
+**In short:** on small tables with 30 trees, EvoGBM performs on a par with the
+established boosting libraries. After tuning with early stopping it has a slightly
+lower test loss than LightGBM and XGBoost on most datasets and does not differ
+from CatBoost. It trains much more slowly than LightGBM and XGBoost, and it is
+weak on purely categorical tables. On large tables LightGBM and XGBoost
 are more accurate and train much faster.
 
 ## Small tables
@@ -48,7 +51,7 @@ and 4 for regression. Bold marks the best value of a row, and ranks run from 1
 | RMSE | **10.1520** | 10.1805 | 10.3902 | 10.2052 | 12.3335 |
 | Mean rank | **1.86** | 2.43 | 2.43 | 3.29 | 5.00 |
 
-### With tuning
+### With a small tuning grid
 
 Nested cross-validation on the 15 binary datasets, with 12 candidate settings per
 model:
@@ -67,12 +70,54 @@ model:
   binary datasets (p = 0.0002). With only 7 datasets, the smallest p-value this
   test can give is 0.0625.
 - The differences between EvoGBM, LightGBM, XGBoost and CatBoost are not
-  significant, with or without tuning.
+  significant in the tables above, with or without tuning.
 
 Per-dataset scores are in
 [`results_30datasets.md`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/results_30datasets.md)
 and
 [`nested_hpo_results.md`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/nested_hpo_results.md).
+
+## Tuned with early stopping
+
+The grid above is small and covers only binary datasets. This comparison uses all
+29 datasets, 20 settings per model and fold (the default and 19 random draws), and
+up to 1,000 trees with early stopping. Settings are chosen by 3-fold
+cross-validation inside each training fold. The protocol was written down before
+the run: the main question is the test loss (log-loss or RMSE), and only a
+Holm-corrected p below 0.05 counts as a difference.
+
+| Library | EvoGBM has lower loss | Median change | Mean change | 95% interval of the mean | Holm p |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| LightGBM | 19 of 29 | -1.9% | +1.5% | -11.9% to +25.2% | 0.0415 |
+| XGBoost | 22 of 29 | -1.8% | -2.1% | -13.8% to +14.2% | 0.0415 |
+| CatBoost | 13 of 29 | +0.3% | +2.8% | -8.0% to +20.2% | 0.8647 |
+
+Negative changes mean that EvoGBM has the lower loss. Mean ranks of the four
+models over all 29 datasets, and their tuning times:
+
+| | EvoGBM | LightGBM | XGBoost | CatBoost |
+| :--- | ---: | ---: | ---: | ---: |
+| Test loss | 2.14 | 2.83 | 2.97 | **2.07** |
+| AUC, accuracy or R² | 2.41 | 2.72 | 2.69 | **2.17** |
+| Median tuning time per fold (s, one thread) | 72 | **3** | 5 | 121 |
+
+By the rule above, EvoGBM has a lower test loss than LightGBM and XGBoost and does
+not differ from CatBoost. The result has clear limits:
+
+- **The gain is small.** The median change is about 2%, and AUC, accuracy and R²
+  show no significant difference in any task group.
+- **One dataset goes badly wrong.** On Car Evaluation, where all features are
+  categorical, EvoGBM has a log-loss of 0.123 against 0.010 to 0.024 for the other
+  libraries, and 95.4% accuracy against more than 99.5%. This is the main reason
+  why the mean changes are worse than the medians.
+- **It may depend on the features.** On the 20 datasets without categorical
+  features, EvoGBM has a lower loss than LightGBM on 16 and XGBoost on 17. On the
+  nine others it does so on three and five. This split was not planned in advance.
+- **It is not an independent confirmation.** There is one set of outer folds, and the
+  datasets are the same as above.
+
+Losses, scores, tree counts and times per dataset are in
+[`tuned_comparison.md`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/tuned_comparison.md).
 
 ## Large tables
 
@@ -96,9 +141,40 @@ tables. Against CatBoost, EvoGBM is more accurate on Covertype and less accurate
 on HIGGS and MSLR-WEB10K. F1 scores, prediction times and the GOSS variant are in
 [`large_scale_results.md`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/large_scale_results.md).
 
-## What do two-feature splits add?
+## What do two-feature splits and the genetic search add?
 
-The same search with and without two-feature splits, 5-fold accuracy in percent:
+This experiment switches the two design choices on and off separately, on 29
+datasets with five repetitions of 5-fold cross-validation. Random search draws all
+its trees from the distribution of the starting population and keeps the best one.
+Both searches evaluate 816 trees per fitted tree. Negative changes mean that the first
+variant has the lower test loss.
+
+| First against second variant | Lower loss | Median change | Mean change | 95% interval of the mean | Holm p |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **30 trees** | | | | | |
+| Two features against one, genetic search | 26 of 29 | -2.6% | -5.1% | -9.3% to -2.3% | < 0.0001 |
+| Genetic against random search, two features | 26 of 29 | -5.9% | -9.0% | -13.2% to -5.5% | < 0.0001 |
+| **Up to 300 trees, early stopping** | | | | | |
+| Two features against one, genetic search | 24 of 29 | -1.3% | -6.1% | -12.0% to -2.1% | 0.0022 |
+| Genetic against random search, two features | 14 of 29 | +0.2% | -0.3% | -1.6% to +0.9% | 1.0000 |
+
+- **Two-feature splits help in both settings**, and random search gives the same
+  picture. The typical gain is modest. The means are larger partly because of
+  Banknote Authentication, where all losses are close to zero.
+- **The genetic search helps when the number of trees is small.** It fits the training
+  data better on all 29 datasets, but with early stopping we found no difference in
+  test loss. Population size and number of generations stayed at their defaults, so
+  other settings could behave differently.
+
+The full reports, including random search with one feature, are
+[`search_ablation_results.md`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_results.md)
+and
+[`search_ablation_early_stopping.md`](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_early_stopping.md).
+
+### A closer look at three datasets
+
+The same search with and without two-feature splits, 5-fold accuracy in percent
+with 30 trees:
 
 | Dataset | One feature per split | Two-feature splits | Difference |
 | :--- | ---: | ---: | ---: |
@@ -146,8 +222,15 @@ pip install --no-deps -e .
 python benchmarks/run_30dataset_benchmarks.py
 python benchmarks/run_nested_hpo_benchmark.py
 python benchmarks/run_oblique_benchmark.py
+python benchmarks/run_search_ablation.py
+python benchmarks/run_search_ablation.py --early-stopping
+python benchmarks/run_tuned_comparison.py --out tuned_run   # about 1.5 hours with 14 jobs
 python benchmarks/run_large_scale_benchmark.py   # downloads about 373 MB
 ```
+
+`run_tuned_comparison.py` skips folds that are already in its output folder. The
+published folds are in `benchmarks/`, so pass a new folder with `--out` to compute
+them again.
 
 The results come from Python 3.14.6 on Windows 11. Repeated runs on that machine
 give identical scores. Other library versions, operating systems or processors

@@ -94,6 +94,8 @@ Bu durumlarda LightGBM, XGBoost veya CatBoost daha iyi seçimdir.
 
 ## Benchmark
 
+### Aynı ayarlarla, 30 ağaç
+
 29 veri seti, 5 katlı çapraz doğrulama, her model için 30 ağaç, yalnızca CPU (AMD Ryzen 7 9700X). Değerler ortalama sıradır, düşük olan daha iyidir.
 
 | Model | İkili AUC (15) | Çok sınıflı doğruluk (7) | Regresyon R² (7) | Medyan eğitim süresi / kat |
@@ -105,6 +107,31 @@ Bu durumlarda LightGBM, XGBoost veya CatBoost daha iyi seçimdir.
 | CART | 5.00 | 5.00 | 5.00 | 0.002 s |
 
 EvoGBM, LightGBM, XGBoost ve CatBoost arasındaki farklar istatistiksel olarak anlamlı değil. Yani bu tablo bir üstünlük değil, benzer doğruluk gösteriyor. Eğitim daha uzun sürer: medyanda CatBoost'un yaklaşık 1.5, XGBoost'un 7, LightGBM'in 10 katı.
+
+### Ayar araması ve erken durdurma ile
+
+Aynı 29 veri seti, model ve kat başına 20 ayar, en fazla 1.000 ağaç. Karşılaştırma test kaybı (log-loss veya RMSE) üzerinden yapıldı ve kuralları ölçümden önce sabitlendi.
+
+| Kütüphane | EvoGBM'in kaybı daha düşük | Medyan değişim | Ortalama değişim | Holm p |
+| :--- | :---: | :---: | :---: | :---: |
+| LightGBM | 19 / 29 | -%1.9 | +%1.5 | 0.04 |
+| XGBoost | 22 / 29 | -%1.8 | -%2.1 | 0.04 |
+| CatBoost | 13 / 29 | +%0.3 | +%2.8 | 0.86 |
+
+EvoGBM'in kaybı, veri setlerinin çoğunda LightGBM ve XGBoost'tan düşük çıktı. CatBoost ile arasında fark bulunmadı. Sonuçların sınırları şunlar:
+
+- Tipik kazanç küçük. AUC, doğruluk ve R²'de anlamlı fark yok.
+- Bütün değişkenleri kategorik olan Car Evaluation'da EvoGBM'in kaybı diğer kütüphanelerinkinin 5 ila 13 katı. Ortalama değişimleri yukarı çeken de bu.
+- Ayar araması tek iş parçacığında kat başına medyan 72 saniye sürdü, LightGBM'de 3 saniye.
+- Sonuçlar tek bir kat bölmesinden geliyor ve yukarıdaki tabloyla aynı veri setlerini kullanıyor.
+
+Ayrıntılar [karşılaştırma raporunda](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/tuned_comparison.md).
+
+### Tasarım tercihlerinin katkısı
+
+İki değişkenli bölünmeler test kaybını 30 ağaçta 29 veri setinin 26'sında, erken durdurmayla 24'ünde düşürdü (medyan değişim -%2.6 ve -%1.3). Genetik arama, aynı sayıda değerlendirme yapan rastgele aramayı 30 ağaçta geçti (26 / 29). Erken durdurmayla fark bulunmadı (14 / 29). Yani varsayılan ayarlarla genetik arama asıl ağaç sayısı azken işe yarıyor. Raporlar: [30 ağaç](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_results.md), [erken durdurma](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_early_stopping.md).
+
+### Büyük tablolar
 
 Yaklaşık 500 bin satırlık üç tabloda LightGBM ve XGBoost, EvoGBM'den daha doğru sonuç verdi ve 8 ila 40 kat daha hızlı eğitildi.
 
