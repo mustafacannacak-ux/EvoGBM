@@ -37,6 +37,11 @@ below 1.0, minor releases may contain breaking changes; they are marked below.
 - `benchmarks/run_tuned_comparison.py` compares tuned EvoGBM, LightGBM, XGBoost
   and CatBoost with early stopping on the same datasets. The README and the
   benchmark page report both results.
+- `benchmarks/run_oblique_comparison.py` adds miter, a library with random oblique
+  splits, to the tuned comparison. With four libraries in the correction, the
+  differences from LightGBM and XGBoost are no longer significant.
+- `benchmarks/tree_search/` measures how the search budget per tree and three
+  changes to the splits affect the final model.
 - `benchmarks/requirements.txt` pins the library versions behind the published
   benchmark results.
 - `benchmarks/make_paper_figures.py` draws the data figures of the paper from

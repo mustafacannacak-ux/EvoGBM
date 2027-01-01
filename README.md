@@ -110,26 +110,31 @@ The differences between EvoGBM, LightGBM, XGBoost and CatBoost are not statistic
 
 ### Tuned, with early stopping
 
-The same 29 datasets, with 20 settings per model and fold and up to 1,000 trees. The comparison is on test loss (log-loss or RMSE), and the protocol was fixed before the run.
+The same 29 datasets, with 20 settings per model and fold and up to 1,000 trees. The comparison is on test loss (log-loss or RMSE), and the protocol was fixed before the run. [miter](https://github.com/misterekkk/miter), which also splits on random combinations of two or three features, was added later under the same protocol.
 
 | Library | EvoGBM has lower loss | Median change | Mean change | Holm p |
 | :--- | :---: | :---: | :---: | :---: |
-| LightGBM | 19 of 29 | -1.9% | +1.5% | 0.04 |
-| XGBoost | 22 of 29 | -1.8% | -2.1% | 0.04 |
+| LightGBM | 19 of 29 | -1.9% | +1.5% | 0.055 |
+| XGBoost | 22 of 29 | -1.8% | -2.1% | 0.055 |
 | CatBoost | 13 of 29 | +0.3% | +2.8% | 0.86 |
+| miter | 8 of 29 | +0.9% | +10.4% | 0.12 |
 
-EvoGBM had a lower loss than LightGBM and XGBoost on most datasets and did not differ from CatBoost. Keep the limits in mind:
+EvoGBM had a lower loss than LightGBM and XGBoost on most datasets, while miter had a lower loss than EvoGBM on 21 of 29. With the correction over all four libraries, none of these differences is significant. In the original comparison without miter, the p-value was 0.04 for both LightGBM and XGBoost. Keep the limits in mind:
 
-- the typical gain is small, and AUC, accuracy and R² show no significant difference;
-- on Car Evaluation, where every feature is categorical, its loss was 5 to 13 times that of the other libraries, which pulls up the mean changes;
-- tuning took a median of 72 s per fold on one thread, against 3 s for LightGBM;
+- the typical gain is small, and AUC, accuracy and R² show no significant difference from LightGBM, XGBoost and CatBoost;
+- on Car Evaluation, where every feature is categorical, its loss was 5 to 16 times that of the other libraries, which pulls up the mean changes;
+- tuning took a median of 72 s per fold on one thread, against 3 s for LightGBM and 8 s for miter;
 - all results come from one set of folds, on datasets that were also used in the table above.
 
-Details are in the [tuned comparison report](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/tuned_comparison.md).
+Details are in the [tuned comparison report](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/tuned_comparison.md) and the [miter report](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/oblique_comparison.md).
 
 ### What the design choices contribute
 
 Two-feature splits lowered the test loss on 26 of 29 datasets with 30 trees and on 24 with early stopping (median change -2.6% and -1.3%). The genetic search beat random search with the same number of evaluations at 30 trees (26 of 29). With early stopping we found no difference (14 of 29), so at the default settings it mainly helps when the number of trees is small. Reports: [30 trees](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_results.md), [early stopping](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/search_ablation_early_stopping.md).
+
+### How well must each tree be searched?
+
+On 47 other tables we varied the number of evaluated trees per fitted tree from 56 to 12,984; the default is 816. With 16 times the default budget, the genetic search found much better single trees, and the median model needed 87 trees instead of 137. The test loss after at most 30 trees fell by 8.5%. With early stopping it fell by only 2.5%, which is not significant after correction (p = 0.10), and training took about 12 times longer. A larger budget is therefore mainly worth trying when the number of trees must stay small. Report: [search effort](https://github.com/mustafacannacak-ux/EvoGBM/blob/main/benchmarks/tree_search/results.md).
 
 ### Large tables
 

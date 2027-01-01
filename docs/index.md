@@ -61,8 +61,10 @@ Ranks compare four boosting libraries with 30 trees each and a single CART tree,
 1 is the best. In this setting the differences between EvoGBM, LightGBM, XGBoost and CatBoost are not
 statistically significant. After tuning with early stopping, EvoGBM had a lower
 test loss than LightGBM on 19 and XGBoost on 22 of 29 datasets, with a median gain of
-about 2%, and did not differ from CatBoost. Tuning took more than 20 times longer than
-for LightGBM. [Benchmarks](benchmarks.md) has the full tables and the limits of
+about 2%, and did not differ significantly from CatBoost. [miter](https://github.com/misterekkk/miter),
+a library with random oblique splits, had a lower loss than EvoGBM on 21 datasets. With all four
+libraries in the correction, none of these differences is significant. Tuning took more than
+20 times longer than for LightGBM. [Benchmarks](benchmarks.md) has the full tables and the limits of
 these results.
 
 <div class="evo-split-section" markdown="1">
