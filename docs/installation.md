@@ -67,4 +67,4 @@ python -c "import evogbm; from evogbm import EvoGBMClassifier, EvoGBMRegressor; 
 ```
 
 !!! note "First-run Numba JIT warm-up"
-    The very first `.fit()` call in a fresh Python session compiles the fused Numba JIT kernels (typically 1–3 seconds). Subsequent calls reuse the compiled cache and finish in roughly `0.05–0.28 s` on binary and regression benchmarks.
+    The very first `.fit()` after installation compiles the Numba kernels, which takes several seconds. The result is cached on disk, so later calls and new Python sessions skip this step and finish in roughly `0.04–0.11 s` on binary and regression benchmarks.

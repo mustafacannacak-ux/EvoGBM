@@ -32,7 +32,7 @@ Tahminciler scikit-learn arayüzünü izler. `Pipeline`, `cross_val_score`, `Gri
 pip install evogbm
 ```
 
-Python 3.10 veya üstü ve `scikit-learn>=1.6` gerekir. Yeni açılan bir oturumdaki ilk `fit()` Numba çekirdeklerini derlediği için bir iki saniye sürer, sonraki çağrılar önbelleği kullanır.
+Python 3.10 veya üstü ve `scikit-learn>=1.6` gerekir. Kurulumdan sonraki ilk `fit()` Numba çekirdeklerini derlediği için birkaç saniye sürer. Sonuç diske kaydedilir, sonraki oturumlar bu kaydı kullanır.
 
 ## Hızlı başlangıç
 
@@ -76,7 +76,7 @@ Tam liste [API referansında](https://evogbm.readthedocs.io/en/stable/api/estima
 
 ## EvoGBM ne zaman uygun
 
-Sayısal değişkenlerin birbiriyle ilişkili olduğu ya da sınıf sınırının çapraz uzandığı küçük ve orta ölçekli tablolarda (kabaca 10 bin satıra kadar) fark yaratabilir. Sığ ve küçük ağaçlar istediğinizde de uygundur. Tahmin hızlıdır: test makinemizde örnek başına yaklaşık 0.22 µs, XGBoost'ta 0.68 µs. C dışa aktarımı da modeli başka bir yazılıma gömmeyi kolaylaştırır.
+Sayısal değişkenlerin birbiriyle ilişkili olduğu ya da sınıf sınırının çapraz uzandığı küçük ve orta ölçekli tablolarda (kabaca 10 bin satıra kadar) fark yaratabilir. Sığ ve küçük ağaçlar istediğinizde de uygundur. Küçük gruplarda tahmin hızlıdır: test makinemizde 300 satırda örnek başına yaklaşık 0.37 µs, XGBoost'ta 0.74 µs (100 bin satırda XGBoost daha hızlıdır). C dışa aktarımı da modeli başka bir yazılıma gömmeyi kolaylaştırır.
 
 Şu durumlarda doğru araç değildir:
 
@@ -92,13 +92,13 @@ Bu durumlarda LightGBM, XGBoost veya CatBoost daha iyi seçimdir.
 
 | Model | İkili AUC (15) | Çok sınıflı doğruluk (7) | Regresyon R² (7) | Medyan eğitim süresi / kat |
 | :--- | :---: | :---: | :---: | :---: |
-| EvoGBM | 2.20 | 1.79 | 1.86 | 0.119 s |
+| EvoGBM | 2.20 | 1.79 | 1.86 | 0.070 s |
 | LightGBM | 2.20 | 2.36 | 2.43 | 0.007 s |
-| XGBoost | 3.07 | 2.64 | 2.43 | 0.011 s |
-| CatBoost | 2.53 | 3.21 | 3.29 | 0.042 s |
+| XGBoost | 3.07 | 2.64 | 2.43 | 0.013 s |
+| CatBoost | 2.53 | 3.21 | 3.29 | 0.043 s |
 | CART | 5.00 | 5.00 | 5.00 | 0.002 s |
 
-Bütün artırma modelleri CART'ın önünde. EvoGBM, LightGBM, XGBoost ve CatBoost arasındaki farklar Nemenyi kritik farkının içinde kaldığı için bu veri setlerinde bu dört modeli birbirine yakın saymak gerekir. Eğitim süresi de daha uzundur: CatBoost'un yaklaşık 3 katı, LightGBM ve XGBoost'un 10-17 katı.
+Bütün artırma modelleri CART'ın önünde. EvoGBM, LightGBM, XGBoost ve CatBoost arasındaki farklar Nemenyi kritik farkının içinde kaldığı için bu veri setlerinde bu dört modeli birbirine yakın saymak gerekir. Eğitim süresi de daha uzundur: medyanda CatBoost'un yaklaşık 1.6, XGBoost'un 5, LightGBM'in 10 katı.
 
 Betikler [`benchmarks/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/benchmarks) klasöründe (`run_30dataset_benchmarks.py`, `run_nested_hpo_benchmark.py`). Veri seti bazında sonuçlar, nested HPO tabloları ve SHAP grafikleri [dokümantasyonda](https://evogbm.readthedocs.io/en/stable/benchmarks/) ve [`paper/supplementary/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/paper/supplementary) klasöründe bulunur.
 

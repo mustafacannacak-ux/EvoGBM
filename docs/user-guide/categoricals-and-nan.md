@@ -4,7 +4,7 @@ Real-world tabular datasets mix continuous measurements, nominal categories, and
 
 ## Native Categorical Encoding (`EvoTargetEncoder`)
 
-Pass a `pandas.DataFrame` or NumPy `object` array directly. By default (`cat_features=None`), EvoGBM detects `object`, `category`, and string columns automatically, or you can specify column names/indices explicitly via `cat_features`.
+Pass a `pandas.DataFrame` or NumPy `object` array directly. By default (`cat_features=None`), EvoGBM detects `object`, `category`, and string columns automatically, or you can specify column names/indices explicitly via `cat_features`. Names or positions that do not exist in `X` raise a `ValueError`. Whole-number categories match whether a column is stored as integers or floats (`1` and `1.0` are the same category).
 
 ```python
 import numpy as np

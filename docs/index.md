@@ -141,9 +141,9 @@ hide:
     <div class="evo-metric-note">mean rank 1.86 (within CD)</div>
   </div>
   <div class="evo-metric">
-    <div class="evo-metric-value">0.22 &micro;s</div>
+    <div class="evo-metric-value">0.37 &micro;s</div>
     <div class="evo-metric-label">CPU inference / sample</div>
-    <div class="evo-metric-note">vs 0.68 &micro;s XGBoost (3.1&times;)</div>
+    <div class="evo-metric-note">vs 0.74 &micro;s XGBoost (300-row batches)</div>
   </div>
 </div>
 

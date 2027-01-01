@@ -32,7 +32,7 @@ The estimators follow the scikit-learn API, so they work with `Pipeline`, `cross
 pip install evogbm
 ```
 
-Python 3.10 or newer and `scikit-learn>=1.6` are required. The first `fit()` in a fresh interpreter compiles the Numba kernels, which takes a second or two; later calls reuse the cache.
+Python 3.10 or newer and `scikit-learn>=1.6` are required. The first `fit()` after installation compiles the Numba kernels, which takes several seconds; the result is cached on disk and reused by later sessions.
 
 ## Quickstart
 
@@ -76,7 +76,7 @@ The full list is in the [API reference](https://evogbm.readthedocs.io/en/stable/
 
 ## When EvoGBM is a good fit
 
-It tends to help on small and medium tables (up to roughly 10k rows) where numeric features are correlated or the class boundary is diagonal, and when you want shallow, compact trees. Prediction is fast: about 0.22 µs per sample on our test machine, against 0.68 µs for XGBoost — and the C export makes it easy to embed a model.
+It tends to help on small and medium tables (up to roughly 10k rows) where numeric features are correlated or the class boundary is diagonal, and when you want shallow, compact trees. Prediction is fast on small batches: about 0.37 µs per sample at 300 rows on our test machine, against 0.74 µs for XGBoost (at 100k rows XGBoost is faster). The C export makes it easy to embed a model.
 
 It is the wrong tool when:
 
@@ -92,13 +92,13 @@ For those cases LightGBM, XGBoost or CatBoost are better choices.
 
 | Model | Binary AUC (15) | Multi-class acc. (7) | Regression R² (7) | Median fit time / fold |
 | :--- | :---: | :---: | :---: | :---: |
-| EvoGBM | 2.20 | 1.79 | 1.86 | 0.119 s |
+| EvoGBM | 2.20 | 1.79 | 1.86 | 0.070 s |
 | LightGBM | 2.20 | 2.36 | 2.43 | 0.007 s |
-| XGBoost | 3.07 | 2.64 | 2.43 | 0.011 s |
-| CatBoost | 2.53 | 3.21 | 3.29 | 0.042 s |
+| XGBoost | 3.07 | 2.64 | 2.43 | 0.013 s |
+| CatBoost | 2.53 | 3.21 | 3.29 | 0.043 s |
 | CART | 5.00 | 5.00 | 5.00 | 0.002 s |
 
-All boosted models beat CART. The differences between EvoGBM, LightGBM, XGBoost and CatBoost are within the Nemenyi critical difference, so on this suite they should be read as comparable rather than as a clear win. Training is also slower: about 3x CatBoost and 10-17x LightGBM or XGBoost on these datasets.
+All boosted models beat CART. The differences between EvoGBM, LightGBM, XGBoost and CatBoost are within the Nemenyi critical difference, so on this suite they should be read as comparable rather than as a clear win. Training is also slower: at the median about 1.6x CatBoost, 5x XGBoost and 10x LightGBM on these datasets.
 
 The scripts are in [`benchmarks/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/benchmarks) (`run_30dataset_benchmarks.py`, `run_nested_hpo_benchmark.py`). Per-dataset results, nested HPO numbers and SHAP plots are in the [docs](https://evogbm.readthedocs.io/en/stable/benchmarks/) and in [`paper/supplementary/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/paper/supplementary).
 

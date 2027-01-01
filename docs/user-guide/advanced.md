@@ -21,11 +21,11 @@ clf = EvoGBMClassifier(
 # clf.fit(X, y, sample_weight=weights)
 ```
 
-In multi-class Softmax boosting, DART scales dropped tree weights once per boosting round (not \(C\) times), and `early_stopping_rounds` restores the exact `best_iteration_` and DART weight snapshot.
+In multi-class Softmax boosting, DART scales dropped tree weights once per boosting round (not \(C\) times), and `early_stopping_rounds` restores the exact `best_iteration_` and DART weight snapshot, also when `n_estimators` is reached before the patience runs out.
 
 ## Custom Differentiable Objectives
 
-Supply any callable `objective(y_true, y_pred) -> (grad, hess)` returning first- and second-order derivatives with respect to the raw prediction (supported for regression and binary classification; raises `ValueError` for multi-class classification with 3+ classes):
+Supply any callable `objective(y_true, y_pred) -> (grad, hess)` returning first- and second-order derivatives with respect to the raw prediction (supported for regression and binary classification, where `y_pred` is the log-odds margin and `predict_proba` applies the sigmoid; raises `ValueError` for multi-class classification with 3+ classes):
 
 ```python
 import numpy as np

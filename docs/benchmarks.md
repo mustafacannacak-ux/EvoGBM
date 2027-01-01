@@ -34,7 +34,7 @@ EvoGBM was evaluated against **CART**, **XGBoost**, **LightGBM**, and
 
 - **Statistical Comparability vs. GBDTs:** Omnibus Friedman significance is driven primarily by all four GBDT ensembles outperforming CART. Pairwise mean-rank differences among EvoGBM, LightGBM, XGBoost, and CatBoost stay below the Nemenyi critical difference (`CD = 1.58` for binary, `CD = 2.31` for multi-class and regression; Holm-adjusted \(p \ge 0.14\) on binary, \(p \ge 0.0625\) on multi-class/regression).
 - **Compact Oblique Trees:** Depth-3 EvoGBM trees (at most 8 leaves) deliver statistically comparable accuracy to depth-4 axis-aligned GBDTs (up to 16 leaves). On *California Housing*, EvoGBM averages 11.25 &plusmn; 1.85 active leaves.
-- **Oblique Ablation:** Enabling bivariate oblique splits yields a statistically significant +0.98% paired accuracy gain over axis-aligned evolutionary trees (Wilcoxon \(W = 84.50\), one-sided \(p = 0.0222\)), reaching +2.47% on *Rotated Diagonal* (95.53% vs. 93.07%) and +4.33% over XGBoost on \(x_1 + 1.4x_2 \ge 0\) (93.33% vs. 89.00%).
+- **Oblique Ablation:** On three datasets, bivariate oblique splits add 0.98 percentage points on average over axis-aligned evolutionary trees (Wilcoxon \(W = 84.50\), one-sided \(p = 0.0222\) over 15 pooled, non-independent folds). Most of it comes from the synthetic task; the gain is +0.18 on *Breast Cancer* and +0.31 on *Titanic*, reaching +2.47% on *Rotated Diagonal* (95.53% vs. 93.07%) and +4.33% over XGBoost on \(x_1 + 1.4x_2 \ge 0\) (93.33% vs. 89.00%).
 - **Multi-Class Categorical Encoding:** Class-specific one-vs-rest ordered target encoding lifts *Car Evaluation* from 81.14% / 0.4005 to 90.45% / 0.6961 Macro-F1 (ahead of CART 86.23% / 0.5762, CatBoost 89.18% / 0.5682, and XGBoost's Macro-F1 of 0.6781). Leaf-wise LightGBM (94.16% / 0.8301) still leads on deterministic discrete rule tables without continuous geometry.
 
 ## When to Use EvoGBM (and When Not To)
@@ -43,7 +43,7 @@ EvoGBM was evaluated against **CART**, **XGBoost**, **LightGBM**, and
 
 - Your table is small-to-medium (\(n \lesssim 10^4\)) with correlated numeric features or tilted/diagonal boundaries.
 - Shallow, compact trees (`max_nodes=15`, depth 3) or standalone ANSI C99 export (`to_c_code()`) are valuable.
-- Fast packed CPU inference matters (0.22&nbsp;&micro;s/sample vs. 0.68&nbsp;&micro;s/sample for XGBoost).
+- Fast CPU inference on small batches matters (0.37&nbsp;&micro;s/sample vs. 0.74&nbsp;&micro;s/sample for XGBoost at 300 rows; at 100,000 rows XGBoost is faster).
 
 **Prefer LightGBM, XGBoost, or CatBoost when:**
 
@@ -55,10 +55,10 @@ EvoGBM was evaluated against **CART**, **XGBoost**, **LightGBM**, and
 
 | Protocol | LightGBM | XGBoost | CatBoost | **EvoGBM** | Relative vs. LightGBM |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Binary (15 datasets, \(M=30\)) | 0.008&nbsp;s | 0.011&nbsp;s | 0.045&nbsp;s | **0.100&nbsp;s** | ~13&times; slower |
-| Regression (7 datasets, \(M=30\)) | 0.006&nbsp;s | 0.009&nbsp;s | 0.038&nbsp;s | **0.101&nbsp;s** | ~17&times; slower |
-| Multi-class (7 datasets, \(M=30\)) | 0.011&nbsp;s | 0.023&nbsp;s | 0.042&nbsp;s | **0.426&nbsp;s** | ~40&times; slower |
-| Nested 5-Fold HPO (12 cand., 15 binary) | 0.34&nbsp;s | 0.76&nbsp;s | 1.97&nbsp;s | **4.39&nbsp;s** | ~13&times; slower |
+| Binary (15 datasets, \(M=30\)) | 0.007&nbsp;s | 0.013&nbsp;s | 0.044&nbsp;s | **0.060&nbsp;s** | ~8&times; slower |
+| Regression (7 datasets, \(M=30\)) | 0.006&nbsp;s | 0.009&nbsp;s | 0.041&nbsp;s | **0.062&nbsp;s** | ~11&times; slower |
+| Multi-class (7 datasets, \(M=30\)) | 0.010&nbsp;s | 0.023&nbsp;s | 0.042&nbsp;s | **0.186&nbsp;s** | ~18&times; slower |
+| Nested 5-Fold HPO (12 cand., 15 binary) | 0.36&nbsp;s | 0.74&nbsp;s | 2.13&nbsp;s | **2.57&nbsp;s** | ~7&times; slower |
 
 ## Reproducing Benchmarks
 
