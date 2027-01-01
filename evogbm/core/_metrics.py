@@ -14,6 +14,8 @@ from typing import Callable, Optional, Tuple
 import numpy as np
 from numba import njit, prange
 
+from ._jit import cached_njit
+
 
 # Loss interface
 class BaseLoss(ABC):
@@ -120,7 +122,7 @@ class SoftmaxCrossEntropyLoss(BaseLoss):
     """Multi-class cross-entropy loss with numerically stable Softmax link.
 
     Uses the standard diagonal upper-bound Hessian
-    `clip(2 * p * (1 - p), 1e-4, 1.0)` per class channel.
+    `max(2 * p * (1 - p), 1e-4)` per class channel.
 
     Parameters
     ----------
@@ -186,42 +188,58 @@ class CustomObjectiveLoss(BaseLoss):
         Function with signature `custom_fn(y_true, y_raw) -> (grad, hess)`.
     loss_fn : callable or None, default=None
         Optional scalar evaluation function `loss_fn(y_true, y_raw) -> float`.
-        Falls back to half mean squared error when omitted.
+    base_loss : BaseLoss or None, default=None
+        Supplies the link function and, when `loss_fn` is omitted, the
+        reported loss. Defaults to `SquaredErrorLoss` (identity link); the
+        classifier passes `BinaryCrossEntropyLoss` so that raw margins are
+        mapped to probabilities.
     """
 
-    def __init__(self, custom_fn: Callable, loss_fn: Optional[Callable] = None):
+    def __init__(
+        self,
+        custom_fn: Callable,
+        loss_fn: Optional[Callable] = None,
+        base_loss: Optional[BaseLoss] = None,
+    ):
         self.custom_fn = custom_fn
         self.loss_fn = loss_fn
+        self.base_loss = base_loss if base_loss is not None else SquaredErrorLoss()
 
     def loss(
         self, y_true: np.ndarray, y_raw: np.ndarray, sample_weight: Optional[np.ndarray] = None
     ) -> float:
         if self.loss_fn is not None:
             return float(self.loss_fn(y_true, y_raw))
-        sq_err = (y_true - y_raw) ** 2
-        if sample_weight is None:
-            return float(0.5 * np.mean(sq_err))
-        return float(0.5 * np.average(sq_err, weights=sample_weight))
+        return self.base_loss.loss(y_true, y_raw, sample_weight=sample_weight)
 
     def gradient(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
-        grad, _ = self.custom_fn(y_true, y_raw)
-        return np.asarray(grad, dtype=np.float32)
+        return self.grad_hess(y_true, y_raw)[0]
 
     def hessian(self, y_true: np.ndarray, y_raw: np.ndarray) -> np.ndarray:
-        _, hess = self.custom_fn(y_true, y_raw)
-        return np.asarray(hess, dtype=np.float32)
+        return self.grad_hess(y_true, y_raw)[1]
 
     def grad_hess(self, y_true: np.ndarray, y_raw: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         grad, hess = self.custom_fn(y_true, y_raw)
-        return np.asarray(grad, dtype=np.float32), np.asarray(hess, dtype=np.float32)
+        grad = np.asarray(grad, dtype=np.float32)
+        hess = np.asarray(hess, dtype=np.float32)
+        # The kernels index these arrays without bounds checks.
+        if grad.shape != y_raw.shape or hess.shape != y_raw.shape:
+            raise ValueError(
+                f"Custom objective must return grad and hess of shape {y_raw.shape}, "
+                f"got {grad.shape} and {hess.shape}."
+            )
+        return grad, hess
 
     def transform_raw(self, y_raw: np.ndarray) -> np.ndarray:
-        return y_raw
+        return self.base_loss.transform_raw(y_raw)
 
 
 # Leaf solver
 # Don't enable fastmath here: -ffinite-math-only lets
 # LLVM drop np.isnan() checks, which breaks NaN routing.
+#
+# optimize_tree_leaves_jit is the plain row-by-row version. Training uses
+# evaluate_population_jit below; the test suite checks that both agree exactly.
 @njit
 def optimize_tree_leaves_jit(
     X, feature_row, threshold_row, left_row, right_row,
@@ -343,72 +361,167 @@ def optimize_tree_leaves_jit(
     return fitness, reachable_leaves
 
 
-@njit(parallel=True)
-def optimize_population_leaves_jit(
-    X, feature_mat, threshold_mat, left_mat, right_mat,
-    leaf_weight_mat, nan_dir_mat, target_sums, counts,
-    smoothing_mat, prior, is_cat_mask, has_categoricals,
-    gradients, hessians, lambda_reg, gamma,
-    feature_mat_2=None, weight_mat_1=None, weight_mat_2=None,
-    sample_weights=None
+# Rows handled at a time. Small enough for the scratch buffers and the feature
+# columns of a tree to stay in L1/L2, large enough to amortise the per-node setup.
+_BLOCK_ROWS = 1024
+
+
+@cached_njit(error_model="numpy")
+def _load_feature(X_cols, cat_slot, target_sums, counts, prior, feature, alpha, start, stop, out):
+    """Write one (smoothed, if categorical) feature for rows start:stop into out."""
+    slot = cat_slot[feature]
+    if slot < 0:
+        col = X_cols[feature, start:stop]
+        for b in range(len(col)):
+            out[b] = col[b]
+    else:
+        sums = target_sums[slot, start:stop]
+        cnts = counts[slot, start:stop]
+        for b in range(len(sums)):
+            out[b] = (sums[b] + alpha * prior) / (cnts[b] + np.float64(alpha))
+
+
+@cached_njit(error_model="numpy")
+def _route_block(node, value, k, left, right, threshold, nan_right):
+    """Move the rows sitting at node k to a child. Branch-free, so LLVM vectorises it.
+
+    Comparisons with NaN are false: `value >= t` sends NaN left and
+    `not (value < t)` sends it right, which is all the NaN handling needed.
+    """
+    if nan_right:
+        for b in range(len(value)):
+            current = node[b]
+            node[b] = (left if value[b] < threshold else right) if current == k else current
+    else:
+        for b in range(len(value)):
+            current = node[b]
+            node[b] = (right if value[b] >= threshold else left) if current == k else current
+
+
+@cached_njit(parallel=True, error_model="numpy")
+def evaluate_population_jit(
+    X_cols, cat_slot, target_sums, counts, prior,
+    feature_mat, feature_mat_2, weight_mat_1, weight_mat_2, threshold_mat,
+    left_mat, right_mat, nan_dir_mat, smoothing_mat, leaf_weight_mat,
+    gradients, hessians, sample_weights, lambda_reg, gamma,
+    first_tree, fitness
 ):
-    """Parallel population-level analytical leaf solver across all candidate chromosomes."""
-    n_trees = feature_mat.shape[0]
-    fitness_scores = np.zeros(n_trees, dtype=np.float64)
-    has_oblique = feature_mat_2 is not None
+    """Solve the leaf weights and the fitness of trees first_tree, first_tree + 1, ...
 
-    for t_idx in prange(n_trees):
-        f2_row = feature_mat_2[t_idx] if has_oblique else None
-        w1_row = weight_mat_1[t_idx] if has_oblique else None
-        w2_row = weight_mat_2[t_idx] if has_oblique else None
+    `X_cols` is the feature matrix stored one feature per row, and
+    `target_sums` / `counts` hold one row per categorical feature
+    (`cat_slot[f]` is that row, or -1 for numeric features). An empty
+    `sample_weights` means unweighted. Results go to `leaf_weight_mat` and
+    `fitness`.
 
-        score, _ = optimize_tree_leaves_jit(
-            X,
-            feature_mat[t_idx],
-            threshold_mat[t_idx],
-            left_mat[t_idx],
-            right_mat[t_idx],
-            leaf_weight_mat[t_idx],
-            nan_dir_mat[t_idx],
-            target_sums,
-            counts,
-            smoothing_mat[t_idx],
-            prior,
-            is_cat_mask,
-            has_categoricals,
-            gradients,
-            hessians,
-            lambda_reg,
-            gamma,
-            feature_row_2=f2_row,
-            weight_row_1=w1_row,
-            weight_row_2=w2_row,
-            sample_weights=sample_weights,
-        )
-        fitness_scores[t_idx] = score
+    Rows are processed in blocks and routed one tree node at a time instead of
+    walking each row down the tree. Every leaf still receives its rows in their
+    original order, so the float64 sums are bit-identical to
+    `optimize_tree_leaves_jit`.
+    """
+    n_trees, max_nodes = feature_mat.shape
+    n_samples = X_cols.shape[1]
+    has_weights = len(sample_weights) > 0
+    lam = np.float64(lambda_reg)
 
-    return fitness_scores
+    for t in prange(first_tree, n_trees):
+        # Breadth-first list of reachable nodes
+        internal = np.empty(max_nodes, dtype=np.int32)
+        leaves = np.empty(max_nodes, dtype=np.int32)
+        queue = np.empty(max_nodes, dtype=np.int32)
+        n_internal = 0
+        n_leaves = 0
+        head = 0
+        tail = 1
+        queue[0] = 0
+        valid = True
+        while head < tail:
+            u = queue[head]
+            head += 1
+            if feature_mat[t, u] == -1:
+                leaves[n_leaves] = u
+                n_leaves += 1
+                continue
+            left = left_mat[t, u]
+            right = right_mat[t, u]
+            if left < 0 or right < 0 or left >= max_nodes or right >= max_nodes or tail + 2 > max_nodes:
+                valid = False  # malformed tree, only possible with user-written operators
+                break
+            internal[n_internal] = u
+            n_internal += 1
+            queue[tail] = left
+            queue[tail + 1] = right
+            tail += 2
 
+        for j in range(max_nodes):
+            leaf_weight_mat[t, j] = np.float32(0.0)
+        if not valid:
+            fitness[t] = -np.inf
+            continue
 
-# Older fitness evaluators, kept for backward compatibility
-class BaseFitnessEvaluator(ABC):
-    @abstractmethod
-    def evaluate(
-        self, y_true: np.ndarray, y_pred: np.ndarray,
-        leaf_weights: np.ndarray, gamma: float, lambda_reg: float
-    ) -> float:
-        pass
+        G = np.zeros(max_nodes, dtype=np.float64)
+        H = np.zeros(max_nodes, dtype=np.float64)
+        occupied = np.zeros(max_nodes, dtype=np.bool_)
+        node_buf = np.empty(_BLOCK_ROWS, dtype=np.int32)
+        value_buf = np.empty(_BLOCK_ROWS, dtype=np.float64)
+        value_buf_2 = np.empty(_BLOCK_ROWS, dtype=np.float64)
 
+        for start in range(0, n_samples, _BLOCK_ROWS):
+            stop = min(n_samples, start + _BLOCK_ROWS)
+            size = stop - start
+            node = node_buf[:size]
+            value = value_buf[:size]
+            for b in range(size):
+                node[b] = 0
 
-class RegularizedRMSE(BaseFitnessEvaluator):
-    def evaluate(
-        self, y_true: np.ndarray, y_pred: np.ndarray,
-        leaf_weights: np.ndarray, gamma: float, lambda_reg: float
-    ) -> float:
-        mse = np.mean((y_true - y_pred) ** 2)
-        rmse = np.sqrt(mse)
-        active_leaves = leaf_weights[leaf_weights != 0.0]
-        n_leaves = len(active_leaves)
-        l0_penalty = gamma * n_leaves
-        l2_penalty = 0.5 * lambda_reg * np.sum(active_leaves ** 2)
-        return -(rmse + l0_penalty + l2_penalty)
+            for z in range(n_internal):
+                k = internal[z]
+                f1 = feature_mat[t, k]
+                f2 = feature_mat_2[t, k]
+                alpha = smoothing_mat[t, k]
+                if f2 >= 0:
+                    w1 = np.float64(weight_mat_1[t, k])
+                    w2 = np.float64(weight_mat_2[t, k])
+                    if cat_slot[f1] < 0 and cat_slot[f2] < 0:
+                        col_1 = X_cols[f1, start:stop]
+                        col_2 = X_cols[f2, start:stop]
+                        for b in range(size):
+                            value[b] = w1 * col_1[b] + w2 * col_2[b]
+                    else:
+                        value_2 = value_buf_2[:size]
+                        _load_feature(X_cols, cat_slot, target_sums, counts, prior, f1, alpha, start, stop, value)
+                        _load_feature(X_cols, cat_slot, target_sums, counts, prior, f2, alpha, start, stop, value_2)
+                        for b in range(size):
+                            value[b] = w1 * value[b] + w2 * value_2[b]
+                else:
+                    _load_feature(X_cols, cat_slot, target_sums, counts, prior, f1, alpha, start, stop, value)
+
+                _route_block(
+                    node, value, k, np.int32(left_mat[t, k]), np.int32(right_mat[t, k]),
+                    np.float64(threshold_mat[t, k]), nan_dir_mat[t, k] == 1,
+                )
+
+            if has_weights:
+                for b in range(size):
+                    j = node[b]
+                    w = sample_weights[start + b]
+                    G[j] += np.float64(gradients[start + b]) * w
+                    H[j] += np.float64(hessians[start + b]) * w
+                    if w > 0.0:
+                        occupied[j] = True
+            else:
+                for b in range(size):
+                    j = node[b]
+                    G[j] += np.float64(gradients[start + b])
+                    H[j] += np.float64(hessians[start + b])
+                    occupied[j] = True
+
+        gain = 0.0
+        for z in range(n_leaves):
+            j = leaves[z]
+            if occupied[j]:
+                denom = H[j] + lam
+                if denom > 1e-12:
+                    leaf_weight_mat[t, j] = np.float32(-G[j] / denom)
+                    gain += 0.5 * (G[j] * G[j]) / denom
+        fitness[t] = gain - np.float64(gamma) * np.float64(n_leaves)

@@ -8,6 +8,7 @@ directly.
 """
 
 from abc import ABC, abstractmethod
+from numbers import Integral, Real
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 import numpy as np
@@ -23,8 +24,9 @@ from sklearn.utils.validation import (
     validate_data,
 )
 
+from ._c_export import ensemble_to_c
 from .core._encoder import EvoTargetEncoder
-from .core._evolver import PopulationEvolver
+from .core._evolver import PopulationEvolver, RoundData
 from .core._genetics import (
     NaNBitFlipMutation,
     NodeSplitMutation,
@@ -137,7 +139,8 @@ class BaseEvoGBM(BaseEstimator, ABC):
             Explicit categorical column indices or DataFrame names.
             Auto-detected when `None`.
         objective : callable or None, default=None
-            Optional custom objective `objective(y_true, y_pred) -> (grad, hess)`.
+            Optional custom objective `objective(y_true, y_pred) -> (grad, hess)`,
+            where `y_pred` is the raw margin and both results have its shape.
             For `EvoGBMClassifier`, custom objectives support binary tasks (2 classes) only.
         tournament_size : int, default=3
             Pool size for tournament parent selection.
@@ -151,7 +154,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
             Lower and upper bounds for per-node categorical smoothing.
         prune_prob : float, default=0.50
             Probability of pruning rather than expanding in structural mutation.
-        random_state : int or None, default=None
+        random_state : int, numpy.random.RandomState or None, default=None
             Seed for the NumPy and Numba random generators. Fix it to get
             identical results across runs.
         verbose : bool, default=False
@@ -195,6 +198,16 @@ class BaseEvoGBM(BaseEstimator, ABC):
 
     def _validate_X_input(self, X: Union[pd.DataFrame, np.ndarray], reset: bool):
         """Validate 2D feature matrix via sklearn `validate_data` while preserving DataFrames."""
+        if isinstance(X, pd.DataFrame):
+            # check_array would build (and throw away) an object array for mixed
+            # dtypes; the encoder validates the columns, so only check the shape here.
+            validate_data(self, X, reset=reset, skip_check_array=True)
+            for axis, what in enumerate(("sample", "feature")):
+                if X.shape[axis] == 0:
+                    raise ValueError(
+                        f"Found array with 0 {what}(s) (shape={X.shape}) while a minimum of 1 is required."
+                    )
+            return X
         X_checked = validate_data(
             self,
             X,
@@ -205,8 +218,6 @@ class BaseEvoGBM(BaseEstimator, ABC):
         )
         if np.iscomplexobj(X_checked):
             raise ValueError("Complex data not supported")
-        if isinstance(X, pd.DataFrame):
-            return X
         return X_checked
 
     def _validate_y_input(self, y: Any, n_samples: int, is_classifier: bool) -> np.ndarray:
@@ -242,57 +253,37 @@ class BaseEvoGBM(BaseEstimator, ABC):
         """Initializes loss function, preprocessed targets, and base prediction."""
         pass
 
-    def _init_population(
-        self, feature_indices: np.ndarray, rng: Optional[np.random.Generator] = None
-    ) -> Dict[str, np.ndarray]:
+    def _init_population(self, feature_indices: np.ndarray) -> Dict[str, np.ndarray]:
         """
         Initializes genetic population in Structure of Arrays (SoA) layout using
         compiled Numba JIT routines with mixed initial depths and polar hyperplanes.
+        Random numbers come from the Numba generator seeded in `_fit_ensemble`.
         """
         shape = (self.population_size, self.max_nodes)
-        if rng is not None:
-            seed_numba_rng(int(rng.integers(1, 2**31 - 1)))
-
-        f_pool = np.asarray(feature_indices, dtype=np.int32)
-        matrices: Dict[str, np.ndarray] = {
-            "feature_matrix": np.empty(shape, dtype=np.int16),
-            "threshold_matrix": np.empty(shape, dtype=np.float32),
-            "left_child_matrix": np.empty(shape, dtype=np.int16),
-            "right_child_matrix": np.empty(shape, dtype=np.int16),
-            "leaf_weight_matrix": np.empty(shape, dtype=np.float32),
-            "nan_direction_matrix": np.empty(shape, dtype=np.int8),
-            "smoothing_matrix": np.empty(shape, dtype=np.float32),
+        dtypes = {
+            "feature_matrix": np.int32,
+            "threshold_matrix": np.float32,
+            "left_child_matrix": np.int16,
+            "right_child_matrix": np.int16,
+            "leaf_weight_matrix": np.float32,
+            "nan_direction_matrix": np.int8,
+            "smoothing_matrix": np.float32,
+            "feature_matrix_2": np.int32,
+            "weight_matrix_1": np.float32,
+            "weight_matrix_2": np.float32,
         }
-
-        if self.oblique:
-            matrices["feature_matrix_2"] = np.empty(shape, dtype=np.int16)
-            matrices["weight_matrix_1"] = np.empty(shape, dtype=np.float32)
-            matrices["weight_matrix_2"] = np.empty(shape, dtype=np.float32)
-            f2_arr = matrices["feature_matrix_2"]
-            w1_arr = matrices["weight_matrix_1"]
-            w2_arr = matrices["weight_matrix_2"]
-        else:
-            f2_arr = np.empty((1, 1), dtype=np.int16)
-            w1_arr = np.empty((1, 1), dtype=np.float32)
-            w2_arr = np.empty((1, 1), dtype=np.float32)
-
-        smooth_min, smooth_max = float(self.smoothing_bounds[0]), float(self.smoothing_bounds[1])
+        matrices = {key: np.empty(shape, dtype=dt) for key, dt in dtypes.items()}
+        smooth_min, smooth_max = self.smoothing_bounds
         jit_init_population(
-            matrices["feature_matrix"],
-            matrices["threshold_matrix"],
-            matrices["left_child_matrix"],
-            matrices["right_child_matrix"],
-            matrices["leaf_weight_matrix"],
-            matrices["nan_direction_matrix"],
-            matrices["smoothing_matrix"],
-            f2_arr,
-            w1_arr,
-            w2_arr,
+            *matrices.values(),
             bool(self.oblique),
-            f_pool,
-            smooth_min,
-            smooth_max,
+            np.asarray(feature_indices, dtype=np.int32),
+            float(smooth_min),
+            float(smooth_max),
         )
+        if not self.oblique:
+            for key in ("feature_matrix_2", "weight_matrix_1", "weight_matrix_2"):
+                del matrices[key]
         return matrices
 
     def _apply_goss(self, gradients: np.ndarray, rng: np.random.Generator) -> Tuple[np.ndarray, np.ndarray]:
@@ -323,63 +314,236 @@ class BaseEvoGBM(BaseEstimator, ABC):
 
         return selected_indices, weights
 
+    def _tree_multipliers(self) -> np.ndarray:
+        """Learning rate at fit time times the DART weight, for every tree."""
+        learning_rate = getattr(self, "learning_rate_", self.learning_rate)
+        return np.array([learning_rate * w for w in self.tree_weights_], dtype=np.float32)
+
     def _pack_ensemble_arrays(self) -> None:
-        """Packs trained trees and multipliers into contiguous SoA arrays for fast inference."""
-        n_trees = len(self.trees_)
-        cache_key = (
-            tuple(id(t) for t in self.trees_),
-            tuple(float(w) for w in self.tree_weights_),
-            float(self.learning_rate),
-        )
-        if n_trees == 0:
-            self._packed_cache_key_ = cache_key
+        """Packs trained trees and multipliers into contiguous SoA arrays for fast inference.
+
+        Everything is read from the fitted trees, so changing a constructor
+        parameter after `fit` does not alter the predictions.
+        """
+        self._packed_cache_key_ = self._ensemble_cache_key()
+        if not self.trees_:
             self._packed_arrays_ = None
             return
 
-        max_n = self.max_nodes
-        has_obl = bool(self.oblique and "feature_matrix_2" in self.trees_[0])
+        def stack(key):
+            return np.stack([tree[key] for tree in self.trees_])
 
-        f1_mat = np.empty((n_trees, max_n), dtype=np.int16)
-        thresh_mat = np.empty((n_trees, max_n), dtype=np.float32)
-        lc_mat = np.empty((n_trees, max_n), dtype=np.int16)
-        rc_mat = np.empty((n_trees, max_n), dtype=np.int16)
-        lw_mat = np.empty((n_trees, max_n), dtype=np.float32)
-        nan_mat = np.empty((n_trees, max_n), dtype=np.int8)
-        smooth_mat = np.empty((n_trees, max_n), dtype=np.float32)
-
-        if has_obl:
-            f2_mat = np.empty((n_trees, max_n), dtype=np.int16)
-            w1_mat = np.empty((n_trees, max_n), dtype=np.float32)
-            w2_mat = np.empty((n_trees, max_n), dtype=np.float32)
-        else:
-            f2_mat = np.empty((1, 1), dtype=np.int16)
-            w1_mat = np.empty((1, 1), dtype=np.float32)
-            w2_mat = np.empty((1, 1), dtype=np.float32)
-
-        tree_mults = np.empty(n_trees, dtype=np.float32)
-        tree_classes = np.empty(n_trees, dtype=np.int32)
-
-        for idx, tree in enumerate(self.trees_):
-            f1_mat[idx] = tree["feature_matrix"]
-            thresh_mat[idx] = tree["threshold_matrix"]
-            lc_mat[idx] = tree["left_child_matrix"]
-            rc_mat[idx] = tree["right_child_matrix"]
-            lw_mat[idx] = tree["leaf_weight_matrix"]
-            nan_mat[idx] = tree["nan_direction_matrix"]
-            smooth_mat[idx] = tree["smoothing_matrix"]
-            if has_obl:
-                f2_mat[idx] = tree["feature_matrix_2"]
-                w1_mat[idx] = tree["weight_matrix_1"]
-                w2_mat[idx] = tree["weight_matrix_2"]
-            tw = self.tree_weights_[idx] if idx < len(self.tree_weights_) else 1.0
-            tree_mults[idx] = np.float32(self.learning_rate * tw)
-            tree_classes[idx] = np.int32(tree.get("class_idx", 0))
-
+        has_obl = "feature_matrix_2" in self.trees_[0]
         self._packed_arrays_ = (
-            f1_mat, thresh_mat, lc_mat, rc_mat, lw_mat, nan_mat, smooth_mat,
-            f2_mat, w1_mat, w2_mat, tree_mults, tree_classes, has_obl
+            stack("feature_matrix"),
+            stack("threshold_matrix"),
+            stack("left_child_matrix"),
+            stack("right_child_matrix"),
+            stack("leaf_weight_matrix"),
+            stack("nan_direction_matrix"),
+            stack("smoothing_matrix"),
+            stack("feature_matrix_2") if has_obl else np.empty((1, 1), dtype=np.int32),
+            stack("weight_matrix_1") if has_obl else np.empty((1, 1), dtype=np.float32),
+            stack("weight_matrix_2") if has_obl else np.empty((1, 1), dtype=np.float32),
+            self._tree_multipliers(),
+            np.array([tree["class_idx"] for tree in self.trees_], dtype=np.int32),
+            has_obl,
         )
-        self._packed_cache_key_ = cache_key
+
+    def _ensemble_cache_key(self) -> Tuple:
+        return tuple(id(t) for t in self.trees_), tuple(float(w) for w in self.tree_weights_)
+
+    def _check_hyperparameters(self) -> None:
+        """Raise `ValueError` for parameter values the training loop cannot handle."""
+
+        def check(name, kind, low, high=None, low_open=False):
+            value = getattr(self, name)
+            ok = isinstance(value, kind) and not isinstance(value, (bool, np.bool_))
+            ok = ok and (value > low if low_open else value >= low)
+            ok = ok and (value <= high if high is not None else value < np.inf)
+            if not ok:
+                bounds = f"{'(' if low_open else '['}{low}, {'inf)' if high is None else f'{high}]'}"
+                noun = "an integer" if kind is Integral else "a number"
+                raise ValueError(f"`{name}` must be {noun} in {bounds}, got {value!r}.")
+
+        check("n_estimators", Integral, 1)
+        check("population_size", Integral, 1)
+        check("generations", Integral, 1)
+        check("max_nodes", Integral, 3, 32767)
+        check("tournament_size", Integral, 1)
+        check("learning_rate", Real, 0, low_open=True)
+        for name in ("rate_drop", "skip_drop", "elitism_ratio", "mutation_rate", "prune_prob"):
+            check(name, Real, 0, 1)
+        for name in ("top_rate", "other_rate"):
+            check(name, Real, 0, 1)
+        for name in ("subsample", "colsample_bytree"):
+            check(name, Real, 0, 1, low_open=True)
+        for name in (
+            "gamma", "lambda_reg", "angle_mutation_scale",
+            "threshold_mutation_scale", "smoothing_mutation_scale",
+        ):
+            check(name, Real, 0)
+
+        try:
+            smooth_min, smooth_max = self.smoothing_bounds
+            valid = 0 < smooth_min <= smooth_max < np.inf
+        except (TypeError, ValueError):
+            valid = False
+        if not valid:
+            raise ValueError(
+                f"`smoothing_bounds` must be a pair (low, high) with 0 < low <= high, got {self.smoothing_bounds!r}."
+            )
+        if str(self.booster).lower() not in ("gbtree", "dart"):
+            raise ValueError(f"Unsupported booster='{self.booster}'. Expected 'gbtree' or 'dart'.")
+
+    def _resolve_seed(self) -> Tuple[np.random.Generator, int]:
+        """NumPy generator and the integer seed for Numba and the encoder."""
+        if self.random_state is None:
+            rng = np.random.default_rng()
+            return rng, int(rng.integers(1, 2**31 - 1))
+        seed = self.random_state
+        if isinstance(seed, np.random.RandomState):
+            seed = seed.randint(0, 2**31 - 1)
+        return np.random.default_rng(seed), int(seed) & 0x7FFFFFFF
+
+    def _prepare_eval_set(self, eval_set: Tuple[Any, Any], is_classifier: bool) -> Tuple:
+        """Encode the validation pair; returns (y, X_encoded, target_sums, counts)."""
+        X_val, y_val = eval_set
+        X_val = self._validate_X_input(X_val, reset=False)
+        y_val = self._validate_y_input(y_val, len(X_val), is_classifier=is_classifier)
+        if is_classifier:
+            class_to_idx = {c: i for i, c in enumerate(self.classes_.tolist())}
+            unseen = [val for val in np.unique(y_val).tolist() if val not in class_to_idx]
+            if unseen:
+                raise ValueError(
+                    f"Validation set contains unseen class labels: {unseen}. "
+                    f"Expected subset of {self.classes_.tolist()}."
+                )
+            y_val = np.array(
+                [class_to_idx[val] for val in y_val.tolist()],
+                dtype=np.int64 if self.is_multiclass_ else np.float32,
+            )
+        else:
+            y_val = np.asarray(y_val, dtype=np.float32)
+        return (y_val, *self.encoder_.transform(X_val))
+
+    def _sample_rows(
+        self, gradients: np.ndarray, sample_weight: Optional[np.ndarray], rng: np.random.Generator
+    ) -> Tuple[Optional[np.ndarray], Optional[np.ndarray]]:
+        """Rows and weights for one tree: GOSS, permutation prefix or uniform.
+
+        Returns `(None, sample_weight)` when every row is used.
+        """
+        n_samples = len(gradients)
+        if self.goss and n_samples > 20:
+            importance = gradients if sample_weight is None else gradients * sample_weight
+            rows, weights = self._apply_goss(importance, rng)
+            return rows, weights if sample_weight is None else sample_weight[rows] * weights
+
+        if self.prefix_subsampling and n_samples > 10:
+            permutation = rng.permutation(n_samples)
+            rows = permutation[:int(rng.integers(max(10, n_samples // 2), n_samples + 1))]
+        elif self.subsample < 1.0:
+            size = min(n_samples, max(10, int(n_samples * self.subsample)))
+            rows = rng.choice(n_samples, size=size, replace=False)
+        else:
+            return None, sample_weight
+        return rows, None if sample_weight is None else sample_weight[rows]
+
+    def _evolve_tree(
+        self, data: RoundData, has_categoricals: bool, rng: np.random.Generator
+    ) -> Tuple[Dict[str, np.ndarray], float]:
+        """Run the genetic search for one tree; returns the best tree and its fitness."""
+        n_features = data.X_cols.shape[0]
+        if self.colsample_bytree < 1.0:
+            size = max(1, int(n_features * self.colsample_bytree))
+            features = rng.choice(n_features, size=size, replace=False).astype(np.int32)
+        else:
+            features = np.arange(n_features, dtype=np.int32)
+
+        rate = self.mutation_rate
+        smooth_min, smooth_max = self.smoothing_bounds
+        mutations = [
+            ThresholdGaussianMutation(rate, noise_scale=self.threshold_mutation_scale),
+            ObliqueToggleMutation(rate, n_features=n_features, feature_indices=features),
+            NaNBitFlipMutation(rate),
+            NodeSplitMutation(
+                rate, max_nodes=self.max_nodes, n_features=n_features, feature_indices=features,
+                prune_prob=self.prune_prob, smooth_min=smooth_min, smooth_max=smooth_max,
+            ),
+        ]
+        if self.oblique:
+            mutations.append(WeightGaussianMutation(rate, noise_scale=self.angle_mutation_scale))
+        if has_categoricals:
+            mutations.append(
+                SmoothingGaussianMutation(
+                    rate, noise_scale=self.smoothing_mutation_scale,
+                    smooth_min=smooth_min, smooth_max=smooth_max,
+                )
+            )
+        evolver = PopulationEvolver(
+            matrices=self._init_population(features),
+            mutations=mutations,
+            crossover=SoAMatrixCrossover(),
+            feature_indices=features,
+            elitism_ratio=self.elitism_ratio,
+            tournament_size=self.tournament_size,
+            has_categoricals=has_categoricals,
+            mutation_rate=rate,
+            prune_prob=self.prune_prob,
+            smooth_min=smooth_min,
+            smooth_max=smooth_max,
+            rng=rng,
+        )
+        return evolver.run(data, self.generations, self.prior_, self.gamma, self.lambda_reg)
+
+    def _predict_one_tree(
+        self, tree: Dict[str, np.ndarray], X_enc: np.ndarray, target_sums: np.ndarray, counts: np.ndarray
+    ) -> np.ndarray:
+        """Unscaled output of a single tree on encoded data."""
+        f2, w1, w2 = (
+            tree[key][None] if key in tree else None
+            for key in ("feature_matrix_2", "weight_matrix_1", "weight_matrix_2")
+        )
+        if target_sums.ndim == 3:
+            target_sums = target_sums[tree["class_idx"]]
+        return predict_tree_cpu(
+            X_enc, 0,
+            tree["feature_matrix"][None], tree["threshold_matrix"][None],
+            tree["left_child_matrix"][None], tree["right_child_matrix"][None],
+            tree["leaf_weight_matrix"][None], tree["nan_direction_matrix"][None],
+            target_sums, counts, tree["smoothing_matrix"][None],
+            self.prior_, self.cat_indices_arr_,
+            feature_matrix_2=f2, weight_matrix_1=w1, weight_matrix_2=w2,
+        )
+
+    def _base_margin(self, n_samples: int) -> np.ndarray:
+        """Margins before the first tree: (n,) or (n, n_classes)."""
+        shape = (n_samples, self.n_classes_) if self.is_multiclass_ else n_samples
+        return np.full(shape, self.base_pred_, dtype=np.float32)
+
+    def _add_tree(self, margin: np.ndarray, tree: Dict[str, np.ndarray], tree_pred: np.ndarray, scale) -> None:
+        """margin += scale * tree_pred, on the tree's class column if multi-class."""
+        target = margin[:, tree["class_idx"]] if self.is_multiclass_ else margin
+        target += scale * tree_pred
+
+    def _dart_margin(self, tree_preds: List[np.ndarray], n_samples: int, skip=frozenset()) -> np.ndarray:
+        """Margins of the current DART ensemble without the trees listed in `skip`."""
+        margin = self._base_margin(n_samples)
+        for i, (tree, weight) in enumerate(zip(self.trees_, self.tree_weights_)):
+            if i not in skip:
+                self._add_tree(margin, tree, tree_preds[i], self.learning_rate_ * weight)
+        return margin
+
+    def _draw_dropped_trees(self, n_channels: int, rng: np.random.Generator) -> List[int]:
+        """Indices of the trees DART leaves out this round (whole rounds at a time)."""
+        n_rounds = len(self.trees_) // n_channels
+        if n_rounds == 0 or rng.random() < self.skip_drop:
+            return []
+        rounds = [r for r in range(n_rounds) if rng.random() < self.rate_drop]
+        if not rounds:
+            rounds = [int(rng.integers(0, n_rounds))]
+        return [r * n_channels + ch for r in rounds for ch in range(n_channels)]
 
     def _fit_ensemble(
         self,
@@ -390,17 +554,16 @@ class BaseEvoGBM(BaseEstimator, ABC):
         early_stopping_rounds: Optional[int] = None,
     ):
         """Executes bilevel gradient boosting and fused Numba JIT evolutionary tree search."""
-        booster_mode = str(self.booster).lower()
-        if booster_mode not in ("gbtree", "dart"):
-            raise ValueError(f"Unsupported booster='{self.booster}'. Expected 'gbtree' or 'dart'.")
+        self._check_hyperparameters()
+        is_dart = str(self.booster).lower() == "dart"
 
         if early_stopping_rounds is not None:
             if eval_set is None:
                 raise ValueError("`early_stopping_rounds` requires `eval_set=(X_val, y_val)` to be provided.")
             if (
                 isinstance(early_stopping_rounds, bool)
-                or not isinstance(early_stopping_rounds, (int, np.integer))
-                or int(early_stopping_rounds) < 1
+                or not isinstance(early_stopping_rounds, Integral)
+                or early_stopping_rounds < 1
             ):
                 raise ValueError(
                     f"`early_stopping_rounds` must be a positive integer, got {early_stopping_rounds!r}."
@@ -410,8 +573,7 @@ class BaseEvoGBM(BaseEstimator, ABC):
 
         # Validate X/y the sklearn way; this also sets n_features_in_ and feature_names_in_.
         X_in = self._validate_X_input(X, reset=True)
-        n_samples_raw = len(X_in)
-        y_arr = self._validate_y_input(y, n_samples_raw, is_classifier=is_clf)
+        y_arr = self._validate_y_input(y, len(X_in), is_classifier=is_clf)
 
         sw: Optional[np.ndarray] = None
         if sample_weight is not None:
@@ -421,29 +583,21 @@ class BaseEvoGBM(BaseEstimator, ABC):
             if float(np.sum(sw)) <= 0.0:
                 raise ValueError("Total sample_weight must be strictly positive.")
 
-        if self.random_state is not None:
-            seed_int = int(self.random_state) & 0x7FFFFFFF
-            rng = np.random.default_rng(self.random_state)
-        else:
-            rng = np.random.default_rng()
-            seed_int = int(rng.integers(1, 2**31 - 1))
-
         # Seed Numba's own RNG; the global NumPy RNG is left alone.
+        rng, seed_int = self._resolve_seed()
         seed_numba_rng(seed_int)
 
         # Loss and encoded target
-        loss_fn, y_processed, base_pred = self._init_loss_and_target(y_arr, sample_weight=sw)
-        self.loss_fn_ = loss_fn
-        self.base_pred_ = base_pred
-        self.is_multiclass_ = getattr(self, "is_multiclass_", False)
-        self.n_classes_ = getattr(self, "n_classes_", 2)
+        self.is_multiclass_ = False
+        self.n_classes_ = 2
+        self.loss_fn_, y_processed, self.base_pred_ = self._init_loss_and_target(y_arr, sample_weight=sw)
+        self.learning_rate_ = float(self.learning_rate)
 
         # Encode categoricals (ordered target stats) and standardise numeric columns
         self.encoder_ = EvoTargetEncoder(categorical_features=self.cat_features, scale_numeric=True)
-        enc_n_classes = self.n_classes_ if self.is_multiclass_ else None
-        enc_target = y_processed.astype(np.int64) if self.is_multiclass_ else y_processed
         X_enc, target_sums, counts = self.encoder_.fit_transform(
-            X_in, enc_target, random_state=seed_int, n_classes=enc_n_classes, sample_weight=sw
+            X_in, y_processed, random_state=seed_int,
+            n_classes=self.n_classes_ if self.is_multiclass_ else None, sample_weight=sw,
         )
         self.prior_ = np.float32(self.encoder_.prior)
         self.cat_indices_arr_ = np.array(self.encoder_.categorical_indices_, dtype=np.int32)
@@ -453,352 +607,128 @@ class BaseEvoGBM(BaseEstimator, ABC):
         n_samples, n_features = X_enc.shape
         n_channels = self.n_classes_ if self.is_multiclass_ else 1
 
-        # Validation set for early stopping
+        # The search kernel reads one feature at a time, so it gets a transposed
+        # copy and only the categorical columns of the target statistics.
+        X_cols = np.ascontiguousarray(X_enc.T)
+        cat_slot = np.full(n_features, -1, dtype=np.int32)
+        cat_slot[self.cat_indices_arr_] = np.arange(len(self.cat_indices_arr_))
+        if has_categoricals:
+            sums_3d = target_sums if target_sums.ndim == 3 else target_sums[None]
+            sums_cols = np.ascontiguousarray(sums_3d[:, :, self.cat_indices_arr_].transpose(0, 2, 1))
+            counts_cols = np.ascontiguousarray(counts[:, self.cat_indices_arr_].T)
+        else:
+            sums_cols = np.empty((n_channels, 0, n_samples), dtype=np.float32)
+            counts_cols = np.empty((0, n_samples), dtype=np.float64)
+
         has_eval = eval_set is not None
         if has_eval:
-            X_val_raw, y_val_raw = eval_set
-            X_val_in = self._validate_X_input(X_val_raw, reset=False)
-            y_val_arr = self._validate_y_input(y_val_raw, len(X_val_in), is_classifier=is_clf)
-            if is_clf:
-                class_set = set(self.classes_.tolist())
-                unseen = [val for val in np.unique(y_val_arr).tolist() if val not in class_set]
-                if unseen:
-                    raise ValueError(
-                        f"Validation set contains unseen class labels: {unseen}. "
-                        f"Expected subset of {self.classes_.tolist()}."
-                    )
-                if self.is_multiclass_:
-                    class_to_idx = {c: i for i, c in enumerate(self.classes_)}
-                    y_val_processed = np.array([class_to_idx[val] for val in y_val_arr], dtype=np.int64)
-                else:
-                    y_val_processed = np.where(y_val_arr == self.classes_[1], 1.0, 0.0).astype(np.float32)
-            else:
-                y_val_processed = np.asarray(y_val_arr, dtype=np.float32)
-            X_val_enc, val_tsums, val_counts = self.encoder_.transform(X_val_in)
-            val_tree_preds_ = [] if booster_mode == "dart" else None
+            y_val, X_val_enc, val_sums, val_counts = self._prepare_eval_set(eval_set, is_clf)
+            n_val = len(y_val)
+            f_val = self._base_margin(n_val)
 
         self.trees_ = []
         self.tree_weights_ = []
         self.train_loss_history_ = []
         self.val_loss_history_ = []
-
-        past_train_preds = [] if booster_mode == "dart" else None
+        self.best_iteration_ = 0 if has_eval else None
         best_val_loss = np.inf
-        no_improvement_count = 0
-        best_iteration = 0
         best_tree_weights: List[float] = []
 
-        # Running margins, so each gbtree round costs O(M) instead of re-predicting
-        if self.is_multiclass_:
-            f_accum = np.zeros((n_samples, self.n_classes_), dtype=np.float32) + self.base_pred_
-            if has_eval:
-                f_val_accum = np.zeros((X_val_enc.shape[0], self.n_classes_), dtype=np.float32) + self.base_pred_
-        else:
-            f_accum = np.full(n_samples, self.base_pred_, dtype=np.float32)
-            if has_eval:
-                f_val_accum = np.full(X_val_enc.shape[0], self.base_pred_, dtype=np.float32)
+        # Running margins, so each gbtree round costs O(1) trees instead of O(M).
+        # DART changes old tree weights and rebuilds them from the stored tree outputs.
+        margin = self._base_margin(n_samples)
+        step = np.float32(self.learning_rate_)
+        train_preds: List[np.ndarray] = []
+        val_preds: List[np.ndarray] = []
 
         if self.verbose:
             task_str = f"Multi-Class ({self.n_classes_} classes)" if self.is_multiclass_ else "Binary/Regression"
             mode_str = "Oblique (Bivariate Linear)" if self.oblique else "Axis-Aligned"
-            booster_str = f"{booster_mode.upper()}" + (" (GOSS)" if self.goss else "")
+            booster_str = ("DART" if is_dart else "GBTREE") + (" (GOSS)" if self.goss else "")
             print(f"[EvoGBM] Training Initiated | Task: {task_str} | Booster: {booster_str} | Mode: {mode_str} | Estimators: {self.n_estimators}")
 
         # Boosting loop
         for round_idx in range(self.n_estimators):
-            # DART: drop a random subset of earlier trees
-            dropped_indices: List[int] = []
-            if booster_mode == "dart" and len(self.trees_) > 0:
-                if rng.random() >= self.skip_drop:
-                    n_blocks = len(self.trees_) // n_channels
-                    for b_i in range(n_blocks):
-                        if rng.random() < self.rate_drop:
-                            for ch in range(n_channels):
-                                dropped_indices.append(b_i * n_channels + ch)
-                    if len(dropped_indices) == 0:
-                        rand_b = int(rng.integers(0, n_blocks))
-                        for ch in range(n_channels):
-                            dropped_indices.append(rand_b * n_channels + ch)
+            dropped = self._draw_dropped_trees(n_channels, rng) if is_dart else []
+            k_dropped = len(dropped) // n_channels
+            current = self._dart_margin(train_preds, n_samples, skip=set(dropped)) if dropped else margin
 
-            k_dropped = len(dropped_indices) // n_channels
-
-            # Current ensemble prediction F(x)
-            if booster_mode != "dart":
-                f_current = f_accum
-            else:
-                if self.is_multiclass_:
-                    f_current = np.zeros((n_samples, self.n_classes_), dtype=np.float32) + self.base_pred_
-                    dropped_set = set(dropped_indices)
-                    for t_i in range(len(self.trees_)):
-                        if t_i not in dropped_set:
-                            ch = self.trees_[t_i]["class_idx"]
-                            f_current[:, ch] += self.learning_rate * self.tree_weights_[t_i] * past_train_preds[t_i]
-                else:
-                    f_current = np.full(n_samples, self.base_pred_, dtype=np.float32)
-                    dropped_set = set(dropped_indices)
-                    for t_i in range(len(self.trees_)):
-                        if t_i not in dropped_set:
-                            f_current += self.learning_rate * self.tree_weights_[t_i] * past_train_preds[t_i]
-
-            # Gradients and Hessians in one pass
-            all_gradients, all_hessians = self.loss_fn_.grad_hess(y_processed, f_current)
-
-            new_tree_weight = (1.0 / (k_dropped + 1.0)) if (booster_mode == "dart" and k_dropped > 0) else 1.0
+            all_gradients, all_hessians = self.loss_fn_.grad_hess(y_processed, current)
 
             # One tree per class channel
             for ch in range(n_channels):
                 if self.is_multiclass_:
-                    gradients = all_gradients[:, ch]
-                    hessians = all_hessians[:, ch]
+                    gradients = np.ascontiguousarray(all_gradients[:, ch])
+                    hessians = np.ascontiguousarray(all_hessians[:, ch])
                 else:
-                    gradients = all_gradients
-                    hessians = all_hessians
+                    gradients = np.ascontiguousarray(all_gradients)
+                    hessians = np.ascontiguousarray(all_hessians)
 
-                tsum_ch = target_sums[ch] if (has_categoricals and target_sums.ndim == 3) else target_sums
-
-                # Row sampling: GOSS, permutation prefix, or uniform
-                step_weights = None
-                if self.goss and n_samples > 20:
-                    goss_input = gradients * sw if sw is not None else gradients
-                    row_indices, goss_weights = self._apply_goss(goss_input, rng)
-                    step_weights = (
-                        (sw[row_indices] * goss_weights).astype(np.float64)
-                        if sw is not None
-                        else goss_weights
-                    )
-                    X_sub = X_enc[row_indices]
-                    tsum_sub = tsum_ch[row_indices] if has_categoricals else tsum_ch
-                    cnt_sub = counts[row_indices] if has_categoricals else counts
-                    grad_sub = gradients[row_indices]
-                    hess_sub = hessians[row_indices]
-                elif self.prefix_subsampling and n_samples > 10:
-                    perm = rng.permutation(n_samples)
-                    cutoff = int(rng.integers(max(10, n_samples // 2), n_samples + 1))
-                    row_indices = perm[:cutoff]
-                    step_weights = sw[row_indices] if sw is not None else None
-                    X_sub = X_enc[row_indices]
-                    tsum_sub = tsum_ch[row_indices] if has_categoricals else tsum_ch
-                    cnt_sub = counts[row_indices] if has_categoricals else counts
-                    grad_sub = gradients[row_indices]
-                    hess_sub = hessians[row_indices]
-                elif self.subsample < 1.0:
-                    sub_size = max(10, int(n_samples * self.subsample))
-                    row_indices = rng.choice(n_samples, size=sub_size, replace=False)
-                    step_weights = sw[row_indices] if sw is not None else None
-                    X_sub = X_enc[row_indices]
-                    tsum_sub = tsum_ch[row_indices] if has_categoricals else tsum_ch
-                    cnt_sub = counts[row_indices] if has_categoricals else counts
-                    grad_sub = gradients[row_indices]
-                    hess_sub = hessians[row_indices]
-                else:
-                    # No copy needed when every row is used
-                    step_weights = sw
-                    X_sub = X_enc
-                    tsum_sub = tsum_ch
-                    cnt_sub = counts
-                    grad_sub = gradients
-                    hess_sub = hessians
-
-                if self.colsample_bytree < 1.0:
-                    col_size = max(1, int(n_features * self.colsample_bytree))
-                    col_indices = rng.choice(n_features, size=col_size, replace=False).astype(np.int32)
-                else:
-                    col_indices = np.arange(n_features, dtype=np.int32)
-
-                # Initial population (uses the seeded Numba RNG)
-                smooth_min, smooth_max = float(self.smoothing_bounds[0]), float(self.smoothing_bounds[1])
-                matrices = self._init_population(col_indices, rng=None)
-                crossover = SoAMatrixCrossover()
-                mutations = [
-                    ThresholdGaussianMutation(
-                        mutation_rate=self.mutation_rate, noise_scale=float(self.threshold_mutation_scale)
-                    ),
-                    ObliqueToggleMutation(mutation_rate=self.mutation_rate, n_features=n_features, feature_indices=col_indices),
-                    NaNBitFlipMutation(mutation_rate=self.mutation_rate),
-                    NodeSplitMutation(
-                        mutation_rate=self.mutation_rate, max_nodes=self.max_nodes,
-                        n_features=n_features, feature_indices=col_indices,
-                        prune_prob=float(self.prune_prob), smooth_min=smooth_min, smooth_max=smooth_max,
-                    ),
-                ]
-                if self.oblique:
-                    mutations.append(
-                        WeightGaussianMutation(
-                            mutation_rate=self.mutation_rate, noise_scale=float(self.angle_mutation_scale)
-                        )
-                    )
-                if has_categoricals:
-                    mutations.append(
-                        SmoothingGaussianMutation(
-                            mutation_rate=self.mutation_rate, noise_scale=float(self.smoothing_mutation_scale),
-                            smooth_min=smooth_min, smooth_max=smooth_max,
-                        )
-                    )
-
-                evolver = PopulationEvolver(
-                    matrices=matrices,
-                    evaluator=None,
-                    mutations=mutations,
-                    crossover=crossover,
-                    elitism_ratio=self.elitism_ratio,
-                    tournament_size=int(self.tournament_size),
-                    feature_indices=col_indices,
-                    has_categoricals=has_categoricals,
-                    mutation_rate=self.mutation_rate,
-                    prune_prob=float(self.prune_prob),
-                    smooth_min=smooth_min,
-                    smooth_max=smooth_max,
-                    rng=rng,
+                data = RoundData(
+                    X_cols, cat_slot, sums_cols[ch], counts_cols, gradients, hessians,
+                    np.empty(0) if sw is None else sw,
                 )
+                rows, row_weights = self._sample_rows(gradients, sw, rng)
+                if rows is not None:
+                    data = data.take(rows, row_weights)
 
-                best_fitness = -np.inf
-                best_tree_snapshot = None
+                tree, best_fitness = self._evolve_tree(data, has_categoricals, rng)
+                tree["class_idx"] = ch
+                self.trees_.append(tree)
+                self.tree_weights_.append(1.0 / (k_dropped + 1.0))
 
-                # Evolve for `generations` steps
-                for gen in range(self.generations):
-                    progress = gen / max(1, self.generations - 1)
-                    curr_mut = self.mutation_rate * (1.0 - 0.7 * progress)
-                    for op in mutations:
-                        if hasattr(op, "mutation_rate"):
-                            op.mutation_rate = curr_mut
-
-                    fitness_scores = evolver.evaluate_population_gradients(
-                        X_sub, tsum_sub, cnt_sub, self.prior_, self.is_cat_mask_,
-                        grad_sub, hess_sub, self.gamma, self.lambda_reg,
-                        sample_weights=step_weights,
-                        has_categoricals=has_categoricals,
-                    )
-
-                    gen_best = int(np.argmax(fitness_scores))
-                    if best_tree_snapshot is None or fitness_scores[gen_best] > best_fitness:
-                        best_fitness = float(fitness_scores[gen_best])
-                        best_tree_snapshot = {k: matrices[k][gen_best].copy() for k in matrices}
-
-                    if gen < self.generations - 1:
-                        evolver.evolve_generation(fitness_scores)
-
-                winning_tree = best_tree_snapshot
-                winning_tree["class_idx"] = ch
-                self.trees_.append(winning_tree)
-                self.tree_weights_.append(new_tree_weight)
-
-                f2_val = winning_tree["feature_matrix_2"].reshape(1, -1) if self.oblique else None
-                w1_val = winning_tree["weight_matrix_1"].reshape(1, -1) if self.oblique else None
-                w2_val = winning_tree["weight_matrix_2"].reshape(1, -1) if self.oblique else None
-
-                tree_pred = predict_tree_cpu(
-                    X_enc, 0,
-                    winning_tree["feature_matrix"].reshape(1, -1),
-                    winning_tree["threshold_matrix"].reshape(1, -1),
-                    winning_tree["left_child_matrix"].reshape(1, -1),
-                    winning_tree["right_child_matrix"].reshape(1, -1),
-                    winning_tree["leaf_weight_matrix"].reshape(1, -1),
-                    winning_tree["nan_direction_matrix"].reshape(1, -1),
-                    tsum_ch, counts,
-                    winning_tree["smoothing_matrix"].reshape(1, -1),
-                    self.prior_, self.cat_indices_arr_,
-                    feature_matrix_2=f2_val,
-                    weight_matrix_1=w1_val,
-                    weight_matrix_2=w2_val,
-                )
-
-                if booster_mode == "dart":
-                    past_train_preds.append(tree_pred)
-                elif self.is_multiclass_:
-                    f_accum[:, ch] += np.float32(self.learning_rate) * tree_pred
+                tree_pred = self._predict_one_tree(tree, X_enc, target_sums, counts)
+                if is_dart:
+                    train_preds.append(tree_pred)
                 else:
-                    f_accum += np.float32(self.learning_rate) * tree_pred
-
+                    self._add_tree(margin, tree, tree_pred, step)
                 if has_eval:
-                    val_tsum_ch = val_tsums[ch] if (has_categoricals and val_tsums.ndim == 3) else val_tsums
-                    val_pred = predict_tree_cpu(
-                        X_val_enc, 0,
-                        winning_tree["feature_matrix"].reshape(1, -1),
-                        winning_tree["threshold_matrix"].reshape(1, -1),
-                        winning_tree["left_child_matrix"].reshape(1, -1),
-                        winning_tree["right_child_matrix"].reshape(1, -1),
-                        winning_tree["leaf_weight_matrix"].reshape(1, -1),
-                        winning_tree["nan_direction_matrix"].reshape(1, -1),
-                        val_tsum_ch, val_counts,
-                        winning_tree["smoothing_matrix"].reshape(1, -1),
-                        self.prior_, self.cat_indices_arr_,
-                        feature_matrix_2=f2_val,
-                        weight_matrix_1=w1_val,
-                        weight_matrix_2=w2_val,
-                    )
-                    if booster_mode == "dart":
-                        val_tree_preds_.append(val_pred)
-                    elif self.is_multiclass_:
-                        f_val_accum[:, ch] += np.float32(self.learning_rate) * val_pred
+                    val_pred = self._predict_one_tree(tree, X_val_enc, val_sums, val_counts)
+                    if is_dart:
+                        val_preds.append(val_pred)
                     else:
-                        f_val_accum += np.float32(self.learning_rate) * val_pred
+                        self._add_tree(f_val, tree, val_pred, step)
 
-            # DART rescaling, once per round after all class channels are fitted
-            if booster_mode == "dart" and k_dropped > 0:
-                scale_factor = float(k_dropped) / (k_dropped + 1.0)
-                for d_idx in dropped_indices:
-                    self.tree_weights_[d_idx] *= scale_factor
+            if is_dart:
+                # Rescale once per round, after all class channels are fitted
+                for i in dropped:
+                    self.tree_weights_[i] *= k_dropped / (k_dropped + 1.0)
+                margin = self._dart_margin(train_preds, n_samples)
+                if has_eval:
+                    f_val = self._dart_margin(val_preds, n_val)
 
-            # Training loss for this round
-            if booster_mode != "dart":
-                f_full = f_accum
-            else:
-                if self.is_multiclass_:
-                    f_full = np.zeros((n_samples, self.n_classes_), dtype=np.float32) + self.base_pred_
-                    for t_i in range(len(self.trees_)):
-                        ch = self.trees_[t_i]["class_idx"]
-                        f_full[:, ch] += self.learning_rate * self.tree_weights_[t_i] * past_train_preds[t_i]
-                else:
-                    f_full = np.full(n_samples, self.base_pred_, dtype=np.float32)
-                    for t_i in range(len(self.trees_)):
-                        f_full += self.learning_rate * self.tree_weights_[t_i] * past_train_preds[t_i]
-
-            train_loss = self.loss_fn_.loss(y_processed, f_full, sample_weight=sw)
+            train_loss = self.loss_fn_.loss(y_processed, margin, sample_weight=sw)
             self.train_loss_history_.append(train_loss)
 
             # Validation loss; keep a snapshot of the best round
             val_str = ""
             if has_eval:
-                if booster_mode != "dart":
-                    f_val = f_val_accum
-                else:
-                    n_val = X_val_enc.shape[0]
-                    if self.is_multiclass_:
-                        f_val = np.zeros((n_val, self.n_classes_), dtype=np.float32) + self.base_pred_
-                        for t_i in range(len(self.trees_)):
-                            ch = self.trees_[t_i]["class_idx"]
-                            f_val[:, ch] += self.learning_rate * self.tree_weights_[t_i] * val_tree_preds_[t_i]
-                    else:
-                        f_val = np.full(n_val, self.base_pred_, dtype=np.float32)
-                        for t_i in range(len(self.trees_)):
-                            f_val += self.learning_rate * self.tree_weights_[t_i] * val_tree_preds_[t_i]
-
-                val_loss = self.loss_fn_.loss(y_val_processed, f_val)
+                val_loss = self.loss_fn_.loss(y_val, f_val)
                 self.val_loss_history_.append(val_loss)
                 val_str = f" | ValLoss: {val_loss:.4f}"
-
                 if val_loss < best_val_loss - 1e-6:
                     best_val_loss = val_loss
-                    best_iteration = round_idx + 1
+                    self.best_iteration_ = round_idx + 1
                     best_tree_weights = list(self.tree_weights_)
-                    no_improvement_count = 0
-                else:
-                    no_improvement_count += 1
-
-                self.best_iteration_ = best_iteration
 
             if self.verbose and ((round_idx + 1) % max(1, self.n_estimators // 5) == 0 or round_idx == 0):
-                dart_str = f" [Dropped: {k_dropped}]" if booster_mode == "dart" and k_dropped > 0 else ""
+                dart_str = f" [Dropped: {k_dropped}]" if k_dropped > 0 else ""
                 print(f"  [Round {round_idx+1:02d}/{self.n_estimators:02d}]{dart_str} TrainLoss: {train_loss:.4f}{val_str} | Fitness: {best_fitness:.4f}")
 
-            if has_eval and early_stopping_rounds is not None and no_improvement_count >= early_stopping_rounds:
-                keep_trees = max(n_channels, best_iteration * n_channels)
-                self.trees_ = self.trees_[:keep_trees]
-                self.tree_weights_ = list(best_tree_weights[:keep_trees]) if best_tree_weights else self.tree_weights_[:keep_trees]
-                self.best_iteration_ = best_iteration
+            if (
+                early_stopping_rounds is not None
+                and round_idx + 1 - self.best_iteration_ >= early_stopping_rounds
+            ):
                 if self.verbose:
-                    print(f"  [Early Stopping] Triggered at round {round_idx+1}. Restored best round {best_iteration} (ValLoss: {best_val_loss:.4f}).")
+                    print(f"  [Early Stopping] Triggered at round {round_idx+1}.")
                 break
+
+        # Keep the best round whether or not the patience ran out before n_estimators
+        if early_stopping_rounds is not None and best_tree_weights:
+            self.trees_ = self.trees_[:len(best_tree_weights)]
+            self.tree_weights_ = best_tree_weights
+            if self.verbose:
+                print(f"  [Early Stopping] Restored best round {self.best_iteration_} (ValLoss: {best_val_loss:.4f}).")
 
         self.is_fitted_ = True
         self._pack_ensemble_arrays()
@@ -901,43 +831,19 @@ class BaseEvoGBM(BaseEstimator, ABC):
         check_is_fitted(self, "is_fitted_")
         X_in = self._validate_X_input(X, reset=False)
         X_enc, target_sums, counts = self.encoder_.transform(X_in)
-        n_samples = X_enc.shape[0]
-        is_mc = bool(getattr(self, "is_multiclass_", False))
-        n_cls = int(getattr(self, "n_classes_", 2))
-
-        cache_key = (
-            tuple(id(t) for t in self.trees_),
-            tuple(float(w) for w in self.tree_weights_),
-            float(self.learning_rate),
-        )
-        if getattr(self, "_packed_cache_key_", None) != cache_key:
+        if getattr(self, "_packed_cache_key_", None) != self._ensemble_cache_key():
             self._pack_ensemble_arrays()
-
         if self._packed_arrays_ is None:
-            if is_mc:
-                return np.zeros((n_samples, n_cls), dtype=np.float32) + self.base_pred_
-            return np.full(n_samples, self.base_pred_, dtype=np.float32)
+            return self._base_margin(X_enc.shape[0])
 
-        (
-            f1_mat, thresh_mat, lc_mat, rc_mat, lw_mat, nan_mat, smooth_mat,
-            f2_mat, w1_mat, w2_mat, tree_mults, tree_classes, has_obl
-        ) = self._packed_arrays_
-
-        if is_mc:
-            base_arr = np.asarray(self.base_pred_, dtype=np.float32).reshape(-1)
-        else:
-            base_arr = np.array([float(self.base_pred_)], dtype=np.float32)
-
-        is_cat_mask = getattr(self, "is_cat_mask_", self.encoder_.is_cat_mask_)
-        has_cat = len(self.cat_indices_arr_) > 0
-
+        *packed, tree_mults, tree_classes, has_obl = self._packed_arrays_
         out = predict_ensemble_cpu(
-            X_enc, f1_mat, thresh_mat, lc_mat, rc_mat, lw_mat, nan_mat, smooth_mat,
-            f2_mat, w1_mat, w2_mat, tree_mults, tree_classes,
-            base_arr, np.float32(self.learning_rate), is_mc, n_cls,
-            target_sums, counts, self.prior_, is_cat_mask, has_cat, has_obl,
+            X_enc, *packed, tree_mults, tree_classes,
+            np.asarray(self.base_pred_, dtype=np.float32).reshape(-1), np.float32(1.0),
+            self.is_multiclass_, self.n_classes_,
+            target_sums, counts, self.prior_, self.is_cat_mask_, len(self.cat_indices_arr_) > 0, has_obl,
         )
-        return out if is_mc else out[:, 0]
+        return out if self.is_multiclass_ else out[:, 0]
 
     def to_c_code(self, filepath: str, function_name: str = "evogbm_predict") -> str:
         """Export a trained numerical ensemble to standalone ANSI C99 code.
@@ -961,6 +867,8 @@ class BaseEvoGBM(BaseEstimator, ABC):
         ------
         NotImplementedError
             If the estimator was fitted with categorical features.
+        ValueError
+            If `function_name` is not a valid C identifier.
         """
         check_is_fitted(self, "is_fitted_")
         if len(self.cat_indices_arr_) > 0:
@@ -969,131 +877,10 @@ class BaseEvoGBM(BaseEstimator, ABC):
                 "prior to fitting before exporting to standalone ANSI C99."
             )
 
-        is_mc = getattr(self, "is_multiclass_", False)
-        n_classes = getattr(self, "n_classes_", 2)
-        n_feats = self.n_features_in_
-        is_classifier = isinstance(self, ClassifierMixin)
-
-        def _generate_node_c(tree, node_idx, indent="    "):
-            max_n = len(tree["feature_matrix"])
-            if node_idx < 0 or node_idx >= max_n:
-                return f"{indent}return 0.0f;\n"
-
-            f1 = int(tree["feature_matrix"][node_idx])
-            left_c = int(tree["left_child_matrix"][node_idx])
-            right_c = int(tree["right_child_matrix"][node_idx])
-            if f1 == -1 or left_c < 0 or right_c < 0 or left_c >= max_n or right_c >= max_n:
-                leaf_w = float(tree["leaf_weight_matrix"][node_idx])
-                return f"{indent}return {leaf_w:.8f}f;\n"
-
-            thresh = float(tree["threshold_matrix"][node_idx])
-            nan_dir = int(tree["nan_direction_matrix"][node_idx])
-            has_oblique = "feature_matrix_2" in tree and int(tree["feature_matrix_2"][node_idx]) >= 0
-
-            if has_oblique:
-                f2 = int(tree["feature_matrix_2"][node_idx])
-                w1 = float(tree["weight_matrix_1"][node_idx])
-                w2 = float(tree["weight_matrix_2"][node_idx])
-                val_expr = f"({w1:.8f}f * x[{f1}] + {w2:.8f}f * x[{f2}])"
-            else:
-                val_expr = f"x[{f1}]"
-
-            nan_check = f"(isnan(val) ? {nan_dir} : (val >= {thresh:.8f}f))"
-            code = f"{indent}{{\n"
-            code += f"{indent}    float val = {val_expr};\n"
-            code += f"{indent}    if ({nan_check}) {{\n"
-            code += _generate_node_c(tree, right_c, indent + "        ")
-            code += f"{indent}    }} else {{\n"
-            code += _generate_node_c(tree, left_c, indent + "        ")
-            code += f"{indent}    }}\n"
-            code += f"{indent}}}\n"
-            return code
-
-        c_lines = [
-            "/* Auto-generated by EvoGBM Standalone C-Code Exporter */",
-            "#include <math.h>",
-            "#include <stdlib.h>",
-            "#include <stdio.h>\n",
-            f"#define EVOGBM_N_FEATURES {n_feats}",
-        ]
-        if is_mc:
-            c_lines.append(f"#define EVOGBM_N_CLASSES {n_classes}")
-        c_lines.append(f"#define EVOGBM_N_TREES {len(self.trees_)}\n")
-
-        c_lines.append("static const float EVOGBM_MEANS[EVOGBM_N_FEATURES] = {")
-        means_str = ", ".join(f"{self.encoder_.numeric_means_.get(i, 0.0):.8f}f" for i in range(n_feats))
-        c_lines.append(f"    {means_str}\n}};")
-
-        c_lines.append("static const float EVOGBM_STDS[EVOGBM_N_FEATURES] = {")
-        stds_str = ", ".join(f"{self.encoder_.numeric_stds_.get(i, 1.0):.8f}f" for i in range(n_feats))
-        c_lines.append(f"    {stds_str}\n}};\n")
-
-        for t_idx, tree in enumerate(self.trees_):
-            c_lines.append(f"static inline float eval_tree_{t_idx}(const float* x) {{")
-            c_lines.append(_generate_node_c(tree, 0, "    "))
-            c_lines.append("}\n")
-
-        if is_mc:
-            base_vals = ", ".join(f"{float(v):.8f}f" for v in np.asarray(self.base_pred_, dtype=np.float32).reshape(-1))
-            c_lines.append(f"void {function_name}(const float* x_raw, float* out_probabilities) {{")
-            c_lines.append("    float x[EVOGBM_N_FEATURES];")
-            c_lines.append("    for (int i = 0; i < EVOGBM_N_FEATURES; i++) {")
-            c_lines.append("        x[i] = (x_raw[i] - EVOGBM_MEANS[i]) / EVOGBM_STDS[i];")
-            c_lines.append("    }")
-            c_lines.append(f"    float logits[EVOGBM_N_CLASSES] = {{{base_vals}}};")
-            for t_idx, tree in enumerate(self.trees_):
-                tw = self.tree_weights_[t_idx] if t_idx < len(self.tree_weights_) else 1.0
-                ch = tree.get("class_idx", 0)
-                c_lines.append(f"    logits[{ch}] += {self.learning_rate:.8f}f * {tw:.8f}f * eval_tree_{t_idx}(x);")
-            c_lines.append("    float max_logit = logits[0];")
-            c_lines.append("    for (int c = 1; c < EVOGBM_N_CLASSES; c++) {")
-            c_lines.append("        if (logits[c] > max_logit) max_logit = logits[c];")
-            c_lines.append("    }")
-            c_lines.append("    float sum_exp = 0.0f;")
-            c_lines.append("    for (int c = 0; c < EVOGBM_N_CLASSES; c++) {")
-            c_lines.append("        out_probabilities[c] = expf(logits[c] - max_logit);")
-            c_lines.append("        sum_exp += out_probabilities[c];")
-            c_lines.append("    }")
-            c_lines.append("    for (int c = 0; c < EVOGBM_N_CLASSES; c++) {")
-            c_lines.append("        out_probabilities[c] /= sum_exp;")
-            c_lines.append("    }")
-            c_lines.append("}\n")
-
-        elif is_classifier:
-            c_lines.append(f"void {function_name}(const float* x_raw, float* out_probabilities) {{")
-            c_lines.append("    float x[EVOGBM_N_FEATURES];")
-            c_lines.append("    for (int i = 0; i < EVOGBM_N_FEATURES; i++) {")
-            c_lines.append("        x[i] = (x_raw[i] - EVOGBM_MEANS[i]) / EVOGBM_STDS[i];")
-            c_lines.append("    }")
-            c_lines.append(f"    float margin = {float(self.base_pred_):.8f}f;")
-            for t_idx, tree in enumerate(self.trees_):
-                tw = self.tree_weights_[t_idx] if t_idx < len(self.tree_weights_) else 1.0
-                c_lines.append(f"    margin += {self.learning_rate:.8f}f * {tw:.8f}f * eval_tree_{t_idx}(x);")
-            c_lines.append("    if (margin < -30.0f) margin = -30.0f;")
-            c_lines.append("    if (margin > 30.0f) margin = 30.0f;")
-            c_lines.append("    float p = 1.0f / (1.0f + expf(-margin));")
-            c_lines.append("    out_probabilities[0] = 1.0f - p;")
-            c_lines.append("    out_probabilities[1] = p;")
-            c_lines.append("}\n")
-
-        else:
-            c_lines.append(f"float {function_name}(const float* x_raw) {{")
-            c_lines.append("    float x[EVOGBM_N_FEATURES];")
-            c_lines.append("    for (int i = 0; i < EVOGBM_N_FEATURES; i++) {")
-            c_lines.append("        x[i] = (x_raw[i] - EVOGBM_MEANS[i]) / EVOGBM_STDS[i];")
-            c_lines.append("    }")
-            c_lines.append(f"    float pred = {float(self.base_pred_):.8f}f;")
-            for t_idx, tree in enumerate(self.trees_):
-                tw = self.tree_weights_[t_idx] if t_idx < len(self.tree_weights_) else 1.0
-                c_lines.append(f"    pred += {self.learning_rate:.8f}f * {tw:.8f}f * eval_tree_{t_idx}(x);")
-            c_lines.append("    return pred;")
-            c_lines.append("}\n")
-
-        full_c_code = "\n".join(c_lines)
+        c_source = ensemble_to_c(self, function_name)
         with open(filepath, "w", encoding="utf-8") as f:
-            f.write(full_c_code)
-
-        return full_c_code
+            f.write(c_source)
+        return c_source
 
 
 # Classifier
@@ -1116,7 +903,7 @@ class EvoGBMClassifier(ClassifierMixin, BaseEvoGBM):
     is_multiclass_ : bool
         `True` when fitted on three or more classes without a custom objective.
     best_iteration_ : int or None
-        Best boosting iteration selected when `early_stopping_rounds` is set.
+        Round with the lowest validation loss, or None without `eval_set`.
     feature_importances_ : ndarray of shape (n_features_in_,)
         Normalized Oblique Structural Gain importance shares.
 
@@ -1150,16 +937,12 @@ class EvoGBMClassifier(ClassifierMixin, BaseEvoGBM):
                     f"Custom `objective` in EvoGBMClassifier supports binary classification "
                     f"(2 classes) only; got {n_classes} classes."
                 )
-            self.is_multiclass_ = False
-            self.n_classes_ = 2
-            loss_fn = CustomObjectiveLoss(self.objective)
+            loss_fn = CustomObjectiveLoss(self.objective, base_loss=BinaryCrossEntropyLoss())
             y_binary = np.where(y == self.classes_[1], 1.0, 0.0).astype(np.float32)
             base_pred = 0.0
             return loss_fn, y_binary, base_pred
 
         if n_classes == 2:
-            self.is_multiclass_ = False
-            self.n_classes_ = 2
             y_binary = np.where(y == self.classes_[1], 1.0, 0.0).astype(np.float32)
             raw_mean = (
                 np.average(y_binary, weights=sample_weight)
@@ -1201,8 +984,9 @@ class EvoGBMClassifier(ClassifierMixin, BaseEvoGBM):
         eval_set : tuple of (X_val, y_val) or None, default=None
             Optional validation pair monitored for early stopping.
         early_stopping_rounds : int or None, default=None
-            Stop training and restore the best snapshot if validation loss
-            does not improve for this many consecutive rounds. Requires `eval_set`.
+            Stop training if the validation loss does not improve for this many
+            consecutive rounds. The best round is restored in any case, also
+            when `n_estimators` is reached first. Requires `eval_set`.
 
         Returns
         -------
@@ -1267,7 +1051,7 @@ class EvoGBMRegressor(RegressorMixin, BaseEvoGBM):
     n_features_in_ : int
         Number of features seen during `fit`.
     best_iteration_ : int or None
-        Best boosting iteration selected when `early_stopping_rounds` is set.
+        Round with the lowest validation loss, or None without `eval_set`.
     feature_importances_ : ndarray of shape (n_features_in_,)
         Normalized Oblique Structural Gain importance shares.
 
@@ -1322,8 +1106,9 @@ class EvoGBMRegressor(RegressorMixin, BaseEvoGBM):
         eval_set : tuple of (X_val, y_val) or None, default=None
             Optional validation pair monitored for early stopping.
         early_stopping_rounds : int or None, default=None
-            Stop training and restore the best snapshot if validation loss
-            does not improve for this many consecutive rounds. Requires `eval_set`.
+            Stop training if the validation loss does not improve for this many
+            consecutive rounds. The best round is restored in any case, also
+            when `n_estimators` is reached first. Requires `eval_set`.
 
         Returns
         -------

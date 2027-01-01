@@ -12,7 +12,53 @@ below 1.0, minor releases may contain breaking changes; they are marked below.
   guidance on when not to use the library, and development instructions.
 - Added `CONTRIBUTING.md`, issue/PR templates, Dependabot and a `ruff`
   configuration. CI now also runs `ruff check`.
-- Tidied comments and module docstrings in the package. No behaviour changes.
+- Tidied comments and module docstrings in the package.
+- Training is about 1.5-2x faster on the benchmark tables (up to 4,600 rows)
+  and about 5x faster at 50,000 rows. The search kernel now routes blocks of rows through a tree
+  node by node instead of walking each row down the tree, and elites are no
+  longer re-evaluated. Fitted trees and predictions are bit-identical to 0.2.0.
+- Compiled kernels are cached on disk. Only the first run after installation
+  compiles; the first `fit()` of later sessions no longer waits for it.
+- `predict()` is several times faster on tables with categorical columns and
+  about 2-5x faster on large numeric tables.
+- **Breaking:** `cat_features` entries that do not exist in `X` raise
+  `ValueError`. They used to be ignored.
+- **Breaking:** hyperparameters are validated in `fit()`. Values such as
+  `generations=0` or `elitism_ratio=2` raise `ValueError` instead of failing
+  later, or crashing the interpreter.
+- `random_state` also accepts a `numpy.random.RandomState`.
+- `benchmarks/make_paper_figures.py` draws the data figures of the paper from
+  fitted models. The paper and SHAP figures have a new, plainer style.
+- The training loop in `models.py` is split into smaller methods and the C
+  exporter lives in its own module. In `evogbm.core`, `PopulationEvolver` has a
+  new signature and the unused fitness evaluators are gone.
+
+### Fixed
+- `EvoGBMClassifier` with a custom `objective` returned raw margins from
+  `predict_proba()` and used 0.5 instead of 0 as the margin cut-off in
+  `predict()`. Validation loss for early stopping is now the log-loss.
+- `early_stopping_rounds` restored the best round only if training stopped
+  early. It now does so as well when `n_estimators` is reached first.
+- `best_iteration_` from an earlier `fit()` survived a refit without `eval_set`.
+- Changing `learning_rate`, `oblique` or `max_nodes` with `set_params()` after
+  `fit()` changed the predictions of the fitted model or broke them.
+- Integer category codes were treated as unseen categories when the same column
+  arrived as floats, which pandas does as soon as a value is missing.
+- NumPy integers in `cat_features` were ignored.
+- Category counts were rounded to integers under `sample_weight`; weights
+  summing to one gave a count of zero for every category.
+- `to_c_code()` wrote constants with eight fixed decimals, which lost small
+  standard deviations, thresholds and leaf values. Constants now round-trip
+  exactly. `function_name` must be a valid C identifier.
+- Feature indices overflowed on tables with more than 32767 columns.
+- `subsample < 1` failed on tables with fewer than 10 rows.
+- A `TypeError` raised inside a user-written `GeneticOperator` was swallowed and
+  the operator was called a second time.
+- Custom objectives returning arrays of the wrong shape are rejected.
+- Benchmarks: the warm-up skipped the multi-class kernels and the baseline
+  libraries, so the first fold of *Iris* included JIT compilation and the first
+  fold of *Titanic* included the start-up of LightGBM. Timings were re-measured.
+  The quoted inference speed was not reproducible and now states its batch size.
 
 ## [0.2.0] - 2026-12-22
 

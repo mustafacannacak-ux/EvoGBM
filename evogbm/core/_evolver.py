@@ -4,7 +4,7 @@ crossover, mutation and elitism. Uses the fused Numba kernel when all
 operators are the built-in ones and falls back to plain Python otherwise.
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List, NamedTuple, Optional, Tuple
 
 import numpy as np
 
@@ -19,7 +19,7 @@ from ._genetics import (
     WeightGaussianMutation,
     jit_evolve_generation,
 )
-from ._metrics import BaseFitnessEvaluator, optimize_population_leaves_jit
+from ._metrics import evaluate_population_jit
 
 _STANDARD_MUTATION_TYPES = (
     ThresholdGaussianMutation,
@@ -30,6 +30,47 @@ _STANDARD_MUTATION_TYPES = (
     SmoothingGaussianMutation,
 )
 
+# Argument order of the ten chromosome arrays in jit_evolve_generation
+_GENE_KEYS = (
+    "feature_matrix",
+    "threshold_matrix",
+    "left_child_matrix",
+    "right_child_matrix",
+    "leaf_weight_matrix",
+    "nan_direction_matrix",
+    "smoothing_matrix",
+    "feature_matrix_2",
+    "weight_matrix_1",
+    "weight_matrix_2",
+)
+
+# Mutation rate falls linearly to 30% of its base value over the generations
+_MUTATION_DECAY = 0.7
+
+
+class RoundData(NamedTuple):
+    """Training rows of one boosting round, laid out one feature per row."""
+
+    X_cols: np.ndarray  # float32 (n_features, n_samples)
+    cat_slot: np.ndarray  # int32 (n_features,), row in target_sums/counts or -1
+    target_sums: np.ndarray  # float32 (n_categorical, n_samples)
+    counts: np.ndarray  # float64 (n_categorical, n_samples)
+    gradients: np.ndarray  # float32 (n_samples,)
+    hessians: np.ndarray  # float32 (n_samples,)
+    sample_weights: np.ndarray  # float64 (n_samples,), empty when unweighted
+
+    def take(self, rows: np.ndarray, sample_weights: Optional[np.ndarray]) -> "RoundData":
+        """Row subset with its own weights."""
+        return RoundData(
+            self.X_cols[:, rows],
+            self.cat_slot,
+            self.target_sums[:, rows],
+            self.counts[:, rows],
+            self.gradients[rows],
+            self.hessians[rows],
+            np.empty(0) if sample_weights is None else np.asarray(sample_weights, dtype=np.float64),
+        )
+
 
 class PopulationEvolver:
     """Orchestrates generational evolution of an SoA decision tree population."""
@@ -37,13 +78,11 @@ class PopulationEvolver:
     def __init__(
         self,
         matrices: Dict[str, np.ndarray],
-        evaluator: Optional[BaseFitnessEvaluator],
         mutations: List[GeneticOperator],
-        crossover: GeneticOperator,
+        crossover: Optional[GeneticOperator],
+        feature_indices: np.ndarray,
         elitism_ratio: float = 0.1,
-        culling_ratio: float = 0.5,
         tournament_size: int = 3,
-        feature_indices: Optional[np.ndarray] = None,
         has_categoricals: bool = False,
         mutation_rate: float = 0.08,
         prune_prob: float = 0.5,
@@ -52,118 +91,98 @@ class PopulationEvolver:
         rng: Optional[np.random.Generator] = None,
     ):
         self.matrices = matrices
-        self.evaluator = evaluator
         self.mutations = mutations
         self.crossover = crossover
+        self.feature_indices = np.asarray(feature_indices, dtype=np.int32)
         self.rng = rng if rng is not None else np.random.default_rng()
 
-        self.n_estimators = matrices["feature_matrix"].shape[0]
-        self.n_nodes = matrices["feature_matrix"].shape[1]
-
-        self.n_elite = max(1, int(self.n_estimators * elitism_ratio))
-        self.n_cull = max(1, int(self.n_estimators * culling_ratio))
-        self.tournament_size = max(2, tournament_size)
+        self.population_size, self.n_nodes = matrices["feature_matrix"].shape
+        self.n_elite = min(self.population_size, max(1, int(self.population_size * elitism_ratio)))
+        self.tournament_size = int(tournament_size)
         self.is_oblique = "feature_matrix_2" in matrices
         self.has_categoricals = bool(has_categoricals)
         self.mutation_rate = float(mutation_rate)
+        self._current_rate = self.mutation_rate
         self.prune_prob = float(prune_prob)
         self.smooth_min = float(smooth_min)
         self.smooth_max = float(smooth_max)
 
-        # Scratch arrays, allocated once per channel
-        self._src_matrices = {k: np.empty_like(v) for k, v in matrices.items()}
-        self._dummy_i16 = np.empty((1, 1), dtype=np.int16)
-        self._dummy_f32 = np.empty((1, 1), dtype=np.float32)
+        # The next generation is written here, then the two buffers trade places.
+        self._spare = {k: np.empty_like(v) for k, v in matrices.items()}
 
-        # Pull the feature pool and mutation scales from the operators, if set
-        self.thresh_scale = 0.1
-        self.weight_scale = 0.15
-        self.smooth_scale = 0.5
-        inferred_pool = None
-        for op in self.mutations:
-            if isinstance(op, ThresholdGaussianMutation):
-                self.thresh_scale = float(op.noise_scale)
-            elif isinstance(op, WeightGaussianMutation):
-                self.weight_scale = float(op.noise_scale)
-            elif isinstance(op, SmoothingGaussianMutation):
-                self.smooth_scale = float(op.noise_scale)
-            if inferred_pool is None and hasattr(op, "feature_indices"):
-                inferred_pool = np.asarray(op.feature_indices, dtype=np.int32)
+        # Axis-aligned trees have no second feature; the kernels see f2 = -1.
+        shape = (self.population_size, self.n_nodes)
+        self._no_oblique = {} if self.is_oblique else {
+            "feature_matrix_2": np.full(shape, -1, dtype=np.int32),
+            "weight_matrix_1": np.ones(shape, dtype=np.float32),
+            "weight_matrix_2": np.zeros(shape, dtype=np.float32),
+        }
 
-        if feature_indices is not None:
-            self.feature_indices = np.asarray(feature_indices, dtype=np.int32)
-        elif inferred_pool is not None:
-            self.feature_indices = inferred_pool
-        else:
-            max_f = max(1, int(np.max(matrices["feature_matrix"])) + 1)
-            self.feature_indices = np.arange(max_f, dtype=np.int32)
+        # Fitness of trees carried over unchanged from the previous generation
+        self._elite_fitness = np.empty(0, dtype=np.float64)
 
-        # Can we use the fused JIT kernel? Only if every operator is a built-in one.
+        scales = {type(op): op.noise_scale for op in mutations if hasattr(op, "noise_scale")}
+        self.thresh_scale = float(scales.get(ThresholdGaussianMutation, 0.1))
+        self.weight_scale = float(scales.get(WeightGaussianMutation, 0.15))
+        self.smooth_scale = float(scales.get(SmoothingGaussianMutation, 0.5))
+
+        # The fused kernel only knows the built-in operators.
         self._use_fused_jit = (
             (crossover is None or isinstance(crossover, SoAMatrixCrossover))
-            and all(isinstance(op, _STANDARD_MUTATION_TYPES) for op in self.mutations)
+            and all(isinstance(op, _STANDARD_MUTATION_TYPES) for op in mutations)
         )
 
-    def evaluate_population_gradients(
-        self, X: np.ndarray, target_sums: np.ndarray, counts: np.ndarray,
-        prior: float, cat_features: np.ndarray,
-        gradients: np.ndarray, hessians: np.ndarray,
-        gamma: float, lambda_reg: float,
-        sample_weights: Optional[np.ndarray] = None,
-        has_categoricals: Optional[bool] = None,
-    ) -> np.ndarray:
-        """
-        Analytically optimizes leaf weights in parallel across all candidate trees
-        using second-order Taylor gradients/Hessians.
-        """
-        f2_mat = self.matrices["feature_matrix_2"] if self.is_oblique else None
-        w1_mat = self.matrices["weight_matrix_1"] if self.is_oblique else None
-        w2_mat = self.matrices["weight_matrix_2"] if self.is_oblique else None
+    def _gene_arrays(self, matrices: Dict[str, np.ndarray]) -> List[np.ndarray]:
+        return [matrices[k] if k in matrices else self._no_oblique[k] for k in _GENE_KEYS]
 
-        n_features = X.shape[1]
-        if cat_features.dtype == np.bool_ and len(cat_features) == n_features:
-            is_cat_mask = cat_features
-            has_cat = bool(np.any(is_cat_mask)) if has_categoricals is None else bool(has_categoricals)
-        else:
-            is_cat_mask = np.zeros(n_features, dtype=np.bool_)
-            for c in cat_features:
-                if 0 <= int(c) < n_features:
-                    is_cat_mask[int(c)] = True
-            has_cat = (len(cat_features) > 0) if has_categoricals is None else bool(has_categoricals)
+    def evaluate(self, data: RoundData, prior: float, gamma: float, lambda_reg: float) -> np.ndarray:
+        """Solve leaf weights and return the fitness of every tree.
 
-        return optimize_population_leaves_jit(
-            X,
-            self.matrices["feature_matrix"],
-            self.matrices["threshold_matrix"],
-            self.matrices["left_child_matrix"],
-            self.matrices["right_child_matrix"],
-            self.matrices["leaf_weight_matrix"],
-            self.matrices["nan_direction_matrix"],
-            target_sums,
-            counts,
-            self.matrices["smoothing_matrix"],
-            np.float32(prior),
-            is_cat_mask,
-            has_cat,
-            gradients,
-            hessians,
-            np.float32(lambda_reg),
-            np.float32(gamma),
-            feature_mat_2=f2_mat,
-            weight_mat_1=w1_mat,
-            weight_mat_2=w2_mat,
-            sample_weights=sample_weights,
+        Elites were copied together with their leaf weights, so only the new
+        offspring have to be evaluated.
+        """
+        n_known = len(self._elite_fitness)
+        fitness = np.empty(self.population_size, dtype=np.float64)
+        fitness[:n_known] = self._elite_fitness
+        f1, thresh, left, right, leaf_w, nan_dir, smooth, f2, w1, w2 = self._gene_arrays(self.matrices)
+        evaluate_population_jit(
+            data.X_cols, data.cat_slot, data.target_sums, data.counts, np.float32(prior),
+            f1, f2, w1, w2, thresh, left, right, nan_dir, smooth, leaf_w,
+            data.gradients, data.hessians, data.sample_weights,
+            np.float32(lambda_reg), np.float32(gamma), n_known, fitness,
         )
+        return fitness
+
+    def run(
+        self, data: RoundData, generations: int, prior: float, gamma: float, lambda_reg: float
+    ) -> Tuple[Dict[str, np.ndarray], float]:
+        """Evolve for `generations` steps and return the best tree seen and its fitness."""
+        self._elite_fitness = np.empty(0, dtype=np.float64)
+        best_fitness = -np.inf
+        best_tree = None
+        for gen in range(generations):
+            progress = gen / max(1, generations - 1)
+            self._set_mutation_rate(self.mutation_rate * (1.0 - _MUTATION_DECAY * progress))
+
+            fitness = self.evaluate(data, prior, gamma, lambda_reg)
+            gen_best = int(np.argmax(fitness))
+            if best_tree is None or fitness[gen_best] > best_fitness:
+                best_fitness = float(fitness[gen_best])
+                best_tree = {k: v[gen_best].copy() for k, v in self.matrices.items()}
+
+            if gen < generations - 1:
+                self.evolve_generation(fitness)
+        return best_tree, best_fitness
+
+    def _set_mutation_rate(self, rate: float) -> None:
+        self._current_rate = rate
+        for op in self.mutations:
+            if hasattr(op, "mutation_rate"):
+                op.mutation_rate = rate
 
     def _tournament_select(self, fitness_scores: np.ndarray) -> int:
-        candidates = self.rng.integers(0, self.n_estimators, size=self.tournament_size)
-        best_cand = candidates[0]
-        best_val = fitness_scores[best_cand]
-        for c in candidates[1:]:
-            if fitness_scores[c] > best_val:
-                best_val = fitness_scores[c]
-                best_cand = c
-        return int(best_cand)
+        candidates = self.rng.integers(0, self.population_size, size=self.tournament_size)
+        return int(candidates[np.argmax(fitness_scores[candidates])])
 
     def evolve_generation(self, fitness_scores: np.ndarray) -> None:
         """
@@ -172,51 +191,21 @@ class PopulationEvolver:
         2. Tournament selection + binary subtree crossover.
         3. Domain-specific mutations.
         """
-        ranked_indices = np.argsort(fitness_scores)[::-1]
+        ranked = np.argsort(fitness_scores)[::-1].astype(np.int64)
+        parents, children = self.matrices, self._spare
 
         if self._use_fused_jit:
-            curr_mut = self.mutation_rate
-            for op in self.mutations:
-                if hasattr(op, "mutation_rate"):
-                    curr_mut = float(op.mutation_rate)
-                    break
-
-            for key, arr in self.matrices.items():
-                np.copyto(self._src_matrices[key], arr)
-
-            dst = self.matrices
-            src = self._src_matrices
-            has_obl = self.is_oblique
-
             jit_evolve_generation(
-                dst["feature_matrix"],
-                dst["threshold_matrix"],
-                dst["left_child_matrix"],
-                dst["right_child_matrix"],
-                dst["leaf_weight_matrix"],
-                dst["nan_direction_matrix"],
-                dst["smoothing_matrix"],
-                dst["feature_matrix_2"] if has_obl else self._dummy_i16,
-                dst["weight_matrix_1"] if has_obl else self._dummy_f32,
-                dst["weight_matrix_2"] if has_obl else self._dummy_f32,
-                src["feature_matrix"],
-                src["threshold_matrix"],
-                src["left_child_matrix"],
-                src["right_child_matrix"],
-                src["leaf_weight_matrix"],
-                src["nan_direction_matrix"],
-                src["smoothing_matrix"],
-                src["feature_matrix_2"] if has_obl else self._dummy_i16,
-                src["weight_matrix_1"] if has_obl else self._dummy_f32,
-                src["weight_matrix_2"] if has_obl else self._dummy_f32,
-                np.asarray(fitness_scores, dtype=np.float64),
-                ranked_indices.astype(np.int64),
+                *self._gene_arrays(children),
+                *self._gene_arrays(parents),
+                fitness_scores,
+                ranked,
                 self.n_elite,
                 self.tournament_size,
-                has_obl,
+                self.is_oblique,
                 self.has_categoricals,
                 self.feature_indices,
-                float(curr_mut),
+                float(self._current_rate),
                 self.thresh_scale,
                 self.weight_scale,
                 self.smooth_scale,
@@ -224,36 +213,32 @@ class PopulationEvolver:
                 self.smooth_min,
                 self.smooth_max,
             )
-            return
+        else:
+            self._evolve_in_python(parents, children, fitness_scores, ranked)
 
-        # Slow path for user-supplied GeneticOperator subclasses
-        for key, arr in self.matrices.items():
-            np.copyto(self._src_matrices[key], arr)
+        self.matrices, self._spare = children, parents
+        self._elite_fitness = fitness_scores[ranked[:self.n_elite]]
 
-        elite_indices = ranked_indices[:self.n_elite]
-        for idx, elite_src in enumerate(elite_indices):
-            for key in self.matrices:
-                self.matrices[key][idx] = self._src_matrices[key][elite_src]
+    def _evolve_in_python(self, parents, children, fitness_scores, ranked) -> None:
+        """Slow path for user-written GeneticOperator subclasses."""
+        for key, child in children.items():
+            child[:self.n_elite] = parents[key][ranked[:self.n_elite]]
 
         max_internal = max(1, self.n_nodes // 2)
-        for target_idx in range(self.n_elite, self.n_estimators):
+        for target_idx in range(self.n_elite, self.population_size):
             p1 = self._tournament_select(fitness_scores)
             p2 = self._tournament_select(fitness_scores)
-            for key in self.matrices:
-                self.matrices[key][target_idx] = self._src_matrices[key][p1]
+            for key, child in children.items():
+                child[target_idx] = parents[key][p1]
 
             if self.crossover is not None and p1 != p2 and max_internal > 1:
-                k_cross = int(self.rng.integers(1, max_internal))
                 self.crossover.apply(
-                    self.matrices,
+                    children,
                     parent1_idx=target_idx,
                     parent2_idx=p2,
-                    crossover_point=k_cross,
-                    source_matrices=self._src_matrices,
+                    crossover_point=int(self.rng.integers(1, max_internal)),
+                    source_matrices=parents,
                 )
 
-            for mutation_op in self.mutations:
-                try:
-                    mutation_op.apply(self.matrices, tree_idx=target_idx, rng=self.rng)
-                except TypeError:
-                    mutation_op.apply(self.matrices, tree_idx=target_idx)
+            for op in self.mutations:
+                op.apply(children, tree_idx=target_idx, rng=self.rng)

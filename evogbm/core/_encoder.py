@@ -6,14 +6,39 @@ values) into a float32 matrix, and computes the ordered target statistics
 used for categorical splits.
 """
 
+from numbers import Integral
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import pandas as pd
-from numba import njit
+from numba import prange
+
+from ._jit import cached_njit
+
+_MISSING_KEY = "__MISSING__"
+
+# pandas.api.types.infer_dtype results that need no element-by-element check
+_PLAIN_NUMERIC_KINDS = {"integer", "floating", "mixed-integer-float", "boolean", "empty"}
+
+_INF_MESSAGE = "Input X contains infinity or a value too large for dtype('float32')."
+
+# Above this many cells, transform() standardizes with the parallel kernel
+_PARALLEL_CELLS = 200_000
 
 
-@njit
+@cached_njit(parallel=True, error_model="numpy")
+def _standardize_jit(X, means, scales, out):
+    """out = (float32(X) - means) / scales; returns the number of infinite inputs."""
+    n_infinite = 0
+    for i in prange(X.shape[0]):
+        for j in range(X.shape[1]):
+            value = np.float32(X[i, j])
+            n_infinite += np.isinf(value)
+            out[i, j] = (value - means[j]) / scales[j]
+    return n_infinite
+
+
+@cached_njit()
 def _ordered_cumsum_jit(mapped_col: np.ndarray, y_perm: np.ndarray, n_unique: int):
     """Computes online ordered target sums and counts without future target leakage."""
     n_samples = len(mapped_col)
@@ -32,7 +57,7 @@ def _ordered_cumsum_jit(mapped_col: np.ndarray, y_perm: np.ndarray, n_unique: in
     return col_tsum, col_cnt, running_sums, running_counts
 
 
-@njit
+@cached_njit()
 def _ordered_cumsum_weighted_jit(
     mapped_col: np.ndarray, y_perm: np.ndarray, w_perm: np.ndarray, n_unique: int
 ):
@@ -41,23 +66,49 @@ def _ordered_cumsum_weighted_jit(
     running_sums = np.zeros(n_unique, dtype=np.float64)
     running_counts = np.zeros(n_unique, dtype=np.float64)
     col_tsum = np.zeros(n_samples, dtype=np.float32)
-    col_cnt = np.zeros(n_samples, dtype=np.int32)
+    col_cnt = np.zeros(n_samples, dtype=np.float64)
 
     for i in range(n_samples):
         c_id = mapped_col[i]
         col_tsum[i] = np.float32(running_sums[c_id])
-        col_cnt[i] = np.int32(round(running_counts[c_id]))
+        col_cnt[i] = running_counts[c_id]
         wi = w_perm[i]
         if wi > 0.0:
             running_sums[c_id] += np.float64(y_perm[i]) * wi
             running_counts[c_id] += wi
 
-    return (
-        col_tsum,
-        col_cnt,
-        running_sums.astype(np.float32),
-        np.rint(running_counts).astype(np.int32),
-    )
+    return col_tsum, col_cnt, running_sums.astype(np.float32), running_counts
+
+
+def _category_key(value: Any) -> str:
+    """Text key of a category. Whole floats match integers: pandas turns an
+    integer column into floats as soon as one value is missing."""
+    if isinstance(value, (float, np.floating)) and float(value).is_integer():
+        return str(int(value))
+    return str(value)
+
+
+def _category_keys(col: np.ndarray) -> Tuple[np.ndarray, List[str]]:
+    """Return integer codes and the key of each code; missing values get their own key."""
+    codes, uniques = pd.factorize(col, use_na_sentinel=True)
+    keys = [_category_key(u) for u in uniques]
+    if np.any(codes < 0):
+        codes = np.where(codes < 0, len(keys), codes)
+        keys.append(_MISSING_KEY)
+    return codes, keys
+
+
+def _weighted_mean_std(
+    values: np.ndarray, sample_weight: Optional[np.ndarray]
+) -> Tuple[float, float]:
+    """Mean and standard deviation; plain ones when the weights are absent or all zero."""
+    if sample_weight is not None and float(np.sum(sample_weight)) > 0.0:
+        mean = float(np.average(values, weights=sample_weight))
+        std = float(np.sqrt(np.average((values - mean) ** 2, weights=sample_weight)))
+    else:
+        mean = float(np.mean(values))
+        std = float(np.std(values))
+    return mean, std
 
 
 class EvoTargetEncoder:
@@ -113,107 +164,134 @@ class EvoTargetEncoder:
             f"float() argument must be a string or a real number, not '{type(v).__name__}'"
         )
 
-    def _detect_categorical_columns(
-        self, X: Union[pd.DataFrame, np.ndarray]
-    ) -> Tuple[np.ndarray, List[str], List[int]]:
-        """Inspects input data types, extracts feature names, and identifies categorical column indices."""
-        if isinstance(X, pd.DataFrame):
-            feature_names = [str(c) for c in X.columns]
-            n_features = X.shape[1]
-            cat_indices = []
-            X_values = X.values
+    @classmethod
+    def _object_column_is_categorical(cls, col: np.ndarray) -> bool:
+        """Check the elements of an object/string column; True if it contains text."""
+        kind = pd.api.types.infer_dtype(col, skipna=True)
+        if kind == "string":
+            return True
+        if kind in _PLAIN_NUMERIC_KINDS:
+            return False
+        # Mixed content: every element has to be validated.
+        return any([cls._validate_object_element(v) for v in col if not pd.isna(v)])
 
-            if np.iscomplexobj(X_values):
-                raise ValueError("Complex data not supported")
-
-            if self.user_categorical_features is not None:
-                for col in self.user_categorical_features:
-                    if isinstance(col, str) and col in feature_names:
-                        cat_indices.append(feature_names.index(col))
-                    elif isinstance(col, int) and 0 <= col < n_features:
-                        cat_indices.append(col)
-            else:
-                for idx in range(n_features):
-                    dtype = X.iloc[:, idx].dtype
-                    if pd.api.types.is_complex_dtype(dtype):
-                        raise ValueError("Complex data not supported")
-                    is_cat = (
-                        pd.api.types.is_string_dtype(dtype)
-                        or pd.api.types.is_object_dtype(dtype)
-                        or isinstance(dtype, pd.CategoricalDtype)
-                        or str(dtype).lower() in ("object", "category", "string", "str")
+    def _resolve_user_categoricals(
+        self, columns: Optional[List[Any]], n_features: int
+    ) -> List[int]:
+        """Translate `cat_features` (names or positions) into column positions."""
+        names = None if columns is None else [str(c) for c in columns]
+        indices = []
+        for col in self.user_categorical_features:
+            if isinstance(col, str):
+                if names is None:
+                    raise ValueError(
+                        f"cat_features contains the column name {col!r}, but X is not a DataFrame."
                     )
-                    if pd.api.types.is_object_dtype(dtype):
-                        col_slice = X_values[:, idx]
-                        for v in col_slice:
-                            if pd.isna(v):
-                                continue
-                            self._validate_object_element(v)
-                    if is_cat:
-                        cat_indices.append(idx)
-        else:
-            X_values = np.asarray(X)
-            if np.iscomplexobj(X_values):
-                raise ValueError("Complex data not supported")
-            n_features = X_values.shape[1]
-            feature_names = [f"f_{i}" for i in range(n_features)]
+                if col not in names:
+                    raise ValueError(f"cat_features column {col!r} not found in X.")
+                indices.append(names.index(col))
+            elif isinstance(col, Integral) and not isinstance(col, bool):
+                if not 0 <= col < n_features:
+                    raise ValueError(
+                        f"cat_features index {col} is out of range for X with {n_features} features."
+                    )
+                indices.append(int(col))
+            else:
+                raise ValueError(
+                    f"cat_features must contain column names or integer positions, got {col!r}."
+                )
+        return indices
+
+    def _detect_categorical_columns(self, X: Union[pd.DataFrame, np.ndarray]) -> List[int]:
+        """Sorted positions of the categorical columns, given by the user or detected by dtype."""
+        is_frame = isinstance(X, pd.DataFrame)
+        n_features = X.shape[1]
+        if self.user_categorical_features is not None:
+            columns = list(X.columns) if is_frame else None
+            return sorted(set(self._resolve_user_categoricals(columns, n_features)))
+
+        if is_frame:
             cat_indices = []
+            for idx, dtype in enumerate(X.dtypes):
+                if pd.api.types.is_object_dtype(dtype):
+                    self._object_column_is_categorical(X.iloc[:, idx].to_numpy())
+                    cat_indices.append(idx)
+                elif isinstance(dtype, pd.CategoricalDtype) or pd.api.types.is_string_dtype(dtype):
+                    cat_indices.append(idx)
+            return cat_indices
 
-            if self.user_categorical_features is not None:
-                for col in self.user_categorical_features:
-                    if isinstance(col, int) and 0 <= col < n_features:
-                        cat_indices.append(col)
-            elif not np.issubdtype(X_values.dtype, np.number) and not np.issubdtype(X_values.dtype, np.bool_):
-                # Look at object/string columns: reject unhashable or unsupported values
-                # and skip leading NaN/None to decide whether a column is categorical.
-                n_rows = X_values.shape[0]
-                for idx in range(n_features):
-                    col_slice = X_values[:, idx]
-                    found_non_numeric = False
-                    for r_i in range(n_rows):
-                        v = col_slice[r_i]
-                        if pd.isna(v):
-                            continue
-                        is_str = self._validate_object_element(v)
-                        if is_str:
-                            found_non_numeric = True
-                    if found_non_numeric:
-                        cat_indices.append(idx)
-
-        return X_values, feature_names, sorted(list(set(cat_indices)))
+        if X.dtype.kind in "biufc":
+            return []
+        return [i for i in range(n_features) if self._object_column_is_categorical(X[:, i])]
 
     @staticmethod
-    def _to_float32_column(col_vals: np.ndarray) -> np.ndarray:
-        if np.iscomplexobj(col_vals):
+    def _as_table(X: Union[pd.DataFrame, np.ndarray]) -> Union[pd.DataFrame, np.ndarray]:
+        """Reject complex data; DataFrames stay as they are so each column keeps its dtype."""
+        if isinstance(X, pd.DataFrame):
+            has_complex = any(pd.api.types.is_complex_dtype(dt) for dt in X.dtypes)
+        else:
+            X = np.asarray(X)
+            has_complex = np.iscomplexobj(X)
+        if has_complex:
             raise ValueError("Complex data not supported")
-        if col_vals.dtype == object:
-            for v in col_vals:
-                if pd.isna(v):
-                    continue
-                if isinstance(v, (complex, np.complexfloating)):
-                    raise ValueError("Complex data not supported")
-                if not isinstance(v, (int, float, bool, np.number, np.bool_)):
-                    if isinstance(v, (str, bytes)):
-                        try:
-                            float(v)
-                        except ValueError as exc:
-                            raise ValueError(f"could not convert string to float: {v!r}") from exc
-                    else:
-                        raise TypeError(
-                            f"float() argument must be a string or a real number, not '{type(v).__name__}'"
-                        )
-        try:
-            col_f64 = col_vals.astype(np.float64)
-        except TypeError:
-            raise
-        except ValueError:
-            col_f64 = pd.to_numeric(pd.Series(col_vals), errors="raise").to_numpy(dtype=np.float64)
-        if np.any(np.isinf(col_f64)):
-            raise ValueError("Input X contains infinity or a value too large for dtype('float32').")
-        col_f32 = col_f64.astype(np.float32)
-        if np.any(np.isinf(col_f32)):
-            raise ValueError("Input X contains infinity or a value too large for dtype('float32').")
-        return col_f32
+        return X
+
+    @staticmethod
+    def _column(X: Union[pd.DataFrame, np.ndarray], idx: int) -> np.ndarray:
+        return X.iloc[:, idx].to_numpy() if isinstance(X, pd.DataFrame) else X[:, idx]
+
+    @classmethod
+    def _numeric_column_to_float64(cls, col: np.ndarray) -> np.ndarray:
+        """Convert one column of any dtype to float64, with clear errors for bad values."""
+        if col.dtype.kind in "biuf":
+            return col.astype(np.float64)
+        if col.dtype.kind in "mM":
+            raise TypeError(
+                f"float() argument must be a string or a real number, not '{col.dtype}'; "
+                "convert date columns to numbers first"
+            )
+        col = col.astype(object)
+        missing = pd.isna(col)
+        if pd.api.types.infer_dtype(col, skipna=True) not in _PLAIN_NUMERIC_KINDS:
+            for v in col[~missing]:
+                if cls._validate_object_element(v):
+                    try:
+                        float(v)
+                    except ValueError as exc:
+                        raise ValueError(f"could not convert string to float: {v!r}") from exc
+        return np.where(missing, np.nan, col).astype(np.float64)
+
+    @staticmethod
+    def _uniform_block(
+        X: Union[pd.DataFrame, np.ndarray], indices: List[int]
+    ) -> Optional[np.ndarray]:
+        """Numeric columns as one float matrix, or None if a dtype needs per-column care."""
+        all_columns = len(indices) == X.shape[1]
+        if isinstance(X, pd.DataFrame):
+            block = X if all_columns else X.iloc[:, indices]
+            plain = all(isinstance(dt, np.dtype) and dt.kind in "biuf" for dt in block.dtypes)
+            block = block.to_numpy() if plain and indices else None
+        else:
+            block = (X if all_columns else X[:, indices]) if X.dtype.kind in "biuf" else None
+        if block is not None and block.dtype.kind != "f":
+            block = block.astype(np.float64)
+        return block
+
+    def _numeric_block(
+        self, X: Union[pd.DataFrame, np.ndarray], indices: List[int]
+    ) -> np.ndarray:
+        """Numeric columns as a new float32 matrix."""
+        block = self._uniform_block(X, indices)
+        with np.errstate(over="ignore"):
+            if block is None:
+                out = np.empty((X.shape[0], len(indices)), dtype=np.float32)
+                for j, idx in enumerate(indices):
+                    out[:, j] = self._numeric_column_to_float64(self._column(X, idx))
+            else:
+                out = np.array(block, dtype=np.float32, order="C")
+        if np.any(np.isinf(out)):
+            raise ValueError(_INF_MESSAGE)
+        return out
 
     def fit_transform(
         self,
@@ -251,16 +329,20 @@ class EvoTargetEncoder:
             Running ordered category occurrence counts.
         """
         rng = np.random.default_rng(random_state)
+        X = self._as_table(X)
         self._fitted_on_dataframe_ = isinstance(X, pd.DataFrame)
         self._raw_columns_ = list(X.columns) if self._fitted_on_dataframe_ else []
-        X_raw, self.feature_names_, self.categorical_indices_ = self._detect_categorical_columns(X)
-        n_samples, n_features = X_raw.shape
+        n_samples, n_features = X.shape
         self._n_features_ = n_features
-        sw = None if sample_weight is None else np.asarray(sample_weight, dtype=np.float64)
-
+        self.feature_names_ = (
+            [str(c) for c in X.columns]
+            if self._fitted_on_dataframe_
+            else [f"f_{i}" for i in range(n_features)]
+        )
+        self.categorical_indices_ = self._detect_categorical_columns(X)
         self.is_cat_mask_ = np.zeros(n_features, dtype=np.bool_)
-        for c_idx in self.categorical_indices_:
-            self.is_cat_mask_[c_idx] = True
+        self.is_cat_mask_[self.categorical_indices_] = True
+        sw = None if sample_weight is None else np.asarray(sample_weight, dtype=np.float64)
 
         self.numeric_means_ = {}
         self.numeric_stds_ = {}
@@ -268,154 +350,118 @@ class EvoTargetEncoder:
         self.global_category_stats_ = {}
         is_multiclass_ovr = n_classes is not None and int(n_classes) >= 3
         self.n_target_channels_ = int(n_classes) if is_multiclass_ovr else 1
-
         self.prior = 0.0
 
-        X_encoded = np.empty((n_samples, n_features), dtype=np.float32)
-
         # Numeric columns: z-score
-        num_indices = [i for i in range(n_features) if not self.is_cat_mask_[i]]
-        for num_idx in num_indices:
-            num_arr = self._to_float32_column(X_raw[:, num_idx])
-            if self.scale_numeric:
-                valid = ~np.isnan(num_arr)
-                if np.any(valid):
-                    valid_vals = num_arr[valid]
-                    if sw is not None:
-                        w_valid = sw[valid]
-                        w_sum = float(np.sum(w_valid))
-                        if w_sum > 0.0:
-                            mean_val = float(np.average(valid_vals, weights=w_valid))
-                            std_val = float(np.sqrt(np.average((valid_vals - mean_val) ** 2, weights=w_valid)))
-                        else:
-                            mean_val = 0.0
-                            std_val = 1.0
-                    else:
-                        mean_val = float(np.mean(valid_vals))
-                        std_val = float(np.std(valid_vals))
-                else:
-                    mean_val = 0.0
-                    std_val = 1.0
-                denom = float(std_val + 1e-8) if std_val > 1e-8 else 1.0
-                self.numeric_means_[num_idx] = mean_val
-                self.numeric_stds_[num_idx] = denom
-                X_encoded[:, num_idx] = (num_arr - mean_val) / denom
-            else:
-                X_encoded[:, num_idx] = num_arr
+        num_indices = np.flatnonzero(~self.is_cat_mask_).tolist()
+        block = self._numeric_block(X, num_indices)
+        if self.scale_numeric:
+            for j, num_idx in enumerate(num_indices):
+                mean, scale = self._fit_scale(block[:, j], sw)
+                self.numeric_means_[num_idx] = mean
+                self.numeric_stds_[num_idx] = scale
+            block = self._standardize(block, num_indices)
 
-        # Skip allocating target_sums / counts full matrices when purely numeric
-        if len(self.categorical_indices_) == 0:
+        if not self.categorical_indices_:
+            # Purely numeric: no need for full target_sums / counts matrices
             self.is_fitted_ = True
-            dummy_sums = np.zeros((1, 1), dtype=np.float32)
-            dummy_counts = np.zeros((1, 1), dtype=np.int32)
-            return X_encoded, dummy_sums, dummy_counts
+            return block, np.zeros((1, 1), dtype=np.float32), np.zeros((1, 1), dtype=np.float64)
 
-        counts = np.zeros((n_samples, n_features), dtype=np.int32)
+        X_encoded = np.empty((n_samples, n_features), dtype=np.float32)
+        X_encoded[:, num_indices] = block
 
-        # Categorical columns: ordered target statistics (CatBoost-style)
+        # Categorical columns: ordered target statistics (CatBoost-style),
+        # one target channel per class for multi-class problems
+        if is_multiclass_ovr:
+            y_int = np.asarray(y, dtype=np.int64)
+            targets = [(y_int == c).astype(np.float32) for c in range(self.n_target_channels_)]
+        else:
+            targets = [np.asarray(y, dtype=np.float32)]
+
         permutation = rng.permutation(n_samples)
-        inverse_perm = np.argsort(permutation)
-        X_permuted = X_raw[permutation]
+        targets_perm = []
+        for target in targets:
+            mean, std = _weighted_mean_std(target, sw)
+            targets_perm.append(((target[permutation] - mean) / (std if std >= 1e-6 else 1.0)).astype(np.float32))
         w_perm = None if sw is None else sw[permutation]
 
-        def _weighted_mean_std(vals: np.ndarray) -> Tuple[float, float]:
-            if sw is not None and float(np.sum(sw)) > 0.0:
-                m = float(np.average(vals, weights=sw))
-                s = float(np.sqrt(np.average((vals - m) ** 2, weights=sw)))
-            else:
-                m = float(np.mean(vals))
-                s = float(np.std(vals))
-            if s < 1e-6:
-                s = 1.0
-            return m, s
+        n_channels = self.n_target_channels_
+        target_sums = np.zeros((n_channels, n_samples, n_features), dtype=np.float32)
+        counts = np.zeros((n_samples, n_features), dtype=np.float64)
 
-        if is_multiclass_ovr:
-            n_ch = self.n_target_channels_
-            y_int = np.asarray(y, dtype=np.int64)
-            y_perm_channels = []
-            for c in range(n_ch):
-                y_c = (y_int == c).astype(np.float32)
-                yc_mean, yc_std = _weighted_mean_std(y_c)
-                y_perm_channels.append(((y_c[permutation] - yc_mean) / yc_std).astype(np.float32))
+        for cat_idx in self.categorical_indices_:
+            raw_codes, keys = _category_keys(self._column(X, cat_idx))
+            categories = sorted(set(keys))
+            mapping = {key: code for code, key in enumerate(categories)}
+            self.category_mappings_[cat_idx] = mapping
+            codes = np.array([mapping[key] for key in keys], dtype=np.int32)[raw_codes]
+            codes_perm = codes[permutation]
+            X_encoded[:, cat_idx] = codes
 
-            target_sums = np.zeros((n_ch, n_samples, n_features), dtype=np.float32)
-
-            for cat_idx in self.categorical_indices_:
-                raw_col_perm = X_permuted[:, cat_idx]
-                str_col = np.where(pd.isna(raw_col_perm), "__MISSING__", raw_col_perm.astype(str))
-                unique_cats, mapped_col_perm = np.unique(str_col, return_inverse=True)
-                self.category_mappings_[cat_idx] = {cat: int(code) for code, cat in enumerate(unique_cats)}
-
-                n_unique = len(unique_cats)
-                mapped_i32 = mapped_col_perm.astype(np.int32)
-                global_sums_mat = np.zeros((n_ch, n_unique), dtype=np.float32)
-                global_counts = None
-
-                for c in range(n_ch):
-                    if w_perm is not None:
-                        col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_weighted_jit(
-                            mapped_i32, y_perm_channels[c], w_perm, n_unique
-                        )
-                    else:
-                        col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_jit(
-                            mapped_i32, y_perm_channels[c], n_unique
-                        )
-                    smoothed_est = col_tsum_perm / (col_cnt_perm + 1.0)
-                    est_std = float(np.std(smoothed_est))
-                    if est_std > 1e-6:
-                        col_tsum_perm /= est_std
-                        running_sums /= est_std
-
-                    target_sums[c, :, cat_idx] = col_tsum_perm[inverse_perm]
-                    global_sums_mat[c] = running_sums
-                    if c == 0:
-                        counts[:, cat_idx] = col_cnt_perm[inverse_perm]
-                        global_counts = running_counts
-
-                X_encoded[:, cat_idx] = mapped_col_perm[inverse_perm].astype(np.float32)
-                self.global_category_stats_[cat_idx] = {
-                    "sums": global_sums_mat,
-                    "counts": global_counts,
-                }
-        else:
-            y_arr = np.asarray(y, dtype=np.float32)
-            y_mean, y_std = _weighted_mean_std(y_arr)
-            y_permuted = ((y_arr[permutation] - y_mean) / y_std).astype(np.float32)
-            target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
-
-            for cat_idx in self.categorical_indices_:
-                raw_col_perm = X_permuted[:, cat_idx]
-                str_col = np.where(pd.isna(raw_col_perm), "__MISSING__", raw_col_perm.astype(str))
-                unique_cats, mapped_col_perm = np.unique(str_col, return_inverse=True)
-                self.category_mappings_[cat_idx] = {cat: int(code) for code, cat in enumerate(unique_cats)}
-
-                n_unique = len(unique_cats)
-                if w_perm is not None:
-                    col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_weighted_jit(
-                        mapped_col_perm.astype(np.int32), y_permuted, w_perm, n_unique
+            global_sums = np.zeros((n_channels, len(categories)), dtype=np.float32)
+            for c, target_perm in enumerate(targets_perm):
+                if w_perm is None:
+                    sums_perm, counts_perm, total_sums, total_counts = _ordered_cumsum_jit(
+                        codes_perm, target_perm, len(categories)
                     )
                 else:
-                    col_tsum_perm, col_cnt_perm, running_sums, running_counts = _ordered_cumsum_jit(
-                        mapped_col_perm.astype(np.int32), y_permuted, n_unique
+                    sums_perm, counts_perm, total_sums, total_counts = _ordered_cumsum_weighted_jit(
+                        codes_perm, target_perm, w_perm, len(categories)
                     )
-
-                smoothed_est = col_tsum_perm / (col_cnt_perm + 1.0)
-                est_std = float(np.std(smoothed_est))
+                # Bring the encoded column to unit variance (at alpha = 1)
+                est_std = float(np.std(sums_perm / (counts_perm + 1.0)))
                 if est_std > 1e-6:
-                    col_tsum_perm /= est_std
-                    running_sums /= est_std
+                    sums_perm /= est_std
+                    total_sums /= est_std
+                target_sums[c, permutation, cat_idx] = sums_perm
+                global_sums[c] = total_sums
+            counts[permutation, cat_idx] = counts_perm
 
-                X_encoded[:, cat_idx] = mapped_col_perm[inverse_perm].astype(np.float32)
-                target_sums[:, cat_idx] = col_tsum_perm[inverse_perm]
-                counts[:, cat_idx] = col_cnt_perm[inverse_perm]
-
-                self.global_category_stats_[cat_idx] = {
-                    "sums": running_sums,
-                    "counts": running_counts,
-                }
+            self.global_category_stats_[cat_idx] = {
+                "sums": global_sums if is_multiclass_ovr else global_sums[0],
+                "counts": total_counts.astype(np.float64),
+            }
 
         self.is_fitted_ = True
-        return X_encoded, target_sums, counts
+        return X_encoded, target_sums if is_multiclass_ovr else target_sums[0], counts
+
+    @staticmethod
+    def _fit_scale(col: np.ndarray, sample_weight: Optional[np.ndarray]) -> Tuple[float, float]:
+        """Mean and z-score denominator of one float32 column, ignoring NaN."""
+        valid = ~np.isnan(col)
+        mean, std = 0.0, 1.0
+        if np.any(valid):
+            if sample_weight is None:
+                mean, std = _weighted_mean_std(col[valid], None)
+            elif float(np.sum(sample_weight[valid])) > 0.0:
+                mean, std = _weighted_mean_std(col[valid], sample_weight[valid])
+        return mean, (float(std + 1e-8) if std > 1e-8 else 1.0)
+
+    def _transform_numeric(
+        self, X: Union[pd.DataFrame, np.ndarray], num_indices: List[int]
+    ) -> np.ndarray:
+        """Converted and standardized numeric columns of new data."""
+        if self.scale_numeric and X.shape[0] * len(num_indices) >= _PARALLEL_CELLS:
+            block = self._uniform_block(X, num_indices)
+            if block is not None and block.dtype in (np.float32, np.float64):
+                out = np.empty(block.shape, dtype=np.float32)
+                if _standardize_jit(block, *self._scaling(num_indices), out) > 0:
+                    raise ValueError(_INF_MESSAGE)
+                return out
+        block = self._numeric_block(X, num_indices)
+        return self._standardize(block, num_indices) if self.scale_numeric else block
+
+    def _scaling(self, num_indices: List[int]) -> Tuple[np.ndarray, np.ndarray]:
+        means = np.array([self.numeric_means_[i] for i in num_indices], dtype=np.float32)
+        scales = np.array([self.numeric_stds_[i] for i in num_indices], dtype=np.float32)
+        return means, scales
+
+    def _standardize(self, block: np.ndarray, num_indices: List[int]) -> np.ndarray:
+        """Z-score a float32 block in place with the fitted statistics."""
+        means, scales = self._scaling(num_indices)
+        block -= means
+        block /= scales
+        return block
 
     def transform(self, X: Union[pd.DataFrame, np.ndarray]) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Transform unseen samples using fitted statistics.
@@ -444,73 +490,49 @@ class EvoTargetEncoder:
         if not self.is_fitted_:
             raise RuntimeError("Encoder must be fitted via fit_transform before calling transform.")
 
+        X = self._as_table(X)
         if isinstance(X, pd.DataFrame) and self._fitted_on_dataframe_:
             got_cols = list(X.columns)
             if len(got_cols) != len(self._raw_columns_) or set(got_cols) != set(self._raw_columns_):
                 raise ValueError(
                     f"Feature names mismatch: expected columns {self._raw_columns_}, got {got_cols}."
                 )
-            X_raw = X[self._raw_columns_].values
-        else:
-            X_raw = X.values if isinstance(X, pd.DataFrame) else np.asarray(X)
+            if got_cols != self._raw_columns_:
+                X = X[self._raw_columns_]
 
-        if X_raw.ndim != 2:
-            raise ValueError(f"Expected 2D array, got {X_raw.ndim}D array instead.")
-        n_samples, n_features = X_raw.shape
+        if X.ndim != 2:
+            raise ValueError(f"Expected 2D array, got {X.ndim}D array instead.")
+        n_samples, n_features = X.shape
         if n_features != self._n_features_:
             raise ValueError(
                 f"X has {n_features} features, but EvoTargetEncoder is expecting {self._n_features_} features as input."
             )
-        if np.iscomplexobj(X_raw):
-            raise ValueError("Complex data not supported")
+
+        num_indices = np.flatnonzero(~self.is_cat_mask_).tolist()
+        block = self._transform_numeric(X, num_indices)
+        if not self.categorical_indices_:
+            return block, np.zeros((1, 1), dtype=np.float32), np.zeros((1, 1), dtype=np.float64)
+
         X_encoded = np.empty((n_samples, n_features), dtype=np.float32)
+        X_encoded[:, num_indices] = block
+        n_channels = self.n_target_channels_
+        target_sums = np.zeros((n_channels, n_samples, n_features), dtype=np.float32)
+        counts = np.zeros((n_samples, n_features), dtype=np.float64)
 
-        # Numeric columns
-        num_indices = [i for i in range(n_features) if not self.is_cat_mask_[i]]
-        for num_idx in num_indices:
-            num_arr = self._to_float32_column(X_raw[:, num_idx])
-            if self.scale_numeric and num_idx in self.numeric_means_:
-                mean_val = self.numeric_means_[num_idx]
-                denom = self.numeric_stds_[num_idx]
-                X_encoded[:, num_idx] = (num_arr - mean_val) / denom
-            else:
-                X_encoded[:, num_idx] = num_arr
-
-        if len(self.categorical_indices_) == 0:
-            dummy_sums = np.zeros((1, 1), dtype=np.float32)
-            dummy_counts = np.zeros((1, 1), dtype=np.int32)
-            return X_encoded, dummy_sums, dummy_counts
-
-        n_ch = getattr(self, "n_target_channels_", 1)
-        if n_ch > 1:
-            target_sums = np.zeros((n_ch, n_samples, n_features), dtype=np.float32)
-        else:
-            target_sums = np.zeros((n_samples, n_features), dtype=np.float32)
-        counts = np.zeros((n_samples, n_features), dtype=np.int32)
-
-        # Categorical columns
         for cat_idx in self.categorical_indices_:
-            raw_col = X_raw[:, cat_idx]
-            str_col = np.where(pd.isna(raw_col), "__MISSING__", raw_col.astype(str))
-
             mapping = self.category_mappings_[cat_idx]
             stats = self.global_category_stats_[cat_idx]
-            g_sums = stats["sums"]
-            g_counts = stats["counts"]
+            raw_codes, keys = _category_keys(self._column(X, cat_idx))
+            codes = np.array([mapping.get(key, -1) for key in keys], dtype=np.int32)[raw_codes]
+            X_encoded[:, cat_idx] = codes
 
-            codes = pd.Series(str_col).map(mapping).fillna(-1).to_numpy(dtype=np.int32)
-            valid = codes >= 0
-            safe_codes = np.where(valid, codes, 0)
+            # Unseen categories keep sum 0 and count 0, i.e. the prior
+            seen = codes >= 0
+            sums = np.atleast_2d(stats["sums"])
+            target_sums[:, seen, cat_idx] = sums[:, codes[seen]]
+            counts[seen, cat_idx] = stats["counts"][codes[seen]]
 
-            X_encoded[:, cat_idx] = codes.astype(np.float32)
-            if n_ch > 1:
-                for c in range(n_ch):
-                    target_sums[c, :, cat_idx] = np.where(valid, g_sums[c, safe_codes], np.float32(0.0))
-            else:
-                target_sums[:, cat_idx] = np.where(valid, g_sums[safe_codes], np.float32(0.0))
-            counts[:, cat_idx] = np.where(valid, g_counts[safe_codes], np.int32(0))
-
-        return X_encoded, target_sums, counts
+        return X_encoded, target_sums if n_channels > 1 else target_sums[0], counts
 
     @property
     def categorical_features(self) -> List[int]:
