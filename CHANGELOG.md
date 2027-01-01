@@ -35,7 +35,8 @@ below 1.0, minor releases may contain breaking changes; they are marked below.
 - `benchmarks/run_search_ablation.py` measures the effect of two-feature splits
   and of genetic search against random search on 29 datasets.
 - `benchmarks/run_tuned_comparison.py` compares tuned EvoGBM, LightGBM, XGBoost
-  and CatBoost with early stopping on the same datasets.
+  and CatBoost with early stopping on the same datasets. The README and the
+  benchmark page report both results.
 - `benchmarks/requirements.txt` pins the library versions behind the published
   benchmark results.
 - `benchmarks/make_paper_figures.py` draws the data figures of the paper from
