@@ -125,6 +125,29 @@ class TestSearchKernel(unittest.TestCase):
             PopulationEvolver(trees, [Broken()], None, np.arange(3)).evolve_generation(np.zeros(8))
         self.assertEqual(len(calls), 1)
 
+    def test_sampled_rows_stay_one_feature_per_row_in_memory(self):
+        """`X[:, rows]` comes back Fortran-ordered, which made the kernel stride through memory."""
+        from evogbm.core._evolver import RoundData
+
+        rng = np.random.default_rng(0)
+        n, d = 500, 7
+        data = RoundData(
+            X_cols=rng.normal(size=(d, n)).astype(np.float32),
+            cat_slot=np.full(d, -1, dtype=np.int32),
+            target_sums=rng.normal(size=(2, n)).astype(np.float32),
+            counts=rng.random((2, n)),
+            gradients=rng.normal(size=n).astype(np.float32),
+            hessians=rng.random(n).astype(np.float32),
+            sample_weights=np.empty(0),
+        )
+        rows = rng.choice(n, 120, replace=False)
+        part = data.take(rows, None)
+        for name in ("X_cols", "target_sums", "counts"):
+            sampled, original = getattr(part, name), getattr(data, name)
+            self.assertTrue(sampled.flags.c_contiguous, name)
+            self.assertEqual(sampled.dtype, original.dtype)
+            np.testing.assert_array_equal(sampled, original[:, rows])
+
 
 class TestFixedBugs(unittest.TestCase):
     def test_custom_binary_objective_returns_probabilities(self):

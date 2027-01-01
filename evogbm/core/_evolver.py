@@ -19,7 +19,7 @@ from ._genetics import (
     WeightGaussianMutation,
     jit_evolve_generation,
 )
-from ._metrics import evaluate_population_jit
+from ._metrics import evaluate_population_jit, take_rows_jit
 
 _STANDARD_MUTATION_TYPES = (
     ThresholdGaussianMutation,
@@ -62,10 +62,10 @@ class RoundData(NamedTuple):
     def take(self, rows: np.ndarray, sample_weights: Optional[np.ndarray]) -> "RoundData":
         """Row subset with its own weights."""
         return RoundData(
-            self.X_cols[:, rows],
+            take_rows_jit(self.X_cols, rows),
             self.cat_slot,
-            self.target_sums[:, rows],
-            self.counts[:, rows],
+            take_rows_jit(self.target_sums, rows),
+            take_rows_jit(self.counts, rows),
             self.gradients[rows],
             self.hessians[rows],
             np.empty(0) if sample_weights is None else np.asarray(sample_weights, dtype=np.float64),

@@ -398,6 +398,17 @@ def _route_block(node, value, k, left, right, threshold, nan_right):
             node[b] = (right if value[b] >= threshold else left) if current == k else current
 
 
+@cached_njit(parallel=True)
+def take_rows_jit(columns, rows):
+    """`columns[:, rows]` in C order: NumPy returns that copy Fortran-ordered, and the
+    search kernel, which reads one feature at a time, is several times slower on it."""
+    out = np.empty((columns.shape[0], len(rows)), dtype=columns.dtype)
+    for f in prange(columns.shape[0]):
+        for i in range(len(rows)):
+            out[f, i] = columns[f, rows[i]]
+    return out
+
+
 @cached_njit(parallel=True, error_model="numpy")
 def evaluate_population_jit(
     X_cols, cat_slot, target_sums, counts, prior,
