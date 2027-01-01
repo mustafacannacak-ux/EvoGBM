@@ -1,95 +1,172 @@
-"""
-Shared Q1 Academic Publication Style for EvoGBM Figures
-=========================================================
-Provides unified serif typography (STIX math), a muted colorblind-safe
-academic palette, despined axes, diverging colormaps, and 300 DPI 24-bit RGB
-PNG export (stripping alpha/SMask for clean Overleaf pdflatex compilation).
+"""Shared matplotlib style for the figures of the paper and its supplement.
+
+Figures are drawn at their printed size, so the font sizes below are the sizes
+on the page. Latin Modern, the font of the manuscript, is used when a TeX
+installation provides it; otherwise matplotlib's own Computer Modern is used.
 """
 
 import os
+import shutil
+import subprocess
 
 import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import font_manager
 from matplotlib.colors import LinearSegmentedColormap
-from PIL import Image
 
-PALETTE = {
-    "navy": "#1B4F72",
-    "navy_light": "#EBF5FB",
-    "crimson": "#A93226",
-    "crimson_light": "#FDEDEC",
-    "teal": "#117A65",
-    "teal_light": "#E8F8F5",
-    "ochre": "#B9770E",
-    "ochre_light": "#FEF5E7",
-    "charcoal": "#2C3E50",
-    "slate": "#5D6D7E",
-    "grid": "#CBD5E1",
-    "bg_soft": "#F8F9FA",
-    "white": "#FFFFFF",
-}
+# Text width of the elsarticle preprint layout, in inches
+TEXT_WIDTH = 5.4
+
+INK = "#191919"
+MUTED = "#666666"
+BLUE = "#257de0"
+ORANGE = "#f47230"
+BLUE_TINT = "#dfeafa"
+ORANGE_TINT = "#fdebe1"
+
+# Light to dark: low to high feature values
+VALUE_CMAP = LinearSegmentedColormap.from_list("value", ["#b9d3f3", "#257de0", "#0b2545"])
+
+
+def _latin_modern() -> list:
+    """Register Latin Modern Roman from the TeX tree, if there is one."""
+    if shutil.which("kpsewhich") is None:
+        return []
+    for name in ("lmroman10-regular.otf", "lmroman10-italic.otf", "lmroman10-bold.otf"):
+        found = subprocess.run(["kpsewhich", name], capture_output=True, text=True).stdout.strip()
+        if not found:
+            return []
+        font_manager.fontManager.addfont(found)
+    return ["Latin Modern Roman"]
 
 
 def apply_pub_style() -> None:
-    """Applies unified Q1 Elsevier serif/STIX matplotlib rcParams."""
     plt.rcParams.update({
         "font.family": "serif",
-        "font.serif": ["DejaVu Serif", "Times New Roman", "Times"],
-        "mathtext.fontset": "stix",
-        "axes.edgecolor": PALETTE["charcoal"],
-        "axes.linewidth": 0.85,
-        "axes.facecolor": PALETTE["white"],
-        "axes.titlesize": 11.0,
-        "axes.titleweight": "bold",
-        "axes.titlecolor": PALETTE["charcoal"],
-        "axes.labelsize": 10.0,
-        "axes.labelweight": "normal",
-        "axes.labelcolor": PALETTE["charcoal"],
-        "figure.facecolor": PALETTE["white"],
-        "xtick.color": PALETTE["charcoal"],
-        "ytick.color": PALETTE["charcoal"],
-        "xtick.labelsize": 9.0,
-        "ytick.labelsize": 9.0,
-        "xtick.direction": "out",
-        "ytick.direction": "out",
-        "grid.color": PALETTE["grid"],
-        "grid.linewidth": 0.55,
-        "grid.linestyle": ":",
-        "grid.alpha": 0.65,
-        "legend.frameon": True,
-        "legend.facecolor": PALETTE["white"],
-        "legend.edgecolor": PALETTE["grid"],
-        "legend.framealpha": 0.95,
-        "legend.fontsize": 8.8,
+        "font.serif": _latin_modern() + ["cmr10", "DejaVu Serif"],
+        "mathtext.fontset": "cm",
+        "axes.formatter.use_mathtext": True,
+        "axes.unicode_minus": False,
+        "font.size": 8.5,
+        "axes.titlesize": 8.5,
+        "axes.labelsize": 8.5,
+        "xtick.labelsize": 7.5,
+        "ytick.labelsize": 7.5,
+        "legend.fontsize": 7.5,
+        "text.color": INK,
+        "axes.edgecolor": INK,
+        "axes.labelcolor": INK,
+        "xtick.color": INK,
+        "ytick.color": INK,
+        "axes.linewidth": 0.5,
+        "xtick.major.width": 0.5,
+        "ytick.major.width": 0.5,
+        "xtick.major.size": 2.5,
+        "ytick.major.size": 2.5,
+        "lines.linewidth": 1.2,
+        "legend.frameon": False,
+        "legend.handlelength": 1.8,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "pdf.fonttype": 3,
     })
 
 
-def despine(ax) -> None:
-    """Hides top and right spines for clean journal plots."""
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+def panel_label(ax, text: str) -> None:
+    """Panel caption such as "(a) CART", left-aligned above the axes."""
+    ax.set_title(text, loc="left", pad=4)
 
 
-def make_diverging_cmap() -> LinearSegmentedColormap:
-    """Returns a muted navy-white-crimson diverging colormap."""
-    return LinearSegmentedColormap.from_list(
-        "pub_navy_crimson",
-        [PALETTE["navy"], PALETTE["bg_soft"], PALETTE["crimson"]],
-        N=256,
-    )
-
-
-def save_pub_fig(fig, path: str, dpi: int = 300, pad_inches: float = 0.06) -> None:
-    """Saves figure at high DPI and converts in-place to 24-bit RGB PNG."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    fig.savefig(
-        path,
-        dpi=dpi,
-        bbox_inches="tight",
-        facecolor="white",
-        pad_inches=pad_inches,
-    )
+def save_fig(fig, path: str) -> None:
+    """Save at the drawn size; the suffix selects vector PDF or 300 dpi PNG."""
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    # Without a date the PDF only changes when the figure does
+    metadata = {"CreationDate": None} if path.endswith(".pdf") else None
+    fig.savefig(path, dpi=300, facecolor="white", metadata=metadata)
     plt.close(fig)
 
-    with Image.open(path) as img:
-        rgb_img = img.convert("RGB")
-        rgb_img.save(path, format="PNG", dpi=(dpi, dpi), optimize=True)
+
+def plot_decision_regions(ax, predict, X_test, y_test, limits, resolution=700) -> None:
+    """Predicted class as a pale background, p = 0.5 as a line, test rows as points."""
+    (x0, x1), (y0, y1) = limits
+    xx, yy = np.meshgrid(np.linspace(x0, x1, resolution), np.linspace(y0, y1, resolution))
+    proba = predict(np.c_[xx.ravel(), yy.ravel()].astype(np.float32)).reshape(xx.shape)
+    ax.contourf(xx, yy, proba, levels=[-1.0, 0.5, 2.0], colors=[BLUE_TINT, ORANGE_TINT])
+    ax.contour(xx, yy, proba, levels=[0.5], colors=INK, linewidths=0.8)
+    scatter_classes(ax, X_test, y_test)
+    ax.set_xlim(x0, x1)
+    ax.set_ylim(y0, y1)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(True)
+
+
+def scatter_classes(ax, X, y, size=6.0) -> None:
+    for cls, color, marker in ((0, BLUE, "o"), (1, ORANGE, "^")):
+        ax.scatter(X[y == cls, 0], X[y == cls, 1], s=size, c=color, marker=marker, linewidths=0, label=f"class {cls}")
+
+
+def _swarm_offsets(x: np.ndarray, span: float, half_height: float = 0.36) -> np.ndarray:
+    """Vertical offsets that spread points sharing a similar x value."""
+    bins = np.floor((x - x.min()) / max(span / 90.0, 1e-12)).astype(int)
+    offsets = np.zeros(len(x))
+    largest = max(np.bincount(bins).max(), 8)
+    step = 2.0 * half_height / largest
+    for b in np.unique(bins):
+        members = np.flatnonzero(bins == b)
+        rank = np.arange(len(members))
+        offsets[members] = step * ((rank + 1) // 2) * np.where(rank % 2, 1.0, -1.0)
+    return offsets
+
+
+def plot_shap_summary(names, shap_values, feature_values, shap_share, gain_share, n_show=10):
+    """Beeswarm of SHAP values next to both normalised importance measures.
+
+    Features are sorted by mean absolute SHAP value; both panels share the rows.
+    """
+    order = np.argsort(shap_share)[::-1][:min(n_show, len(names))]
+    rows = np.arange(len(order))[::-1]
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(TEXT_WIDTH, 0.95 + 0.2 * max(len(order), 4)), sharey=True,
+        gridspec_kw={"width_ratios": [1.45, 1.0]}, layout="constrained",
+    )
+    span = float(np.ptp(shap_values[:, order])) or 1.0
+    points = None
+    for row, feat in zip(rows, order):
+        x = shap_values[:, feat]
+        values = feature_values[:, feat].astype(float)
+        known = ~np.isnan(values)
+        if known.any():
+            low, high = np.percentile(values[known], [5, 95])
+            if high - low < 1e-8:
+                low, high = low - 1.0, high + 1.0
+            scaled = np.clip((values - low) / (high - low), 0.0, 1.0)
+        else:
+            scaled = np.zeros(len(x))
+        y = row + _swarm_offsets(x, span)
+        if (~known).any():
+            ax1.scatter(x[~known], y[~known], s=3.0, c="#b5b5b5", linewidths=0)
+        points = ax1.scatter(x[known], y[known], s=3.0, c=scaled[known], cmap=VALUE_CMAP, vmin=0, vmax=1, linewidths=0)
+    ax1.axvline(0.0, color=INK, lw=0.5, zorder=0)
+    ax1.set_yticks(rows, [str(names[i])[:26] for i in order])
+    ax1.tick_params(axis="y", length=0)
+    ax1.set_ylim(-0.6, len(order) - 0.4)
+    ax1.set_xlabel("SHAP value")
+    panel_label(ax1, "(a)")
+    bar = fig.colorbar(points, ax=ax1, location="right", fraction=0.03, pad=0.01, aspect=30)
+    bar.set_ticks([0, 1], labels=["low", "high"])
+    bar.ax.tick_params(length=0)
+    bar.outline.set_visible(False)
+    bar.set_label("feature value", labelpad=-10)
+
+    ax2.hlines(rows, shap_share[order], gain_share[order], color="#c4c4c4", lw=0.8, zorder=1)
+    ax2.scatter(shap_share[order], rows, s=16, c=BLUE, marker="o", linewidths=0, label=r"mean $|\mathrm{SHAP}|$", zorder=3)
+    ax2.scatter(gain_share[order], rows, s=18, c=ORANGE, marker="D", linewidths=0, label=r"$\mathcal{I}_f$", zorder=2)
+    ax2.set_xlim(left=0.0)
+    ax2.tick_params(axis="y", length=0)
+    ax2.set_xlabel("share of total importance")
+    ax2.legend(loc="lower right", bbox_to_anchor=(1.0, 0.995), ncols=2, handletextpad=0.1, columnspacing=0.8,
+               borderpad=0.1, borderaxespad=0.1)
+    panel_label(ax2, "(b)")
+    return fig
