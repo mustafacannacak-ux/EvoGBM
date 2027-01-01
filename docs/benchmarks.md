@@ -140,7 +140,8 @@ between runs.
 ```bash
 git clone https://github.com/mustafacannacak-ux/EvoGBM.git
 cd EvoGBM
-pip install -e ".[benchmarks]"
+pip install -r benchmarks/requirements.txt   # the versions behind these results
+pip install --no-deps -e .
 
 python benchmarks/run_30dataset_benchmarks.py
 python benchmarks/run_nested_hpo_benchmark.py
@@ -148,6 +149,7 @@ python benchmarks/run_oblique_benchmark.py
 python benchmarks/run_large_scale_benchmark.py   # downloads about 373 MB
 ```
 
-Scores are reproducible for the same library versions; times depend on the
-machine. Dataset descriptions, feature statistics and SHAP plots are in
+The results come from Python 3.14.6 on Windows 11. Repeated runs on that machine
+give identical scores. Other library versions, operating systems or processors
+may change the last digits, and times depend on the machine. Dataset descriptions, feature statistics and SHAP plots are in
 [`paper/supplementary/`](https://github.com/mustafacannacak-ux/EvoGBM/tree/main/paper/supplementary).

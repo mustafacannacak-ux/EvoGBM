@@ -32,6 +32,8 @@ below 1.0, minor releases may contain breaking changes; they are marked below.
 - `random_state` also accepts a `numpy.random.RandomState`.
 - `benchmarks/run_large_scale_benchmark.py` compares EvoGBM with LightGBM,
   XGBoost and CatBoost on Covertype, HIGGS and MSLR-WEB10K (about 500,000 rows).
+- `benchmarks/requirements.txt` pins the library versions behind the published
+  benchmark results.
 - `benchmarks/make_paper_figures.py` draws the data figures of the paper from
   fitted models. The paper and SHAP figures have a new, plainer style.
 - The documentation has a new home page, a shorter theory page and a benchmark
