@@ -15,17 +15,16 @@ import time
 import warnings
 
 import numpy as np
-import pandas as pd
 from catboost import CatBoostClassifier
 from lightgbm import LGBMClassifier
 from scipy.stats import friedmanchisquare, rankdata, wilcoxon
-from sklearn.datasets import load_breast_cancer
 from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from benchmarks._warmup import warm_up_models
 from benchmarks.datasets_30 import load_all_datasets, prepare_baseline_matrices
 from evogbm import EvoGBMClassifier
 
@@ -74,14 +73,6 @@ def get_candidate_grids(cat_cols):
     }
 
 
-def warmup():
-    Xc, yc = load_breast_cancer(return_X_y=True)
-    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
-    df_cat = pd.DataFrame({"c": ["a", "b", "c"] * 20, "x": np.arange(60, dtype=np.float32)})
-    y_cat = np.array([0, 1, 0] * 20)
-    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, cat_features=[0], random_state=42).fit(df_cat, y_cat)
-
-
 def holm_bonferroni(pvals):
     m = len(pvals)
     order = np.argsort(pvals)
@@ -95,7 +86,7 @@ def holm_bonferroni(pvals):
 
 
 def run_nested_hpo():
-    warmup()
+    warm_up_models()
     bundles = load_all_datasets(tasks=["binary"])
     assert len(bundles) == 15, f"Expected 15 binary datasets, got {len(bundles)}"
     model_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "EvoGBM"]

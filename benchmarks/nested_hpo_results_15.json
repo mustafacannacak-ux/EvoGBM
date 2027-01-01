@@ -13,39 +13,39 @@
       "short_name": "Titanic Survival",
       "results": {
         "CART": {
-          "acc_mean": 79.53,
-          "acc_std": 2.72,
-          "auc_mean": 0.8441,
-          "auc_std": 0.0309,
-          "time_mean": 0.17
+          "acc_mean": 79.5282384253166,
+          "acc_std": 2.7249285191355135,
+          "auc_mean": 0.8440559773023543,
+          "auc_std": 0.03085809683976606,
+          "time_mean": 0.18329344000085257
         },
         "XGBoost": {
-          "acc_mean": 80.06,
-          "acc_std": 2.31,
-          "auc_mean": 0.8574,
-          "auc_std": 0.0339,
-          "time_mean": 0.54
+          "acc_mean": 80.06229709572695,
+          "acc_std": 2.310861338956906,
+          "auc_mean": 0.8573685300207039,
+          "auc_std": 0.03390406210980851,
+          "time_mean": 0.7222305400006007
         },
         "LightGBM": {
-          "acc_mean": 80.29,
-          "acc_std": 2.62,
-          "auc_mean": 0.8544,
-          "auc_std": 0.0309,
-          "time_mean": 0.56
+          "acc_mean": 80.2910122546869,
+          "acc_std": 2.623622875976056,
+          "auc_mean": 0.8543636607622116,
+          "auc_std": 0.03092478317405456,
+          "time_mean": 0.3764884999982314
         },
         "CatBoost": {
-          "acc_mean": 79.98,
-          "acc_std": 2.57,
-          "auc_mean": 0.8573,
-          "auc_std": 0.0244,
-          "time_mean": 1.57
+          "acc_mean": 79.98479131935305,
+          "acc_std": 2.5721473913520394,
+          "auc_mean": 0.8573040794417606,
+          "auc_std": 0.024427355343003318,
+          "time_mean": 1.8252857200015569
         },
         "EvoGBM": {
-          "acc_mean": 80.37,
-          "acc_std": 1.69,
-          "auc_mean": 0.8557,
-          "auc_std": 0.0233,
-          "time_mean": 4.44
+          "acc_mean": 80.36617823403819,
+          "acc_std": 1.6887559471491929,
+          "auc_mean": 0.8556822712982133,
+          "auc_std": 0.023275640317292335,
+          "time_mean": 3.2904105400040864
         }
       }
     },
@@ -56,38 +56,38 @@
       "results": {
         "CART": {
           "acc_mean": 71.2,
-          "acc_std": 3.8,
-          "auc_mean": 0.7024,
-          "auc_std": 0.0476,
-          "time_mean": 0.37
+          "acc_std": 3.802630668366309,
+          "auc_mean": 0.7023571428571429,
+          "auc_std": 0.04759366287681316,
+          "time_mean": 0.36386659999843685
         },
         "XGBoost": {
           "acc_mean": 75.2,
-          "acc_std": 2.52,
-          "auc_mean": 0.7804,
-          "auc_std": 0.0243,
-          "time_mean": 0.81
+          "acc_std": 2.5219040425836985,
+          "auc_mean": 0.7804285714285715,
+          "auc_std": 0.02433708385969137,
+          "time_mean": 0.934701060000225
         },
         "LightGBM": {
           "acc_mean": 76.4,
-          "acc_std": 2.44,
-          "auc_mean": 0.7684,
-          "auc_std": 0.0295,
-          "time_mean": 0.57
+          "acc_std": 2.437211521390788,
+          "auc_mean": 0.7683928571428572,
+          "auc_std": 0.029521025214331822,
+          "time_mean": 0.5855456200006302
         },
         "CatBoost": {
           "acc_mean": 75.4,
-          "acc_std": 1.24,
-          "auc_mean": 0.7845,
-          "auc_std": 0.0217,
-          "time_mean": 2.14
+          "acc_std": 1.2409673645990857,
+          "auc_mean": 0.784547619047619,
+          "auc_std": 0.02173763886236631,
+          "time_mean": 2.3991640800013556
         },
         "EvoGBM": {
           "acc_mean": 74.4,
-          "acc_std": 2.22,
-          "auc_mean": 0.7754,
-          "auc_std": 0.0311,
-          "time_mean": 4.47
+          "acc_std": 2.2226110770892866,
+          "auc_mean": 0.775404761904762,
+          "auc_std": 0.03108393289713743,
+          "time_mean": 3.136600680000265
         }
       }
     },
@@ -97,39 +97,39 @@
       "short_name": "Breast Cancer (WDBC)",
       "results": {
         "CART": {
-          "acc_mean": 92.09,
-          "acc_std": 2.47,
-          "auc_mean": 0.9329,
-          "auc_std": 0.0235,
-          "time_mean": 0.21
+          "acc_mean": 92.09439528023599,
+          "acc_std": 2.47347524078084,
+          "auc_mean": 0.9329105554948989,
+          "auc_std": 0.023477724841704937,
+          "time_mean": 0.1930326799993054
         },
         "XGBoost": {
-          "acc_mean": 96.13,
-          "acc_std": 1.81,
-          "auc_mean": 0.9919,
-          "auc_std": 0.0061,
-          "time_mean": 0.77
+          "acc_mean": 96.13258810743673,
+          "acc_std": 1.8085780878017783,
+          "auc_mean": 0.9919452763090169,
+          "auc_std": 0.006072420164025892,
+          "time_mean": 0.7435496799982502
         },
         "LightGBM": {
-          "acc_mean": 95.78,
-          "acc_std": 1.29,
-          "auc_mean": 0.9925,
-          "auc_std": 0.0062,
-          "time_mean": 0.32
+          "acc_mean": 95.78326346840552,
+          "acc_std": 1.2858802573565438,
+          "auc_mean": 0.9924621155009298,
+          "auc_std": 0.006183436794100139,
+          "time_mean": 0.3345906000002287
         },
         "CatBoost": {
-          "acc_mean": 96.49,
-          "acc_std": 1.47,
-          "auc_mean": 0.9935,
-          "auc_std": 0.005,
-          "time_mean": 2.51
+          "acc_mean": 96.4865704083217,
+          "acc_std": 1.4650680934301596,
+          "auc_mean": 0.9935240426191949,
+          "auc_std": 0.0050006116597195146,
+          "time_mean": 2.669709500001045
         },
         "EvoGBM": {
-          "acc_mean": 96.49,
-          "acc_std": 1.24,
-          "auc_mean": 0.9935,
-          "auc_std": 0.0085,
-          "time_mean": 3.38
+          "acc_mean": 96.48657040832168,
+          "acc_std": 1.2372754323960546,
+          "auc_mean": 0.9934503229540897,
+          "auc_std": 0.008478769083899976,
+          "time_mean": 2.3134586600004696
         }
       }
     },
@@ -139,39 +139,39 @@
       "short_name": "Banknote Auth.",
       "results": {
         "CART": {
-          "acc_mean": 96.87,
-          "acc_std": 0.75,
-          "auc_mean": 0.9916,
-          "auc_std": 0.0056,
-          "time_mean": 0.11
+          "acc_mean": 96.86529528865296,
+          "acc_std": 0.7530679396205759,
+          "auc_mean": 0.9915791870386348,
+          "auc_std": 0.005638790791294304,
+          "time_mean": 0.10592020000040066
         },
         "XGBoost": {
-          "acc_mean": 99.49,
-          "acc_std": 0.55,
-          "auc_mean": 1.0,
-          "auc_std": 0.0,
-          "time_mean": 0.47
+          "acc_mean": 99.48984737889847,
+          "acc_std": 0.5460864921693391,
+          "auc_mean": 0.9999677150123784,
+          "auc_std": 4.310560900363815e-05,
+          "time_mean": 0.49645956000167646
         },
         "LightGBM": {
-          "acc_mean": 99.42,
-          "acc_std": 0.5,
-          "auc_mean": 0.9999,
-          "auc_std": 0.0001,
-          "time_mean": 0.27
+          "acc_mean": 99.41685467816855,
+          "acc_std": 0.4950225845069148,
+          "auc_mean": 0.9999462151843769,
+          "auc_std": 5.907300445371052e-05,
+          "time_mean": 0.2582036599997082
         },
         "CatBoost": {
-          "acc_mean": 99.56,
-          "acc_std": 0.71,
-          "auc_mean": 1.0,
-          "auc_std": 0.0001,
-          "time_mean": 1.6
+          "acc_mean": 99.56204379562044,
+          "acc_std": 0.7076904901337732,
+          "auc_mean": 0.9999568593615186,
+          "auc_std": 6.288774692456707e-05,
+          "time_mean": 1.6712077999982284
         },
         "EvoGBM": {
-          "acc_mean": 99.71,
-          "acc_std": 0.27,
-          "auc_mean": 0.9999,
-          "auc_std": 0.0001,
-          "time_mean": 4.58
+          "acc_mean": 99.70802919708031,
+          "acc_std": 0.27311367786670987,
+          "auc_mean": 0.9998921484037965,
+          "auc_std": 0.00013642267731524857,
+          "time_mean": 2.5664414399987434
         }
       }
     },
@@ -181,39 +181,39 @@
       "short_name": "Ionosphere Radar",
       "results": {
         "CART": {
-          "acc_mean": 88.03,
-          "acc_std": 2.67,
-          "auc_mean": 0.9064,
-          "auc_std": 0.0266,
-          "time_mean": 0.2
+          "acc_mean": 88.02816901408451,
+          "acc_std": 2.6713775833867652,
+          "auc_mean": 0.9063589743589745,
+          "auc_std": 0.026560850761818862,
+          "time_mean": 0.1812432999999146
         },
         "XGBoost": {
-          "acc_mean": 92.59,
-          "acc_std": 2.46,
-          "auc_mean": 0.9592,
-          "auc_std": 0.0302,
-          "time_mean": 0.66
+          "acc_mean": 92.59154929577464,
+          "acc_std": 2.4604741936246044,
+          "auc_mean": 0.9591794871794871,
+          "auc_std": 0.03024263533069162,
+          "time_mean": 0.6740545200023916
         },
         "LightGBM": {
-          "acc_mean": 94.01,
-          "acc_std": 1.68,
-          "auc_mean": 0.9637,
-          "auc_std": 0.0154,
-          "time_mean": 0.31
+          "acc_mean": 94.01207243460765,
+          "acc_std": 1.6785363812441252,
+          "auc_mean": 0.9636649572649573,
+          "auc_std": 0.015422015698132351,
+          "time_mean": 0.29582481999823357
         },
         "CatBoost": {
-          "acc_mean": 93.16,
-          "acc_std": 2.78,
-          "auc_mean": 0.9707,
-          "auc_std": 0.0166,
-          "time_mean": 2.22
+          "acc_mean": 93.158953722334,
+          "acc_std": 2.7769223915874814,
+          "auc_mean": 0.9707145299145299,
+          "auc_std": 0.01658228351358601,
+          "time_mean": 2.3705487600018387
         },
         "EvoGBM": {
-          "acc_mean": 92.88,
-          "acc_std": 2.71,
-          "auc_mean": 0.9713,
-          "auc_std": 0.0193,
-          "time_mean": 2.95
+          "acc_mean": 92.87726358148893,
+          "acc_std": 2.7108224120556175,
+          "auc_mean": 0.9712615384615384,
+          "auc_std": 0.019301361489190417,
+          "time_mean": 2.4213723399981975
         }
       }
     },
@@ -223,39 +223,39 @@
       "short_name": "Pima Diabetes",
       "results": {
         "CART": {
-          "acc_mean": 73.56,
-          "acc_std": 3.22,
-          "auc_mean": 0.7907,
-          "auc_std": 0.0381,
-          "time_mean": 0.11
+          "acc_mean": 73.55996944232238,
+          "acc_std": 3.219364274261817,
+          "auc_mean": 0.7906792452830189,
+          "auc_std": 0.038127047274977906,
+          "time_mean": 0.11247240000229794
         },
         "XGBoost": {
-          "acc_mean": 77.59,
-          "acc_std": 3.58,
-          "auc_mean": 0.8267,
-          "auc_std": 0.0334,
-          "time_mean": 0.45
+          "acc_mean": 77.59358288770053,
+          "acc_std": 3.577320569343103,
+          "auc_mean": 0.826651642208246,
+          "auc_std": 0.03336288338251402,
+          "time_mean": 0.5268392000012682
         },
         "LightGBM": {
-          "acc_mean": 76.43,
-          "acc_std": 1.88,
-          "auc_mean": 0.8215,
-          "auc_std": 0.0305,
-          "time_mean": 0.22
+          "acc_mean": 76.42729819200409,
+          "acc_std": 1.8760025030613687,
+          "auc_mean": 0.8214723969252271,
+          "auc_std": 0.030545636816233464,
+          "time_mean": 0.22395182000036584
         },
         "CatBoost": {
-          "acc_mean": 76.3,
-          "acc_std": 1.41,
-          "auc_mean": 0.8339,
-          "auc_std": 0.0248,
-          "time_mean": 1.45
+          "acc_mean": 76.29827688651218,
+          "acc_std": 1.4062220136280574,
+          "auc_mean": 0.8338707197763803,
+          "auc_std": 0.024810513077843904,
+          "time_mean": 1.6139370399992914
         },
         "EvoGBM": {
-          "acc_mean": 77.34,
-          "acc_std": 2.51,
-          "auc_mean": 0.8356,
-          "auc_std": 0.0248,
-          "time_mean": 3.2
+          "acc_mean": 77.3372379254732,
+          "acc_std": 2.508321853678272,
+          "auc_mean": 0.835558001397624,
+          "auc_std": 0.024761141089273003,
+          "time_mean": 2.428360799998336
         }
       }
     },
@@ -265,39 +265,39 @@
       "short_name": "Synthetic XOR",
       "results": {
         "CART": {
-          "acc_mean": 89.5,
-          "acc_std": 1.16,
-          "auc_mean": 0.9157,
-          "auc_std": 0.0156,
-          "time_mean": 0.09
+          "acc_mean": 89.50000000000001,
+          "acc_std": 1.160699023098676,
+          "auc_mean": 0.9156961398499452,
+          "auc_std": 0.015601017015431057,
+          "time_mean": 0.08883140000107233
         },
         "XGBoost": {
           "acc_mean": 90.5,
-          "acc_std": 2.11,
-          "auc_mean": 0.9245,
-          "auc_std": 0.0098,
-          "time_mean": 0.43
+          "acc_std": 2.114762923408255,
+          "auc_mean": 0.9245104299426801,
+          "auc_std": 0.009816898465265327,
+          "time_mean": 0.4849979399994481
         },
         "LightGBM": {
-          "acc_mean": 91.33,
-          "acc_std": 1.3,
-          "auc_mean": 0.9225,
-          "auc_std": 0.0132,
-          "time_mean": 0.21
+          "acc_mean": 91.33333333333334,
+          "acc_std": 1.3017082793177768,
+          "auc_mean": 0.9224615463034705,
+          "auc_std": 0.013207548866923623,
+          "time_mean": 0.22171551999635994
         },
         "CatBoost": {
-          "acc_mean": 91.42,
-          "acc_std": 1.46,
-          "auc_mean": 0.9213,
-          "auc_std": 0.0105,
-          "time_mean": 1.46
+          "acc_mean": 91.41666666666667,
+          "acc_std": 1.4577379737113223,
+          "auc_mean": 0.9213427430175845,
+          "auc_std": 0.010546570518806694,
+          "time_mean": 1.5661932600007276
         },
         "EvoGBM": {
           "acc_mean": 91.5,
-          "acc_std": 1.59,
-          "auc_mean": 0.9236,
-          "auc_std": 0.0095,
-          "time_mean": 4.04
+          "acc_std": 1.5942605391424114,
+          "auc_mean": 0.9236276022031646,
+          "auc_std": 0.009519800428565301,
+          "time_mean": 2.548438039999746
         }
       }
     },
@@ -307,39 +307,39 @@
       "short_name": "Credit Approval",
       "results": {
         "CART": {
-          "acc_mean": 83.33,
-          "acc_std": 4.0,
-          "auc_mean": 0.9127,
-          "auc_std": 0.0207,
-          "time_mean": 0.36
+          "acc_mean": 83.33333333333333,
+          "acc_std": 3.995376449881221,
+          "auc_mean": 0.9127351363602025,
+          "auc_std": 0.02069870388470161,
+          "time_mean": 0.2942748599991319
         },
         "XGBoost": {
-          "acc_mean": 85.65,
-          "acc_std": 3.59,
-          "auc_mean": 0.9351,
-          "auc_std": 0.0202,
-          "time_mean": 1.08
+          "acc_mean": 85.65217391304347,
+          "acc_std": 3.591162809670685,
+          "auc_mean": 0.9350721507749953,
+          "auc_std": 0.020242952092060926,
+          "time_mean": 0.8479485600022599
         },
         "LightGBM": {
-          "acc_mean": 86.23,
-          "acc_std": 2.55,
-          "auc_mean": 0.9377,
-          "auc_std": 0.0216,
-          "time_mean": 0.53
+          "acc_mean": 86.23188405797103,
+          "acc_std": 2.55171258864623,
+          "auc_mean": 0.9376662324288197,
+          "auc_std": 0.02155542591610462,
+          "time_mean": 0.4999189399997704
         },
         "CatBoost": {
-          "acc_mean": 87.25,
-          "acc_std": 3.63,
-          "auc_mean": 0.9411,
-          "auc_std": 0.0237,
-          "time_mean": 1.8
+          "acc_mean": 87.24637681159419,
+          "acc_std": 3.626085798028056,
+          "auc_mean": 0.9410737464544974,
+          "auc_std": 0.0237053811421712,
+          "time_mean": 1.8171966400012025
         },
         "EvoGBM": {
-          "acc_mean": 85.8,
-          "acc_std": 2.99,
-          "auc_mean": 0.9366,
-          "auc_std": 0.0182,
-          "time_mean": 4.95
+          "acc_mean": 85.79710144927536,
+          "acc_std": 2.991270643558011,
+          "auc_mean": 0.9365887014541304,
+          "auc_std": 0.01820443632112854,
+          "time_mean": 2.759498100000201
         }
       }
     },
@@ -349,39 +349,39 @@
       "short_name": "Adult Census",
       "results": {
         "CART": {
-          "acc_mean": 83.23,
-          "acc_std": 1.09,
-          "auc_mean": 0.8723,
-          "auc_std": 0.0136,
-          "time_mean": 0.41
+          "acc_mean": 83.23333333333333,
+          "acc_std": 1.0883218478209684,
+          "auc_mean": 0.8723045351035209,
+          "auc_std": 0.013580560420659768,
+          "time_mean": 0.3736523800020223
         },
         "XGBoost": {
-          "acc_mean": 84.73,
-          "acc_std": 1.1,
-          "auc_mean": 0.909,
-          "auc_std": 0.0107,
-          "time_mean": 0.9
+          "acc_mean": 84.73333333333333,
+          "acc_std": 1.1035296904831222,
+          "auc_mean": 0.9090009088405742,
+          "auc_std": 0.010692072839227696,
+          "time_mean": 0.9234176199999637
         },
         "LightGBM": {
-          "acc_mean": 84.83,
-          "acc_std": 0.67,
-          "auc_mean": 0.9099,
-          "auc_std": 0.0117,
-          "time_mean": 0.67
+          "acc_mean": 84.83333333333334,
+          "acc_std": 0.6749485577105511,
+          "auc_mean": 0.909927504274936,
+          "auc_std": 0.011709887412002698,
+          "time_mean": 0.6217775199984317
         },
         "CatBoost": {
-          "acc_mean": 85.07,
-          "acc_std": 0.71,
-          "auc_mean": 0.9116,
-          "auc_std": 0.0093,
-          "time_mean": 2.05
+          "acc_mean": 85.06666666666666,
+          "acc_std": 0.7118052168020824,
+          "auc_mean": 0.9116433523508591,
+          "auc_std": 0.009262234157676448,
+          "time_mean": 2.1260003999981563
         },
         "EvoGBM": {
-          "acc_mean": 84.43,
-          "acc_std": 0.9,
-          "auc_mean": 0.9079,
-          "auc_std": 0.0091,
-          "time_mean": 8.7
+          "acc_mean": 84.43333333333334,
+          "acc_std": 0.8981462390204951,
+          "auc_mean": 0.9079180039730648,
+          "auc_std": 0.009051421980941908,
+          "time_mean": 3.9805775000000723
         }
       }
     },
@@ -391,39 +391,39 @@
       "short_name": "Heart Statlog",
       "results": {
         "CART": {
-          "acc_mean": 74.07,
-          "acc_std": 10.67,
-          "auc_mean": 0.789,
-          "auc_std": 0.0738,
-          "time_mean": 0.11
+          "acc_mean": 74.07407407407409,
+          "acc_std": 10.67026688213921,
+          "auc_mean": 0.7890277777777779,
+          "auc_std": 0.07375170012687805,
+          "time_mean": 0.11358492000144907
         },
         "XGBoost": {
-          "acc_mean": 79.63,
-          "acc_std": 5.62,
-          "auc_mean": 0.8661,
-          "auc_std": 0.0371,
-          "time_mean": 0.37
+          "acc_mean": 79.62962962962963,
+          "acc_std": 5.616944773371522,
+          "auc_mean": 0.8661111111111112,
+          "auc_std": 0.03712882145606086,
+          "time_mean": 0.48821549999993297
         },
         "LightGBM": {
-          "acc_mean": 80.74,
-          "acc_std": 5.44,
-          "auc_mean": 0.8656,
-          "auc_std": 0.026,
-          "time_mean": 0.19
+          "acc_mean": 80.74074074074073,
+          "acc_std": 5.443310539518172,
+          "auc_mean": 0.8655555555555555,
+          "auc_std": 0.02597482161680214,
+          "time_mean": 0.2045467000018107
         },
         "CatBoost": {
-          "acc_mean": 84.07,
-          "acc_std": 3.01,
-          "auc_mean": 0.8931,
-          "auc_std": 0.0282,
-          "time_mean": 1.25
+          "acc_mean": 84.07407407407406,
+          "acc_std": 3.008903112828133,
+          "auc_mean": 0.8930555555555555,
+          "auc_std": 0.028246052930858117,
+          "time_mean": 1.4215809400004218
         },
         "EvoGBM": {
-          "acc_mean": 81.11,
-          "acc_std": 5.16,
-          "auc_mean": 0.8744,
-          "auc_std": 0.0412,
-          "time_mean": 2.44
+          "acc_mean": 81.11111111111111,
+          "acc_std": 5.158662324883006,
+          "auc_mean": 0.8744444444444446,
+          "auc_std": 0.041187991178059984,
+          "time_mean": 2.1701476000016555
         }
       }
     },
@@ -433,39 +433,39 @@
       "short_name": "Sonar",
       "results": {
         "CART": {
-          "acc_mean": 72.11,
-          "acc_std": 4.9,
-          "auc_mean": 0.7643,
-          "auc_std": 0.059,
-          "time_mean": 0.26
+          "acc_mean": 72.11382113821138,
+          "acc_std": 4.903478872220094,
+          "auc_mean": 0.7642744955273559,
+          "auc_std": 0.059030776741786514,
+          "time_mean": 0.2424377600022126
         },
         "XGBoost": {
-          "acc_mean": 85.1,
-          "acc_std": 7.73,
-          "auc_mean": 0.9177,
-          "auc_std": 0.0397,
-          "time_mean": 0.76
+          "acc_mean": 85.09872241579559,
+          "acc_std": 7.73048166237959,
+          "auc_mean": 0.9176679841897233,
+          "auc_std": 0.039704762999516204,
+          "time_mean": 0.8165780800016365
         },
         "LightGBM": {
-          "acc_mean": 85.59,
-          "acc_std": 5.41,
-          "auc_mean": 0.9465,
-          "auc_std": 0.0472,
-          "time_mean": 0.34
+          "acc_mean": 85.58652729384437,
+          "acc_std": 5.406176581385849,
+          "auc_mean": 0.9464510089452881,
+          "auc_std": 0.04722852211827179,
+          "time_mean": 0.3558599600015441
         },
         "CatBoost": {
-          "acc_mean": 84.67,
-          "acc_std": 7.25,
-          "auc_mean": 0.9463,
-          "auc_std": 0.06,
-          "time_mean": 2.45
+          "acc_mean": 84.66898954703834,
+          "acc_std": 7.251052558711051,
+          "auc_mean": 0.9463241106719368,
+          "auc_std": 0.05996391468282418,
+          "time_mean": 2.668894500001625
         },
         "EvoGBM": {
-          "acc_mean": 86.09,
-          "acc_std": 6.6,
-          "auc_mean": 0.9439,
-          "auc_std": 0.038,
-          "time_mean": 2.59
+          "acc_mean": 86.08594657375144,
+          "acc_std": 6.603949305158082,
+          "auc_mean": 0.9439224048262951,
+          "auc_std": 0.037958142184325507,
+          "time_mean": 2.2790349200018682
         }
       }
     },
@@ -475,39 +475,39 @@
       "short_name": "Spambase",
       "results": {
         "CART": {
-          "acc_mean": 91.52,
-          "acc_std": 0.88,
-          "auc_mean": 0.9365,
-          "auc_std": 0.0048,
-          "time_mean": 0.62
+          "acc_mean": 91.52379266392863,
+          "acc_std": 0.8753973075895972,
+          "auc_mean": 0.936543900449073,
+          "auc_std": 0.004834992067612709,
+          "time_mean": 0.6163006800008588
         },
         "XGBoost": {
-          "acc_mean": 95.15,
-          "acc_std": 0.62,
-          "auc_mean": 0.9868,
-          "auc_std": 0.0026,
-          "time_mean": 1.28
+          "acc_mean": 95.15342491620639,
+          "acc_std": 0.6191567570483691,
+          "auc_mean": 0.9867500714826211,
+          "auc_std": 0.0026317460226048675,
+          "time_mean": 1.4518942199996672
         },
         "LightGBM": {
-          "acc_mean": 95.11,
-          "acc_std": 0.76,
-          "auc_mean": 0.9876,
-          "auc_std": 0.0026,
-          "time_mean": 0.78
+          "acc_mean": 95.10987584383705,
+          "acc_std": 0.7615826932242594,
+          "auc_mean": 0.9876057173087235,
+          "auc_std": 0.002594041156701707,
+          "time_mean": 0.8343675199997961
         },
         "CatBoost": {
-          "acc_mean": 94.89,
-          "acc_std": 0.37,
-          "auc_mean": 0.9862,
-          "auc_std": 0.0034,
-          "time_mean": 3.42
+          "acc_mean": 94.89250814332249,
+          "acc_std": 0.36879541415182726,
+          "auc_mean": 0.9861715089930969,
+          "auc_std": 0.0034442713031287314,
+          "time_mean": 3.595081880000362
         },
         "EvoGBM": {
-          "acc_mean": 94.63,
-          "acc_std": 0.4,
-          "auc_mean": 0.985,
-          "auc_std": 0.0026,
-          "time_mean": 8.0
+          "acc_mean": 94.63166218193835,
+          "acc_std": 0.4035199457798739,
+          "auc_mean": 0.9849909655205746,
+          "auc_std": 0.002638628212069205,
+          "time_mean": 4.17384255999932
         }
       }
     },
@@ -517,39 +517,39 @@
       "short_name": "QSAR Biodeg.",
       "results": {
         "CART": {
-          "acc_mean": 81.99,
-          "acc_std": 1.08,
-          "auc_mean": 0.854,
-          "auc_std": 0.0167,
-          "time_mean": 0.29
+          "acc_mean": 81.99052132701422,
+          "acc_std": 1.0807350000939688,
+          "auc_mean": 0.8540289941085362,
+          "auc_std": 0.016686897542630686,
+          "time_mean": 0.26256198000191944
         },
         "XGBoost": {
-          "acc_mean": 86.73,
-          "acc_std": 0.67,
-          "auc_mean": 0.9295,
-          "auc_std": 0.0144,
-          "time_mean": 0.9
+          "acc_mean": 86.7298578199052,
+          "acc_std": 0.670243394489617,
+          "auc_mean": 0.9295006529987277,
+          "auc_std": 0.014403546621196254,
+          "time_mean": 0.8811564400006319
         },
         "LightGBM": {
-          "acc_mean": 87.3,
-          "acc_std": 1.25,
-          "auc_mean": 0.9314,
-          "auc_std": 0.0117,
-          "time_mean": 0.57
+          "acc_mean": 87.29857819905212,
+          "acc_std": 1.250322839646718,
+          "auc_mean": 0.9313898941209204,
+          "auc_std": 0.011724910727588248,
+          "time_mean": 0.4405391600012081
         },
         "CatBoost": {
-          "acc_mean": 87.68,
-          "acc_std": 1.16,
-          "auc_mean": 0.9335,
-          "auc_std": 0.0129,
-          "time_mean": 2.58
+          "acc_mean": 87.67772511848341,
+          "acc_std": 1.1608956126934526,
+          "auc_mean": 0.9335120836932063,
+          "auc_std": 0.012859613770023709,
+          "time_mean": 2.6184327000024497
         },
         "EvoGBM": {
-          "acc_mean": 87.58,
-          "acc_std": 1.51,
-          "auc_mean": 0.9377,
-          "auc_std": 0.0113,
-          "time_mean": 4.39
+          "acc_mean": 87.58293838862559,
+          "acc_std": 1.5106518910435325,
+          "auc_mean": 0.9377240380733642,
+          "auc_std": 0.011329661148545623,
+          "time_mean": 2.726407740000286
         }
       }
     },
@@ -559,39 +559,39 @@
       "short_name": "Blood Transfusion",
       "results": {
         "CART": {
-          "acc_mean": 79.68,
-          "acc_std": 1.22,
-          "auc_mean": 0.719,
-          "auc_std": 0.0145,
-          "time_mean": 0.09
+          "acc_mean": 79.68053691275168,
+          "acc_std": 1.2184739094983001,
+          "auc_mean": 0.7190253411306042,
+          "auc_std": 0.014494927308803111,
+          "time_mean": 0.09201459999894723
         },
         "XGBoost": {
-          "acc_mean": 77.14,
-          "acc_std": 1.9,
-          "auc_mean": 0.7311,
-          "auc_std": 0.0215,
-          "time_mean": 0.52
+          "acc_mean": 77.13557046979865,
+          "acc_std": 1.9005632834659065,
+          "auc_mean": 0.7311201615148983,
+          "auc_std": 0.021541588841258133,
+          "time_mean": 0.4727141599985771
         },
         "LightGBM": {
-          "acc_mean": 77.01,
-          "acc_std": 0.63,
-          "auc_mean": 0.7363,
-          "auc_std": 0.0232,
-          "time_mean": 0.28
+          "acc_mean": 77.00671140939599,
+          "acc_std": 0.6294969693691086,
+          "auc_mean": 0.7363485101642995,
+          "auc_std": 0.023169475333440517,
+          "time_mean": 0.19969831999915186
         },
         "CatBoost": {
-          "acc_mean": 77.54,
-          "acc_std": 2.77,
-          "auc_mean": 0.755,
-          "auc_std": 0.0214,
-          "time_mean": 1.29
+          "acc_mean": 77.53825503355705,
+          "acc_std": 2.767405481513262,
+          "auc_mean": 0.7550118351434141,
+          "auc_std": 0.021365911996783366,
+          "time_mean": 1.4266989999989164
         },
         "EvoGBM": {
-          "acc_mean": 78.61,
-          "acc_std": 1.2,
-          "auc_mean": 0.757,
-          "auc_std": 0.0248,
-          "time_mean": 3.12
+          "acc_mean": 78.60939597315436,
+          "acc_std": 1.1986322483981025,
+          "auc_mean": 0.7569653299916458,
+          "auc_std": 0.024803029119688572,
+          "time_mean": 2.392753079997783
         }
       }
     },
@@ -601,39 +601,39 @@
       "short_name": "Bank Marketing",
       "results": {
         "CART": {
-          "acc_mean": 88.43,
-          "acc_std": 1.11,
-          "auc_mean": 0.7598,
-          "auc_std": 0.0125,
-          "time_mean": 0.4
+          "acc_mean": 88.43333333333334,
+          "acc_std": 1.113552872565999,
+          "auc_mean": 0.7598223034393543,
+          "auc_std": 0.012463078182421095,
+          "time_mean": 0.40938352000230227
         },
         "XGBoost": {
-          "acc_mean": 89.53,
-          "acc_std": 1.36,
-          "auc_mean": 0.8973,
-          "auc_std": 0.0192,
-          "time_mean": 0.83
+          "acc_mean": 89.53333333333333,
+          "acc_std": 1.3556466271775163,
+          "auc_mean": 0.8972680289031689,
+          "auc_std": 0.019233431375799786,
+          "time_mean": 1.0514318000001368
         },
         "LightGBM": {
-          "acc_mean": 89.7,
-          "acc_std": 1.86,
-          "auc_mean": 0.8999,
-          "auc_std": 0.0221,
-          "time_mean": 0.6
+          "acc_mean": 89.69999999999999,
+          "acc_std": 1.8601075237738274,
+          "auc_mean": 0.8998843515851324,
+          "auc_std": 0.02212069489169082,
+          "time_mean": 0.6480206799969892
         },
         "CatBoost": {
           "acc_mean": 89.6,
-          "acc_std": 1.33,
-          "auc_mean": 0.8994,
-          "auc_std": 0.0206,
-          "time_mean": 1.97
+          "acc_std": 1.3274871834493223,
+          "auc_mean": 0.8994425914189706,
+          "auc_std": 0.020637555360706557,
+          "time_mean": 2.1611010400025408
         },
         "EvoGBM": {
-          "acc_mean": 89.53,
-          "acc_std": 1.1,
-          "auc_mean": 0.9003,
-          "auc_std": 0.0152,
-          "time_mean": 7.76
+          "acc_mean": 89.53333333333333,
+          "acc_std": 1.0974718422102878,
+          "auc_mean": 0.9003104273893889,
+          "auc_std": 0.015153397465879612,
+          "time_mean": 4.0904888199991545
         }
       }
     }

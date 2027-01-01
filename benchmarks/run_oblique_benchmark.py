@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from lightgbm import LGBMClassifier
 from xgboost import XGBClassifier
 
+from benchmarks._warmup import warm_up_models
 from evogbm import EvoGBMClassifier
 
 
@@ -57,17 +58,11 @@ def encode_fold_numeric(X_tr, X_te, cat_cols):
     return out_tr, out_te
 
 
-def warmup_jit():
-    Xc, yc = load_breast_cancer(return_X_y=True)
-    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, oblique=False, random_state=42).fit(Xc[:60], yc[:60])
-    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, oblique=True, random_state=42).fit(Xc[:60], yc[:60])
-
-
 def run_oblique_experiment():
     print("\n" + "=" * 80)
     print("      EVOGBM 5-FOLD CV ABLATION STUDY (OBLIQUE=FALSE VS OBLIQUE=TRUE)     ")
     print("=" * 80)
-    warmup_jit()
+    warm_up_models()
 
     X_diag, y_diag = generate_rotated_hyperplane(n_samples=1500, noise=0.04)
     cancer = load_breast_cancer()

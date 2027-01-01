@@ -20,28 +20,19 @@ import time
 import warnings
 
 import numpy as np
-import pandas as pd
 from catboost import CatBoostClassifier, CatBoostRegressor
 from lightgbm import LGBMClassifier, LGBMRegressor
 from scipy.stats import friedmanchisquare, rankdata, wilcoxon
-from sklearn.datasets import load_breast_cancer
 from sklearn.metrics import accuracy_score, f1_score, mean_squared_error, r2_score, roc_auc_score
 from sklearn.model_selection import KFold, StratifiedKFold
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 from xgboost import XGBClassifier, XGBRegressor
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from benchmarks._warmup import warm_up_models
 from benchmarks.datasets_30 import load_all_datasets, prepare_baseline_matrices
 from evogbm import EvoGBMClassifier, EvoGBMRegressor
 from evogbm.core._genetics import get_tree_topology
-
-
-def warmup_jit():
-    Xc, yc = load_breast_cancer(return_X_y=True)
-    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, random_state=42).fit(Xc[:60], yc[:60])
-    EvoGBMRegressor(n_estimators=2, population_size=10, generations=2, max_nodes=25, random_state=42).fit(Xc[:60], yc[:60].astype(np.float32))
-    df_cat = pd.DataFrame({"c": ["a", "b", "c"] * 20, "x": np.linspace(-1, 1, 60, dtype=np.float32)})
-    EvoGBMClassifier(n_estimators=2, population_size=10, generations=2, cat_features=[0], random_state=42).fit(df_cat, np.array([0, 1, 0] * 20))
 
 
 def holm_bonferroni(pvals):
@@ -304,7 +295,7 @@ def main():
     print("=" * 72)
     print("  EVOGBM 30-DATASET FIXED-BUDGET 5-FOLD CV BENCHMARK SUITE")
     print("=" * 72)
-    warmup_jit()
+    warm_up_models()
     bundles = load_all_datasets()
     models_order = ["CART", "XGBoost", "LightGBM", "CatBoost", "EvoGBM"]
 
