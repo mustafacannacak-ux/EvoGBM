@@ -6,7 +6,7 @@ about 500,000 rows. Everything runs on the CPU (AMD Ryzen 7 9700X).
 
 **In short:** on small tables EvoGBM performs on a par with the established
 boosting libraries and trains more slowly. On large tables LightGBM and XGBoost
-are better in every respect.
+are more accurate and train much faster.
 
 ## Small tables
 
