@@ -1,0 +1,4631 @@
+{
+ "summary": {
+  "evaluations_per_tree": 816,
+  "loss": [
+   {
+    "first": "genetic, two features",
+    "second": "genetic, one feature",
+    "n": 29,
+    "first_better": 26,
+    "mean_change_pct": -5.050331112822624,
+    "median_change_pct": -2.551088713039784,
+    "p_two_sided": 1.996755599975586e-06,
+    "p_holm": 3.993511199951172e-06
+   },
+   {
+    "first": "random, two features",
+    "second": "random, one feature",
+    "n": 29,
+    "first_better": 24,
+    "mean_change_pct": -3.290536981755422,
+    "median_change_pct": -1.3353747664285431,
+    "p_two_sided": 0.0012797452509403229,
+    "p_holm": 0.0012797452509403229
+   },
+   {
+    "first": "genetic, two features",
+    "second": "random, two features",
+    "n": 29,
+    "first_better": 26,
+    "mean_change_pct": -9.001398315024542,
+    "median_change_pct": -5.892244867710229,
+    "p_two_sided": 2.0489096641540527e-07,
+    "p_holm": 8.195638656616211e-07
+   },
+   {
+    "first": "genetic, one feature",
+    "second": "random, one feature",
+    "n": 29,
+    "first_better": 26,
+    "mean_change_pct": -7.314833137311028,
+    "median_change_pct": -3.9224275462562583,
+    "p_two_sided": 1.1436641216278076e-06,
+    "p_holm": 3.430992364883423e-06
+   }
+  ],
+  "train_loss": [
+   {
+    "first": "genetic, two features",
+    "second": "genetic, one feature",
+    "n": 29,
+    "first_better": 28,
+    "mean_change_pct": -8.645742775388308,
+    "median_change_pct": -8.109834244552172,
+    "p_two_sided": 7.450580596923828e-09,
+    "p_holm": 1.4901161193847656e-08
+   },
+   {
+    "first": "random, two features",
+    "second": "random, one feature",
+    "n": 29,
+    "first_better": 26,
+    "mean_change_pct": -4.494670865092285,
+    "median_change_pct": -3.5357062670176687,
+    "p_two_sided": 6.843358278274536e-05,
+    "p_holm": 6.843358278274536e-05
+   },
+   {
+    "first": "genetic, two features",
+    "second": "random, two features",
+    "n": 29,
+    "first_better": 29,
+    "mean_change_pct": -21.72108395616442,
+    "median_change_pct": -18.337913756030556,
+    "p_two_sided": 3.725290298461914e-09,
+    "p_holm": 1.4901161193847656e-08
+   },
+   {
+    "first": "genetic, one feature",
+    "second": "random, one feature",
+    "n": 29,
+    "first_better": 29,
+    "mean_change_pct": -18.164146168809232,
+    "median_change_pct": -15.293300836400414,
+    "p_two_sided": 3.725290298461914e-09,
+    "p_holm": 1.4901161193847656e-08
+   }
+  ]
+ },
+ "runs": {
+  "titanic": {
+   "name": "Titanic Survival",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.40874136090278623,
+      "loss": 0.4416100992441449,
+      "accuracy": 80.29042730543127,
+      "auc": 0.8583424967410475
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4182619035243988,
+      "loss": 0.44386404951143793,
+      "accuracy": 79.98508379398088,
+      "auc": 0.8523559159573653
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43346630930900576,
+      "loss": 0.45179317705298533,
+      "accuracy": 80.67298411862771,
+      "auc": 0.8480487692661607
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4355038821697235,
+      "loss": 0.4542522249199027,
+      "accuracy": 79.44985522505922,
+      "auc": 0.8414049919484702
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4103361666202545,
+      "loss": 0.44341705752176785,
+      "accuracy": 80.51855751513556,
+      "auc": 0.8574852005214323
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.41745672225952146,
+      "loss": 0.446241484112219,
+      "accuracy": 79.60194203152876,
+      "auc": 0.8547043938348287
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43119136095046995,
+      "loss": 0.4481066082248887,
+      "accuracy": 79.9842063700974,
+      "auc": 0.85302871712292
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.43276097178459166,
+      "loss": 0.44940002982998595,
+      "accuracy": 79.83182708900002,
+      "auc": 0.8528055363852467
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4089557647705078,
+      "loss": 0.44193609386234367,
+      "accuracy": 80.74785762335117,
+      "auc": 0.8600327812284334
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.41736027002334597,
+      "loss": 0.4449616938727079,
+      "accuracy": 80.06141967184347,
+      "auc": 0.8536725711218465
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43042261600494386,
+      "loss": 0.4485670322521621,
+      "accuracy": 80.06024977333216,
+      "auc": 0.8478046545510314
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.43576033115386964,
+      "loss": 0.4533137923961901,
+      "accuracy": 80.06112719721564,
+      "auc": 0.8405269151138717
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4093825876712799,
+      "loss": 0.4417885089673198,
+      "accuracy": 80.3673481325495,
+      "auc": 0.8580507629782993
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4169966340065002,
+      "loss": 0.4437879287727666,
+      "accuracy": 79.75753853353221,
+      "auc": 0.8568661145617668
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.42950767278671265,
+      "loss": 0.44891279738826617,
+      "accuracy": 79.75724605890439,
+      "auc": 0.8542791580400276
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.43596104383468626,
+      "loss": 0.4522686595300643,
+      "accuracy": 79.98625369249217,
+      "auc": 0.8482591442374051
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.40879849195480344,
+      "loss": 0.4380238690881192,
+      "accuracy": 80.13717060045039,
+      "auc": 0.8558531554328657
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.41635351777076723,
+      "loss": 0.4416051107624087,
+      "accuracy": 80.36559328478253,
+      "auc": 0.8567270531400967
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4307026624679565,
+      "loss": 0.4490331750987653,
+      "accuracy": 79.98420637009738,
+      "auc": 0.8492171612606395
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4329709351062775,
+      "loss": 0.4464747162918864,
+      "accuracy": 80.51855751513557,
+      "auc": 0.8512785445901387
+     }
+    }
+   }
+  },
+  "german_credit": {
+   "name": "German Credit Risk",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.437275367975235,
+      "loss": 0.5188547299221067,
+      "accuracy": 73.9,
+      "auc": 0.7688095238095238
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4482548892498016,
+      "loss": 0.5236496635448782,
+      "accuracy": 73.0,
+      "auc": 0.7617619047619049
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4795359015464783,
+      "loss": 0.5274031611611745,
+      "accuracy": 73.7,
+      "auc": 0.7620238095238097
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4833044409751892,
+      "loss": 0.5235357770844413,
+      "accuracy": 74.1,
+      "auc": 0.7695
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43682039976119996,
+      "loss": 0.5227100952713994,
+      "accuracy": 72.0,
+      "auc": 0.7610238095238095
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4499456942081451,
+      "loss": 0.522289759421559,
+      "accuracy": 72.0,
+      "auc": 0.7623214285714285
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4792111277580261,
+      "loss": 0.5216908096406778,
+      "accuracy": 74.3,
+      "auc": 0.7653095238095238
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4824265718460083,
+      "loss": 0.5230643173740168,
+      "accuracy": 73.1,
+      "auc": 0.7645833333333334
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4369174540042877,
+      "loss": 0.5184704994235746,
+      "accuracy": 73.2,
+      "auc": 0.7652976190476191
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4500737369060516,
+      "loss": 0.5181991296791053,
+      "accuracy": 73.6,
+      "auc": 0.767095238095238
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.47817609906196595,
+      "loss": 0.5184479019831577,
+      "accuracy": 73.5,
+      "auc": 0.7723095238095239
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.48360416293144226,
+      "loss": 0.5260755119170725,
+      "accuracy": 72.4,
+      "auc": 0.7583928571428571
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43834432363510134,
+      "loss": 0.5154125298677432,
+      "accuracy": 74.5,
+      "auc": 0.7688095238095237
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.45151654481887815,
+      "loss": 0.5162092474929116,
+      "accuracy": 73.5,
+      "auc": 0.7687142857142857
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.48090254664421084,
+      "loss": 0.5174228384133875,
+      "accuracy": 74.9,
+      "auc": 0.7756666666666667
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4834770202636719,
+      "loss": 0.520234566284602,
+      "accuracy": 73.6,
+      "auc": 0.7717142857142856
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43774800896644595,
+      "loss": 0.5135920895887918,
+      "accuracy": 75.4,
+      "auc": 0.7702857142857144
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.449136483669281,
+      "loss": 0.5186987107131749,
+      "accuracy": 73.3,
+      "auc": 0.7638809523809524
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.48017573952674864,
+      "loss": 0.5180302107282821,
+      "accuracy": 74.0,
+      "auc": 0.7710952380952382
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4850310027599335,
+      "loss": 0.5204674613670509,
+      "accuracy": 74.2,
+      "auc": 0.7673809523809524
+     }
+    }
+   }
+  },
+  "wdbc": {
+   "name": "Breast Cancer (WDBC)",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07255968004465103,
+      "loss": 0.11613474264008379,
+      "accuracy": 96.13879832324173,
+      "auc": 0.9946464532240817
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08436678647994995,
+      "loss": 0.1308061877456423,
+      "accuracy": 95.96025461884801,
+      "auc": 0.9923030430645892
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.10322611331939698,
+      "loss": 0.1356407768711814,
+      "accuracy": 95.96025461884801,
+      "auc": 0.9914638563508529
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11143277585506439,
+      "loss": 0.13786448684211722,
+      "accuracy": 95.60782487191429,
+      "auc": 0.9930557938500945
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07366932183504105,
+      "loss": 0.11791798847964445,
+      "accuracy": 96.48501785437044,
+      "auc": 0.992301894918174
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08609385341405869,
+      "loss": 0.1321623482262897,
+      "accuracy": 95.96025461884798,
+      "auc": 0.9928299772796988
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.10350112915039063,
+      "loss": 0.13029456314546028,
+      "accuracy": 96.66045645086167,
+      "auc": 0.9933540736234807
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11453123092651367,
+      "loss": 0.14820970736628641,
+      "accuracy": 94.73063188945817,
+      "auc": 0.9899886181862925
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07429636716842651,
+      "loss": 0.11078057170967548,
+      "accuracy": 97.18677224033534,
+      "auc": 0.9954338000440195
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08540351837873458,
+      "loss": 0.12733690301605022,
+      "accuracy": 96.13569321533923,
+      "auc": 0.9941229201219375
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1022470846772194,
+      "loss": 0.1288642978507335,
+      "accuracy": 97.01288619779537,
+      "auc": 0.9935876239348234
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11337063312530518,
+      "loss": 0.14540236665243186,
+      "accuracy": 95.60471976401179,
+      "auc": 0.9917405379737513
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07428867518901824,
+      "loss": 0.1133614172527377,
+      "accuracy": 96.66356155876416,
+      "auc": 0.9930923395671185
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.0856884852051735,
+      "loss": 0.12564911981529484,
+      "accuracy": 95.60937742586555,
+      "auc": 0.9925632390380178
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.09984479397535324,
+      "loss": 0.12586305885144555,
+      "accuracy": 96.66356155876416,
+      "auc": 0.9930252704859649
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11255889385938644,
+      "loss": 0.14158332470855003,
+      "accuracy": 95.78481602235676,
+      "auc": 0.9911182642799086
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07472589761018752,
+      "loss": 0.11498533216328996,
+      "accuracy": 97.18987734823784,
+      "auc": 0.993759131013471
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08348921537399293,
+      "loss": 0.12602129013063507,
+      "accuracy": 96.30802670392795,
+      "auc": 0.9938115341489071
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.09982740432024002,
+      "loss": 0.12666326402160666,
+      "accuracy": 96.30957925787922,
+      "auc": 0.9935413947942606
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11334687620401382,
+      "loss": 0.14559165548163716,
+      "accuracy": 94.90296537804689,
+      "auc": 0.9913814064403648
+     }
+    }
+   }
+  },
+  "banknote": {
+   "name": "Banknote Auth.",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.04818321391940117,
+      "loss": 0.05300448126572519,
+      "accuracy": 99.56204379562044,
+      "auc": 0.9999784296807593
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08450590223073959,
+      "loss": 0.09298305386234942,
+      "accuracy": 98.8337093563371,
+      "auc": 0.9993967359736532
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07952191084623336,
+      "loss": 0.08262297905161249,
+      "accuracy": 98.90617120106171,
+      "auc": 0.9999569298527579
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11990821212530137,
+      "loss": 0.12761872701304738,
+      "accuracy": 97.95912408759122,
+      "auc": 0.9984611762450163
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.047984900325536727,
+      "loss": 0.053728402867945745,
+      "accuracy": 99.70829462508296,
+      "auc": 1.0
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08343046456575394,
+      "loss": 0.09031693959917089,
+      "accuracy": 99.19761114797612,
+      "auc": 0.9996236472731169
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.08520427942276002,
+      "loss": 0.08845750880454403,
+      "accuracy": 99.41712010617121,
+      "auc": 0.9999352890422779
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.12266700118780136,
+      "loss": 0.1302055336453017,
+      "accuracy": 97.9593895155939,
+      "auc": 0.9989032972982118
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.04669192284345627,
+      "loss": 0.05046278910807926,
+      "accuracy": 99.78155275381553,
+      "auc": 1.0
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.084786556661129,
+      "loss": 0.09430083894510873,
+      "accuracy": 98.90670205706701,
+      "auc": 0.9993874311300592
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.08161217123270034,
+      "loss": 0.08509979548678388,
+      "accuracy": 99.49011280690112,
+      "auc": 0.9999035679845708
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11706165075302125,
+      "loss": 0.12189074356436154,
+      "accuracy": 98.03238221632382,
+      "auc": 0.9993009383793782
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.04526484459638595,
+      "loss": 0.049383554769075626,
+      "accuracy": 99.7085600530856,
+      "auc": 0.9999677150123784
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08527683764696121,
+      "loss": 0.0922641136229984,
+      "accuracy": 98.68719309887193,
+      "auc": 0.999321733294986
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.08198351413011551,
+      "loss": 0.08656483256417187,
+      "accuracy": 98.97969475779696,
+      "auc": 0.9999029335634168
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.1157398596405983,
+      "loss": 0.12055791064744441,
+      "accuracy": 98.0313205043132,
+      "auc": 0.9989019579646643
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.04706779718399048,
+      "loss": 0.05129615646807371,
+      "accuracy": 99.7085600530856,
+      "auc": 1.0
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.0856776311993599,
+      "loss": 0.09466551375455821,
+      "accuracy": 98.10431320504313,
+      "auc": 0.9993427396843121
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.08249474614858628,
+      "loss": 0.0880979667416276,
+      "accuracy": 99.12541473125415,
+      "auc": 0.9998280013759888
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11666708588600158,
+      "loss": 0.12146314379712453,
+      "accuracy": 98.32329130723289,
+      "auc": 0.9992888843774497
+     }
+    }
+   }
+  },
+  "ionosphere": {
+   "name": "Ionosphere Radar",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.15212219059467316,
+      "loss": 0.2424593394160564,
+      "accuracy": 93.158953722334,
+      "auc": 0.9698256410256411
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.16910524368286134,
+      "loss": 0.25027228929487305,
+      "accuracy": 92.30583501006036,
+      "auc": 0.9676239316239317
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21767719686031342,
+      "loss": 0.269658234464949,
+      "accuracy": 92.30181086519113,
+      "auc": 0.969476923076923
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22570319175720216,
+      "loss": 0.2828562169251068,
+      "accuracy": 91.16700201207243,
+      "auc": 0.9563418803418802
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.15007282495498658,
+      "loss": 0.2475176492934132,
+      "accuracy": 92.01609657947688,
+      "auc": 0.9728273504273502
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.16679576635360718,
+      "loss": 0.2553756771137384,
+      "accuracy": 92.29778672032194,
+      "auc": 0.964294017094017
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21090971529483796,
+      "loss": 0.26564360255659053,
+      "accuracy": 92.86921529175052,
+      "auc": 0.9651692307692306
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22627459168434144,
+      "loss": 0.2989539995560754,
+      "accuracy": 91.16297786720322,
+      "auc": 0.953497435897436
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1495523363351822,
+      "loss": 0.23803374815533224,
+      "accuracy": 93.1549295774648,
+      "auc": 0.9689777777777777
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.16456425487995147,
+      "loss": 0.25035926075060566,
+      "accuracy": 91.73038229376257,
+      "auc": 0.962434188034188
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21430778205394746,
+      "loss": 0.2720256827168341,
+      "accuracy": 92.30985915492957,
+      "auc": 0.9632957264957266
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.21947964131832123,
+      "loss": 0.28459988136019787,
+      "accuracy": 91.16297786720322,
+      "auc": 0.9576752136752136
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.15026056170463561,
+      "loss": 0.22911409682764453,
+      "accuracy": 93.4486921529175,
+      "auc": 0.9718632478632477
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.1698672205209732,
+      "loss": 0.24439930702438364,
+      "accuracy": 92.59154929577467,
+      "auc": 0.9683555555555555
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21501687169075012,
+      "loss": 0.2748380556300257,
+      "accuracy": 91.4446680080483,
+      "auc": 0.9599794871794872
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22461904883384703,
+      "loss": 0.2814343751949905,
+      "accuracy": 90.59557344064386,
+      "auc": 0.9526085470085471
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1505299061536789,
+      "loss": 0.23018118785205632,
+      "accuracy": 92.59154929577464,
+      "auc": 0.9772034188034187
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.16630726158618928,
+      "loss": 0.24865247674166385,
+      "accuracy": 91.73440643863178,
+      "auc": 0.9645196581196581
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21611507833003998,
+      "loss": 0.27139690311362685,
+      "accuracy": 93.15895372233402,
+      "auc": 0.9680341880341882
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22486256062984467,
+      "loss": 0.2766487460568044,
+      "accuracy": 91.45271629778672,
+      "auc": 0.9611863247863248
+     }
+    }
+   }
+  },
+  "pima": {
+   "name": "Pima Diabetes",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3870473265647888,
+      "loss": 0.4783720885393796,
+      "accuracy": 76.94762753586284,
+      "auc": 0.8348385744234801
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4027440309524536,
+      "loss": 0.48303790141171155,
+      "accuracy": 76.16670910788557,
+      "auc": 0.8297295597484278
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4277545750141144,
+      "loss": 0.48196323284629106,
+      "accuracy": 77.20821661998133,
+      "auc": 0.8322215234102026
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.43555408120155337,
+      "loss": 0.4812079981343631,
+      "accuracy": 76.5571683218742,
+      "auc": 0.8345394828791054
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3884173512458801,
+      "loss": 0.4708807415967592,
+      "accuracy": 77.07749766573296,
+      "auc": 0.8426491963661775
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4054135024547577,
+      "loss": 0.47338907812924286,
+      "accuracy": 76.94592988710636,
+      "auc": 0.8400964360587002
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43047143816947936,
+      "loss": 0.4841317847636028,
+      "accuracy": 75.77370342076225,
+      "auc": 0.8333522012578616
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4355282008647919,
+      "loss": 0.48384558306472947,
+      "accuracy": 76.16840675664206,
+      "auc": 0.834574423480084
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3855286717414856,
+      "loss": 0.47679047101668404,
+      "accuracy": 76.69382904677022,
+      "auc": 0.8381432564640111
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.40286108255386355,
+      "loss": 0.48344510359192816,
+      "accuracy": 76.95102283337579,
+      "auc": 0.8293011879804333
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4297828674316406,
+      "loss": 0.4827743520338751,
+      "accuracy": 76.82030387912741,
+      "auc": 0.8322900069881202
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4349778175354004,
+      "loss": 0.4882675565388275,
+      "accuracy": 76.43069348951704,
+      "auc": 0.8284696016771489
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.38750664591789247,
+      "loss": 0.4776769599967598,
+      "accuracy": 75.91206179441473,
+      "auc": 0.8352120894479385
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4047292649745941,
+      "loss": 0.471403843046442,
+      "accuracy": 77.3482726423903,
+      "auc": 0.8395985324947588
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.42838926911354064,
+      "loss": 0.47484060490662594,
+      "accuracy": 76.3033698327816,
+      "auc": 0.8401118099231308
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.43720325231552126,
+      "loss": 0.4825978600250376,
+      "accuracy": 75.9137594431712,
+      "auc": 0.8348036338225018
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.38676769137382505,
+      "loss": 0.4859336291955989,
+      "accuracy": 75.91545709192766,
+      "auc": 0.8269217330538086
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4035292148590088,
+      "loss": 0.48250377137748546,
+      "accuracy": 75.91460826754944,
+      "auc": 0.830932215234102
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.425937819480896,
+      "loss": 0.48544372319588946,
+      "accuracy": 74.6125116713352,
+      "auc": 0.8278703703703704
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4341629683971405,
+      "loss": 0.4817001825131614,
+      "accuracy": 76.0427807486631,
+      "auc": 0.8348441649196365
+     }
+    }
+   }
+  },
+  "synthetic_xor": {
+   "name": "Synthetic XOR",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.27801681160926817,
+      "loss": 0.302152790146908,
+      "accuracy": 91.33333333333333,
+      "auc": 0.9233290456113418
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2737268567085266,
+      "loss": 0.2922859430142827,
+      "accuracy": 91.5,
+      "auc": 0.9264272022224691
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.30364707112312317,
+      "loss": 0.3146685548495565,
+      "accuracy": 91.16666666666667,
+      "auc": 0.9201892252288753
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.29344213008880615,
+      "loss": 0.3039384395985138,
+      "accuracy": 91.33333333333334,
+      "auc": 0.9162302696493715
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2750770509243011,
+      "loss": 0.30237656173297645,
+      "accuracy": 91.33333333333334,
+      "auc": 0.921940342481179
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2742756426334381,
+      "loss": 0.2959686467497541,
+      "accuracy": 91.58333333333334,
+      "auc": 0.9217945728301767
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.31109136939048765,
+      "loss": 0.3268263482858657,
+      "accuracy": 89.91666666666667,
+      "auc": 0.920099479562744
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2900032579898834,
+      "loss": 0.30498889002152335,
+      "accuracy": 91.50000000000001,
+      "auc": 0.9165295513193324
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.27796208262443545,
+      "loss": 0.30042050125811215,
+      "accuracy": 91.5,
+      "auc": 0.9223501510487795
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2746954083442688,
+      "loss": 0.2900193149318964,
+      "accuracy": 91.66666666666666,
+      "auc": 0.9283027941163444
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.305445009469986,
+      "loss": 0.3172583693157099,
+      "accuracy": 90.91666666666667,
+      "auc": 0.9252185056497529
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2927854061126709,
+      "loss": 0.299726030542738,
+      "accuracy": 91.58333333333334,
+      "auc": 0.9222735918668983
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2782942414283752,
+      "loss": 0.3015047073081558,
+      "accuracy": 91.16666666666666,
+      "auc": 0.923073540714879
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2743109822273254,
+      "loss": 0.2917726232422952,
+      "accuracy": 91.58333333333334,
+      "auc": 0.9284774549712969
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3054608941078186,
+      "loss": 0.3189182325634488,
+      "accuracy": 90.75,
+      "auc": 0.9209342413273467
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2918896734714508,
+      "loss": 0.30155968950192735,
+      "accuracy": 91.5,
+      "auc": 0.924428009833121
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2776025414466858,
+      "loss": 0.3005712183021661,
+      "accuracy": 91.33333333333333,
+      "auc": 0.9238567268948182
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.27445470094680785,
+      "loss": 0.2907312647784594,
+      "accuracy": 91.66666666666666,
+      "auc": 0.9271632819620377
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3109090983867645,
+      "loss": 0.32371169303307445,
+      "accuracy": 91.0,
+      "auc": 0.9235097410653825
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.29232357144355775,
+      "loss": 0.3013684268023099,
+      "accuracy": 91.5,
+      "auc": 0.9254264771636279
+     }
+    }
+   }
+  },
+  "credit_approval": {
+   "name": "Credit Approval",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2698346793651581,
+      "loss": 0.3360530255748217,
+      "accuracy": 85.94202898550725,
+      "auc": 0.9329427843441594
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.27802422642707825,
+      "loss": 0.3336476056342042,
+      "accuracy": 87.3913043478261,
+      "auc": 0.9336650240571863
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3106368362903595,
+      "loss": 0.3451981521658199,
+      "accuracy": 86.66666666666666,
+      "auc": 0.9294368845410483
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.308612459897995,
+      "loss": 0.33988681275143573,
+      "accuracy": 87.3913043478261,
+      "auc": 0.9339786837894216
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2734935343265533,
+      "loss": 0.33024747505761026,
+      "accuracy": 85.65217391304347,
+      "auc": 0.9344704680912898
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2783702313899994,
+      "loss": 0.32883494995694573,
+      "accuracy": 86.81159420289853,
+      "auc": 0.9349702497674887
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3103540360927582,
+      "loss": 0.33768227937728235,
+      "accuracy": 85.36231884057972,
+      "auc": 0.935530639793561
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.31272867918014524,
+      "loss": 0.33811623143381203,
+      "accuracy": 85.5072463768116,
+      "auc": 0.9342973000864259
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.27229392528533936,
+      "loss": 0.3253740389893335,
+      "accuracy": 86.52173913043478,
+      "auc": 0.9372925743159399
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2775541961193085,
+      "loss": 0.3233596726301142,
+      "accuracy": 87.10144927536233,
+      "auc": 0.9375050695220335
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3095235526561737,
+      "loss": 0.3343075508864294,
+      "accuracy": 86.95652173913042,
+      "auc": 0.9400786742829382
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.31019946932792664,
+      "loss": 0.33317575583056136,
+      "accuracy": 86.23188405797103,
+      "auc": 0.9392467304745686
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.27227967977523804,
+      "loss": 0.32704307987369274,
+      "accuracy": 86.3768115942029,
+      "auc": 0.9358065220982363
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.27982684373855593,
+      "loss": 0.3276601572410194,
+      "accuracy": 86.23188405797103,
+      "auc": 0.9364256996030772
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3125207543373108,
+      "loss": 0.3382619178974041,
+      "accuracy": 86.95652173913044,
+      "auc": 0.9361774692367668
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3133889377117157,
+      "loss": 0.33539924784380937,
+      "accuracy": 85.94202898550725,
+      "auc": 0.9391709135585948
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.27032315731048584,
+      "loss": 0.3329585680202137,
+      "accuracy": 87.10144927536233,
+      "auc": 0.9368199114198168
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2792960345745087,
+      "loss": 0.32950370352416963,
+      "accuracy": 85.65217391304347,
+      "auc": 0.9379017799534652
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3073082447052002,
+      "loss": 0.34009259080485876,
+      "accuracy": 85.79710144927535,
+      "auc": 0.9344994167790516
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.30965306162834166,
+      "loss": 0.34130994752244054,
+      "accuracy": 85.21739130434781,
+      "auc": 0.9333083863449307
+     }
+    }
+   }
+  },
+  "adult": {
+   "name": "Adult Census",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3143815338611603,
+      "loss": 0.3294872883198157,
+      "accuracy": 84.66666666666667,
+      "auc": 0.9050470034724467
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3211020350456238,
+      "loss": 0.3329350854627967,
+      "accuracy": 84.83333333333334,
+      "auc": 0.903853030231442
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.33046095371246337,
+      "loss": 0.33938560093860237,
+      "accuracy": 84.20000000000002,
+      "auc": 0.9016765336690046
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.33530274629592893,
+      "loss": 0.34155158766146154,
+      "accuracy": 84.20000000000002,
+      "auc": 0.9011052099383825
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.312918096780777,
+      "loss": 0.3315655738972657,
+      "accuracy": 84.43333333333335,
+      "auc": 0.9035847272307885
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.320365434885025,
+      "loss": 0.3339698842466653,
+      "accuracy": 84.83333333333334,
+      "auc": 0.9029569431523141
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.33038927912712096,
+      "loss": 0.3392301783135136,
+      "accuracy": 84.10000000000001,
+      "auc": 0.9015392634198779
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.33523295521736146,
+      "loss": 0.343169395886722,
+      "accuracy": 84.30000000000001,
+      "auc": 0.8990141461246098
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3129021465778351,
+      "loss": 0.32935533058231337,
+      "accuracy": 84.9,
+      "auc": 0.905259232263598
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.32096817493438723,
+      "loss": 0.3339711286345152,
+      "accuracy": 84.73333333333335,
+      "auc": 0.9024666335078922
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3326207101345062,
+      "loss": 0.3414245968269046,
+      "accuracy": 84.33333333333334,
+      "auc": 0.8996797943191037
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3351743996143341,
+      "loss": 0.3421319263268735,
+      "accuracy": 84.46666666666667,
+      "auc": 0.8997219507695258
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.31388930678367616,
+      "loss": 0.3324570411881168,
+      "accuracy": 84.5,
+      "auc": 0.90302954345399
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.32098222374916074,
+      "loss": 0.33595838520031374,
+      "accuracy": 84.43333333333334,
+      "auc": 0.9014584269759613
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.33185738921165464,
+      "loss": 0.3411376723747958,
+      "accuracy": 83.46666666666667,
+      "auc": 0.9001684477865485
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3353883147239685,
+      "loss": 0.3439886087420822,
+      "accuracy": 84.1,
+      "auc": 0.8967023313740679
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3128379762172699,
+      "loss": 0.33113907014703486,
+      "accuracy": 84.9,
+      "auc": 0.9033220885325033
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.321233457326889,
+      "loss": 0.33489266724933675,
+      "accuracy": 84.4,
+      "auc": 0.9020847341975913
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3315711259841919,
+      "loss": 0.3416281038953975,
+      "accuracy": 84.3,
+      "auc": 0.8994373557366618
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.33382212519645693,
+      "loss": 0.3431086460620404,
+      "accuracy": 83.9,
+      "auc": 0.8981095561485224
+     }
+    }
+   }
+  },
+  "heart_statlog": {
+   "name": "Heart Statlog",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2418896585702896,
+      "loss": 0.4200743496495242,
+      "accuracy": 82.22222222222221,
+      "auc": 0.8850000000000001
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.26193614304065704,
+      "loss": 0.4321874767955817,
+      "accuracy": 82.22222222222221,
+      "auc": 0.8772222222222222
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.29504782557487486,
+      "loss": 0.4224243278702479,
+      "accuracy": 80.74074074074073,
+      "auc": 0.8880555555555555
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.30616946816444396,
+      "loss": 0.4245292411345084,
+      "accuracy": 81.11111111111111,
+      "auc": 0.8800000000000001
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.24086410999298097,
+      "loss": 0.402734024397577,
+      "accuracy": 83.7037037037037,
+      "auc": 0.8975000000000002
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.261307293176651,
+      "loss": 0.40314042228108893,
+      "accuracy": 83.7037037037037,
+      "auc": 0.8961111111111112
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3000139772891998,
+      "loss": 0.3928104395736881,
+      "accuracy": 85.55555555555554,
+      "auc": 0.9097222222222223
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.31068806648254393,
+      "loss": 0.40646476008358584,
+      "accuracy": 85.18518518518519,
+      "auc": 0.9
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.24533655047416686,
+      "loss": 0.39243589331879436,
+      "accuracy": 83.33333333333334,
+      "auc": 0.9033333333333335
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.263635116815567,
+      "loss": 0.41078152039797206,
+      "accuracy": 81.85185185185188,
+      "auc": 0.8944444444444445
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.29776697158813475,
+      "loss": 0.3931276815723714,
+      "accuracy": 84.07407407407409,
+      "auc": 0.9072222222222223
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3093097865581512,
+      "loss": 0.40346522463363155,
+      "accuracy": 84.44444444444446,
+      "auc": 0.9025000000000001
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.24276727735996245,
+      "loss": 0.4078844375000979,
+      "accuracy": 82.96296296296296,
+      "auc": 0.8961111111111111
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.26168638467788696,
+      "loss": 0.4071586741652487,
+      "accuracy": 84.07407407407408,
+      "auc": 0.898611111111111
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2949805736541748,
+      "loss": 0.39660131259509834,
+      "accuracy": 84.81481481481481,
+      "auc": 0.9072222222222223
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3090130865573883,
+      "loss": 0.4190749744020156,
+      "accuracy": 82.22222222222223,
+      "auc": 0.8930555555555555
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2448096454143524,
+      "loss": 0.38295816473758443,
+      "accuracy": 84.44444444444446,
+      "auc": 0.9169444444444445
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2625417590141296,
+      "loss": 0.4053355819786121,
+      "accuracy": 84.81481481481481,
+      "auc": 0.9019444444444445
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.30084627866744995,
+      "loss": 0.3871214274312151,
+      "accuracy": 83.70370370370371,
+      "auc": 0.915
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3097305178642273,
+      "loss": 0.41330435367148743,
+      "accuracy": 82.96296296296296,
+      "auc": 0.8969444444444445
+     }
+    }
+   }
+  },
+  "sonar": {
+   "name": "Sonar",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21803178787231445,
+      "loss": 0.42165228086526635,
+      "accuracy": 80.7781649245064,
+      "auc": 0.922061576867069
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22400992810726167,
+      "loss": 0.4051105441440626,
+      "accuracy": 83.2171893147503,
+      "auc": 0.931706885791554
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3173163175582886,
+      "loss": 0.448366857684837,
+      "accuracy": 77.92102206736354,
+      "auc": 0.9013615560640732
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3236691474914551,
+      "loss": 0.4602570568231892,
+      "accuracy": 79.88385598141696,
+      "auc": 0.8978864156438527
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21686254143714906,
+      "loss": 0.3958515757958825,
+      "accuracy": 83.68176538908247,
+      "auc": 0.9274277095901808
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22514338791370392,
+      "loss": 0.3983998125209768,
+      "accuracy": 83.18234610917537,
+      "auc": 0.9214676513417933
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.32050097584724424,
+      "loss": 0.4548949360176495,
+      "accuracy": 81.73054587688736,
+      "auc": 0.8906594549615144
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3165335714817047,
+      "loss": 0.4370053719914619,
+      "accuracy": 81.26596980255518,
+      "auc": 0.914238610359892
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21865735352039337,
+      "loss": 0.38580434812320263,
+      "accuracy": 83.65853658536585,
+      "auc": 0.944438319117953
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2293050169944763,
+      "loss": 0.39554036765293177,
+      "accuracy": 83.63530778164925,
+      "auc": 0.9243187018930726
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.32230188846588137,
+      "loss": 0.4379449246314591,
+      "accuracy": 79.82578397212544,
+      "auc": 0.9167568129810693
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3173793375492096,
+      "loss": 0.4323549453478459,
+      "accuracy": 81.25435540069687,
+      "auc": 0.9116611192011648
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21822460889816284,
+      "loss": 0.40644816125858146,
+      "accuracy": 81.25435540069687,
+      "auc": 0.9211514458081964
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22753338813781737,
+      "loss": 0.39748161103917523,
+      "accuracy": 81.76538908246225,
+      "auc": 0.9245475348450178
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3177111864089966,
+      "loss": 0.46059816885262517,
+      "accuracy": 79.81416957026714,
+      "auc": 0.8832348658206783
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3133055865764618,
+      "loss": 0.4207910583987098,
+      "accuracy": 81.76538908246225,
+      "auc": 0.9247503640524236
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21303049623966216,
+      "loss": 0.4028595826423551,
+      "accuracy": 82.18350754936121,
+      "auc": 0.9243675889328063
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.23000986278057098,
+      "loss": 0.4138807027042323,
+      "accuracy": 81.69570267131243,
+      "auc": 0.9200967339296859
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.31746498346328733,
+      "loss": 0.449311741421974,
+      "accuracy": 80.23228803716609,
+      "auc": 0.9085240274599542
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3180953860282898,
+      "loss": 0.4481898201895714,
+      "accuracy": 79.24506387921022,
+      "auc": 0.9024141876430205
+     }
+    }
+   }
+  },
+  "spambase": {
+   "name": "Spambase",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.23199011087417604,
+      "loss": 0.23797843017873643,
+      "accuracy": 93.11030071283577,
+      "auc": 0.9741571391207458
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.23970736861228942,
+      "loss": 0.244858170503162,
+      "accuracy": 92.80600009441532,
+      "auc": 0.9740471413281906
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.27204567193984985,
+      "loss": 0.2764005044285827,
+      "accuracy": 92.30607090591512,
+      "auc": 0.9715418412813793
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.285418963432312,
+      "loss": 0.2902618628866285,
+      "accuracy": 91.21944483784166,
+      "auc": 0.9651663881369874
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.22764220535755159,
+      "loss": 0.2353712138365664,
+      "accuracy": 93.00146343766228,
+      "auc": 0.9756732764060245
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2397876888513565,
+      "loss": 0.24687764477220644,
+      "accuracy": 92.71894915734313,
+      "auc": 0.9730614028988779
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.27278579473495485,
+      "loss": 0.27672821818045523,
+      "accuracy": 92.48000755322664,
+      "auc": 0.9711346295424595
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2845689594745636,
+      "loss": 0.28734750876677867,
+      "accuracy": 91.58882122456687,
+      "auc": 0.9685058577386594
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2325249969959259,
+      "loss": 0.24127691192853726,
+      "accuracy": 92.84938393995185,
+      "auc": 0.9737321534571777
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.24043459594249725,
+      "loss": 0.24646401895593142,
+      "accuracy": 92.63208705093707,
+      "auc": 0.9730668420383275
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2686222314834595,
+      "loss": 0.27249379147546077,
+      "accuracy": 92.50162866449512,
+      "auc": 0.9734603037866003
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.27484962344169617,
+      "loss": 0.27728040239344626,
+      "accuracy": 92.21901996884294,
+      "auc": 0.9698136164221859
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.23089203536510466,
+      "loss": 0.2380087960703623,
+      "accuracy": 93.04480007553227,
+      "auc": 0.9756055957305545
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.24006198942661286,
+      "loss": 0.24725603051001724,
+      "accuracy": 92.65359014303922,
+      "auc": 0.9728592061418398
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.26985410451889036,
+      "loss": 0.27343109830026907,
+      "accuracy": 92.2841665486475,
+      "auc": 0.9695078953500902
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2818331003189087,
+      "loss": 0.28654441737773684,
+      "accuracy": 91.63220507010338,
+      "auc": 0.9661422067570486
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.23105424642562866,
+      "loss": 0.23814651017160554,
+      "accuracy": 92.80583486758249,
+      "auc": 0.9744974102353149
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.24151290357112884,
+      "loss": 0.24709004945639138,
+      "accuracy": 92.69721002690838,
+      "auc": 0.9728104425784044
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2697761237621307,
+      "loss": 0.27282132734057507,
+      "accuracy": 92.06689326346599,
+      "auc": 0.9708919427731383
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.27993553280830386,
+      "loss": 0.2834632093195242,
+      "accuracy": 91.19746966907425,
+      "auc": 0.9683736013900237
+     }
+    }
+   }
+  },
+  "qsar_biodeg": {
+   "name": "QSAR Biodeg.",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3011586368083954,
+      "loss": 0.34788118825855907,
+      "accuracy": 86.35071090047393,
+      "auc": 0.9251836197038346
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3194542169570923,
+      "loss": 0.3585140387405129,
+      "accuracy": 85.59241706161137,
+      "auc": 0.9212973001880185
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.34801667332649233,
+      "loss": 0.3710285596771854,
+      "accuracy": 85.11848341232226,
+      "auc": 0.9195088798176749
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3596799373626709,
+      "loss": 0.3837808693892875,
+      "accuracy": 84.45497630331754,
+      "auc": 0.9121897773531679
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3007761001586914,
+      "loss": 0.35386382110710646,
+      "accuracy": 84.73933649289098,
+      "auc": 0.9198372851014962
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3181133568286896,
+      "loss": 0.3593547046275038,
+      "accuracy": 86.06635071090048,
+      "auc": 0.9200763292786295
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3462697148323059,
+      "loss": 0.37683521798912073,
+      "accuracy": 85.30805687203792,
+      "auc": 0.9159229718840622
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3559224545955658,
+      "loss": 0.3812532692456962,
+      "accuracy": 85.30805687203792,
+      "auc": 0.9140990266137191
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.30170777440071106,
+      "loss": 0.34698480577374713,
+      "accuracy": 85.68720379146919,
+      "auc": 0.9248309159513436
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.320451420545578,
+      "loss": 0.36079003046458674,
+      "accuracy": 85.78199052132702,
+      "auc": 0.9181529424347845
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.35175603032112124,
+      "loss": 0.37543967608257284,
+      "accuracy": 85.40284360189574,
+      "auc": 0.9154550564779564
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.355368047952652,
+      "loss": 0.3805423683310882,
+      "accuracy": 84.36018957345972,
+      "auc": 0.914875930241722
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3020936846733093,
+      "loss": 0.3467028568662967,
+      "accuracy": 86.44549763033176,
+      "auc": 0.9241125731205779
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3183314085006714,
+      "loss": 0.35584983526619235,
+      "accuracy": 85.30805687203791,
+      "auc": 0.9231647116914115
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.34694538712501527,
+      "loss": 0.36978681977522143,
+      "accuracy": 84.739336492891,
+      "auc": 0.9210211709907726
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3565881073474884,
+      "loss": 0.37619133940246907,
+      "accuracy": 85.02369668246445,
+      "auc": 0.9188087115820422
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3012154459953308,
+      "loss": 0.3499706850218809,
+      "accuracy": 86.54028436018957,
+      "auc": 0.9222246186953857
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3203072249889374,
+      "loss": 0.36652911192770843,
+      "accuracy": 85.30805687203791,
+      "auc": 0.9137647306701921
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3476085364818573,
+      "loss": 0.37634099528098786,
+      "accuracy": 85.97156398104264,
+      "auc": 0.9156683265057974
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3564758002758026,
+      "loss": 0.3871472280049527,
+      "accuracy": 85.11848341232226,
+      "auc": 0.9082174823521465
+     }
+    }
+   }
+  },
+  "blood_transfusion": {
+   "name": "Blood Transfusion",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.41313320994377134,
+      "loss": 0.4692468528722711,
+      "accuracy": 79.94809843400448,
+      "auc": 0.753464216095795
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.43039517402648925,
+      "loss": 0.47514761537096845,
+      "accuracy": 79.27785234899329,
+      "auc": 0.7432470064049012
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43492176532745364,
+      "loss": 0.467763422917541,
+      "accuracy": 80.21565995525728,
+      "auc": 0.7585233918128655
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.44425581097602845,
+      "loss": 0.47416596586940846,
+      "accuracy": 79.41118568232662,
+      "auc": 0.747798663324979
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.41247326135635376,
+      "loss": 0.47979071166252396,
+      "accuracy": 79.14362416107383,
+      "auc": 0.7411306042884991
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.42883836627006533,
+      "loss": 0.48375191345375007,
+      "accuracy": 77.80671140939597,
+      "auc": 0.7378522695627959
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4335931479930878,
+      "loss": 0.47198461697377203,
+      "accuracy": 80.07695749440715,
+      "auc": 0.7506544138123086
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4422423422336578,
+      "loss": 0.4826055570641138,
+      "accuracy": 78.47695749440716,
+      "auc": 0.7367564745196324
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.41405932903289794,
+      "loss": 0.47060483393502517,
+      "accuracy": 79.28053691275167,
+      "auc": 0.7464062935115567
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.43015854954719546,
+      "loss": 0.4763717186458109,
+      "accuracy": 79.01118568232661,
+      "auc": 0.7432198551935394
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4362068593502045,
+      "loss": 0.46836908348502193,
+      "accuracy": 79.81744966442953,
+      "auc": 0.7487712336396546
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4433424711227417,
+      "loss": 0.4732526365070472,
+      "accuracy": 78.87874720357942,
+      "auc": 0.7508152325257589
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4125673472881317,
+      "loss": 0.47703247100657425,
+      "accuracy": 80.08232662192394,
+      "auc": 0.7380994152046784
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4299332082271576,
+      "loss": 0.4806121655954403,
+      "accuracy": 78.47158836689039,
+      "auc": 0.7423280423280423
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43458607196807864,
+      "loss": 0.4734975876498334,
+      "accuracy": 79.94451901565995,
+      "auc": 0.7464285714285714
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4429379999637604,
+      "loss": 0.4771394605365167,
+      "accuracy": 78.06979865771811,
+      "auc": 0.7517926761347814
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4117401003837585,
+      "loss": 0.4830546236244116,
+      "accuracy": 79.413870246085,
+      "auc": 0.7366179337231967
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.42810030579566954,
+      "loss": 0.4856169461609647,
+      "accuracy": 78.47695749440716,
+      "auc": 0.7288150932887774
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.43338340520858765,
+      "loss": 0.47692421522661643,
+      "accuracy": 80.48232662192393,
+      "auc": 0.7410665552770815
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.44286959171295165,
+      "loss": 0.48329691303497474,
+      "accuracy": 78.61208053691276,
+      "auc": 0.734298245614035
+     }
+    }
+   }
+  },
+  "bank_marketing": {
+   "name": "Bank Marketing",
+   "task": "binary",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21878519058227539,
+      "loss": 0.23976536521581857,
+      "accuracy": 89.53333333333333,
+      "auc": 0.9006592130447917
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22561798393726348,
+      "loss": 0.24419367160346056,
+      "accuracy": 89.06666666666666,
+      "auc": 0.8968516042576391
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.23920848071575165,
+      "loss": 0.2492667508004464,
+      "accuracy": 88.56666666666666,
+      "auc": 0.8942770304460426
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2415987342596054,
+      "loss": 0.2497513460106958,
+      "accuracy": 88.83333333333334,
+      "auc": 0.892987248597696
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21848199963569642,
+      "loss": 0.24177855834050824,
+      "accuracy": 89.03333333333333,
+      "auc": 0.898617789269411
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22500128149986268,
+      "loss": 0.24379328106469095,
+      "accuracy": 89.23333333333332,
+      "auc": 0.8980153934987747
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2385912537574768,
+      "loss": 0.24773462990055978,
+      "accuracy": 88.93333333333332,
+      "auc": 0.8967444136947804
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.24173702895641327,
+      "loss": 0.25085826783601883,
+      "accuracy": 89.16666666666666,
+      "auc": 0.8928561240826562
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2198381632566452,
+      "loss": 0.24031161210343951,
+      "accuracy": 89.26666666666667,
+      "auc": 0.9001043401328899
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22580200135707856,
+      "loss": 0.24382745260544308,
+      "accuracy": 89.13333333333334,
+      "auc": 0.8968145582845434
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.23993313908576966,
+      "loss": 0.24752283428094768,
+      "accuracy": 89.06666666666668,
+      "auc": 0.8952888165387087
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.24317679703235626,
+      "loss": 0.2534006177972446,
+      "accuracy": 88.56666666666666,
+      "auc": 0.8888332272050106
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21684198081493378,
+      "loss": 0.23938396274163593,
+      "accuracy": 88.69999999999999,
+      "auc": 0.9019895139284543
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.22387000322341918,
+      "loss": 0.24072160662297995,
+      "accuracy": 89.0,
+      "auc": 0.9022732847489762
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.2366786241531372,
+      "loss": 0.2475856731005389,
+      "accuracy": 88.63333333333333,
+      "auc": 0.8965824569703056
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.24184396266937255,
+      "loss": 0.2501463669467658,
+      "accuracy": 88.76666666666668,
+      "auc": 0.8955104383120064
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.21875634491443635,
+      "loss": 0.24110651999156046,
+      "accuracy": 89.1,
+      "auc": 0.8995734915969404
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2253488630056381,
+      "loss": 0.24225218609464472,
+      "accuracy": 89.29999999999998,
+      "auc": 0.899782538078993
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.238948318362236,
+      "loss": 0.24796618111894864,
+      "accuracy": 88.73333333333333,
+      "auc": 0.8967952132669756
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.24144618809223176,
+      "loss": 0.25254704127526756,
+      "accuracy": 88.83333333333333,
+      "auc": 0.8902568462815269
+     }
+    }
+   }
+  },
+  "rotated_diagonal": {
+   "name": "Rotated Diagonal",
+   "task": "ablation",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1796492248773575,
+      "loss": 0.19198150181396806,
+      "accuracy": 95.53333333333333,
+      "auc": 0.9565955555555556
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.23386143743991852,
+      "loss": 0.2568475962700532,
+      "accuracy": 93.06666666666668,
+      "auc": 0.95136
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.18918930292129515,
+      "loss": 0.19479522219143247,
+      "accuracy": 95.46666666666667,
+      "auc": 0.9547066666666668
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.25451370775699617,
+      "loss": 0.26913129983964335,
+      "accuracy": 92.73333333333332,
+      "auc": 0.9518266666666667
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.17918630838394164,
+      "loss": 0.19129003414044457,
+      "accuracy": 95.46666666666667,
+      "auc": 0.9572355555555555
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.23237765729427337,
+      "loss": 0.2590362711464408,
+      "accuracy": 92.93333333333334,
+      "auc": 0.9530577777777779
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.18833945989608764,
+      "loss": 0.19378567658149498,
+      "accuracy": 95.46666666666667,
+      "auc": 0.95884
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2533905416727066,
+      "loss": 0.26926106965625207,
+      "accuracy": 92.79999999999998,
+      "auc": 0.9531822222222223
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.17941515743732453,
+      "loss": 0.1899337689656106,
+      "accuracy": 95.53333333333333,
+      "auc": 0.9559644444444444
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.23431788086891175,
+      "loss": 0.2583996116465598,
+      "accuracy": 92.73333333333333,
+      "auc": 0.9503244444444444
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1905560612678528,
+      "loss": 0.1955110930344443,
+      "accuracy": 95.33333333333334,
+      "auc": 0.95464
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2540279716253281,
+      "loss": 0.2651383451647779,
+      "accuracy": 93.06666666666665,
+      "auc": 0.9522755555555555
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.17930781543254853,
+      "loss": 0.19207761125354356,
+      "accuracy": 95.53333333333333,
+      "auc": 0.9561066666666665
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.23347883224487304,
+      "loss": 0.25657418404030363,
+      "accuracy": 93.06666666666666,
+      "auc": 0.952137777777778
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1884480208158493,
+      "loss": 0.19354180365191737,
+      "accuracy": 95.4,
+      "auc": 0.9595333333333335
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2566882759332657,
+      "loss": 0.26801216477256756,
+      "accuracy": 92.93333333333332,
+      "auc": 0.9526888888888889
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.17874784767627716,
+      "loss": 0.19038916017779514,
+      "accuracy": 95.6,
+      "auc": 0.9558933333333334
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.23479298651218414,
+      "loss": 0.25907563020062424,
+      "accuracy": 92.93333333333334,
+      "auc": 0.9510488888888888
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.18841309547424318,
+      "loss": 0.19282488714810592,
+      "accuracy": 95.46666666666667,
+      "auc": 0.9540044444444445
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.254495969414711,
+      "loss": 0.27044680566950474,
+      "accuracy": 92.6,
+      "auc": 0.9510666666666665
+     }
+    }
+   }
+  },
+  "iris": {
+   "name": "Iris",
+   "task": "multiclass",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.08032113313674927,
+      "loss": 0.15365731945497516,
+      "accuracy": 96.0,
+      "f1": 0.9597984861142755
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.0919031873345375,
+      "loss": 0.16087700920164605,
+      "accuracy": 96.0,
+      "f1": 0.9597984861142755
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.10034979730844498,
+      "loss": 0.15831225768892343,
+      "accuracy": 96.0,
+      "f1": 0.9597984861142755
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.10927630960941315,
+      "loss": 0.1583179664682556,
+      "accuracy": 96.66666666666666,
+      "f1": 0.9665152780942254
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.08067598193883896,
+      "loss": 0.14147945765319797,
+      "accuracy": 96.66666666666666,
+      "f1": 0.9666499582289056
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.091557577252388,
+      "loss": 0.16577737805327075,
+      "accuracy": 96.66666666666666,
+      "f1": 0.9666499582289056
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.09982879310846329,
+      "loss": 0.1562840764766233,
+      "accuracy": 95.99999999999999,
+      "f1": 0.9599999999999997
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.10926011800765992,
+      "loss": 0.1630446298341613,
+      "accuracy": 95.99999999999999,
+      "f1": 0.9599999999999997
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07989570796489716,
+      "loss": 0.155467118839253,
+      "accuracy": 96.00000000000001,
+      "f1": 0.9594895166304507
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.09211218506097793,
+      "loss": 0.16182438802981275,
+      "accuracy": 96.66666666666667,
+      "f1": 0.9661728917348785
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.10008971989154816,
+      "loss": 0.16125174670023917,
+      "accuracy": 96.66666666666667,
+      "f1": 0.9661728917348785
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.10635066628456116,
+      "loss": 0.16092155176973688,
+      "accuracy": 96.66666666666667,
+      "f1": 0.9661728917348785
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.0797267347574234,
+      "loss": 0.1623813701221985,
+      "accuracy": 96.00000000000001,
+      "f1": 0.9597984861142755
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.09016556143760682,
+      "loss": 0.17416245175495104,
+      "accuracy": 95.33333333333334,
+      "f1": 0.95314852788537
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.09826487302780151,
+      "loss": 0.16506737146109587,
+      "accuracy": 95.33333333333334,
+      "f1": 0.9530138477506899
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.10681888163089752,
+      "loss": 0.16794175759326108,
+      "accuracy": 96.00000000000001,
+      "f1": 0.9597984861142755
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07898050993680954,
+      "loss": 0.1580518791914843,
+      "accuracy": 95.33333333333334,
+      "f1": 0.9531151110098477
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.09197230935096741,
+      "loss": 0.16561364284859814,
+      "accuracy": 95.33333333333334,
+      "f1": 0.9531151110098477
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.0989769771695137,
+      "loss": 0.16720812801881052,
+      "accuracy": 95.33333333333334,
+      "f1": 0.9531151110098477
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.10864186584949494,
+      "loss": 0.16428489973485158,
+      "accuracy": 96.0,
+      "f1": 0.9598319029897976
+     }
+    }
+   }
+  },
+  "wine": {
+   "name": "Wine Recognition",
+   "task": "multiclass",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07263541072607041,
+      "loss": 0.15110720733843055,
+      "accuracy": 97.17460317460318,
+      "f1": 0.9731203181478044
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.07990259975194931,
+      "loss": 0.16377878102466573,
+      "accuracy": 96.60317460317461,
+      "f1": 0.9669156463440561
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.10184498727321625,
+      "loss": 0.15382214102722436,
+      "accuracy": 97.74603174603175,
+      "f1": 0.9783950617283951
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.1110843151807785,
+      "loss": 0.17557921337239596,
+      "accuracy": 96.61904761904762,
+      "f1": 0.9669150511606652
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07241992205381394,
+      "loss": 0.13238704566995882,
+      "accuracy": 97.76190476190474,
+      "f1": 0.9783793182773692
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08006346225738525,
+      "loss": 0.1512579754655412,
+      "accuracy": 97.74603174603173,
+      "f1": 0.9777690970721824
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.10376876890659333,
+      "loss": 0.15453653995502625,
+      "accuracy": 97.74603174603175,
+      "f1": 0.9773623819898329
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.10998423248529435,
+      "loss": 0.1679862642894251,
+      "accuracy": 97.19047619047618,
+      "f1": 0.9726332946030466
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07287407219409943,
+      "loss": 0.1317859464652675,
+      "accuracy": 98.31746031746032,
+      "f1": 0.9838953177447802
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.0803160697221756,
+      "loss": 0.14479742625901382,
+      "accuracy": 97.76190476190474,
+      "f1": 0.9782515787677077
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.10201862156391144,
+      "loss": 0.14552183237490005,
+      "accuracy": 98.31746031746032,
+      "f1": 0.9838953177447802
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11216516494750976,
+      "loss": 0.16681448719827158,
+      "accuracy": 98.33333333333333,
+      "f1": 0.9835767195767197
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.0727062240242958,
+      "loss": 0.13142850327071365,
+      "accuracy": 97.77777777777777,
+      "f1": 0.9784779850427027
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08069031536579133,
+      "loss": 0.13743300208933723,
+      "accuracy": 97.22222222222221,
+      "f1": 0.972735579300297
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.10112981647253036,
+      "loss": 0.1527119451686671,
+      "accuracy": 97.77777777777777,
+      "f1": 0.9784779850427027
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11052840501070023,
+      "loss": 0.16311884494789344,
+      "accuracy": 97.22222222222221,
+      "f1": 0.9720993080993081
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.07409118860960007,
+      "loss": 0.13058435739217483,
+      "accuracy": 97.74603174603175,
+      "f1": 0.9771786731786731
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.08068457990884781,
+      "loss": 0.14417294618772636,
+      "accuracy": 97.76190476190477,
+      "f1": 0.9780255012266375
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1032808929681778,
+      "loss": 0.1509253316903308,
+      "accuracy": 98.31746031746032,
+      "f1": 0.9838591737269766
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.11258763670921326,
+      "loss": 0.16152042749845547,
+      "accuracy": 98.31746031746032,
+      "f1": 0.9832229025259878
+     }
+    }
+   }
+  },
+  "digits": {
+   "name": "Optical Digits",
+   "task": "multiclass",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3457081079483032,
+      "loss": 0.4208550190914462,
+      "accuracy": 94.71355617455896,
+      "f1": 0.947156705842208
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.38932410478591917,
+      "loss": 0.45174604970135573,
+      "accuracy": 94.32389353141443,
+      "f1": 0.9430151688043464
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5237916111946106,
+      "loss": 0.56502060654069,
+      "accuracy": 93.2664809656453,
+      "f1": 0.9324501185895994
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5428467392921448,
+      "loss": 0.5824112468707434,
+      "accuracy": 92.82172701949861,
+      "f1": 0.9281787433961217
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3452998399734497,
+      "loss": 0.4212672263607784,
+      "accuracy": 94.60244506344785,
+      "f1": 0.9461701003171903
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.38674957156181333,
+      "loss": 0.45461094651199885,
+      "accuracy": 94.1573816155989,
+      "f1": 0.941568039221524
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5126752972602844,
+      "loss": 0.5566082306682214,
+      "accuracy": 92.65413184772517,
+      "f1": 0.9263124380238914
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5461430311203003,
+      "loss": 0.5899229863133563,
+      "accuracy": 92.26508820798514,
+      "f1": 0.9224413632255908
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.34470905661582946,
+      "loss": 0.42422841515983684,
+      "accuracy": 95.10337356855463,
+      "f1": 0.9509682494803281
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.38375920057296753,
+      "loss": 0.45551918887850096,
+      "accuracy": 93.99040544722996,
+      "f1": 0.9399340614986121
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5153251409530639,
+      "loss": 0.5618676255142259,
+      "accuracy": 92.93268337975859,
+      "f1": 0.9288168869933863
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5486121535301208,
+      "loss": 0.6024017326286667,
+      "accuracy": 91.5979572887651,
+      "f1": 0.9159634817205408
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3453046441078186,
+      "loss": 0.4220178901246223,
+      "accuracy": 94.37960383782111,
+      "f1": 0.94373998309026
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.38579880595207217,
+      "loss": 0.45012828873565275,
+      "accuracy": 93.54394924172082,
+      "f1": 0.9355473916641135
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5159906268119812,
+      "loss": 0.5595695854958449,
+      "accuracy": 92.76570721138967,
+      "f1": 0.9275748493456094
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5339877367019653,
+      "loss": 0.574126552064264,
+      "accuracy": 91.81894150417828,
+      "f1": 0.9178920108100833
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3441354870796204,
+      "loss": 0.41909838146422507,
+      "accuracy": 95.43624264933457,
+      "f1": 0.9544970436643556
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.38839190602302553,
+      "loss": 0.4542561402431852,
+      "accuracy": 94.09996904982977,
+      "f1": 0.9409670063693735
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5156654715538025,
+      "loss": 0.5580769718036522,
+      "accuracy": 93.09857629216961,
+      "f1": 0.9307063275799063
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5452532172203064,
+      "loss": 0.5921952078565227,
+      "accuracy": 92.0974930362117,
+      "f1": 0.9210582803873655
+     }
+    }
+   }
+  },
+  "glass": {
+   "name": "Glass ID",
+   "task": "multiclass",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3941575586795807,
+      "loss": 0.7280945580157356,
+      "accuracy": 78.08416389811738,
+      "f1": 0.7330160146439673
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4388355195522308,
+      "loss": 0.7410844378534676,
+      "accuracy": 75.28239202657808,
+      "f1": 0.714390932616739
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5434778690338135,
+      "loss": 0.7887492637029002,
+      "accuracy": 75.7142857142857,
+      "f1": 0.7086332147717347
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5638530254364014,
+      "loss": 0.8036358306116711,
+      "accuracy": 73.85382059800665,
+      "f1": 0.6902581110645627
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3926468014717102,
+      "loss": 0.7288512688992589,
+      "accuracy": 77.61904761904762,
+      "f1": 0.7260305645205534
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.43331714868545534,
+      "loss": 0.7592090410898102,
+      "accuracy": 76.66666666666667,
+      "f1": 0.6750143924164078
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5424929738044739,
+      "loss": 0.7814268388632908,
+      "accuracy": 76.68881506090808,
+      "f1": 0.7159856684321777
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5710730433464051,
+      "loss": 0.8027895288822331,
+      "accuracy": 74.82834994462901,
+      "f1": 0.6853722914586292
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.39931384325027464,
+      "loss": 0.712151014650353,
+      "accuracy": 75.24916943521595,
+      "f1": 0.7021796225856294
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4371654450893402,
+      "loss": 0.7292621593015608,
+      "accuracy": 75.74750830564784,
+      "f1": 0.6930669469029086
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5501460671424866,
+      "loss": 0.7696308217966223,
+      "accuracy": 75.23809523809524,
+      "f1": 0.7063036031348044
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5643024444580078,
+      "loss": 0.7640622250577404,
+      "accuracy": 75.71428571428571,
+      "f1": 0.7002506890866507
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3978973090648651,
+      "loss": 0.7307999400628051,
+      "accuracy": 76.65559246954597,
+      "f1": 0.7294245593516026
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4373963296413422,
+      "loss": 0.7406274916600941,
+      "accuracy": 75.71428571428571,
+      "f1": 0.7015064556318727
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5488927483558654,
+      "loss": 0.7916623625447763,
+      "accuracy": 73.38870431893687,
+      "f1": 0.6487473896398845
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5675457239151,
+      "loss": 0.7895051061160298,
+      "accuracy": 76.17940199335547,
+      "f1": 0.7018398507622645
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3944372534751892,
+      "loss": 0.7527961622938972,
+      "accuracy": 75.26024363233667,
+      "f1": 0.6894027075589924
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.4306119978427887,
+      "loss": 0.762384538999177,
+      "accuracy": 73.37763012181618,
+      "f1": 0.6843642380155173
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5471274852752686,
+      "loss": 0.8051662672314063,
+      "accuracy": 71.5282392026578,
+      "f1": 0.6398702931751907
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5589386582374573,
+      "loss": 0.8038849806838344,
+      "accuracy": 72.45847176079734,
+      "f1": 0.6925361322138787
+     }
+    }
+   }
+  },
+  "vehicle": {
+   "name": "Vehicle Sil.",
+   "task": "multiclass",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5067862153053284,
+      "loss": 0.6050629373901069,
+      "accuracy": 76.59658893143056,
+      "f1": 0.7574976821503965
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5508099913597106,
+      "loss": 0.6447676553264869,
+      "accuracy": 72.3369300382875,
+      "f1": 0.709183527292754
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.6412729978561401,
+      "loss": 0.6974356283867837,
+      "accuracy": 72.10442046641141,
+      "f1": 0.7045305136342991
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.6717175483703614,
+      "loss": 0.7276476345404762,
+      "accuracy": 70.5645666550644,
+      "f1": 0.687219159955301
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5052529573440552,
+      "loss": 0.6082951234682774,
+      "accuracy": 74.9439610163592,
+      "f1": 0.7376832973416247
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5525883078575134,
+      "loss": 0.6404328216898415,
+      "accuracy": 71.63243995823181,
+      "f1": 0.6965190726917039
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.6370343208312989,
+      "loss": 0.6898223840890767,
+      "accuracy": 73.28646014618866,
+      "f1": 0.7167488597381076
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.6773640513420105,
+      "loss": 0.7299279130713154,
+      "accuracy": 69.97702749738949,
+      "f1": 0.6740718940267566
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5050166189670563,
+      "loss": 0.6011305712396415,
+      "accuracy": 74.34946049425687,
+      "f1": 0.7334950239675291
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5526537895202637,
+      "loss": 0.6378878971970697,
+      "accuracy": 72.10511660285417,
+      "f1": 0.7056249480611174
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.6332707881927491,
+      "loss": 0.6882748508280928,
+      "accuracy": 73.9951270449008,
+      "f1": 0.7232262281457204
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.6753145456314087,
+      "loss": 0.7286429728321681,
+      "accuracy": 72.69752871562827,
+      "f1": 0.7090697687325498
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5110740780830383,
+      "loss": 0.6011622618972373,
+      "accuracy": 76.11973546815176,
+      "f1": 0.751393813909325
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5491987109184265,
+      "loss": 0.632071752039691,
+      "accuracy": 74.11207796728158,
+      "f1": 0.7265340881663065
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.6467947959899902,
+      "loss": 0.699711113775348,
+      "accuracy": 75.17925513400625,
+      "f1": 0.737495122947028
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.6784169793128967,
+      "loss": 0.7313513445444997,
+      "accuracy": 70.56526279150712,
+      "f1": 0.6816435185696988
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.5066484928131103,
+      "loss": 0.6069956607461536,
+      "accuracy": 74.34737208492865,
+      "f1": 0.7338802938225983
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.5532362937927247,
+      "loss": 0.6447354357476927,
+      "accuracy": 71.16463626870866,
+      "f1": 0.6960692837665714
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.6416029453277587,
+      "loss": 0.6969993757997859,
+      "accuracy": 73.0546467107553,
+      "f1": 0.7138805075056635
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.6757734656333924,
+      "loss": 0.7321230049601134,
+      "accuracy": 69.98190045248869,
+      "f1": 0.6765409589456053
+     }
+    }
+   }
+  },
+  "car_eval": {
+   "name": "Car Evaluation",
+   "task": "multiclass",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.32977327704429626,
+      "loss": 0.32204345535684814,
+      "accuracy": 90.45086705202313,
+      "f1": 0.6960936052505515
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3683688104152679,
+      "loss": 0.3677122384195195,
+      "accuracy": 88.02027310044399,
+      "f1": 0.5684135882197734
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.37929628491401673,
+      "loss": 0.3597672187339703,
+      "accuracy": 89.46686772220826,
+      "f1": 0.6453622126777052
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3939762532711029,
+      "loss": 0.3836182365840395,
+      "accuracy": 87.90399597888917,
+      "f1": 0.566202513780741
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3373836278915405,
+      "loss": 0.32721769926421507,
+      "accuracy": 91.37857083019185,
+      "f1": 0.7489490821069849
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.37102450132369996,
+      "loss": 0.3698103668416947,
+      "accuracy": 88.3113009969004,
+      "f1": 0.6126415345321897
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.384352308511734,
+      "loss": 0.36245822156719587,
+      "accuracy": 90.39540923180029,
+      "f1": 0.6666423318918626
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3958220899105072,
+      "loss": 0.38560769538814327,
+      "accuracy": 88.7160928206417,
+      "f1": 0.6173094753236377
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3222256302833557,
+      "loss": 0.31941783202220964,
+      "accuracy": 92.07204490240429,
+      "f1": 0.766878201531583
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.36551132798194885,
+      "loss": 0.367944539344138,
+      "accuracy": 88.25316243612298,
+      "f1": 0.5844986895453808
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3741955101490021,
+      "loss": 0.3601371953632551,
+      "accuracy": 89.87568065678144,
+      "f1": 0.6363669073020278
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.39021992683410645,
+      "loss": 0.3828664890769408,
+      "accuracy": 87.44341124235572,
+      "f1": 0.5794614990953997
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3329510986804962,
+      "loss": 0.33058075528191083,
+      "accuracy": 89.58297729747842,
+      "f1": 0.7297189249638839
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.36836243271827696,
+      "loss": 0.3720911031636232,
+      "accuracy": 87.67328474491077,
+      "f1": 0.5711430816458533
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.37725102305412295,
+      "loss": 0.36556322580227874,
+      "accuracy": 89.69841668760996,
+      "f1": 0.6525609533946886
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3917598187923431,
+      "loss": 0.384401597702036,
+      "accuracy": 88.65728407472565,
+      "f1": 0.592679914578141
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.3251629114151001,
+      "loss": 0.32598821668306555,
+      "accuracy": 91.03057719695065,
+      "f1": 0.7074028957701819
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3631514847278595,
+      "loss": 0.36661367082863827,
+      "accuracy": 88.36709390969256,
+      "f1": 0.5653439405009648
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.37430321574211123,
+      "loss": 0.3644522526400753,
+      "accuracy": 89.58364748261707,
+      "f1": 0.6436270862596208
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.38687238097190857,
+      "loss": 0.3829673825925148,
+      "accuracy": 88.02127837815195,
+      "f1": 0.5909307383270238
+     }
+    }
+   }
+  },
+  "cmc": {
+   "name": "Contraceptive (CMC)",
+   "task": "multiclass",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8402806043624877,
+      "loss": 0.9147752430420761,
+      "accuracy": 56.20938544909488,
+      "f1": 0.5312094904314442
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8583056211471558,
+      "loss": 0.9184573534792901,
+      "accuracy": 55.19220569583765,
+      "f1": 0.522712393922097
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8862093329429627,
+      "loss": 0.9245672820829581,
+      "accuracy": 56.20915484838004,
+      "f1": 0.534611589301654
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8936227798461914,
+      "loss": 0.9278431492522199,
+      "accuracy": 55.25931050386256,
+      "f1": 0.5204454654366396
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8377581715583802,
+      "loss": 0.9114032437384196,
+      "accuracy": 56.55205811138014,
+      "f1": 0.5380921444149307
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8563373565673829,
+      "loss": 0.915457507864445,
+      "accuracy": 56.61962412083477,
+      "f1": 0.5357087038249237
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8850619435310364,
+      "loss": 0.9216409645506685,
+      "accuracy": 56.41577308889657,
+      "f1": 0.5326060079620023
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8913531422615051,
+      "loss": 0.9215314275370048,
+      "accuracy": 55.737576386486786,
+      "f1": 0.5231591424079365
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8404749274253845,
+      "loss": 0.9194685310052642,
+      "accuracy": 56.073100426611326,
+      "f1": 0.5331026998157061
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8579548716545105,
+      "loss": 0.9214355726500274,
+      "accuracy": 56.006687420731,
+      "f1": 0.5330790980796994
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8853350520133972,
+      "loss": 0.9252184247651136,
+      "accuracy": 55.66724316845382,
+      "f1": 0.5263609751186739
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8905193209648132,
+      "loss": 0.9269744586902082,
+      "accuracy": 55.19151389369307,
+      "f1": 0.5215891533423278
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8368669152259827,
+      "loss": 0.9164682582760978,
+      "accuracy": 56.61893231869019,
+      "f1": 0.537889145991437
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8558347582817077,
+      "loss": 0.9208110377552237,
+      "accuracy": 56.00737922287559,
+      "f1": 0.5318684781307417
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8855747103691101,
+      "loss": 0.9249236409224558,
+      "accuracy": 56.27810446212383,
+      "f1": 0.5345800712198278
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8893136382102966,
+      "loss": 0.9293144011309202,
+      "accuracy": 55.73527037933818,
+      "f1": 0.5271329853889044
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8344707250595093,
+      "loss": 0.913068055642386,
+      "accuracy": 56.076328836619396,
+      "f1": 0.5349930089846394
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8512941241264343,
+      "loss": 0.9241042667069967,
+      "accuracy": 55.26346131673008,
+      "f1": 0.5237282795625362
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.8830125570297241,
+      "loss": 0.9258617922322413,
+      "accuracy": 55.1285598985357,
+      "f1": 0.519130855396776
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.8880437970161438,
+      "loss": 0.9297165969198365,
+      "accuracy": 54.176178946154735,
+      "f1": 0.5104225529760889
+     }
+    }
+   }
+  },
+  "california_housing": {
+   "name": "California Housing",
+   "task": "regression",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1465711772441864,
+      "r2": 0.7446013450622558,
+      "loss": 0.5947939949591825
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.1615307629108429,
+      "r2": 0.7262104272842407,
+      "loss": 0.6161581264848224
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.17682328820228577,
+      "r2": 0.7215844511985778,
+      "loss": 0.6212061863107893
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.19403147399425508,
+      "r2": 0.6931028246879578,
+      "loss": 0.6522541330778545
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.14526258111000062,
+      "r2": 0.7530291438102722,
+      "loss": 0.5865024926030296
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.161943319439888,
+      "r2": 0.7274663925170899,
+      "loss": 0.615890441521663
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.17397243678569793,
+      "r2": 0.7285420894622803,
+      "loss": 0.6147273400928246
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.20214881300926207,
+      "r2": 0.6834742784500122,
+      "loss": 0.6639561493365156
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.14490399658679962,
+      "r2": 0.7515375018119812,
+      "loss": 0.5869942541164966
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.16220013797283173,
+      "r2": 0.7244388222694397,
+      "loss": 0.618156775905351
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1780853420495987,
+      "r2": 0.7214080572128296,
+      "loss": 0.6216165607769258
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.19438518285751344,
+      "r2": 0.6936545848846436,
+      "loss": 0.6523255572172694
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.14723195731639863,
+      "r2": 0.7427439451217651,
+      "loss": 0.5974223786968275
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.1601448029279709,
+      "r2": 0.726231825351715,
+      "loss": 0.6166826432892372
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.17066101133823394,
+      "r2": 0.7292101621627808,
+      "loss": 0.6130852905512815
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.19244754016399385,
+      "r2": 0.6951851487159729,
+      "loss": 0.6507050650740177
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.1453607439994812,
+      "r2": 0.7436126947402955,
+      "loss": 0.5935488271045726
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.16043151319026946,
+      "r2": 0.71910160779953,
+      "loss": 0.621658244397667
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.17876456677913666,
+      "r2": 0.7155117273330689,
+      "loss": 0.6262858050329244
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.19979149997234344,
+      "r2": 0.6850873231887817,
+      "loss": 0.6590215780078349
+     }
+    }
+   }
+  },
+  "diabetes_reg": {
+   "name": "Diabetes Prog.",
+   "task": "regression",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 671.50498046875,
+      "r2": 0.4590421080589294,
+      "loss": 56.165472080076334
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 740.779150390625,
+      "r2": 0.4579488277435303,
+      "loss": 56.169681879998656
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 941.2717407226562,
+      "r2": 0.45017639398574827,
+      "loss": 56.45655152509246
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 963.73447265625,
+      "r2": 0.4721330165863037,
+      "loss": 55.36350807436783
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 659.5174560546875,
+      "r2": 0.4448754549026489,
+      "loss": 57.112336308445514
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 734.904296875,
+      "r2": 0.42236268520355225,
+      "loss": 58.28875586022
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 935.205029296875,
+      "r2": 0.47345677614212034,
+      "loss": 55.64373035026442
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 975.425439453125,
+      "r2": 0.45088317394256594,
+      "loss": 56.84654994132543
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 684.9648071289063,
+      "r2": 0.4436472773551941,
+      "loss": 56.431201936513865
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 733.4046630859375,
+      "r2": 0.4310309052467346,
+      "loss": 57.14340043960224
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 932.49033203125,
+      "r2": 0.45106459856033326,
+      "loss": 56.10217043657226
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 992.5899169921875,
+      "r2": 0.468927800655365,
+      "loss": 55.20915747586592
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 664.6489013671875,
+      "r2": 0.4469275832176208,
+      "loss": 56.85279005720923
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 743.6622924804688,
+      "r2": 0.4278832197189331,
+      "loss": 57.783222300429046
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 934.5939331054688,
+      "r2": 0.45645593404769896,
+      "loss": 56.328041193586174
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 976.5909545898437,
+      "r2": 0.45050166845321654,
+      "loss": 56.638232086437334
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 667.2854248046875,
+      "r2": 0.4914981842041016,
+      "loss": 54.57485091640539
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 739.158251953125,
+      "r2": 0.4745914936065674,
+      "loss": 55.46819874594054
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 948.9540649414063,
+      "r2": 0.48422175645828247,
+      "loss": 54.96024539521223
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 987.8259155273438,
+      "r2": 0.45804359912872317,
+      "loss": 56.28196121094226
+     }
+    }
+   }
+  },
+  "concrete": {
+   "name": "Concrete Strength",
+   "task": "regression",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 12.423961639404297,
+      "r2": 0.8727214932441711,
+      "loss": 5.940079574126374
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 14.27021484375,
+      "r2": 0.8647277235984803,
+      "loss": 6.125470274907272
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 18.600180053710936,
+      "r2": 0.8372057676315308,
+      "loss": 6.720735555575386
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 19.20344009399414,
+      "r2": 0.8361981987953186,
+      "loss": 6.745875418946122
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 12.948653602600098,
+      "r2": 0.8700062990188598,
+      "loss": 5.965219008000254
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 14.193611335754394,
+      "r2": 0.8624517560005188,
+      "loss": 6.139182347394795
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 18.564841079711915,
+      "r2": 0.8379210591316223,
+      "loss": 6.669211267733215
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 18.585366439819335,
+      "r2": 0.841716730594635,
+      "loss": 6.60509967723097
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 12.631937026977539,
+      "r2": 0.8656358122825623,
+      "loss": 6.070916902012251
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 14.230271911621093,
+      "r2": 0.8650134921073913,
+      "loss": 6.092968312542183
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 17.9884521484375,
+      "r2": 0.8438167214393616,
+      "loss": 6.548529389524734
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 18.78006706237793,
+      "r2": 0.8352989673614502,
+      "loss": 6.739016445366159
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 12.67242202758789,
+      "r2": 0.8668628096580505,
+      "loss": 6.078506956809612
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 13.988580513000489,
+      "r2": 0.8566923379898072,
+      "loss": 6.310902784873929
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 18.382643127441405,
+      "r2": 0.8368983149528504,
+      "loss": 6.725937195674076
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 19.313027954101564,
+      "r2": 0.8266189336776734,
+      "loss": 6.938018794137247
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 12.603033256530761,
+      "r2": 0.8707860589027405,
+      "loss": 5.9772280016129615
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 13.829017066955567,
+      "r2": 0.8611093282699585,
+      "loss": 6.188064893472749
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 18.378749465942384,
+      "r2": 0.8389131307601929,
+      "loss": 6.674461122484462
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 20.45728530883789,
+      "r2": 0.8237735629081726,
+      "loss": 6.970245352555471
+     }
+    }
+   }
+  },
+  "energy_heat": {
+   "name": "Energy Efficiency",
+   "task": "regression",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.19808842241764069,
+      "r2": 0.9955847263336182,
+      "loss": 0.6662614174235181
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.20265831649303437,
+      "r2": 0.9954033374786377,
+      "loss": 0.6784274387947261
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.40143457651138303,
+      "r2": 0.9909762024879456,
+      "loss": 0.9512544508385468
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3662237226963043,
+      "r2": 0.9919227123260498,
+      "loss": 0.9004150281938633
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.19481935501098632,
+      "r2": 0.9953394174575806,
+      "loss": 0.6844540405162445
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.19933722913265228,
+      "r2": 0.9953317284584046,
+      "loss": 0.6835194472604202
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.415686172246933,
+      "r2": 0.9898077011108398,
+      "loss": 1.0129217517991638
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.36069812178611754,
+      "r2": 0.9915862798690795,
+      "loss": 0.9169471740404094
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.18426282405853273,
+      "r2": 0.9956630825996399,
+      "loss": 0.6624407647541327
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.19795363247394562,
+      "r2": 0.9955577850341797,
+      "loss": 0.6682567582844976
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.41259735226631167,
+      "r2": 0.9902599096298218,
+      "loss": 0.9906312550325536
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3891384541988373,
+      "r2": 0.9912597417831421,
+      "loss": 0.9378605375531892
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.190130352973938,
+      "r2": 0.9954639315605164,
+      "loss": 0.6765188180083015
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.20475701987743378,
+      "r2": 0.9949626564979553,
+      "loss": 0.7120092120295258
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.4294619619846344,
+      "r2": 0.9899695515632629,
+      "loss": 1.0067905881840185
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3976070940494537,
+      "r2": 0.9912292838096619,
+      "loss": 0.940550711963868
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.19047190248966217,
+      "r2": 0.9952804207801819,
+      "loss": 0.6867562359407671
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.2036412239074707,
+      "r2": 0.9952729105949402,
+      "loss": 0.6901472598282223
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 0.41889583468437197,
+      "r2": 0.9902423620223999,
+      "loss": 0.9879209629645945
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 0.3696792542934418,
+      "r2": 0.991165840625763,
+      "loss": 0.9416765650827743
+     }
+    }
+   }
+  },
+  "abalone": {
+   "name": "Abalone Age",
+   "task": "regression",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.991367554664612,
+      "r2": 0.5690271377563476,
+      "loss": 2.1075863727500814
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.183745861053467,
+      "r2": 0.53049156665802,
+      "loss": 2.201943082781848
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.1589564800262453,
+      "r2": 0.5599229454994201,
+      "loss": 2.1307233117995645
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.3744712829589845,
+      "r2": 0.5178782343864441,
+      "loss": 2.231465654587492
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.9778629302978517,
+      "r2": 0.5665576457977295,
+      "loss": 2.1177918111785594
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.191138505935669,
+      "r2": 0.5338340997695923,
+      "loss": 2.196426636735179
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.1484209060668946,
+      "r2": 0.5630270957946777,
+      "loss": 2.1264695487326457
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.3892356395721435,
+      "r2": 0.5159358143806457,
+      "loss": 2.238845618760385
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.9892037391662598,
+      "r2": 0.574935233592987,
+      "loss": 2.098754615281391
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.1874460220336913,
+      "r2": 0.5358859300613403,
+      "loss": 2.194075178614395
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.1471394538879394,
+      "r2": 0.5665237784385682,
+      "loss": 2.1203370944116884
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.3829676151275634,
+      "r2": 0.5167077302932739,
+      "loss": 2.2389312719803343
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.9860648155212401,
+      "r2": 0.5742262005805969,
+      "loss": 2.1011022808572
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.1844155311584474,
+      "r2": 0.5366366147994995,
+      "loss": 2.1923699341641436
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.1454139232635496,
+      "r2": 0.5704981327056885,
+      "loss": 2.110405238293898
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.3926437854766847,
+      "r2": 0.5188830614089965,
+      "loss": 2.2339763831418167
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.9816701412200928,
+      "r2": 0.5766010522842407,
+      "loss": 2.096112500787992
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.1867512702941894,
+      "r2": 0.534092128276825,
+      "loss": 2.198859316387555
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.1310612678527834,
+      "r2": 0.5715644240379334,
+      "loss": 2.1083795754897907
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.403989791870117,
+      "r2": 0.5123992085456848,
+      "loss": 2.2494819809821323
+     }
+    }
+   }
+  },
+  "auto_mpg": {
+   "name": "Auto MPG",
+   "task": "regression",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.6962610483169556,
+      "r2": 0.8665890574455262,
+      "loss": 2.8308547247951776
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 1.9179745435714721,
+      "r2": 0.8675679802894593,
+      "loss": 2.8140585967557246
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.5941202640533447,
+      "r2": 0.8548488259315491,
+      "loss": 2.959379068650346
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.6640520095825195,
+      "r2": 0.8600957512855529,
+      "loss": 2.9067584003761238
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.7166973114013673,
+      "r2": 0.8620550870895386,
+      "loss": 2.8680335273804407
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 1.8537771463394166,
+      "r2": 0.8531770706176758,
+      "loss": 2.967275464371184
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.5580594539642334,
+      "r2": 0.8556074619293212,
+      "loss": 2.9380082651280786
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.644169235229492,
+      "r2": 0.8570648193359375,
+      "loss": 2.9250915706700447
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.7572237968444824,
+      "r2": 0.8590817451477051,
+      "loss": 2.9095555694974804
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 1.9156462907791139,
+      "r2": 0.8597968220710754,
+      "loss": 2.9026459184606748
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.616033363342285,
+      "r2": 0.8561343908309936,
+      "loss": 2.9329569383617433
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.664635181427002,
+      "r2": 0.8600154876708984,
+      "loss": 2.8918574871021354
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.6779950141906739,
+      "r2": 0.8606087923049927,
+      "loss": 2.8555433280445346
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 1.816597843170166,
+      "r2": 0.8636274814605713,
+      "loss": 2.8061011927961594
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.5743200302124025,
+      "r2": 0.8600304126739502,
+      "loss": 2.8540099311955194
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.6723684787750246,
+      "r2": 0.8537425518035888,
+      "loss": 2.9201414459734774
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 1.8432359457015992,
+      "r2": 0.865414047241211,
+      "loss": 2.804980103825964
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 1.9621301651000977,
+      "r2": 0.8622220635414124,
+      "loss": 2.853293466093331
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 2.88869252204895,
+      "r2": 0.8627414107322693,
+      "loss": 2.8391700074143236
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 2.8847259521484374,
+      "r2": 0.8607709765434265,
+      "loss": 2.8712911979162876
+     }
+    }
+   }
+  },
+  "airfoil": {
+   "name": "Airfoil Noise",
+   "task": "regression",
+   "seeds": {
+    "42": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 3.1086925506591796,
+      "r2": 0.8381665110588074,
+      "loss": 2.7588985981494822
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 3.701057291030884,
+      "r2": 0.8157194375991821,
+      "loss": 2.944915386072844
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 4.790640449523925,
+      "r2": 0.7731991648674011,
+      "loss": 3.266741509763944
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 5.251160049438477,
+      "r2": 0.7530628442764282,
+      "loss": 3.410707127614291
+     }
+    },
+    "43": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 3.1021047592163087,
+      "r2": 0.8277346611022949,
+      "loss": 2.8510264699364174
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 3.6895853996276857,
+      "r2": 0.8086574912071228,
+      "loss": 3.003007808891492
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 4.623666667938233,
+      "r2": 0.7815580487251281,
+      "loss": 3.210582492453881
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 5.202053356170654,
+      "r2": 0.7510377764701843,
+      "loss": 3.427667419341989
+     }
+    },
+    "44": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 3.140889072418213,
+      "r2": 0.8384925127029419,
+      "loss": 2.766044410689951
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 3.572693634033203,
+      "r2": 0.8225032329559326,
+      "loss": 2.898829299292291
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 4.773196220397949,
+      "r2": 0.7747855901718139,
+      "loss": 3.2656457960286644
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 5.336068058013916,
+      "r2": 0.7503629565238953,
+      "loss": 3.436885627797577
+     }
+    },
+    "45": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 3.048507022857666,
+      "r2": 0.8415518999099731,
+      "loss": 2.740962906220504
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 3.7067999839782715,
+      "r2": 0.8162875294685363,
+      "loss": 2.9495761190230896
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 4.763644218444824,
+      "r2": 0.7745973348617554,
+      "loss": 3.2665911422987834
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 5.234750175476075,
+      "r2": 0.7558792948722839,
+      "loss": 3.396951888322527
+     }
+    },
+    "46": {
+     "genetic, two features": {
+      "rounds": 30.0,
+      "train_loss": 3.0371214866638185,
+      "r2": 0.8420974135398864,
+      "loss": 2.7353104349771327
+     },
+     "genetic, one feature": {
+      "rounds": 30.0,
+      "train_loss": 3.7129814624786377,
+      "r2": 0.8179685950279236,
+      "loss": 2.9344345628239656
+     },
+     "random, two features": {
+      "rounds": 30.0,
+      "train_loss": 4.604024219512939,
+      "r2": 0.7829410314559937,
+      "loss": 3.2054683112862876
+     },
+     "random, one feature": {
+      "rounds": 30.0,
+      "train_loss": 5.420691299438476,
+      "r2": 0.7505918741226196,
+      "loss": 3.4361186588323798
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,807 @@
+{
+ "tests": [
+  {
+   "against": "LightGBM",
+   "n": 29,
+   "better": 19,
+   "mean_pct": 1.5103003238118864,
+   "median_pct": -1.891613924252633,
+   "interval_pct": [
+    -11.863136505773573,
+    25.22738782274213
+   ],
+   "p": 0.01678590476512909,
+   "p_holm": 0.04147665202617645
+  },
+  {
+   "against": "XGBoost",
+   "n": 29,
+   "better": 22,
+   "mean_pct": -2.111964088764686,
+   "median_pct": -1.8163570385314909,
+   "interval_pct": [
+    -13.82955858030224,
+    14.200814833743783
+   ],
+   "p": 0.013825550675392151,
+   "p_holm": 0.04147665202617645
+  },
+  {
+   "against": "CatBoost",
+   "n": 29,
+   "better": 13,
+   "mean_pct": 2.758320627535118,
+   "median_pct": 0.27137335046698574,
+   "interval_pct": [
+    -7.98326529207526,
+    20.21416195821625
+   ],
+   "p": 0.8647311441600323,
+   "p_holm": 0.8647311441600323
+  }
+ ],
+ "ranks": {
+  "all": {
+   "loss": {
+    "EvoGBM": 2.1379310344827585,
+    "LightGBM": 2.8275862068965516,
+    "XGBoost": 2.9655172413793105,
+    "CatBoost": 2.0689655172413794
+   },
+   "score": {
+    "EvoGBM": 2.413793103448276,
+    "LightGBM": 2.7241379310344827,
+    "XGBoost": 2.689655172413793,
+    "CatBoost": 2.1724137931034484
+   }
+  },
+  "binary": {
+   "loss": {
+    "EvoGBM": 2.066666666666667,
+    "LightGBM": 2.7333333333333334,
+    "XGBoost": 3.2,
+    "CatBoost": 2.0
+   },
+   "score": {
+    "EvoGBM": 2.433333333333333,
+    "LightGBM": 2.7333333333333334,
+    "XGBoost": 2.7333333333333334,
+    "CatBoost": 2.1
+   }
+  },
+  "multiclass": {
+   "loss": {
+    "EvoGBM": 2.2857142857142856,
+    "LightGBM": 2.857142857142857,
+    "XGBoost": 2.7142857142857144,
+    "CatBoost": 2.142857142857143
+   },
+   "score": {
+    "EvoGBM": 2.5714285714285716,
+    "LightGBM": 2.4285714285714284,
+    "XGBoost": 2.642857142857143,
+    "CatBoost": 2.357142857142857
+   }
+  },
+  "regression": {
+   "loss": {
+    "EvoGBM": 2.142857142857143,
+    "LightGBM": 3.0,
+    "XGBoost": 2.7142857142857144,
+    "CatBoost": 2.142857142857143
+   },
+   "score": {
+    "EvoGBM": 2.2142857142857144,
+    "LightGBM": 3.0,
+    "XGBoost": 2.642857142857143,
+    "CatBoost": 2.142857142857143
+   }
+  }
+ },
+ "table": {
+  "loss": {
+   "titanic": {
+    "EvoGBM": 0.4351089344363711,
+    "LightGBM": 0.4336552870364538,
+    "XGBoost": 0.4391540246720077,
+    "CatBoost": 0.44101250078832566
+   },
+   "german_credit": {
+    "EvoGBM": 0.5229257598984114,
+    "LightGBM": 0.5050321613361209,
+    "XGBoost": 0.5023581093771647,
+    "CatBoost": 0.5063050006163182
+   },
+   "wdbc": {
+    "EvoGBM": 0.07930616182896902,
+    "LightGBM": 0.10052808998323011,
+    "XGBoost": 0.10025921728800294,
+    "CatBoost": 0.09129574691955793
+   },
+   "banknote": {
+    "EvoGBM": 0.003310413298302995,
+    "LightGBM": 0.006477738290495837,
+    "XGBoost": 0.010056008450287661,
+    "CatBoost": 0.006782891688780002
+   },
+   "ionosphere": {
+    "EvoGBM": 0.17830173459493093,
+    "LightGBM": 0.2005546023670453,
+    "XGBoost": 0.19690467416882215,
+    "CatBoost": 0.2067216026581376
+   },
+   "pima": {
+    "EvoGBM": 0.4755991365956159,
+    "LightGBM": 0.4867301441219173,
+    "XGBoost": 0.4778208804809897,
+    "CatBoost": 0.470494391421281
+   },
+   "synthetic_xor": {
+    "EvoGBM": 0.30190964790109087,
+    "LightGBM": 0.30714342523629606,
+    "XGBoost": 0.31326355348142504,
+    "CatBoost": 0.2943800252372375
+   },
+   "credit_approval": {
+    "EvoGBM": 0.3185675837880292,
+    "LightGBM": 0.32470984034134454,
+    "XGBoost": 0.3192135174110617,
+    "CatBoost": 0.31938701803396163
+   },
+   "adult": {
+    "EvoGBM": 0.31354373623097886,
+    "LightGBM": 0.31087864598478404,
+    "XGBoost": 0.30951259533668696,
+    "CatBoost": 0.3090673843765639
+   },
+   "heart_statlog": {
+    "EvoGBM": 0.4416038125818602,
+    "LightGBM": 0.4415161255240503,
+    "XGBoost": 0.47289351519967865,
+    "CatBoost": 0.4270957472300735
+   },
+   "sonar": {
+    "EvoGBM": 0.34591297864387455,
+    "LightGBM": 0.3605140821530396,
+    "XGBoost": 0.36980567587307006,
+    "CatBoost": 0.3306829260522678
+   },
+   "spambase": {
+    "EvoGBM": 0.12797707589581808,
+    "LightGBM": 0.1282101490470691,
+    "XGBoost": 0.13099865516632994,
+    "CatBoost": 0.1251421193639219
+   },
+   "qsar_biodeg": {
+    "EvoGBM": 0.3020142174910209,
+    "LightGBM": 0.3122937347777691,
+    "XGBoost": 0.3151250150949287,
+    "CatBoost": 0.305994695001991
+   },
+   "blood_transfusion": {
+    "EvoGBM": 0.47384310051621864,
+    "LightGBM": 0.47781750613140145,
+    "XGBoost": 0.4826090031128455,
+    "CatBoost": 0.47357737938177824
+   },
+   "bank_marketing": {
+    "EvoGBM": 0.2294311836386252,
+    "LightGBM": 0.2265076519564883,
+    "XGBoost": 0.23075000424486083,
+    "CatBoost": 0.22881025358725343
+   },
+   "iris": {
+    "EvoGBM": 0.16084265378498458,
+    "LightGBM": 0.2936435423373239,
+    "XGBoost": 0.17938562721021833,
+    "CatBoost": 0.16638350272407817
+   },
+   "wine": {
+    "EvoGBM": 0.07301546525507918,
+    "LightGBM": 0.0580255107428048,
+    "XGBoost": 0.06446020928063456,
+    "CatBoost": 0.08555141541886432
+   },
+   "digits": {
+    "EvoGBM": 0.06262766692249744,
+    "LightGBM": 0.06625859150981295,
+    "XGBoost": 0.07852028175647222,
+    "CatBoost": 0.058600971347728056
+   },
+   "glass": {
+    "EvoGBM": 0.5688706989929534,
+    "LightGBM": 0.6570058482944073,
+    "XGBoost": 0.6374699137345353,
+    "CatBoost": 0.5874470553224813
+   },
+   "vehicle": {
+    "EvoGBM": 0.3725201287690263,
+    "LightGBM": 0.47252742697824895,
+    "XGBoost": 0.46240950063163655,
+    "CatBoost": 0.4660292499444891
+   },
+   "car_eval": {
+    "EvoGBM": 0.12263753777613814,
+    "LightGBM": 0.009829603688076834,
+    "XGBoost": 0.023511349194049354,
+    "CatBoost": 0.01901399449240226
+   },
+   "cmc": {
+    "EvoGBM": 0.9038830157855852,
+    "LightGBM": 0.9016366517232448,
+    "XGBoost": 0.8988773067511546,
+    "CatBoost": 0.8958309705257145
+   },
+   "california_housing": {
+    "EvoGBM": 0.5434955921172092,
+    "LightGBM": 0.531360452229543,
+    "XGBoost": 0.5445515299978079,
+    "CatBoost": 0.5340420964328855
+   },
+   "diabetes_reg": {
+    "EvoGBM": 54.867191780498146,
+    "LightGBM": 57.156231895094436,
+    "XGBoost": 55.86043798334764,
+    "CatBoost": 55.15937934937914
+   },
+   "concrete": {
+    "EvoGBM": 4.2233404094419775,
+    "LightGBM": 4.218135801805941,
+    "XGBoost": 4.088295218503701,
+    "CatBoost": 3.949912571293228
+   },
+   "energy_heat": {
+    "EvoGBM": 0.365269342664325,
+    "LightGBM": 0.38047751278850206,
+    "XGBoost": 0.36010460751989387,
+    "CatBoost": 0.3498967583887816
+   },
+   "abalone": {
+    "EvoGBM": 2.081803716854057,
+    "LightGBM": 2.1390706406712328,
+    "XGBoost": 2.139952781891941,
+    "CatBoost": 2.14733284226672
+   },
+   "auto_mpg": {
+    "EvoGBM": 2.8310003913802717,
+    "LightGBM": 2.881456415728939,
+    "XGBoost": 2.832722036510435,
+    "CatBoost": 2.892753510469646
+   },
+   "airfoil": {
+    "EvoGBM": 1.3996171916802613,
+    "LightGBM": 1.4979401300456385,
+    "XGBoost": 1.4931162596425334,
+    "CatBoost": 1.2962148083842038
+   }
+  },
+  "score": {
+   "titanic": {
+    "EvoGBM": 0.8577072693811824,
+    "LightGBM": 0.8626341154819416,
+    "XGBoost": 0.8603658845180584,
+    "CatBoost": 0.8568473659995398
+   },
+   "german_credit": {
+    "EvoGBM": 0.7647857142857143,
+    "LightGBM": 0.7803571428571429,
+    "XGBoost": 0.782904761904762,
+    "CatBoost": 0.7822619047619048
+   },
+   "wdbc": {
+    "EvoGBM": 0.9956368919806522,
+    "LightGBM": 0.9928748416424472,
+    "XGBoost": 0.9930592382893397,
+    "CatBoost": 0.9946598627076846
+   },
+   "banknote": {
+    "EvoGBM": 1.0,
+    "LightGBM": 1.0,
+    "XGBoost": 1.0,
+    "CatBoost": 1.0
+   },
+   "ionosphere": {
+    "EvoGBM": 0.976923076923077,
+    "LightGBM": 0.9692923076923077,
+    "XGBoost": 0.9723282051282052,
+    "CatBoost": 0.9675692307692307
+   },
+   "pima": {
+    "EvoGBM": 0.8354891684136968,
+    "LightGBM": 0.8250482180293501,
+    "XGBoost": 0.8347924528301887,
+    "CatBoost": 0.8409266247379454
+   },
+   "synthetic_xor": {
+    "EvoGBM": 0.921918921559976,
+    "LightGBM": 0.9215371734680797,
+    "XGBoost": 0.9175642339631,
+    "CatBoost": 0.9271357280279471
+   },
+   "credit_approval": {
+    "EvoGBM": 0.9357897050206884,
+    "LightGBM": 0.9380094508180455,
+    "XGBoost": 0.9380063331975437,
+    "CatBoost": 0.9363539672217899
+   },
+   "adult": {
+    "EvoGBM": 0.9088996953842413,
+    "LightGBM": 0.9109441380374885,
+    "XGBoost": 0.911357754220514,
+    "CatBoost": 0.9109704504647389
+   },
+   "heart_statlog": {
+    "EvoGBM": 0.8811111111111112,
+    "LightGBM": 0.8816666666666666,
+    "XGBoost": 0.8716666666666667,
+    "CatBoost": 0.8780555555555555
+   },
+   "sonar": {
+    "EvoGBM": 0.9423382567089661,
+    "LightGBM": 0.9393623881838984,
+    "XGBoost": 0.9238974412315374,
+    "CatBoost": 0.9475421260661536
+   },
+   "spambase": {
+    "EvoGBM": 0.988351312472382,
+    "LightGBM": 0.9883443136650982,
+    "XGBoost": 0.9876355599968202,
+    "CatBoost": 0.9889257427539574
+   },
+   "qsar_biodeg": {
+    "EvoGBM": 0.9373164285473031,
+    "LightGBM": 0.9310218987787637,
+    "XGBoost": 0.9311872393433342,
+    "CatBoost": 0.9357211373758136
+   },
+   "blood_transfusion": {
+    "EvoGBM": 0.7497967140072404,
+    "LightGBM": 0.7384412419938735,
+    "XGBoost": 0.7412949039264828,
+    "CatBoost": 0.7560094681147312
+   },
+   "bank_marketing": {
+    "EvoGBM": 0.9051625746920084,
+    "LightGBM": 0.9097485584764428,
+    "XGBoost": 0.9073818498966837,
+    "CatBoost": 0.9094722105145767
+   },
+   "iris": {
+    "EvoGBM": 95.33333333333334,
+    "LightGBM": 96.0,
+    "XGBoost": 94.66666666666667,
+    "CatBoost": 96.0
+   },
+   "wine": {
+    "EvoGBM": 98.3015873015873,
+    "LightGBM": 98.31746031746032,
+    "XGBoost": 98.31746031746032,
+    "CatBoost": 97.17460317460316
+   },
+   "digits": {
+    "EvoGBM": 97.99690498297741,
+    "LightGBM": 98.05246053853296,
+    "XGBoost": 97.49597647787063,
+    "CatBoost": 98.33085731971525
+   },
+   "glass": {
+    "EvoGBM": 78.53820598006645,
+    "LightGBM": 77.5747508305648,
+    "XGBoost": 78.05094130675526,
+    "CatBoost": 77.13178294573643
+   },
+   "vehicle": {
+    "EvoGBM": 80.37869822485207,
+    "LightGBM": 75.65193177862861,
+    "XGBoost": 76.36199095022624,
+    "CatBoost": 76.35920640445526
+   },
+   "car_eval": {
+    "EvoGBM": 95.37019351595879,
+    "LightGBM": 99.82625450280639,
+    "XGBoost": 99.53706961548127,
+    "CatBoost": 99.65301164446677
+   },
+   "cmc": {
+    "EvoGBM": 54.85160843998617,
+    "LightGBM": 54.03804911795227,
+    "XGBoost": 55.12325608209386,
+    "CatBoost": 56.54975210423153
+   },
+   "california_housing": {
+    "EvoGBM": 0.7867772596219769,
+    "LightGBM": 0.7962284874701915,
+    "XGBoost": 0.7859694424386365,
+    "CatBoost": 0.7941571595125737
+   },
+   "diabetes_reg": {
+    "EvoGBM": 0.4808176382697484,
+    "LightGBM": 0.4348823540090829,
+    "XGBoost": 0.4614209860114638,
+    "CatBoost": 0.47663439927978757
+   },
+   "concrete": {
+    "EvoGBM": 0.9358032921366382,
+    "LightGBM": 0.9359145823490145,
+    "XGBoost": 0.9398116561111468,
+    "CatBoost": 0.9438355466826243
+   },
+   "energy_heat": {
+    "EvoGBM": 0.9986682284159244,
+    "LightGBM": 0.9985624469295077,
+    "XGBoost": 0.9987120648173224,
+    "CatBoost": 0.9987686355720898
+   },
+   "abalone": {
+    "EvoGBM": 0.5795588329058555,
+    "LightGBM": 0.556259179272862,
+    "XGBoost": 0.555811143231925,
+    "CatBoost": 0.5529491584666355
+   },
+   "auto_mpg": {
+    "EvoGBM": 0.8658329814118254,
+    "LightGBM": 0.8624088211403838,
+    "XGBoost": 0.866929073025849,
+    "CatBoost": 0.8614335122182227
+   },
+   "airfoil": {
+    "EvoGBM": 0.9585550353689349,
+    "LightGBM": 0.9521629174181451,
+    "XGBoost": 0.9526985573691242,
+    "CatBoost": 0.9639947992442071
+   }
+  },
+  "trees": {
+   "titanic": {
+    "EvoGBM": 57.0,
+    "LightGBM": 42.2,
+    "XGBoost": 66.0,
+    "CatBoost": 127.0
+   },
+   "german_credit": {
+    "EvoGBM": 47.6,
+    "LightGBM": 114.2,
+    "XGBoost": 80.0,
+    "CatBoost": 192.6
+   },
+   "wdbc": {
+    "EvoGBM": 241.2,
+    "LightGBM": 167.0,
+    "XGBoost": 132.8,
+    "CatBoost": 146.4
+   },
+   "banknote": {
+    "EvoGBM": 466.2,
+    "LightGBM": 268.6,
+    "XGBoost": 371.4,
+    "CatBoost": 510.6
+   },
+   "ionosphere": {
+    "EvoGBM": 158.8,
+    "LightGBM": 56.6,
+    "XGBoost": 115.2,
+    "CatBoost": 69.4
+   },
+   "pima": {
+    "EvoGBM": 48.2,
+    "LightGBM": 57.2,
+    "XGBoost": 50.4,
+    "CatBoost": 49.8
+   },
+   "synthetic_xor": {
+    "EvoGBM": 58.6,
+    "LightGBM": 47.8,
+    "XGBoost": 47.6,
+    "CatBoost": 29.2
+   },
+   "credit_approval": {
+    "EvoGBM": 108.6,
+    "LightGBM": 96.0,
+    "XGBoost": 68.2,
+    "CatBoost": 93.4
+   },
+   "adult": {
+    "EvoGBM": 116.2,
+    "LightGBM": 64.2,
+    "XGBoost": 217.6,
+    "CatBoost": 199.0
+   },
+   "heart_statlog": {
+    "EvoGBM": 32.2,
+    "LightGBM": 34.2,
+    "XGBoost": 76.0,
+    "CatBoost": 68.6
+   },
+   "sonar": {
+    "EvoGBM": 115.4,
+    "LightGBM": 80.0,
+    "XGBoost": 223.6,
+    "CatBoost": 172.4
+   },
+   "spambase": {
+    "EvoGBM": 504.8,
+    "LightGBM": 151.8,
+    "XGBoost": 295.8,
+    "CatBoost": 494.2
+   },
+   "qsar_biodeg": {
+    "EvoGBM": 182.0,
+    "LightGBM": 114.2,
+    "XGBoost": 61.2,
+    "CatBoost": 189.0
+   },
+   "blood_transfusion": {
+    "EvoGBM": 46.2,
+    "LightGBM": 17.2,
+    "XGBoost": 42.0,
+    "CatBoost": 42.8
+   },
+   "bank_marketing": {
+    "EvoGBM": 121.8,
+    "LightGBM": 160.4,
+    "XGBoost": 109.8,
+    "CatBoost": 255.8
+   },
+   "iris": {
+    "EvoGBM": 188.8,
+    "LightGBM": 254.4,
+    "XGBoost": 200.0,
+    "CatBoost": 379.2
+   },
+   "wine": {
+    "EvoGBM": 409.0,
+    "LightGBM": 285.0,
+    "XGBoost": 199.0,
+    "CatBoost": 518.6
+   },
+   "digits": {
+    "EvoGBM": 428.0,
+    "LightGBM": 438.8,
+    "XGBoost": 615.0,
+    "CatBoost": 918.0
+   },
+   "glass": {
+    "EvoGBM": 134.0,
+    "LightGBM": 45.6,
+    "XGBoost": 93.2,
+    "CatBoost": 209.8
+   },
+   "vehicle": {
+    "EvoGBM": 487.2,
+    "LightGBM": 110.4,
+    "XGBoost": 223.6,
+    "CatBoost": 375.2
+   },
+   "car_eval": {
+    "EvoGBM": 271.8,
+    "LightGBM": 233.8,
+    "XGBoost": 652.6,
+    "CatBoost": 666.6
+   },
+   "cmc": {
+    "EvoGBM": 118.6,
+    "LightGBM": 49.4,
+    "XGBoost": 106.6,
+    "CatBoost": 257.6
+   },
+   "california_housing": {
+    "EvoGBM": 484.0,
+    "LightGBM": 206.0,
+    "XGBoost": 322.6,
+    "CatBoost": 597.4
+   },
+   "diabetes_reg": {
+    "EvoGBM": 56.8,
+    "LightGBM": 43.0,
+    "XGBoost": 58.2,
+    "CatBoost": 109.2
+   },
+   "concrete": {
+    "EvoGBM": 770.4,
+    "LightGBM": 344.2,
+    "XGBoost": 552.4,
+    "CatBoost": 633.0
+   },
+   "energy_heat": {
+    "EvoGBM": 739.0,
+    "LightGBM": 351.6,
+    "XGBoost": 320.8,
+    "CatBoost": 597.0
+   },
+   "abalone": {
+    "EvoGBM": 243.0,
+    "LightGBM": 95.2,
+    "XGBoost": 96.8,
+    "CatBoost": 286.8
+   },
+   "auto_mpg": {
+    "EvoGBM": 69.0,
+    "LightGBM": 60.4,
+    "XGBoost": 77.4,
+    "CatBoost": 256.8
+   },
+   "airfoil": {
+    "EvoGBM": 962.6,
+    "LightGBM": 731.0,
+    "XGBoost": 667.2,
+    "CatBoost": 958.0
+   }
+  },
+  "seconds": {
+   "titanic": {
+    "EvoGBM": 29.37351467999979,
+    "LightGBM": 1.7248642599995947,
+    "XGBoost": 3.026410780000151,
+    "CatBoost": 477.7878964000003
+   },
+   "german_credit": {
+    "EvoGBM": 33.18577257999859,
+    "LightGBM": 2.7687741200003075,
+    "XGBoost": 3.6591658400022427,
+    "CatBoost": 538.4466054600023
+   },
+   "wdbc": {
+    "EvoGBM": 36.334465220000126,
+    "LightGBM": 1.9623642400023527,
+    "XGBoost": 4.409621120005613,
+    "CatBoost": 121.3645033799985
+   },
+   "banknote": {
+    "EvoGBM": 128.96911981999583,
+    "LightGBM": 5.212351360000321,
+    "XGBoost": 5.27539562000311,
+    "CatBoost": 52.40927887999569
+   },
+   "ionosphere": {
+    "EvoGBM": 23.497177619999274,
+    "LightGBM": 1.5341168199985986,
+    "XGBoost": 3.59579192000092,
+    "CatBoost": 83.2745560200041
+   },
+   "pima": {
+    "EvoGBM": 17.109201200000825,
+    "LightGBM": 0.8290287400013767,
+    "XGBoost": 1.5916562400001566,
+    "CatBoost": 14.342865479996544
+   },
+   "synthetic_xor": {
+    "EvoGBM": 18.667668720000073,
+    "LightGBM": 0.7439874200033956,
+    "XGBoost": 0.8634207400027663,
+    "CatBoost": 10.305148819999886
+   },
+   "credit_approval": {
+    "EvoGBM": 28.09146170000313,
+    "LightGBM": 2.1563253600063037,
+    "XGBoost": 3.367582299999776,
+    "CatBoost": 453.24640515999926
+   },
+   "adult": {
+    "EvoGBM": 71.88220174000017,
+    "LightGBM": 3.735702120003407,
+    "XGBoost": 5.651946880001924,
+    "CatBoost": 495.9921041399997
+   },
+   "heart_statlog": {
+    "EvoGBM": 11.619489480002084,
+    "LightGBM": 0.7505543800041778,
+    "XGBoost": 1.5245405399939045,
+    "CatBoost": 8.630100419998053
+   },
+   "sonar": {
+    "EvoGBM": 20.228307639996636,
+    "LightGBM": 1.3685492599994178,
+    "XGBoost": 3.8022546000021977,
+    "CatBoost": 117.73665653999778
+   },
+   "spambase": {
+    "EvoGBM": 273.7518196000019,
+    "LightGBM": 10.913595440000062,
+    "XGBoost": 23.567303659999745,
+    "CatBoost": 341.83238404
+   },
+   "qsar_biodeg": {
+    "EvoGBM": 42.32125723999925,
+    "LightGBM": 2.2533774799987443,
+    "XGBoost": 5.407564160000765,
+    "CatBoost": 67.59810524000204
+   },
+   "blood_transfusion": {
+    "EvoGBM": 12.544715319998796,
+    "LightGBM": 0.5873197199980495,
+    "XGBoost": 1.1223003399936715,
+    "CatBoost": 7.2747808800049825
+   },
+   "bank_marketing": {
+    "EvoGBM": 68.25307601999666,
+    "LightGBM": 4.20805771999876,
+    "XGBoost": 6.052879579999717,
+    "CatBoost": 507.3457460400008
+   },
+   "iris": {
+    "EvoGBM": 85.07410218000004,
+    "LightGBM": 1.5891684000001987,
+    "XGBoost": 2.254665759994532,
+    "CatBoost": 15.646197040003608
+   },
+   "wine": {
+    "EvoGBM": 128.0625841800007,
+    "LightGBM": 3.6458407000027364,
+    "XGBoost": 3.460931780003011,
+    "CatBoost": 142.97643667999654
+   },
+   "digits": {
+    "EvoGBM": 1460.1631930399976,
+    "LightGBM": 77.65891959999863,
+    "XGBoost": 62.94226999999955,
+    "CatBoost": 864.6622232399939
+   },
+   "glass": {
+    "EvoGBM": 117.28083302000013,
+    "LightGBM": 2.2418408200028352,
+    "XGBoost": 4.9979522600013295,
+    "CatBoost": 144.2976315799984
+   },
+   "vehicle": {
+    "EvoGBM": 202.17236607999948,
+    "LightGBM": 4.613519860006636,
+    "XGBoost": 9.392054759999155,
+    "CatBoost": 160.7707044800016
+   },
+   "car_eval": {
+    "EvoGBM": 500.69856706000576,
+    "LightGBM": 21.506621680001263,
+    "XGBoost": 33.098057680000785,
+    "CatBoost": 2770.6664711599997
+   },
+   "cmc": {
+    "EvoGBM": 105.02264026000049,
+    "LightGBM": 3.353762439999264,
+    "XGBoost": 4.855836099994486,
+    "CatBoost": 585.8492244600027
+   },
+   "california_housing": {
+    "EvoGBM": 99.90958201999601,
+    "LightGBM": 3.9363248600013323,
+    "XGBoost": 9.341554120002547,
+    "CatBoost": 76.56427222000202
+   },
+   "diabetes_reg": {
+    "EvoGBM": 11.483593739999923,
+    "LightGBM": 0.6203374200005782,
+    "XGBoost": 1.564499140001135,
+    "CatBoost": 12.630603179996251
+   },
+   "concrete": {
+    "EvoGBM": 142.06013356000184,
+    "LightGBM": 4.597132380004041,
+    "XGBoost": 9.281544499998564,
+    "CatBoost": 79.19116234000248
+   },
+   "energy_heat": {
+    "EvoGBM": 106.2626476000034,
+    "LightGBM": 3.6753874399990307,
+    "XGBoost": 5.719546260000788,
+    "CatBoost": 16.146608260000356
+   },
+   "abalone": {
+    "EvoGBM": 81.66071740000044,
+    "LightGBM": 2.80132961999916,
+    "XGBoost": 4.885397099997499,
+    "CatBoost": 757.0456154399988
+   },
+   "auto_mpg": {
+    "EvoGBM": 20.124551039998188,
+    "LightGBM": 1.2768956000014442,
+    "XGBoost": 2.3498142399970674,
+    "CatBoost": 581.1609093200008
+   },
+   "airfoil": {
+    "EvoGBM": 225.05135388000053,
+    "LightGBM": 7.992674439997063,
+    "XGBoost": 9.727252740002587,
+    "CatBoost": 26.37002974000061
+   }
+  }
+ }
+}
